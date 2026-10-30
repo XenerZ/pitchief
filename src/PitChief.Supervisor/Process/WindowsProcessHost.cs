@@ -103,15 +103,15 @@ public sealed class WindowsProcessHost : IProcessHost
             }
         }
 
-        public bool HideWindows()
+        public WindowHideResult HideWindows()
         {
             try
             {
-                return !process.HasExited && ProcessWindows.HideWindows(Id);
+                return process.HasExited ? default : ProcessWindows.HideWindows(Id);
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
             {
-                return false; // exited meanwhile
+                return default; // exited meanwhile
             }
         }
 

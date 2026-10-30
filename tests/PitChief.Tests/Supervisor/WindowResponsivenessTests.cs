@@ -59,21 +59,31 @@ public class WindowResponsivenessTests
     }
 
     [Fact]
-    public void HideWindows_hides_every_visible_window_and_reports_whether_it_hid_any()
+    public void HideWindows_hides_every_visible_window_and_reports_the_main_one()
     {
         using var main = TestWindow.Create("Crew Chief V4.18", visible: true);
         using var other = TestWindow.Create("Other", visible: true);
 
-        Assert.True(ProcessWindows.HideWindows(Environment.ProcessId));
+        Assert.Equal(new WindowHideResult(AnyHidden: true, MainWindowHidden: true), ProcessWindows.HideWindows(Environment.ProcessId));
 
         Assert.True(main.WaitUntilVisible(false));
         Assert.True(other.WaitUntilVisible(false));
-        Assert.False(ProcessWindows.HideWindows(Environment.ProcessId)); // nothing visible is left
+        // Nothing visible is left; the main window is present and hidden.
+        Assert.Equal(new WindowHideResult(AnyHidden: false, MainWindowHidden: true), ProcessWindows.HideWindows(Environment.ProcessId));
     }
 
     [Fact]
-    public void HideWindows_without_windows_returns_false()
-        => Assert.False(ProcessWindows.HideWindows(int.MaxValue));
+    public void HideWindows_of_a_splash_alone_does_not_report_the_main_window_hidden()
+    {
+        using var splash = TestWindow.Create("", visible: true);
+
+        Assert.Equal(new WindowHideResult(AnyHidden: true, MainWindowHidden: false), ProcessWindows.HideWindows(Environment.ProcessId));
+        Assert.True(splash.WaitUntilVisible(false));
+    }
+
+    [Fact]
+    public void HideWindows_without_windows_hides_nothing()
+        => Assert.Equal(default, ProcessWindows.HideWindows(int.MaxValue));
 
     [Fact]
     public void ShowMainWindow_shows_the_hidden_crew_chief_window_only()

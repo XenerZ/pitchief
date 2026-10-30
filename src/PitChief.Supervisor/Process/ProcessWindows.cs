@@ -42,21 +42,29 @@ internal static partial class ProcessWindows
     }
 
     /// <summary>
-    /// Hides every visible top-level window of <paramref name="processId"/>; true if at least one was visible.
-    /// Uses <c>ShowWindowAsync</c> so a hung CrewChief cannot block the caller.
+    /// Hides every visible top-level window of <paramref name="processId"/> (a splash screen included) and reports
+    /// whether any was hidden and whether CrewChief's main window is now down: hidden in this call, or present and
+    /// not visible. Uses <c>ShowWindowAsync</c> so a hung CrewChief cannot block the caller.
     /// </summary>
-    public static bool HideWindows(int processId)
+    public static WindowHideResult HideWindows(int processId)
     {
-        var hidden = false;
+        var anyHidden = false;
+        var mainHidden = false;
         foreach (var hWnd in TopLevelWindows(processId))
         {
-            if (!IsWindowVisible(hWnd)) continue;
+            var isMain = GetTitle(hWnd).StartsWith(MainWindowTitlePrefix, StringComparison.Ordinal);
+            if (!IsWindowVisible(hWnd))
+            {
+                mainHidden |= isMain;
+                continue;
+            }
 
-            ShowWindowAsync(hWnd, SwHide);
-            hidden = true;
+            var hidden = ShowWindowAsync(hWnd, SwHide);
+            anyHidden |= hidden;
+            mainHidden |= isMain && hidden;
         }
 
-        return hidden;
+        return new WindowHideResult(anyHidden, mainHidden);
     }
 
     /// <summary>

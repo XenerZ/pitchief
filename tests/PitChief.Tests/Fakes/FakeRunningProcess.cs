@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using PitChief.Supervisor.Processes;
 
 namespace PitChief.Tests.Fakes;
@@ -23,29 +24,41 @@ public sealed class FakeRunningProcess : IRunningProcess
 
     public List<TimeSpan> WaitTimeouts { get; } = [];
 
-    /// <summary>Returned by <see cref="HideWindows"/>: whether a visible window was found and hidden.</summary>
-    public bool HideWindowsResult { get; set; } = true;
+    /// <summary>Returned by <see cref="HideWindows"/>; by default the main window was hidden, so hiding ends at once.</summary>
+    public WindowHideResult HideWindowsResult { get; set; } = new(AnyHidden: true, MainWindowHidden: true);
 
     /// <summary>When set, <see cref="HideWindows"/> throws it.</summary>
     public Exception? HideWindowsException { get; set; }
+
+    /// <summary>Runs at the start of every <see cref="HideWindows"/> call; lets a test hold a call in progress.</summary>
+    public Action? BeforeHideWindows { get; set; }
 
     /// <summary>Calls to <see cref="HideWindows"/>, which the supervisor makes from a background task.</summary>
     public int HideWindowsCount => Volatile.Read(ref _hideWindowsCount);
 
     public int ShowWindowsCount { get; private set; }
 
+    /// <summary>"Hide" (when a <see cref="HideWindows"/> call returns) and "Show", in order.</summary>
+    public ConcurrentQueue<string> WindowCalls { get; } = new();
+
     private int _hideWindowsCount;
 
     public bool IsHung() => !HasExited && Hung;
 
-    public bool HideWindows()
+    public WindowHideResult HideWindows()
     {
         Interlocked.Increment(ref _hideWindowsCount);
+        BeforeHideWindows?.Invoke();
+        WindowCalls.Enqueue("Hide");
         if (HideWindowsException is not null) throw HideWindowsException;
         return HideWindowsResult;
     }
 
-    public void ShowWindows() => ShowWindowsCount++;
+    public void ShowWindows()
+    {
+        ShowWindowsCount++;
+        WindowCalls.Enqueue("Show");
+    }
 
     public Task<bool> WaitForExitAsync(TimeSpan timeout, CancellationToken ct)
     {

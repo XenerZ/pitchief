@@ -16,8 +16,9 @@ namespace PitChief.Supervisor;
 /// <see cref="StatusChanged"/> is raised only after it is released, in transition order. An interrupted
 /// start/restart never leaves the transient Starting/Restarting status behind (see <c>RelaunchAsync</c>).
 /// Disposing stops supervision but leaves CrewChief running; the next <see cref="InitializeAsync"/> adopts it.
-/// After every launch a background task hides CrewChief's windows once they appear (CrewChief's own minimize
-/// settings do not, M0/E4); it never takes the lock and ends on success, timeout, stop, show or dispose.
+/// After every launch (and on adoption) a background task hides CrewChief's windows, splash first, until its main
+/// window is hidden (CrewChief's own minimize settings do not hide it, M0/E4). It never takes the lock and ends on
+/// success, after 60 s, or on stop, show, a new launch or dispose.
 /// </remarks>
 public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
 {
@@ -47,8 +48,8 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
     /// <summary>How often the window-hiding task looks for CrewChief's window after a launch.</summary>
     private static readonly TimeSpan WindowHidePollInterval = TimeSpan.FromMilliseconds(250);
 
-    /// <summary>How long after a launch the window-hiding task keeps looking.</summary>
-    private static readonly TimeSpan WindowHideTimeout = TimeSpan.FromSeconds(15);
+    /// <summary>How long after a launch the window-hiding task keeps looking (the main window came up to ~20 s late in M0).</summary>
+    private static readonly TimeSpan WindowHideTimeout = TimeSpan.FromSeconds(60);
 
     private readonly CrewChiefLauncher _launcher;
     private readonly IProcessHost _processHost;
@@ -256,6 +257,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             _policy.Reset();
             _lastSampleAt = _clock.UtcNow;
             SetStatus(SupervisorState.Running, request, null);
+            StartWindowHiding(running); // it was hidden before PitChief went away; keep it hidden
         }
         else
         {
@@ -459,20 +461,30 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
         if (_disposed) return;
 
         var cts = new CancellationTokenSource();
+        var token = cts.Token; // read before the task runs: StopWindowHiding may dispose cts first
         _windowHidingCts = cts;
-        Volatile.Write(ref _windowHidingTask, Task.Run(() => HideWindowsAsync(process, cts.Token)));
+        Volatile.Write(ref _windowHidingTask, Task.Run(() => HideWindowsAsync(process, token)));
     }
 
-    /// <summary>Cancels the window-hiding task (lock held); it is awaited only in <see cref="DisposeAsync"/>.</summary>
+    /// <summary>
+    /// Cancels the window-hiding task (lock held); only <see cref="DisposeAsync"/> and <see cref="ShowWindowCore"/>
+    /// wait for it. The cancelled source is disposed at once: the task only reads
+    /// <see cref="CancellationToken.IsCancellationRequested"/> and passes the (already cancelled) token on, which
+    /// stays safe after disposal.
+    /// </summary>
     private void StopWindowHiding()
     {
-        _windowHidingCts?.Cancel();
+        if (_windowHidingCts is not { } cts) return;
+
+        cts.Cancel();
+        cts.Dispose();
         _windowHidingCts = null;
     }
 
     /// <summary>
-    /// Tries <see cref="IRunningProcess.HideWindows"/> every 250 ms until it hides a window, for up to 15 s. CrewChief
-    /// shows its window a moment after the process starts. Never throws: a failed hide only leaves the window visible.
+    /// Every 250 ms for up to 60 s, hides whatever CrewChief window is visible, until its main window is hidden.
+    /// CrewChief first shows a splash screen and replaces it with the main window up to ~20 s after start (M0), so
+    /// hiding the splash alone does not end the loop. Never throws: a failed hide only leaves the window visible.
     /// </summary>
     private async Task HideWindowsAsync(IRunningProcess process, CancellationToken ct)
     {
@@ -482,7 +494,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             for (var attempt = 0; attempt < attempts; attempt++)
             {
                 if (attempt > 0) await WindowHideDelay(WindowHidePollInterval, ct).ConfigureAwait(false);
-                if (ct.IsCancellationRequested || process.HasExited || process.HideWindows()) return;
+                if (ct.IsCancellationRequested || process.HasExited || process.HideWindows().MainWindowHidden) return;
             }
         }
         catch (Exception)
@@ -491,12 +503,14 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
         }
     }
 
-    private Task ShowWindowCore()
+    private async Task ShowWindowCore()
     {
-        // Showing is the user's choice: stop hiding first so the window does not disappear again.
+        // Showing is the user's choice: stop hiding and wait out a HideWindows call in progress (it never takes the
+        // lock and never faults), so the window cannot disappear again right after it is shown.
+        var hiding = _windowHidingTask;
         StopWindowHiding();
+        await hiding.ConfigureAwait(false);
         if (_process is { HasExited: false } process) process.ShowWindows();
-        return Task.CompletedTask;
     }
 
     private void SaveLaunch(IRunningProcess process, LaunchRequest request)

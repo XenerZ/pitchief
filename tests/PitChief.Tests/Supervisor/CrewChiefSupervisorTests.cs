@@ -52,6 +52,10 @@ public sealed class CrewChiefSupervisorTests : IDisposable
 
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(10);
 
+    private static readonly WindowHideResult NothingHidden = new(AnyHidden: false, MainWindowHidden: false);
+    private static readonly WindowHideResult SplashHidden = new(AnyHidden: true, MainWindowHidden: false);
+    private static readonly WindowHideResult MainHidden = new(AnyHidden: true, MainWindowHidden: true);
+
     /// <summary>
     /// A hide delay that only ends when the loop is cancelled; <c>Waiting</c> completes once the loop is parked in it
     /// (i.e. after its first attempt).
@@ -656,12 +660,12 @@ public sealed class CrewChiefSupervisorTests : IDisposable
     public async Task Window_hiding_retries_every_250_ms_until_a_window_was_hidden()
     {
         var process = QueueProcesses(1)[0];
-        process.HideWindowsResult = false;
+        process.HideWindowsResult = NothingHidden;
         var delays = new List<TimeSpan>();
         var supervisor = CreateSupervisor((delay, _) =>
         {
             delays.Add(delay);
-            if (delays.Count == 3) process.HideWindowsResult = true; // the window appears
+            if (delays.Count == 3) process.HideWindowsResult = MainHidden; // the window appears
             return Task.CompletedTask;
         });
 
@@ -673,10 +677,28 @@ public sealed class CrewChiefSupervisorTests : IDisposable
     }
 
     [Fact]
-    public async Task Window_hiding_gives_up_after_15_seconds()
+    public async Task Window_hiding_keeps_going_after_the_splash_until_the_main_window_is_hidden()
     {
         var process = QueueProcesses(1)[0];
-        process.HideWindowsResult = false;
+        process.HideWindowsResult = SplashHidden; // only the splash screen is up
+        var delays = 0;
+        var supervisor = CreateSupervisor((_, _) =>
+        {
+            if (++delays == 5) process.HideWindowsResult = MainHidden; // the main window replaces the splash
+            return Task.CompletedTask;
+        });
+
+        await supervisor.StartAsync(Acc, Ct);
+        await supervisor.WindowHidingTask.WaitAsync(TestTimeout);
+
+        Assert.Equal(6, process.HideWindowsCount);
+    }
+
+    [Fact]
+    public async Task Window_hiding_gives_up_after_60_seconds()
+    {
+        var process = QueueProcesses(1)[0];
+        process.HideWindowsResult = SplashHidden;
         var delays = new List<TimeSpan>();
         var supervisor = CreateSupervisor((delay, _) =>
         {
@@ -687,8 +709,8 @@ public sealed class CrewChiefSupervisorTests : IDisposable
         await supervisor.StartAsync(Acc, Ct);
         await supervisor.WindowHidingTask.WaitAsync(TestTimeout);
 
-        Assert.Equal(TimeSpan.FromSeconds(15), delays.Aggregate(TimeSpan.Zero, (sum, d) => sum + d));
-        Assert.Equal(61, process.HideWindowsCount); // at 0 ms, 250 ms, ..., 15 s
+        Assert.Equal(TimeSpan.FromSeconds(60), delays.Aggregate(TimeSpan.Zero, (sum, d) => sum + d));
+        Assert.Equal(241, process.HideWindowsCount); // at 0 ms, 250 ms, ..., 60 s
         Assert.Equal(SupervisorState.Running, supervisor.Status.State);
     }
 
@@ -696,7 +718,7 @@ public sealed class CrewChiefSupervisorTests : IDisposable
     public async Task Window_hiding_neither_blocks_start_nor_holds_the_operation_lock()
     {
         var process = QueueProcesses(1)[0];
-        process.HideWindowsResult = false;
+        process.HideWindowsResult = SplashHidden;
         var (delay, waiting) = NeverEndingDelay();
         var supervisor = CreateSupervisor(delay);
 
@@ -729,7 +751,7 @@ public sealed class CrewChiefSupervisorTests : IDisposable
     public async Task Dispose_stops_window_hiding()
     {
         var process = QueueProcesses(1)[0];
-        process.HideWindowsResult = false;
+        process.HideWindowsResult = SplashHidden;
         var (delay, waiting) = NeverEndingDelay();
         var supervisor = CreateSupervisor(delay);
         await supervisor.StartAsync(Acc, Ct);
@@ -779,7 +801,7 @@ public sealed class CrewChiefSupervisorTests : IDisposable
     public async Task ShowCrewChiefWindow_shows_tracked_process_and_stops_hiding_it()
     {
         var process = QueueProcesses(1)[0];
-        process.HideWindowsResult = false;
+        process.HideWindowsResult = SplashHidden;
         var (delay, waiting) = NeverEndingDelay();
         var supervisor = CreateSupervisor(delay);
         await supervisor.StartAsync(Acc, Ct);
@@ -790,6 +812,68 @@ public sealed class CrewChiefSupervisorTests : IDisposable
         Assert.Equal(1, process.ShowWindowsCount);
         await supervisor.WindowHidingTask.WaitAsync(TestTimeout); // must not hide it again
         Assert.Equal(1, process.HideWindowsCount);
+    }
+
+    [Fact]
+    public async Task ShowCrewChiefWindow_waits_for_an_in_flight_hide_before_showing()
+    {
+        var process = QueueProcesses(1)[0];
+        process.HideWindowsResult = SplashHidden;
+        var hideEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var releaseHide = new ManualResetEventSlim();
+        process.BeforeHideWindows = () =>
+        {
+            hideEntered.TrySetResult();
+            releaseHide.Wait(TestTimeout);
+        };
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        await hideEntered.Task.WaitAsync(TestTimeout); // a HideWindows call is in progress
+
+        var show = supervisor.ShowCrewChiefWindowAsync();
+        Assert.False(show.IsCompleted);
+        Assert.Equal(0, process.ShowWindowsCount);
+
+        releaseHide.Set();
+        await show.WaitAsync(TestTimeout);
+
+        Assert.Equal(["Hide", "Show"], process.WindowCalls.ToArray()); // shown after the hide, not hidden again
+        Assert.True(supervisor.WindowHidingTask.IsCompleted);
+    }
+
+    [Fact]
+    public async Task Initialize_keeps_an_adopted_process_hidden()
+    {
+        var startedAt = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+        var running = new FakeRunningProcess { Id = 4321, StartedAt = startedAt };
+        _host.Running = running;
+        _settings.Save(new AppSettings
+        {
+            LastLaunchedPid = 4321,
+            LastLaunchedAt = startedAt,
+            LastGameId = "ACC",
+            LastProfile = "Wyścig liga",
+        });
+        var supervisor = CreateSupervisor();
+
+        await supervisor.InitializeAsync(Ct);
+        await supervisor.WindowHidingTask.WaitAsync(TestTimeout);
+
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+        Assert.Equal(1, running.HideWindowsCount);
+    }
+
+    [Fact]
+    public async Task Initialize_does_not_hide_a_foreign_instance()
+    {
+        var foreign = new FakeRunningProcess { Id = 999 };
+        _host.Running = foreign;
+        var supervisor = CreateSupervisor();
+
+        await supervisor.InitializeAsync(Ct);
+        await supervisor.WindowHidingTask.WaitAsync(TestTimeout);
+
+        Assert.Equal(0, foreign.HideWindowsCount);
     }
 
     [Fact]

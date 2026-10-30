@@ -12,8 +12,8 @@ public interface IRunningProcess
     /// <summary>True when the process's UI is not responding; false if it has exited.</summary>
     bool IsHung();
 
-    /// <summary>Hides every visible top-level window of the process; returns true if at least one was hidden.</summary>
-    bool HideWindows();
+    /// <summary>Hides every visible top-level window of the process and reports what was hidden.</summary>
+    WindowHideResult HideWindows();
 
     /// <summary>Shows and activates the process's main window (the CrewChief one), if it has one.</summary>
     void ShowWindows();
@@ -23,6 +23,14 @@ public interface IRunningProcess
 
     void Kill();
 }
+
+/// <summary>Outcome of one <see cref="IRunningProcess.HideWindows"/> call.</summary>
+/// <param name="AnyHidden">At least one visible window was hidden in this call.</param>
+/// <param name="MainWindowHidden">
+/// CrewChief's main window (title starting with "Crew Chief") was hidden in this call, or is present and not visible.
+/// A splash screen alone does not count, so window hiding goes on until the main window is down.
+/// </param>
+public readonly record struct WindowHideResult(bool AnyHidden, bool MainWindowHidden);
 
 /// <summary>Starts, finds and runs processes.</summary>
 public interface IProcessHost
