@@ -1,0 +1,31 @@
+namespace PitChief.Supervisor.Processes;
+
+/// <summary>A running CrewChief (or helper) process, abstracted so supervision logic can be tested without real processes.</summary>
+public interface IRunningProcess
+{
+    int Id { get; }
+
+    DateTimeOffset StartedAt { get; }
+
+    bool HasExited { get; }
+
+    /// <summary>True when the process's UI is not responding; false if it has exited.</summary>
+    bool IsHung();
+
+    /// <summary>Waits up to <paramref name="timeout"/> for the process to exit; returns whether it exited.</summary>
+    Task<bool> WaitForExitAsync(TimeSpan timeout, CancellationToken ct);
+
+    void Kill();
+}
+
+/// <summary>Starts, finds and runs processes.</summary>
+public interface IProcessHost
+{
+    IRunningProcess Start(string exePath, string arguments);
+
+    /// <summary>Finds an already running process whose executable is <paramref name="exePath"/>, if any.</summary>
+    IRunningProcess? FindRunning(string exePath);
+
+    /// <summary>Runs a short-lived process to completion and returns its exit code; on timeout kills it and returns -1.</summary>
+    Task<int> RunToExitAsync(string exePath, string arguments, TimeSpan timeout, CancellationToken ct);
+}
