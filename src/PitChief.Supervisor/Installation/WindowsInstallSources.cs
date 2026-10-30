@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using PitChief.Core;
+using PitChief.Supervisor.Shortcuts;
 
 namespace PitChief.Supervisor.Installation;
 
@@ -12,6 +12,7 @@ public sealed class WindowsInstallSources(AppSettingsStore settings) : IInstallS
     // Equivalent to HKLM\SOFTWARE\WOW6432Node\Britton IT Ltd\InstalledProducts\CrewChiefV4 (32-bit installer on 64-bit Windows).
     private const string RegistrySubKey = @"SOFTWARE\Britton IT Ltd\InstalledProducts\CrewChiefV4";
     private const string ExeName = "CrewChiefV4.exe";
+    private static readonly WindowsShellLinks ShellLinks = new();
 
     public string? ConfiguredFolder() => settings.Load().CrewChiefFolder;
 
@@ -64,33 +65,7 @@ public sealed class WindowsInstallSources(AppSettingsStore settings) : IInstallS
         }
     }
 
-    private static string? ReadShortcutTarget(string shortcutPath)
-    {
-        object? shell = null;
-        object? link = null;
-        try
-        {
-            var type = Type.GetTypeFromProgID("WScript.Shell");
-            if (type is null) return null;
-
-            shell = Activator.CreateInstance(type);
-            if (shell is null) return null;
-
-            dynamic dynamicShell = shell;
-            link = dynamicShell.CreateShortcut(shortcutPath);
-            string? target = ((dynamic)link).TargetPath;
-            return string.IsNullOrWhiteSpace(target) ? null : target;
-        }
-        catch (Exception e) when (e is COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
-        {
-            return null;
-        }
-        finally
-        {
-            if (link is not null) Marshal.FinalReleaseComObject(link);
-            if (shell is not null) Marshal.FinalReleaseComObject(shell);
-        }
-    }
+    private static string? ReadShortcutTarget(string shortcutPath) => ShellLinks.ReadTarget(shortcutPath);
 
     /// <summary>
     /// Default exe version reader. CrewChiefV4.exe is a managed assembly whose <c>FileVersion</c> resource is a placeholder
