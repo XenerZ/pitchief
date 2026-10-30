@@ -12,6 +12,12 @@ public interface IRunningProcess
     /// <summary>True when the process's UI is not responding; false if it has exited.</summary>
     bool IsHung();
 
+    /// <summary>Hides every visible top-level window of the process; returns true if at least one was hidden.</summary>
+    bool HideWindows();
+
+    /// <summary>Shows and activates the process's main window (the CrewChief one), if it has one.</summary>
+    void ShowWindows();
+
     /// <summary>Waits up to <paramref name="timeout"/> for the process to exit; returns whether it exited.</summary>
     Task<bool> WaitForExitAsync(TimeSpan timeout, CancellationToken ct);
 

@@ -94,12 +94,36 @@ public sealed class WindowsProcessHost : IProcessHost
             {
                 if (process.HasExited) return false;
 
-                // CrewChief lives in the tray with no visible main window, so probe every top-level window it owns.
+                // CrewChief's windows are hidden (no visible main window), so probe every top-level window it owns.
                 return WindowResponsiveness.HasHungWindow(Id);
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
             {
                 return false; // exited while probing
+            }
+        }
+
+        public bool HideWindows()
+        {
+            try
+            {
+                return !process.HasExited && ProcessWindows.HideWindows(Id);
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+            {
+                return false; // exited meanwhile
+            }
+        }
+
+        public void ShowWindows()
+        {
+            try
+            {
+                if (!process.HasExited) ProcessWindows.ShowMainWindow(Id);
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+            {
+                // Exited meanwhile: nothing to show.
             }
         }
 

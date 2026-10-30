@@ -25,4 +25,10 @@ public interface ICrewChiefSupervisor
 
     /// <summary>Stops a CrewChief instance running outside PitChief and starts ours.</summary>
     Task TakeOverAsync(LaunchRequest request, CancellationToken ct);
+
+    /// <summary>
+    /// Shows CrewChief's own window, which the supervisor hides after every launch, and stops hiding it.
+    /// Does nothing when no CrewChief process is tracked.
+    /// </summary>
+    Task ShowCrewChiefWindowAsync();
 }

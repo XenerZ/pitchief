@@ -23,7 +23,29 @@ public sealed class FakeRunningProcess : IRunningProcess
 
     public List<TimeSpan> WaitTimeouts { get; } = [];
 
+    /// <summary>Returned by <see cref="HideWindows"/>: whether a visible window was found and hidden.</summary>
+    public bool HideWindowsResult { get; set; } = true;
+
+    /// <summary>When set, <see cref="HideWindows"/> throws it.</summary>
+    public Exception? HideWindowsException { get; set; }
+
+    /// <summary>Calls to <see cref="HideWindows"/>, which the supervisor makes from a background task.</summary>
+    public int HideWindowsCount => Volatile.Read(ref _hideWindowsCount);
+
+    public int ShowWindowsCount { get; private set; }
+
+    private int _hideWindowsCount;
+
     public bool IsHung() => !HasExited && Hung;
+
+    public bool HideWindows()
+    {
+        Interlocked.Increment(ref _hideWindowsCount);
+        if (HideWindowsException is not null) throw HideWindowsException;
+        return HideWindowsResult;
+    }
+
+    public void ShowWindows() => ShowWindowsCount++;
 
     public Task<bool> WaitForExitAsync(TimeSpan timeout, CancellationToken ct)
     {

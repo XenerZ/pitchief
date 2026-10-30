@@ -49,4 +49,10 @@ public sealed class FakeCrewChiefSupervisor : ICrewChiefSupervisor
         Calls.Add("TakeOver");
         return Task.CompletedTask;
     }
+
+    public Task ShowCrewChiefWindowAsync()
+    {
+        Calls.Add("ShowWindow");
+        return Task.CompletedTask;
+    }
 }
