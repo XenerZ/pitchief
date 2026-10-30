@@ -1,0 +1,23 @@
+# Throwaway experiments
+spikes/
+
+# Local agent working files
+.superpowers/
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Packages
+*.nupkg
+packages/
