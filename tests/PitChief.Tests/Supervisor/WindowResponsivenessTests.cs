@@ -68,8 +68,17 @@ public class WindowResponsivenessTests
 
         Assert.True(main.WaitUntilVisible(false));
         Assert.True(other.WaitUntilVisible(false));
-        // Nothing visible is left; the main window is present and hidden.
-        Assert.Equal(new WindowHideResult(AnyHidden: false, MainWindowHidden: true), ProcessWindows.HideWindows(Environment.ProcessId));
+        // Nothing visible is left; a main window this call did not hide does not count (R21).
+        Assert.Equal(default, ProcessWindows.HideWindows(Environment.ProcessId));
+    }
+
+    [Fact]
+    public void HideWindows_does_not_count_a_main_window_that_is_not_visible_yet()
+    {
+        // WinForms creates the titled main window invisible and shows it only after Load.
+        using var main = TestWindow.Create("Crew Chief V4.18", visible: false);
+
+        Assert.Equal(default, ProcessWindows.HideWindows(Environment.ProcessId));
     }
 
     [Fact]

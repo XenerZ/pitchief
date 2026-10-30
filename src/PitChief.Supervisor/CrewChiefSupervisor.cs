@@ -257,7 +257,9 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             _policy.Reset();
             _lastSampleAt = _clock.UtcNow;
             SetStatus(SupervisorState.Running, request, null);
-            StartWindowHiding(running); // it was hidden before PitChief went away; keep it hidden
+            // It was hidden before PitChief went away; keep it so. An already hidden main window never counts as
+            // "hidden by this loop", so the loop just polls for the full 60 s and hides it if it reappears (R21).
+            StartWindowHiding(running);
         }
         else
         {

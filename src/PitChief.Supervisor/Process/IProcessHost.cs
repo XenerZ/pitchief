@@ -27,8 +27,9 @@ public interface IRunningProcess
 /// <summary>Outcome of one <see cref="IRunningProcess.HideWindows"/> call.</summary>
 /// <param name="AnyHidden">At least one visible window was hidden in this call.</param>
 /// <param name="MainWindowHidden">
-/// CrewChief's main window (title starting with "Crew Chief") was hidden in this call, or is present and not visible.
-/// A splash screen alone does not count, so window hiding goes on until the main window is down.
+/// This call hid a visible CrewChief main window (title starting with "Crew Chief"). A splash screen does not count,
+/// nor does a main window that is not visible yet (or any more), so window hiding goes on until the main window has
+/// actually been seen and hidden.
 /// </param>
 public readonly record struct WindowHideResult(bool AnyHidden, bool MainWindowHidden);
 
