@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trimmed copy of CrewChief's GitLab auto_update_data.xml (current version 4.19.5.8). -->
+<item>
+  <version>4.19.5.8</version>
+  <title>Crew Chief 4.19.5.8 updated 19 October 2026</title>
+        <url>https://gitlab.com/mr_belowski/CrewChiefV4/-/raw/main/CrewChiefV4_installer/Installs/CrewChiefV4-4.19.5.8.msi</url>
+  <changelog>https://gitlab.com/mr_belowski/CrewChiefV4/-/raw/main/change_log_for_auto_updated.html</changelog>
+
+  <retry_replace>http://167.235.144.28/</retry_replace>
+  <retry_replace_with>https://thecrewchief.org/downloads/</retry_replace_with>
+
+  <sounds language="en">
+    <voice-messages latest-version="203">
+      <update-pack url="http://167.235.144.28/base_sound_pack.zip" updates-from-version="-1"/>
+      <update-pack url="http://167.235.144.28/update_sound_pack.zip" updates-from-version="0"/>
+    </voice-messages>
+  </sounds>
+</item>
