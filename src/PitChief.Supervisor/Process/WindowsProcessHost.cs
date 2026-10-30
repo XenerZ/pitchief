@@ -1,10 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 
 namespace PitChief.Supervisor.Processes;
 
-public sealed partial class WindowsProcessHost : IProcessHost
+public sealed class WindowsProcessHost : IProcessHost
 {
     private const string CrewChiefProcessName = "CrewChiefV4";
 
@@ -81,10 +80,6 @@ public sealed partial class WindowsProcessHost : IProcessHost
         }
     }
 
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool IsHungAppWindow(IntPtr hWnd);
-
     private sealed class SystemRunningProcess(Process process) : IRunningProcess
     {
         public int Id { get; } = process.Id;
@@ -98,9 +93,9 @@ public sealed partial class WindowsProcessHost : IProcessHost
             try
             {
                 if (process.HasExited) return false;
-                process.Refresh();
-                var handle = process.MainWindowHandle;
-                return handle != IntPtr.Zero ? IsHungAppWindow(handle) : !process.Responding;
+
+                // CrewChief lives in the tray with no visible main window, so probe every top-level window it owns.
+                return WindowResponsiveness.HasHungWindow(Id);
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
             {
