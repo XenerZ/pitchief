@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
+    <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
+  </ItemGroup>
+</Project>

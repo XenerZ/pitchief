@@ -16,4 +16,7 @@
   <ItemGroup>
     <None Include="Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PitChief.Supervisor\PitChief.Supervisor.csproj" />
+  </ItemGroup>
 </Project>
