@@ -157,7 +157,6 @@ public sealed class UpdateInstallerTests : IDisposable
     [Theory]
     [InlineData(SupervisorState.Stopped)]
     [InlineData(SupervisorState.Error)]
-    [InlineData(SupervisorState.ForeignRunning)]
     public async Task Install_does_not_start_CrewChief_that_was_not_running(SupervisorState state)
     {
         _supervisor.Status = new SupervisorStatus(state, null, null, []);
@@ -166,6 +165,39 @@ public sealed class UpdateInstallerTests : IDisposable
 
         Assert.Equal(["Stop", "msiexec"], _supervisor.Calls);
         Assert.Empty(_supervisor.StartRequests);
+    }
+
+    [Fact]
+    public async Task Install_refuses_while_a_foreign_CrewChief_is_running()
+    {
+        _supervisor.Status = new SupervisorStatus(SupervisorState.ForeignRunning, null, "foreign", []);
+
+        var result = await Installer().InstallAsync(_info, _install, null, Ct);
+
+        Assert.Equal(UpdateOutcome.Failed, result.Outcome);
+        Assert.Null(result.MsiLogPath);
+        Assert.Equal("CrewChief is running outside PitChief. Take over or close it before updating.", result.Message);
+        Assert.Empty(_supervisor.Calls);
+        Assert.Empty(_handler.Requests);
+        Assert.Empty(_host.RunToExitCalls);
+        Assert.False(Directory.Exists(DownloadFolder));
+    }
+
+    [Fact]
+    public async Task Install_refuses_when_CrewChief_is_still_running_after_stop()
+    {
+        SetRunning();
+        _host.Running = new FakeRunningProcess();
+
+        var result = await Installer().InstallAsync(_info, _install, null, Ct);
+
+        Assert.Equal(UpdateOutcome.Failed, result.Outcome);
+        Assert.Null(result.MsiLogPath);
+        Assert.Equal("CrewChief is still running; the update was not installed.", result.Message);
+        Assert.Empty(_handler.Requests);
+        Assert.Empty(_host.RunToExitCalls);
+        Assert.Equal(["Stop", "Start"], _supervisor.Calls);
+        Assert.Equal([Acc], _supervisor.StartRequests);
     }
 
     [Fact]

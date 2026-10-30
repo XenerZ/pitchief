@@ -33,11 +33,27 @@ public sealed class UpdateInstaller(
         UpdateInfo info, CrewChiefInstall install, IProgress<double>? progress, CancellationToken ct)
     {
         var before = supervisor.Status;
+
+        // StopAsync does not touch a CrewChief PitChief did not start, so msiexec would run against a locked exe.
+        if (before.State == SupervisorState.ForeignRunning)
+        {
+            return new UpdateResult(
+                UpdateOutcome.Failed, null,
+                "CrewChief is running outside PitChief. Take over or close it before updating.");
+        }
+
         var restartRequest = before.State is SupervisorState.Running or SupervisorState.Hung ? before.Request : null;
 
         try
         {
             await supervisor.StopAsync(ct);
+
+            if (host.FindRunning(install.Paths.ExePath) is { HasExited: false })
+            {
+                return new UpdateResult(
+                    UpdateOutcome.Failed, null, "CrewChief is still running; the update was not installed.");
+            }
+
             return await DownloadAndInstallAsync(info, install, progress, ct);
         }
         finally
