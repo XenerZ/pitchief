@@ -34,7 +34,7 @@ public sealed class FakeProcessHost : IProcessHost
     public async Task<int> RunToExitAsync(string exePath, string arguments, TimeSpan timeout, CancellationToken ct)
     {
         RunToExitCalls.Add((exePath, arguments, timeout));
-        await RunToExitGate;
+        await RunToExitGate.WaitAsync(ct);
         return OnRunToExit(arguments);
     }
 }

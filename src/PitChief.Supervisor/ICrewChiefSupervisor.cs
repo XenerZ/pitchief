@@ -8,6 +8,10 @@ public interface ICrewChiefSupervisor
     SupervisorStatus Status { get; }
 
     /// <summary>Raised once per real status change, never while an operation holds the supervisor's lock.</summary>
+    /// <remarks>
+    /// Raised on a thread-pool thread, in transition order; UI subscribers must marshal to their own thread.
+    /// Exceptions thrown by a handler are swallowed and do not reach the caller or the other handlers.
+    /// </remarks>
     event Action<SupervisorStatus>? StatusChanged;
 
     /// <summary>Adopts a CrewChief instance PitChief launched earlier, or reports a foreign one.</summary>

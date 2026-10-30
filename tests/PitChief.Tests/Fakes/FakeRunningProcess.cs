@@ -16,6 +16,9 @@ public sealed class FakeRunningProcess : IRunningProcess
     /// <summary>How long the process needs to exit after a stop request; <c>null</c> means it never exits on its own.</summary>
     public TimeSpan? ExitsAfter { get; set; }
 
+    /// <summary>When set, <see cref="Kill"/> throws it (e.g. access denied) and the process keeps running.</summary>
+    public Exception? KillException { get; set; }
+
     public int KillCount { get; private set; }
 
     public List<TimeSpan> WaitTimeouts { get; } = [];
@@ -32,6 +35,7 @@ public sealed class FakeRunningProcess : IRunningProcess
     public void Kill()
     {
         KillCount++;
+        if (KillException is not null) throw KillException;
         HasExited = true;
     }
 }

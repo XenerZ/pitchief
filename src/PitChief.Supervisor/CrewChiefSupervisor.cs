@@ -13,7 +13,8 @@ namespace PitChief.Supervisor;
 /// <remarks>
 /// Start/stop/restart/take-over (and the watchdog's own restart) are serialised by one
 /// <see cref="SemaphoreSlim"/>. Status transitions are queued while the lock is held and
-/// <see cref="StatusChanged"/> is raised only after it is released, in transition order.
+/// <see cref="StatusChanged"/> is raised only after it is released, in transition order. An interrupted
+/// start/restart never leaves the transient Starting/Restarting status behind (see <c>RelaunchAsync</c>).
 /// Disposing stops supervision but leaves CrewChief running; the next <see cref="InitializeAsync"/> adopts it.
 /// </remarks>
 public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
@@ -25,6 +26,10 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
         "Could not stop the CrewChief instance running outside PitChief.";
 
     private const int LogTailLines = 20;
+
+    private const string StartFailedPrefix = "Start failed";
+
+    private const string RestartFailedPrefix = "Restart failed";
 
     private static readonly TimeSpan WatchdogInterval = TimeSpan.FromSeconds(1);
 
@@ -265,16 +270,11 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
 
         if (BlockedByForeignInstance()) return;
 
+        // A live _process here is ours, running with another request; it is stopped first.
+        var previousRequest = current.Request;
         SetStatus(SupervisorState.Starting, request, null);
-        if (_process is { } previous)
-        {
-            // Ours, running with another request.
-            await StopProcessAsync(previous, ct).ConfigureAwait(false);
-            _process = null;
-        }
-
         _policy.Reset();
-        if (await LaunchAsync(request, ct).ConfigureAwait(false))
+        if (await RelaunchAsync(request, previousRequest, StartFailedPrefix, ct).ConfigureAwait(false))
             SetStatus(SupervisorState.Running, request, null);
     }
 
@@ -295,14 +295,8 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
         if (BlockedByForeignInstance()) return;
 
         SetStatus(SupervisorState.Restarting, request, null);
-        if (_process is { } process)
-        {
-            await StopProcessAsync(process, ct).ConfigureAwait(false);
-            _process = null;
-        }
-
         _policy.Reset(); // a user-requested restart forgives the watchdog's history
-        if (await LaunchAsync(request, ct).ConfigureAwait(false))
+        if (await RelaunchAsync(request, request, RestartFailedPrefix, ct).ConfigureAwait(false))
             SetStatus(SupervisorState.Running, request, null);
     }
 
@@ -331,30 +325,64 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             if (!ReferenceEquals(_status, restarting)) return;
 
             var request = restarting.Request!;
-            try
+            // The process may already be dead; stopping it is then a no-op.
+            if (await RelaunchAsync(request, request, RestartFailedPrefix, ct).ConfigureAwait(false))
             {
-                if (_process is { } process)
-                {
-                    await StopProcessAsync(process, ct).ConfigureAwait(false); // may already be dead
-                    _process = null;
-                }
-
-                if (await LaunchAsync(request, ct).ConfigureAwait(false))
-                {
-                    _policy.RecordRestart(_clock.UtcNow);
-                    SetStatus(SupervisorState.Running, request, null);
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                // Never leave the supervisor stuck in Restarting, which the watchdog no longer watches.
-                SetStatus(SupervisorState.Error, request, $"Restart failed: {ex.Message}");
+                _policy.RecordRestart(_clock.UtcNow);
+                SetStatus(SupervisorState.Running, request, null);
             }
         }
         finally
         {
             _gate.Release();
             PublishPendingEvents();
+        }
+    }
+
+    /// <summary>
+    /// Stops the process we track (if any), then launches <paramref name="request"/>. Never leaves the transient
+    /// Starting/Restarting status behind: on cancellation it falls back to the still-running previous process
+    /// (Running with <paramref name="previousRequest"/>) or to Stopped; on any other exception it reports Error with
+    /// the log tail. Both then rethrow. Returns false when <see cref="LaunchAsync"/> already reported an Error.
+    /// </summary>
+    private async Task<bool> RelaunchAsync(
+        LaunchRequest request, LaunchRequest? previousRequest, string failurePrefix, CancellationToken ct)
+    {
+        try
+        {
+            if (_process is { } previous)
+            {
+                await StopProcessAsync(previous, ct).ConfigureAwait(false);
+                _process = null;
+            }
+
+            return await LaunchAsync(request, ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            if (_process is { HasExited: false } && previousRequest is not null)
+            {
+                // The stop was interrupted: the old CrewChief still runs, so keep supervising it.
+                _lastSampleAt = _clock.UtcNow;
+                SetStatus(SupervisorState.Running, previousRequest, null);
+            }
+            else
+            {
+                _process = null;
+                SetStatus(SupervisorState.Stopped, null, null);
+            }
+
+            throw;
+        }
+        catch (Exception ex)
+        {
+            // _process stays tracked if it is still alive, so a later Start/Stop can stop it again.
+            SetStatus(
+                SupervisorState.Error,
+                request,
+                $"{failurePrefix}: {ex.Message}",
+                LogTail.FromNewestFile(_install.Paths.DebugLogsFolder, LogTailLines));
+            throw;
         }
     }
 
@@ -372,8 +400,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                SetStatus(SupervisorState.Stopped, null, null);
-                throw;
+                throw; // RelaunchAsync turns this into Stopped
             }
             catch (Exception ex)
             {
@@ -462,7 +489,8 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
 
     /// <summary>
     /// Raises queued <see cref="StatusChanged"/> events; never called with the lock held. One publisher at a time
-    /// keeps events in order, and a handler that calls back into the supervisor cannot deadlock.
+    /// keeps events in order, and a handler that calls back into the supervisor cannot deadlock. Each handler is
+    /// isolated: one that throws affects neither the other handlers nor the operation or watchdog that published.
     /// </summary>
     private void PublishPendingEvents()
     {
@@ -470,7 +498,22 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
         {
             try
             {
-                while (_pendingEvents.TryDequeue(out var status)) StatusChanged?.Invoke(status);
+                while (_pendingEvents.TryDequeue(out var status))
+                {
+                    if (StatusChanged is not { } handlers) continue;
+
+                    foreach (var handler in handlers.GetInvocationList().Cast<Action<SupervisorStatus>>())
+                    {
+                        try
+                        {
+                            handler(status);
+                        }
+                        catch (Exception)
+                        {
+                            // Swallowed until Task 10 adds logging: a broken subscriber must not break supervision.
+                        }
+                    }
+                }
             }
             finally
             {
@@ -512,7 +555,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
                 }
                 catch (Exception)
                 {
-                    // One failing tick (e.g. a throwing StatusChanged handler) must not end supervision.
+                    // One failing tick (e.g. a failed restart, already reported as Error) must not end the loop.
                     // Task 10 adds logging; until then the next tick simply tries again.
                 }
             }

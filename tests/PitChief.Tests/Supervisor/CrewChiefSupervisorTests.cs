@@ -502,4 +502,119 @@ public sealed class CrewChiefSupervisorTests : IDisposable
 
         Assert.Equal(2, _host.Started.Count);
     }
+
+    private static readonly LaunchRequest Ams2 = new("AMS2", "Liga");
+
+    private IEnumerable<string> WriteDebugLog(int lines)
+    {
+        Directory.CreateDirectory(_install.Paths.DebugLogsFolder);
+        var all = Enumerable.Range(1, lines).Select(i => $"line {i}").ToList();
+        File.WriteAllLines(Path.Combine(_install.Paths.DebugLogsFolder, "console.txt"), all);
+        return all.TakeLast(20);
+    }
+
+    [Fact]
+    public async Task Cancelled_start_with_other_request_keeps_supervising_old_process()
+    {
+        var processes = QueueProcesses(2);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        _host.RunToExitGate = new TaskCompletionSource().Task; // -c_exit never returns
+        using var cts = new CancellationTokenSource();
+
+        var start = supervisor.StartAsync(Ams2, cts.Token);
+        Assert.Equal(SupervisorState.Starting, supervisor.Status.State);
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => start);
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+        Assert.Equal(Acc, supervisor.Status.Request);
+        Assert.False(processes[0].HasExited);
+        Assert.Single(_host.Started);
+
+        // Not stuck: the next start with the new request goes through.
+        _host.RunToExitGate = Task.CompletedTask;
+        await supervisor.StartAsync(Ams2, Ct);
+
+        Assert.True(processes[0].HasExited);
+        Assert.Equal(2, _host.Started.Count);
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+        Assert.Equal(Ams2, supervisor.Status.Request);
+    }
+
+    [Fact]
+    public async Task Cancelled_start_after_old_process_stopped_goes_to_stopped()
+    {
+        QueueProcesses(2);
+        using var cts = new CancellationTokenSource();
+        var cancelInStep = false;
+        var supervisor = CreateSupervisor(new FakeStep(0, _ =>
+        {
+            if (cancelInStep)
+            {
+                cts.Cancel();
+                cts.Token.ThrowIfCancellationRequested();
+            }
+
+            return Task.CompletedTask;
+        }));
+        await supervisor.StartAsync(Acc, Ct);
+        cancelInStep = true;
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => supervisor.StartAsync(Ams2, cts.Token));
+
+        Assert.Equal(SupervisorState.Stopped, supervisor.Status.State);
+        Assert.Null(supervisor.Status.Request);
+        Assert.Single(_host.Started);
+
+        cancelInStep = false;
+        await supervisor.StartAsync(Ams2, Ct);
+
+        Assert.Equal(2, _host.Started.Count);
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+        Assert.Equal(Ams2, supervisor.Status.Request);
+    }
+
+    [Fact]
+    public async Task Kill_failure_during_restart_sets_error_with_log_tail()
+    {
+        var expectedTail = WriteDebugLog(30);
+        var processes = QueueProcesses(1);
+        processes[0].ExitsAfter = null; // ignores -c_exit, so Kill is needed
+        processes[0].KillException = new InvalidOperationException("Access is denied.");
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => supervisor.RestartAsync(Ct));
+
+        var status = supervisor.Status;
+        Assert.Equal(SupervisorState.Error, status.State);
+        Assert.Equal("Restart failed: Access is denied.", status.Message);
+        Assert.Equal(Acc, status.Request);
+        Assert.Equal(expectedTail, status.LogTail);
+        Assert.Single(_host.Started);
+
+        // Not stuck: the still-running process is tracked and can be stopped once Kill works again.
+        processes[0].KillException = null;
+        await supervisor.StopAsync(Ct);
+        Assert.True(processes[0].HasExited);
+        Assert.Equal(SupervisorState.Stopped, supervisor.Status.State);
+    }
+
+    [Fact]
+    public async Task Throwing_status_handler_does_not_break_watchdog_restart()
+    {
+        var processes = QueueProcesses(2);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        supervisor.StatusChanged += _ => throw new InvalidOperationException("broken subscriber");
+        var events = Record(supervisor);
+
+        processes[0].HasExited = true;
+        await TickAsync(supervisor);
+
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+        Assert.Equal(2, _host.Started.Count);
+        Assert.Equal([SupervisorState.Restarting, SupervisorState.Running], States(events));
+    }
 }
