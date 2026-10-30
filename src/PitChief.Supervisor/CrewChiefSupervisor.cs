@@ -1,0 +1,525 @@
+using System.Collections.Concurrent;
+using PitChief.Core;
+using PitChief.Supervisor.Installation;
+using PitChief.Supervisor.Processes;
+using PitChief.Supervisor.Watchdog;
+
+namespace PitChief.Supervisor;
+
+/// <summary>
+/// State machine that owns the CrewChief process: adopts or detects an existing instance, runs the pre-launch
+/// steps, launches, stops, and restarts CrewChief when <see cref="WatchdogPolicy"/> says so.
+/// </summary>
+/// <remarks>
+/// Start/stop/restart/take-over (and the watchdog's own restart) are serialised by one
+/// <see cref="SemaphoreSlim"/>. Status transitions are queued while the lock is held and
+/// <see cref="StatusChanged"/> is raised only after it is released, in transition order.
+/// Disposing stops supervision but leaves CrewChief running; the next <see cref="InitializeAsync"/> adopts it.
+/// </remarks>
+public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
+{
+    public const string ForeignRunningMessage =
+        "CrewChief is running outside PitChief. Use TakeOverAsync to take control.";
+
+    public const string ForeignStopFailedMessage =
+        "Could not stop the CrewChief instance running outside PitChief.";
+
+    private const int LogTailLines = 20;
+
+    private static readonly TimeSpan WatchdogInterval = TimeSpan.FromSeconds(1);
+
+    /// <summary>A longer gap between samples means the system slept; timers measured across it are meaningless.</summary>
+    private static readonly TimeSpan MaxSampleGap = TimeSpan.FromSeconds(5);
+
+    /// <summary>How far the saved launch time may be from the process start time for the process to count as ours.</summary>
+    private static readonly TimeSpan AdoptionTolerance = TimeSpan.FromSeconds(2);
+
+    /// <summary>Extra wait after <see cref="CrewChiefLauncher.StopAsync"/>, so a killed process is gone before we look again.</summary>
+    private static readonly TimeSpan ExitConfirmTimeout = TimeSpan.FromSeconds(5);
+
+    private readonly CrewChiefLauncher _launcher;
+    private readonly IProcessHost _processHost;
+    private readonly CrewChiefInstall _install;
+    private readonly WatchdogPolicy _policy;
+    private readonly IReadOnlyList<IPreLaunchStep> _preLaunchSteps;
+    private readonly IHeartbeatSource _heartbeat;
+    private readonly AppSettingsStore _settings;
+    private readonly IClock _clock;
+
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly ConcurrentQueue<SupervisorStatus> _pendingEvents = new();
+    private int _publishing;
+
+    // Everything below is guarded by _gate (except _status reads, which are lock-free snapshots).
+    private SupervisorStatus _status = new(SupervisorState.Stopped, null, null, []);
+    private IRunningProcess? _process;
+    private DateTimeOffset? _lastSampleAt;
+    private CancellationTokenSource? _loopCts;
+    private Task _loopTask = Task.CompletedTask;
+    private volatile bool _disposed;
+
+    public CrewChiefSupervisor(
+        CrewChiefLauncher launcher,
+        IProcessHost processHost,
+        CrewChiefInstall install,
+        WatchdogPolicy policy,
+        IEnumerable<IPreLaunchStep> preLaunchSteps,
+        IHeartbeatSource heartbeat,
+        AppSettingsStore settings,
+        IClock clock)
+    {
+        _launcher = launcher ?? throw new ArgumentNullException(nameof(launcher));
+        _processHost = processHost ?? throw new ArgumentNullException(nameof(processHost));
+        _install = install ?? throw new ArgumentNullException(nameof(install));
+        _policy = policy ?? throw new ArgumentNullException(nameof(policy));
+        ArgumentNullException.ThrowIfNull(preLaunchSteps);
+        _preLaunchSteps = preLaunchSteps.OrderBy(step => step.Order).ToArray(); // stable for equal Order
+        _heartbeat = heartbeat ?? throw new ArgumentNullException(nameof(heartbeat));
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+    }
+
+    public SupervisorStatus Status => Volatile.Read(ref _status);
+
+    public event Action<SupervisorStatus>? StatusChanged;
+
+    /// <summary>False in tests, which drive the watchdog through <see cref="RunWatchdogOnceAsync"/> instead of the 1 s timer.</summary>
+    internal bool BackgroundLoopEnabled { get; init; } = true;
+
+    public Task InitializeAsync(CancellationToken ct) => RunExclusiveAsync(_ => InitializeCore(), ct);
+
+    public Task StartAsync(LaunchRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return RunExclusiveAsync(token => StartCoreAsync(request, token), ct);
+    }
+
+    public Task StopAsync(CancellationToken ct) => RunExclusiveAsync(StopCoreAsync, ct);
+
+    public Task RestartAsync(CancellationToken ct) => RunExclusiveAsync(RestartCoreAsync, ct);
+
+    public Task TakeOverAsync(LaunchRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return RunExclusiveAsync(token => TakeOverCoreAsync(request, token), ct);
+    }
+
+    /// <summary>
+    /// One watchdog tick: samples CrewChief's health and acts on the <see cref="WatchdogPolicy"/> verdict.
+    /// The background loop calls this every second; tests call it directly.
+    /// </summary>
+    internal async Task RunWatchdogOnceAsync(CancellationToken ct = default)
+    {
+        // A start/stop/restart in progress decides what there is to watch; skip this tick rather than wait.
+        if (!_gate.Wait(0)) return;
+
+        SupervisorStatus? restarting = null;
+        try
+        {
+            var current = _status;
+            if (current.State is not (SupervisorState.Running or SupervisorState.Hung)
+                || _process is not { } process
+                || current.Request is not { } request)
+            {
+                return;
+            }
+
+            var now = _clock.UtcNow;
+            var previous = _lastSampleAt;
+            _lastSampleAt = now;
+            if (previous is { } last && now - last > MaxSampleGap)
+            {
+                // The system slept: hang/stall timers and restart history span the sleep, so start afresh.
+                _policy.Reset();
+                return;
+            }
+
+            var alive = !process.HasExited;
+            // IsHung probes windows and can block for ~2 s; keep it off any caller's synchronization context.
+            var hung = alive && await Task.Run(() => process.IsHung(), ct).ConfigureAwait(false);
+            var sample = new HealthSample(
+                At: now,
+                ProcessAlive: alive,
+                ExitRequested: false, // our own stops never run while the watchdog samples (same lock)
+                WindowHung: hung,
+                TickCount: _heartbeat.TickCount,
+                TickExpected: _heartbeat.TickExpected);
+
+            var decision = _policy.Evaluate(sample);
+            switch (decision.Verdict)
+            {
+                case WatchdogVerdict.Healthy:
+                    SetStatus(hung ? SupervisorState.Hung : SupervisorState.Running, request, null);
+                    break;
+
+                case WatchdogVerdict.Restart:
+                    SetStatus(SupervisorState.Restarting, request, decision.Reason);
+                    restarting = _status;
+                    break;
+
+                case WatchdogVerdict.GiveUp:
+                    await StopProcessAsync(process, ct).ConfigureAwait(false);
+                    _process = null;
+                    SetStatus(
+                        SupervisorState.Error,
+                        request,
+                        decision.Reason,
+                        LogTail.FromNewestFile(_install.Paths.DebugLogsFolder, LogTailLines));
+                    break;
+            }
+        }
+        finally
+        {
+            _gate.Release();
+            PublishPendingEvents();
+        }
+
+        // Second phase under a fresh lock, so "Restarting" reaches listeners before the (up to 10 s) stop.
+        if (restarting is not null)
+            await CompleteRestartAsync(restarting, ct).ConfigureAwait(false);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+
+        Task loop;
+        await _gate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            _disposed = true;
+            StopLoop();
+            loop = _loopTask;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+
+        await loop.ConfigureAwait(false);
+        PublishPendingEvents();
+    }
+
+    private async Task RunExclusiveAsync(Func<CancellationToken, Task> operation, CancellationToken ct)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        await _gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            await operation(ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+            PublishPendingEvents();
+        }
+    }
+
+    private Task InitializeCore()
+    {
+        if (_process is not null || _status.State != SupervisorState.Stopped) return Task.CompletedTask;
+
+        var running = _processHost.FindRunning(_install.Paths.ExePath);
+        if (running is not { HasExited: false }) return Task.CompletedTask;
+
+        if (TryGetAdoptableRequest(running, _settings.Load()) is { } request)
+        {
+            _process = running;
+            _policy.Reset();
+            _lastSampleAt = _clock.UtcNow;
+            SetStatus(SupervisorState.Running, request, null);
+        }
+        else
+        {
+            SetStatus(SupervisorState.ForeignRunning, null, ForeignRunningMessage);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The process is ours when its PID and start time match what we saved at our last launch.</summary>
+    private static LaunchRequest? TryGetAdoptableRequest(IRunningProcess process, AppSettings saved)
+    {
+        if (saved.LastLaunchedPid != process.Id
+            || saved.LastLaunchedAt is not { } launchedAt
+            || (launchedAt - process.StartedAt).Duration() > AdoptionTolerance
+            || string.IsNullOrWhiteSpace(saved.LastGameId)
+            || string.IsNullOrWhiteSpace(saved.LastProfile))
+        {
+            return null;
+        }
+
+        return new LaunchRequest(saved.LastGameId, saved.LastProfile);
+    }
+
+    private async Task StartCoreAsync(LaunchRequest request, CancellationToken ct)
+    {
+        var current = _status;
+        if (current.State is (SupervisorState.Starting or SupervisorState.Running or SupervisorState.Hung
+                or SupervisorState.Restarting)
+            && current.Request == request)
+        {
+            return;
+        }
+
+        if (BlockedByForeignInstance()) return;
+
+        SetStatus(SupervisorState.Starting, request, null);
+        if (_process is { } previous)
+        {
+            // Ours, running with another request.
+            await StopProcessAsync(previous, ct).ConfigureAwait(false);
+            _process = null;
+        }
+
+        _policy.Reset();
+        if (await LaunchAsync(request, ct).ConfigureAwait(false))
+            SetStatus(SupervisorState.Running, request, null);
+    }
+
+    private async Task StopCoreAsync(CancellationToken ct)
+    {
+        // A foreign instance is only ever stopped through TakeOverAsync.
+        if (_status.State == SupervisorState.ForeignRunning) return;
+
+        if (_process is { } process) await StopProcessAsync(process, ct).ConfigureAwait(false);
+        _process = null;
+        _policy.Reset();
+        SetStatus(SupervisorState.Stopped, null, null);
+    }
+
+    private async Task RestartCoreAsync(CancellationToken ct)
+    {
+        if (_status.State == SupervisorState.ForeignRunning || _status.Request is not { } request) return;
+        if (BlockedByForeignInstance()) return;
+
+        SetStatus(SupervisorState.Restarting, request, null);
+        if (_process is { } process)
+        {
+            await StopProcessAsync(process, ct).ConfigureAwait(false);
+            _process = null;
+        }
+
+        _policy.Reset(); // a user-requested restart forgives the watchdog's history
+        if (await LaunchAsync(request, ct).ConfigureAwait(false))
+            SetStatus(SupervisorState.Running, request, null);
+    }
+
+    private async Task TakeOverCoreAsync(LaunchRequest request, CancellationToken ct)
+    {
+        if (_process is not { HasExited: false }
+            && _processHost.FindRunning(_install.Paths.ExePath) is { HasExited: false } foreign)
+        {
+            await StopProcessAsync(foreign, ct).ConfigureAwait(false);
+            if (!foreign.HasExited)
+            {
+                SetStatus(SupervisorState.ForeignRunning, null, ForeignStopFailedMessage);
+                return;
+            }
+        }
+
+        await StartCoreAsync(request, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Second phase of a watchdog restart; does nothing if another operation changed the status meanwhile.</summary>
+    private async Task CompleteRestartAsync(SupervisorStatus restarting, CancellationToken ct)
+    {
+        await _gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            if (!ReferenceEquals(_status, restarting)) return;
+
+            var request = restarting.Request!;
+            try
+            {
+                if (_process is { } process)
+                {
+                    await StopProcessAsync(process, ct).ConfigureAwait(false); // may already be dead
+                    _process = null;
+                }
+
+                if (await LaunchAsync(request, ct).ConfigureAwait(false))
+                {
+                    _policy.RecordRestart(_clock.UtcNow);
+                    SetStatus(SupervisorState.Running, request, null);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Never leave the supervisor stuck in Restarting, which the watchdog no longer watches.
+                SetStatus(SupervisorState.Error, request, $"Restart failed: {ex.Message}");
+            }
+        }
+        finally
+        {
+            _gate.Release();
+            PublishPendingEvents();
+        }
+    }
+
+    /// <summary>
+    /// Runs the pre-launch steps and starts CrewChief. On success the process is tracked and the launch saved;
+    /// on failure the status is <see cref="SupervisorState.Error"/>. The caller sets the success status.
+    /// </summary>
+    private async Task<bool> LaunchAsync(LaunchRequest request, CancellationToken ct)
+    {
+        foreach (var step in _preLaunchSteps)
+        {
+            try
+            {
+                await step.RunAsync(request, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                SetStatus(SupervisorState.Stopped, null, null);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                SetStatus(SupervisorState.Error, request, $"Pre-launch step failed: {ex.Message}");
+                return false;
+            }
+        }
+
+        IRunningProcess process;
+        try
+        {
+            process = _launcher.Launch(request.GameId, request.ProfileName);
+        }
+        catch (Exception ex)
+        {
+            SetStatus(SupervisorState.Error, request, $"Could not start CrewChief: {ex.Message}");
+            return false;
+        }
+
+        _process = process;
+        _lastSampleAt = _clock.UtcNow;
+        SaveLaunch(process, request);
+        return true;
+    }
+
+    private void SaveLaunch(IRunningProcess process, LaunchRequest request)
+    {
+        try
+        {
+            _settings.Save(_settings.Load() with
+            {
+                LastLaunchedPid = process.Id,
+                LastLaunchedAt = process.StartedAt,
+                LastGameId = request.GameId,
+                LastProfile = request.ProfileName,
+            });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // CrewChief is running; only adoption after a PitChief restart is lost, so do not fail the launch.
+        }
+    }
+
+    /// <summary>
+    /// When we do not own a live process but a CrewChief is running, reports <see cref="SupervisorState.ForeignRunning"/>
+    /// so a second instance is never launched.
+    /// </summary>
+    private bool BlockedByForeignInstance()
+    {
+        if (_process is { HasExited: false }) return false;
+        if (_processHost.FindRunning(_install.Paths.ExePath) is not { HasExited: false }) return false;
+
+        _process = null;
+        SetStatus(SupervisorState.ForeignRunning, null, ForeignRunningMessage);
+        return true;
+    }
+
+    /// <summary><c>-c_exit</c>, kill after 5 s, then make sure the process is really gone before anyone looks again.</summary>
+    private async Task StopProcessAsync(IRunningProcess process, CancellationToken ct)
+    {
+        await _launcher.StopAsync(process, ct).ConfigureAwait(false);
+        if (!process.HasExited)
+            await process.WaitForExitAsync(ExitConfirmTimeout, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Records a transition (lock held). Unchanged statuses raise nothing.</summary>
+    private void SetStatus(
+        SupervisorState state, LaunchRequest? request, string? message, IReadOnlyList<string>? logTail = null)
+    {
+        var next = new SupervisorStatus(state, request, message, logTail ?? []);
+        if (next.SameAs(_status)) return;
+
+        Volatile.Write(ref _status, next);
+        _pendingEvents.Enqueue(next);
+
+        switch (state)
+        {
+            case SupervisorState.Running or SupervisorState.Hung:
+                StartLoop();
+                break;
+            case SupervisorState.Stopped or SupervisorState.Error or SupervisorState.ForeignRunning:
+                StopLoop();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Raises queued <see cref="StatusChanged"/> events; never called with the lock held. One publisher at a time
+    /// keeps events in order, and a handler that calls back into the supervisor cannot deadlock.
+    /// </summary>
+    private void PublishPendingEvents()
+    {
+        while (!_pendingEvents.IsEmpty && Interlocked.CompareExchange(ref _publishing, 1, 0) == 0)
+        {
+            try
+            {
+                while (_pendingEvents.TryDequeue(out var status)) StatusChanged?.Invoke(status);
+            }
+            finally
+            {
+                Volatile.Write(ref _publishing, 0);
+            }
+        }
+    }
+
+    private void StartLoop()
+    {
+        if (!BackgroundLoopEnabled || _disposed || _loopCts is not null) return;
+
+        var cts = new CancellationTokenSource();
+        _loopCts = cts;
+        _loopTask = Task.Run(() => RunLoopAsync(cts.Token));
+    }
+
+    private void StopLoop()
+    {
+        // Cancel only: the loop may be waiting for the lock we hold, so it is awaited only in DisposeAsync.
+        _loopCts?.Cancel();
+        _loopCts = null;
+    }
+
+    private async Task RunLoopAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(WatchdogInterval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
+            {
+                try
+                {
+                    await RunWatchdogOnceAsync(ct).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (Exception)
+                {
+                    // One failing tick (e.g. a throwing StatusChanged handler) must not end supervision.
+                    // Task 10 adds logging; until then the next tick simply tries again.
+                }
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // Stopped.
+        }
+    }
+}
