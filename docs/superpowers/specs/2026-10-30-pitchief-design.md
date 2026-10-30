@@ -125,13 +125,13 @@ Zasady:
 - Moduły rozmawiają przez interfejsy i strumień `RaceState`. Żaden moduł nie sięga do wnętrza innego.
 - `RaceState` to jedyne źródło prawdy o wyścigu. Widoki tylko go subskrybują.
 - Dane PitChief: `%APPDATA%\PitChief\` (ustawienia PitChief, `sessions.db`, `logs\`, `backups\`).
-- PitChief nie modyfikuje plików w folderze instalacji CrewChief. Zapisuje wyłącznie profile w `Documents\CrewChiefV4\Profiles` i plik `mqtt_telemetry.json` (lokalizacja do potwierdzenia w M0), zawsze z kopią zapasową.
+- PitChief nie modyfikuje plików w folderze instalacji CrewChief. Zapisuje wyłącznie profile w `Documents\CrewChiefV4\Profiles` i plik `Documents\CrewChiefV4\mqtt_telemetry.json` (to ten plik czyta CrewChief, potwierdzone w kodzie), zawsze z kopią zapasową.
 
 ## 6. Komponenty
 
 ### 6.1 Supervisor
 
-**Lokalizacja.** Szukamy w rejestrze (klucz deinstalacji MSI CrewChief). Jeśli nie znajdziemy, pytamy o folder. Sprawdzamy, czy `CrewChiefV4.exe` istnieje, i odczytujemy jego wersję.
+**Lokalizacja.** Szukamy w rejestrze (`HKLM\SOFTWARE\WOW6432Node\Britton IT Ltd\InstalledProducts\CrewChiefV4\InstallLocation`), potem w skrócie CrewChief w menu Start. Jeśli nie znajdziemy, pytamy o folder. Sprawdzamy, czy `CrewChiefV4.exe` istnieje, i odczytujemy jego wersję.
 
 **Ikona.** PitChief tworzy własny skrót na pulpicie i w menu Start. Za zgodą użytkownika usuwa skróty CrewChief (same skróty, nie pliki).
 
@@ -358,10 +358,10 @@ Plan implementacji powstaje etapami, zaczynając od M0–M2.
 ## 10. Ryzyka do weryfikacji w M0
 
 1. **Dane rywali przez MQTT.** Czy `ReflectionGameStateAccessor` obsługuje słownik `OpponentData` (np. ścieżki z kluczem albo indeksem)? Jeśli nie: v1 bez pełnej tabeli (§6.6).
-2. **Częstotliwość publikacji.** Ile wiadomości na sekundę faktycznie wysyła CC przy `UpdateRateLimit=0` (zależne od `update_interval`)? Wymagane ≥20 Hz do analizy zakrętów.
-3. **Który `mqtt_telemetry.json`** jest czytany: z folderu instalacji czy z `Documents\CrewChiefV4`.
+2. **Częstotliwość publikacji.** CC publikuje raz na tick, a domyślne `update_interval` = 100 ms daje tylko 10 Hz (potwierdzone w kodzie). Sprawdzić, czy `update_interval` = 50 (20 Hz) działa bez problemów; wymagane ≥20 Hz do analizy zakrętów.
+3. **Który `mqtt_telemetry.json`** jest czytany: kod wskazuje `Documents\CrewChiefV4` (kopia domyślnego z instalacji, gdy brak). Potwierdzić w praktyce.
 4. **Start bez klikania.** Czy `-game` + `-profile` + `run_immediately` + `minimize_to_tray` uruchamia CC bez okna i bez interakcji.
-5. **Pamięć współdzielona.** Nazwa regionu (`CREWCHIEF_SHARED_MEMORY_REGION`), format zgodny z `CrewChiefV4SDK`, zachowanie `tickCount` bez uruchomionej gry.
+5. **Pamięć współdzielona.** Region `Local\CrewChiefV4` (potwierdzone w kodzie), format zgodny z `CrewChiefV4SDK`; do sprawdzenia: zachowanie `tickCount` i `updateStatus` bez gry, w menu i na torze.
 6. **Format bindowań kontrolera** w profilu i `Profiles\ControllerData`.
 7. **Czy CC zapisuje profil przy zamknięciu** (potwierdza kolejność stop → zapis → start).
 
