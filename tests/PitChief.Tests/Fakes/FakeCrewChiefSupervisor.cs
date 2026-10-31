@@ -13,10 +13,13 @@ public sealed class FakeCrewChiefSupervisor : ICrewChiefSupervisor
 
     public List<LaunchRequest> StartRequests { get; } = [];
 
-    public event Action<SupervisorStatus>? StatusChanged
+    public event Action<SupervisorStatus>? StatusChanged;
+
+    /// <summary>Sets <see cref="Status"/> and raises <see cref="StatusChanged"/> on the calling thread.</summary>
+    public void Raise(SupervisorStatus status)
     {
-        add { }
-        remove { }
+        Status = status;
+        StatusChanged?.Invoke(status);
     }
 
     public Task InitializeAsync(CancellationToken ct)

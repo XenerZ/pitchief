@@ -1,0 +1,218 @@
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using PitChief.Core;
+using PitChief.Supervisor;
+using PitChief.Supervisor.Updates;
+using PitChief.UI.Layout;
+using PitChief.UI.Pages;
+
+namespace PitChief.Tests.UI;
+
+[Collection(UiCollection.Name)]
+public sealed class StartPageTests : IDisposable
+{
+    private static readonly LaunchRequest LmuSpike = new("LMU", "PitChief-Spike");
+
+    private readonly UiTestContext _ctx = new();
+
+    public void Dispose() => _ctx.Dispose();
+
+    private static SupervisorStatus Status(SupervisorState state, LaunchRequest? request = null, string? message = null, params string[] logTail)
+        => new(state, request, message, logTail);
+
+    [Fact]
+    public void Shows_onboarding_when_install_missing()
+    {
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.NotNull(cut.Find("#onboarding"));
+        Assert.Empty(cut.FindAll("#start-button"));
+    }
+
+    [Fact]
+    public void Start_button_disabled_until_game_and_profile_selected()
+    {
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.True(cut.Find("#start-button").HasAttribute("disabled"));
+
+        cut.Find("#game").Change("LMU");
+        Assert.True(cut.Find("#start-button").HasAttribute("disabled"));
+
+        cut.Find("#profile").Change("PitChief-Spike");
+        Assert.False(cut.Find("#start-button").HasAttribute("disabled"));
+
+        cut.Find("#start-button").Click();
+
+        Assert.Equal([LmuSpike], _ctx.Supervisor.StartRequests);
+        var saved = _ctx.SettingsStore.Load();
+        Assert.Equal("LMU", saved.LastGameId);
+        Assert.Equal("PitChief-Spike", saved.LastProfile);
+    }
+
+    [Fact]
+    public void Preselects_last_game_and_profile()
+    {
+        _ctx.SaveSettings(new AppSettings { LastGameId = "LMU", LastProfile = "Wyścig liga" });
+        _ctx.Activate();
+
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.Equal("LMU", cut.Find("#game option[selected]").GetAttribute("value"));
+        Assert.Equal("Wyścig liga", cut.Find("#profile option[selected]").GetAttribute("value"));
+        Assert.False(cut.Find("#start-button").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void Lists_all_games_and_profiles()
+    {
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+
+        var games = cut.FindAll("#game option").Select(o => o.GetAttribute("value")).Where(v => !string.IsNullOrEmpty(v));
+        var profiles = cut.FindAll("#profile option").Select(o => o.GetAttribute("value")).Where(v => !string.IsNullOrEmpty(v));
+
+        Assert.Equal(GameCatalog.All.Select(g => g.Id), games);
+        Assert.Equal(["PitChief-Spike", "Wyścig liga"], profiles);
+    }
+
+    [Fact]
+    public void Shows_take_over_button_when_foreign_running()
+    {
+        _ctx.SaveSettings(new AppSettings { LastGameId = "LMU", LastProfile = "PitChief-Spike" });
+        _ctx.Supervisor.Status = Status(SupervisorState.ForeignRunning, message: CrewChiefSupervisor.ForeignRunningMessage);
+        _ctx.Activate();
+
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.Contains("Działa poza PitChief", cut.Find("#status").TextContent);
+        Assert.Empty(cut.FindAll("#start-button"));
+        cut.Find("#take-over-button").Click();
+
+        Assert.Contains("TakeOver", _ctx.Supervisor.Calls);
+    }
+
+    [Fact]
+    public void Shows_stop_button_while_running_and_stops()
+    {
+        _ctx.Supervisor.Status = Status(SupervisorState.Running, LmuSpike);
+        _ctx.Activate();
+
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.Contains("Działa", cut.Find("#status").TextContent);
+        Assert.Equal("LMU", cut.Find("#game option[selected]").GetAttribute("value"));
+        cut.Find("#stop-button").Click();
+
+        Assert.Contains("Stop", _ctx.Supervisor.Calls);
+    }
+
+    [Fact]
+    public async Task Rerenders_when_status_changes_on_another_thread()
+    {
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+        Assert.Contains("Zatrzymany", cut.Find("#status").TextContent);
+
+        await Task.Run(() => _ctx.Supervisor.Raise(Status(SupervisorState.Hung, LmuSpike)));
+
+        cut.WaitForAssertion(() => Assert.Contains("Zawieszony", cut.Find("#status").TextContent));
+    }
+
+    [Fact]
+    public void Shows_update_banner_with_version()
+    {
+        _ctx.Activate();
+        var changelog = new Uri("https://thecrewchief.org/changelog");
+        _ctx.State.SetUpdate(new UpdateCheckResult(
+            new UpdateInfo(new Version(4, 19, 5, 8), new Uri("https://example.test/cc.msi"), changelog, "Crew Chief", null),
+            FeedReachable: true,
+            SoundPackOutdated: false));
+
+        var cut = _ctx.RenderWithServices<Start>();
+
+        var banner = cut.Find("#update-banner");
+        Assert.Contains("4.19.5.8", banner.TextContent);
+        Assert.Equal(changelog.ToString(), cut.Find("#changelog-link").GetAttribute("href"));
+        Assert.NotNull(cut.Find("#update-button"));
+        Assert.Empty(cut.FindAll("#sound-pack-notice"));
+    }
+
+    [Fact]
+    public void Shows_no_banner_when_feed_unreachable()
+    {
+        _ctx.Activate();
+        _ctx.State.SetUpdate(new UpdateCheckResult(null, FeedReachable: false, SoundPackOutdated: false));
+
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.Empty(cut.FindAll("#update-banner"));
+        Assert.Empty(cut.FindAll(".error"));
+    }
+
+    [Fact]
+    public void Sound_pack_notice_shows_CrewChief_window()
+    {
+        _ctx.Supervisor.Status = Status(SupervisorState.Running, LmuSpike);
+        _ctx.Activate();
+        _ctx.State.SetUpdate(new UpdateCheckResult(null, FeedReachable: true, SoundPackOutdated: true));
+
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.Contains("paczka dźwięków", cut.Find("#sound-pack-notice").TextContent, StringComparison.OrdinalIgnoreCase);
+        cut.Find("#sound-pack-show-window").Click();
+
+        Assert.Equal(["ShowWindow"], _ctx.Supervisor.Calls);
+    }
+
+    [Fact]
+    public void Show_original_window_button_asks_supervisor()
+    {
+        _ctx.Supervisor.Status = Status(SupervisorState.Running, LmuSpike);
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+
+        cut.Find("#show-window-button").Click();
+
+        Assert.Equal(["ShowWindow"], _ctx.Supervisor.Calls);
+    }
+
+    [Fact]
+    public void Shows_log_tail_on_error()
+    {
+        _ctx.Supervisor.Status = Status(
+            SupervisorState.Error, LmuSpike, "Gave up after 3 restarts", "12:00:01 Fatal error during start up", "12:00:02 Exiting");
+        _ctx.Activate();
+
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.Contains("Błąd", cut.Find("#status").TextContent);
+        var log = cut.Find("#log-tail");
+        Assert.Contains("12:00:01 Fatal error during start up", log.TextContent);
+        Assert.Contains("12:00:02 Exiting", log.TextContent);
+        Assert.NotNull(cut.Find("#start-button"));
+    }
+
+    [Fact]
+    public void Switching_language_changes_texts()
+    {
+        _ctx.SaveSettings(new AppSettings { LastGameId = "LMU", LastProfile = "PitChief-Spike" });
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<MainLayout>(p => p.Add(l => l.Body, (RenderFragment)(b =>
+        {
+            b.OpenComponent<Start>(0);
+            b.CloseComponent();
+        })));
+        Assert.Equal("Uruchom", cut.Find("#start-button").TextContent.Trim());
+
+        cut.Find("#lang-en").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal("Start", cut.Find("#start-button").TextContent.Trim()));
+        Assert.Equal("en", _ctx.SettingsStore.Load().Language);
+        Assert.Equal("en", System.Globalization.CultureInfo.DefaultThreadCurrentUICulture?.Name);
+
+        cut.Find("#lang-pl").Click();
+        cut.WaitForAssertion(() => Assert.Equal("Uruchom", cut.Find("#start-button").TextContent.Trim()));
+    }
+}

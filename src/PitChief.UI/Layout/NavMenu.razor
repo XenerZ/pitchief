@@ -1,0 +1,16 @@
+@implements IDisposable
+@inject AppState State
+@inject Texts T
+
+<nav class="nav">
+    <span class="brand">@T["AppTitle"]</span>
+    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">@T["NavStart"]</NavLink>
+</nav>
+
+@code {
+    protected override void OnInitialized() => State.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.Changed -= OnChanged;
+}

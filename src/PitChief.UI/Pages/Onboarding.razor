@@ -1,0 +1,103 @@
+@inject CrewChiefLocator Locator
+@inject AppSettingsStore Settings
+@inject AppController Controller
+@inject IFolderPicker FolderPicker
+@inject Texts T
+@inject ILogger<Onboarding> Logger
+
+<section id="onboarding" class="onboarding">
+    <h1>@T["OnboardingTitle"]</h1>
+    <p>@T["OnboardingIntro"]</p>
+
+    <label class="field" for="cc-folder">@T["FolderLabel"]</label>
+    <div class="row">
+        <input id="cc-folder" type="text" spellcheck="false" value="@_folder" @onchange="OnFolderChanged" />
+        <button id="browse-button" disabled="@_busy" @onclick="Browse">@T["BrowseButton"]</button>
+    </div>
+
+    <label class="check">
+        <input id="replace-shortcuts" type="checkbox" checked="@_replaceShortcuts" @onchange="OnReplaceShortcutsChanged" />
+        <span>@T["ReplaceShortcutsLabel"]</span>
+    </label>
+
+    @if (_invalidFolder)
+    {
+        <p id="onboarding-error" class="error" role="alert">@T["OnboardingInvalidFolder"]</p>
+    }
+    @if (_saveError is not null)
+    {
+        <p class="error" role="alert">@T.Format("OperationFailed", _saveError)</p>
+    }
+
+    <button id="onboarding-save" class="primary" disabled="@_busy" @onclick="SaveAsync">@T["OnboardingSave"]</button>
+</section>
+
+@code {
+    private string? _folder;
+    private bool _replaceShortcuts;
+    private bool _invalidFolder;
+    private string? _saveError;
+    private bool _busy;
+
+    /// <summary>Raised after the install was saved and activated; the argument is false when replacing shortcuts failed.</summary>
+    [Parameter]
+    public EventCallback<bool> OnCompleted { get; set; }
+
+    protected override void OnInitialized()
+    {
+        var settings = Settings.Load();
+        _folder = settings.CrewChiefFolder;
+        _replaceShortcuts = settings.ReplaceShortcuts;
+    }
+
+    private void OnFolderChanged(ChangeEventArgs e)
+    {
+        _folder = e.Value as string;
+        _invalidFolder = false;
+    }
+
+    private void OnReplaceShortcutsChanged(ChangeEventArgs e) => _replaceShortcuts = e.Value is true;
+
+    private void Browse()
+    {
+        if (FolderPicker.PickFolder(_folder) is { } picked)
+        {
+            _folder = picked;
+            _invalidFolder = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy) return;
+
+        _saveError = null;
+        var install = Locator.TryFromFolder(_folder ?? string.Empty);
+        if (install is null)
+        {
+            Logger.LogInformation("Rejected CrewChief folder {Folder}: no readable CrewChiefV4.exe", _folder);
+            _invalidFolder = true;
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            Settings.Save(Settings.Load() with { CrewChiefFolder = install.Folder, ReplaceShortcuts = _replaceShortcuts });
+            Logger.LogInformation("CrewChief folder set to {Folder}, replace shortcuts: {Replace}", install.Folder, _replaceShortcuts);
+
+            var shortcutsReplaced = !_replaceShortcuts || await Controller.Shortcuts.ReplaceAsync();
+            await Controller.ActivateAsync(install, CancellationToken.None);
+            await OnCompleted.InvokeAsync(shortcutsReplaced);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "Could not save the CrewChief folder");
+            _saveError = e.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

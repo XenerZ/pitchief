@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <!--
+      BlazorWebView 10 hosts WebView2CompositionControl, which needs the Windows SDK projection
+      (Microsoft.Windows.SDK.NET); a plain net10.0-windows target fails at runtime with FileNotFoundException.
+    -->
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>PitChief.Host</RootNamespace>
+    <AssemblyName>PitChief</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WPF and WinForms both define Application, MessageBox, ...; WinForms is used only for the tray icon. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <!-- The WPF SDK leaves these out of the implicit usings. -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Wpf" Version="10.0.120" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
+    <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
+    <ProjectReference Include="..\PitChief.Supervisor\PitChief.Supervisor.csproj" />
+    <ProjectReference Include="..\PitChief.UI\PitChief.UI.csproj" />
+  </ItemGroup>
+</Project>

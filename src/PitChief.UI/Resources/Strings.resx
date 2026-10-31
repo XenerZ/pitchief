@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>PitChief</value>
+  </data>
+  <data name="NavStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="LanguageLabel" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="UnexpectedUiError" xml:space="preserve">
+    <value>Something went wrong. Details are in the PitChief log.</value>
+  </data>
+  <data name="StatusLabel" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="StatusStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="StatusStarting" xml:space="preserve">
+    <value>Starting</value>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="StatusHung" xml:space="preserve">
+    <value>Hung</value>
+  </data>
+  <data name="StatusRestarting" xml:space="preserve">
+    <value>Restarting</value>
+  </data>
+  <data name="StatusError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="StatusForeignRunning" xml:space="preserve">
+    <value>Running outside PitChief</value>
+  </data>
+  <data name="InstalledVersion" xml:space="preserve">
+    <value>CrewChief {0} · {1}</value>
+  </data>
+  <data name="GameLabel" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="ChooseGame" xml:space="preserve">
+    <value>— choose a game —</value>
+  </data>
+  <data name="ProfileLabel" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="ChooseProfile" xml:space="preserve">
+    <value>— choose a profile —</value>
+  </data>
+  <data name="NoProfiles" xml:space="preserve">
+    <value>No CrewChief profiles found in {0}.</value>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="StopButton" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="TakeOverButton" xml:space="preserve">
+    <value>Take over</value>
+  </data>
+  <data name="TakeOverHint" xml:space="preserve">
+    <value>CrewChief was started outside PitChief. Take over to restart it under PitChief with the selected game and profile.</value>
+  </data>
+  <data name="ShowWindowButton" xml:space="preserve">
+    <value>Show the original CrewChief window</value>
+  </data>
+  <data name="LogTailSummary" xml:space="preserve">
+    <value>CrewChief log (last lines)</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>Operation failed: {0}</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>New CrewChief version available: {0}</value>
+  </data>
+  <data name="Changelog" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="UpdateButton" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateInstalling" xml:space="preserve">
+    <value>Installing the update…</value>
+  </data>
+  <data name="UpdateInstalled" xml:space="preserve">
+    <value>CrewChief {0} installed.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Update failed: {0}</value>
+  </data>
+  <data name="SoundPackOutdated" xml:space="preserve">
+    <value>Sound pack out of date — open CrewChief to download the new one.</value>
+  </data>
+  <data name="SoundPackShowWindow" xml:space="preserve">
+    <value>Open CrewChief</value>
+  </data>
+  <data name="ShortcutsFailed" xml:space="preserve">
+    <value>CrewChief's shortcuts could not be replaced. Details are in the PitChief log.</value>
+  </data>
+  <data name="OnboardingTitle" xml:space="preserve">
+    <value>Where is CrewChief installed?</value>
+  </data>
+  <data name="OnboardingIntro" xml:space="preserve">
+    <value>PitChief could not find CrewChief. Choose the folder that contains CrewChiefV4.exe.</value>
+  </data>
+  <data name="FolderLabel" xml:space="preserve">
+    <value>CrewChief folder</value>
+  </data>
+  <data name="BrowseButton" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="ReplaceShortcutsLabel" xml:space="preserve">
+    <value>Replace CrewChief's shortcuts with PitChief's (Windows will ask for permission)</value>
+  </data>
+  <data name="OnboardingSave" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="OnboardingInvalidFolder" xml:space="preserve">
+    <value>CrewChiefV4.exe was not found in this folder.</value>
+  </data>
+  <data name="TrayShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="ExitStopQuestion" xml:space="preserve">
+    <value>CrewChief is running. Stop it before closing PitChief?
+
+Yes: stop CrewChief.
+No: leave it running and show its window.</value>
+  </data>
+  <data name="TrayHiddenBalloon" xml:space="preserve">
+    <value>PitChief keeps running in the tray while CrewChief runs.</value>
+  </data>
+  <data name="UnhandledError" xml:space="preserve">
+    <value>An unexpected error occurred. Details are in the PitChief log:
+{0}</value>
+  </data>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>PitChief is already running. Look for its icon in the notification area.</value>
+  </data>
+</root>

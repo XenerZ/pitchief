@@ -1,0 +1,165 @@
+using System.Globalization;
+using System.Net;
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using PitChief.Core;
+using PitChief.Settings;
+using PitChief.Supervisor;
+using PitChief.Supervisor.Installation;
+using PitChief.Supervisor.Shortcuts;
+using PitChief.Supervisor.Updates;
+using PitChief.Tests.Fakes;
+using PitChief.UI;
+
+namespace PitChief.Tests.UI;
+
+/// <summary>bUnit context wired like the real host, but with fakes for CrewChief, the network and the shell.</summary>
+public sealed class UiTestContext : BunitContext
+{
+    public static readonly Version InstalledVersion = new(4, 19, 4, 8);
+
+    private readonly CultureInfo? _originalUiCulture = CultureInfo.DefaultThreadCurrentUICulture;
+    private readonly CultureInfo? _originalCulture = CultureInfo.DefaultThreadCurrentCulture;
+    private bool _servicesBuilt;
+
+    public UiTestContext()
+    {
+        Directory.CreateDirectory(ProfilesFolder);
+        Directory.CreateDirectory(CrewChiefFolder);
+        Directory.CreateDirectory(ShortcutSearchFolder);
+        File.WriteAllText(Path.Combine(ProfilesFolder, "PitChief-Spike.json"), """{ "userSettings": {} }""");
+        File.WriteAllText(Path.Combine(ProfilesFolder, "Wyścig liga.json"), """{ "userSettings": {} }""");
+
+        Install = new CrewChiefInstall(CrewChiefFolder, InstalledVersion, new CrewChiefPaths(CrewChiefFolder, DocumentsFolder));
+        Http = new HttpClient(new StubHttpHandler((_, _) => Task.FromResult(StubHttpHandler.Status(HttpStatusCode.NotFound))));
+        SettingsStore = new AppSettingsStore(Path.Combine(Root, "pitchief.json"));
+    }
+
+    public string Root { get; } = Path.Combine(Path.GetTempPath(), "PitChiefTests", Guid.NewGuid().ToString("N"));
+
+    public string DocumentsFolder => Path.Combine(Root, "Documents", "CrewChiefV4");
+
+    public string ProfilesFolder => Path.Combine(DocumentsFolder, "Profiles");
+
+    public string CrewChiefFolder => Path.Combine(Root, "CrewChief");
+
+    public string ShortcutSearchFolder => Path.Combine(Root, "StartMenu");
+
+    public CrewChiefInstall Install { get; }
+
+    public FakeCrewChiefSupervisor Supervisor { get; } = new();
+
+    public FakeProcessHost ProcessHost { get; } = new();
+
+    public FakeShellLinks ShellLinks { get; } = new();
+
+    public FakeFolderPicker FolderPicker { get; } = new();
+
+    public HttpClient Http { get; set; }
+
+    public AppSettingsStore SettingsStore { get; }
+
+    /// <summary>Version reported for any existing <c>CrewChiefV4.exe</c>.</summary>
+    public Version ExeVersion { get; set; } = InstalledVersion;
+
+    /// <summary>Called by the elevated shortcut delete; returns its result or throws.</summary>
+    public Func<IReadOnlyList<string>, bool> DeleteElevated { get; set; } = _ => true;
+
+    public List<IReadOnlyList<string>> DeleteElevatedCalls { get; } = [];
+
+    public AppState State => EnsureServices().GetRequiredService<AppState>();
+
+    public AppController Controller => EnsureServices().GetRequiredService<AppController>();
+
+    /// <summary>Makes the install known and attaches the fake supervisor, as after a successful startup.</summary>
+    public void Activate()
+    {
+        State.SetInstall(Install);
+        State.AttachSession(CreateSession());
+    }
+
+    public void SaveSettings(AppSettings settings) => SettingsStore.Save(settings);
+
+    public void AddCrewChiefShortcut()
+    {
+        var lnk = Path.Combine(ShortcutSearchFolder, "CrewChiefV4.lnk");
+        ShellLinks.Create(lnk, Path.Combine(CrewChiefFolder, "CrewChiefV4.exe"), null, null);
+    }
+
+    private CrewChiefSession CreateSession()
+        => new(Supervisor, new UpdateInstaller(
+            Http, ProcessHost, Supervisor, _ => ExeVersion, Path.Combine(Root, "logs"), Path.Combine(Root, "download")));
+
+    private IServiceProvider EnsureServices()
+    {
+        if (!_servicesBuilt)
+        {
+            _servicesBuilt = true;
+            Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+            Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+            Services.AddSingleton<IClock>(new FakeClock());
+            Services.AddSingleton(SettingsStore);
+            Services.AddSingleton(sp => new ProfileStore(ProfilesFolder, Path.Combine(Root, "backups"), sp.GetRequiredService<IClock>()));
+            Services.AddSingleton(new CrewChiefLocator(
+                new NoInstallSources(), path => File.Exists(path) ? ExeVersion : null, DocumentsFolder));
+            Services.AddSingleton(_ => new UpdateChecker(Http, [new Uri("https://feed.example.test/auto_update_data.xml")]));
+            Services.AddSingleton(new ShortcutManager(ShellLinks, [ShortcutSearchFolder], paths =>
+            {
+                DeleteElevatedCalls.Add(paths);
+                return Task.FromResult(DeleteElevated(paths));
+            }));
+            Services.AddSingleton(new ShortcutLocations(
+                Path.Combine(Root, "PitChief", "PitChief.Host.exe"), Path.Combine(Root, "Desktop"), Path.Combine(Root, "Programs")));
+            Services.AddSingleton<ShortcutReplacer>();
+            Services.AddSingleton<IFolderPicker>(FolderPicker);
+            Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());
+            Services.AddSingleton<AppState>();
+            Services.AddSingleton<Texts>();
+            Services.AddSingleton<AppController>();
+        }
+
+        return Services;
+    }
+
+    /// <summary>Renders <typeparamref name="T"/> after registering the services.</summary>
+    public IRenderedComponent<T> RenderWithServices<T>(Action<ComponentParameterCollectionBuilder<T>>? parameters = null)
+        where T : Microsoft.AspNetCore.Components.IComponent
+    {
+        EnsureServices();
+        return Render(parameters);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (!disposing) return;
+
+        CultureInfo.DefaultThreadCurrentUICulture = _originalUiCulture;
+        CultureInfo.DefaultThreadCurrentCulture = _originalCulture;
+        Http.Dispose();
+        try
+        {
+            if (Directory.Exists(Root)) Directory.Delete(Root, recursive: true);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    private sealed class NoInstallSources : IInstallSources
+    {
+        public string? ConfiguredFolder() => null;
+
+        public string? RegistryInstallLocation() => null;
+
+        public IEnumerable<string> StartMenuShortcutTargets() => [];
+    }
+}
+
+public sealed class FakeFolderPicker : IFolderPicker
+{
+    public string? NextResult { get; set; }
+
+    public string? PickFolder(string? initialFolder) => NextResult;
+}

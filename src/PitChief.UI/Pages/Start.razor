@@ -1,0 +1,314 @@
+@page "/"
+@implements IDisposable
+@inject AppState State
+@inject AppController Controller
+@inject AppSettingsStore Settings
+@inject ProfileStore Profiles
+@inject Texts T
+@inject ILogger<Start> Logger
+
+@if (State.Install is not { } install)
+{
+    <Onboarding OnCompleted="OnOnboardingCompleted" />
+}
+else
+{
+    var status = State.Status;
+
+    <section class="start">
+        <p class="install">@T.Format("InstalledVersion", install.Version, install.Folder)</p>
+
+        @if (_shortcutsFailed)
+        {
+            <p id="shortcut-message" class="notice warn">@T["ShortcutsFailed"]</p>
+        }
+
+        @if (State.Update?.Available is { } update)
+        {
+            <div id="update-banner" class="banner">
+                <span class="banner-text">@T.Format("UpdateAvailable", update.Version)</span>
+                @if (update.ChangelogUrl is { } changelog)
+                {
+                    <a id="changelog-link" href="@changelog" target="_blank" rel="noopener noreferrer">@T["Changelog"]</a>
+                }
+                @if (_updateProgress is { } progress)
+                {
+                    <progress id="update-progress" max="1" value="@progress.ToString(CultureInfo.InvariantCulture)"></progress>
+                    <span>@T["UpdateInstalling"]</span>
+                }
+                else
+                {
+                    <button id="update-button" class="primary" disabled="@_busy" @onclick="InstallUpdateAsync">@T["UpdateButton"]</button>
+                }
+            </div>
+        }
+
+        @if (_updateMessage is not null)
+        {
+            <p id="update-message" class="notice @(_updateFailed ? "warn" : null)">@_updateMessage</p>
+        }
+
+        @if (State.Update?.SoundPackOutdated == true)
+        {
+            <div id="sound-pack-notice" class="notice">
+                <span>@T["SoundPackOutdated"]</span>
+                <button id="sound-pack-show-window" disabled="@(!State.IsCrewChiefActive)" @onclick="ShowWindowAsync">@T["SoundPackShowWindow"]</button>
+            </div>
+        }
+
+        <div class="selection">
+            <label class="field">
+                <span>@T["GameLabel"]</span>
+                <select id="game" disabled="@SelectionLocked" @onchange="OnGameChanged">
+                    <option value="" selected="@(_gameId is null)">@T["ChooseGame"]</option>
+                    @foreach (var game in GameCatalog.All)
+                    {
+                        <option value="@game.Id" selected="@(game.Id == _gameId)">@game.DisplayName</option>
+                    }
+                </select>
+            </label>
+
+            <label class="field">
+                <span>@T["ProfileLabel"]</span>
+                <select id="profile" disabled="@SelectionLocked" @onchange="OnProfileChanged">
+                    <option value="" selected="@(_profile is null)">@T["ChooseProfile"]</option>
+                    @foreach (var profile in _profiles)
+                    {
+                        <option value="@profile" selected="@(profile == _profile)">@profile</option>
+                    }
+                </select>
+            </label>
+            @if (_profiles.Count == 0)
+            {
+                <p class="hint">@T.Format("NoProfiles", install.Paths.ProfilesFolder)</p>
+            }
+        </div>
+
+        <div id="status" class="status @StatusClass(status.State)">
+            <span>@T["StatusLabel"]:</span>
+            <strong>@StatusText(status.State)</strong>
+            @if (status.State is SupervisorState.Error or SupervisorState.Restarting && status.Message is { } message)
+            {
+                <span class="status-message">@message</span>
+            }
+        </div>
+
+        @if (status.State == SupervisorState.Error && status.LogTail.Count > 0)
+        {
+            <details class="log">
+                <summary>@T["LogTailSummary"]</summary>
+                <pre id="log-tail">@string.Join(Environment.NewLine, status.LogTail)</pre>
+            </details>
+        }
+
+        <div class="actions">
+            @switch (status.State)
+            {
+                case SupervisorState.ForeignRunning:
+                    <p class="hint">@T["TakeOverHint"]</p>
+                    <button id="take-over-button" class="primary" disabled="@(!CanLaunch)" @onclick="TakeOverAsync">@T["TakeOverButton"]</button>
+                    break;
+                case SupervisorState.Stopped or SupervisorState.Error:
+                    <button id="start-button" class="primary" disabled="@(!CanLaunch)" @onclick="StartAsync">@T["StartButton"]</button>
+                    break;
+                default:
+                    <button id="stop-button" class="danger" disabled="@_busy" @onclick="StopAsync">@T["StopButton"]</button>
+                    break;
+            }
+            <button id="show-window-button" disabled="@(!State.IsCrewChiefActive)" @onclick="ShowWindowAsync">@T["ShowWindowButton"]</button>
+        </div>
+
+        @if (_operationError is not null)
+        {
+            <p class="error" role="alert">@T.Format("OperationFailed", _operationError)</p>
+        }
+    </section>
+}
+
+@code {
+    private IReadOnlyList<string> _profiles = [];
+    private bool _selectionLoaded;
+    private string? _gameId;
+    private string? _profile;
+    private bool _busy;
+    private string? _operationError;
+    private bool _shortcutsFailed;
+    private double? _updateProgress;
+    private string? _updateMessage;
+    private bool _updateFailed;
+
+    private bool SelectionLocked => _busy || State.IsCrewChiefActive;
+
+    private bool CanLaunch => !_busy && _gameId is not null && _profile is not null;
+
+    protected override void OnInitialized()
+    {
+        State.Changed += OnStateChanged;
+        SyncSelection();
+    }
+
+    public void Dispose() => State.Changed -= OnStateChanged;
+
+    private void OnStateChanged() => _ = InvokeAsync(() =>
+    {
+        SyncSelection();
+        StateHasChanged();
+    });
+
+    /// <summary>Loads profiles and the last choice once the install is known; follows the request CrewChief actually runs.</summary>
+    private void SyncSelection()
+    {
+        if (State.Install is null) return;
+
+        if (!_selectionLoaded)
+        {
+            _selectionLoaded = true;
+            _profiles = LoadProfiles();
+            var settings = Settings.Load();
+            _gameId = settings.LastGameId is { } lastGame && GameCatalog.Find(lastGame) is not null ? lastGame : null;
+            _profile = settings.LastProfile is { } lastProfile && _profiles.Contains(lastProfile) ? lastProfile : null;
+        }
+
+        if (State.IsCrewChiefActive && State.Status.Request is { } running)
+        {
+            _gameId = running.GameId;
+            _profile = running.ProfileName;
+            if (!_profiles.Contains(running.ProfileName)) _profiles = [.. _profiles, running.ProfileName];
+        }
+    }
+
+    private IReadOnlyList<string> LoadProfiles()
+    {
+        try
+        {
+            return Profiles.ListProfiles();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "Could not list CrewChief profiles");
+            return [];
+        }
+    }
+
+    private void OnGameChanged(ChangeEventArgs e) => _gameId = NullIfEmpty(e.Value as string);
+
+    private void OnProfileChanged(ChangeEventArgs e) => _profile = NullIfEmpty(e.Value as string);
+
+    private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
+
+    private void OnOnboardingCompleted(bool shortcutsReplaced)
+    {
+        _shortcutsFailed = !shortcutsReplaced;
+        SyncSelection();
+    }
+
+    private Task StartAsync() => LaunchAsync(takeOver: false);
+
+    private Task TakeOverAsync() => LaunchAsync(takeOver: true);
+
+    private Task LaunchAsync(bool takeOver) => RunAsync(async supervisor =>
+    {
+        if (_gameId is null || _profile is null) return;
+
+        var request = new LaunchRequest(_gameId, _profile);
+        SaveLastChoice(request);
+        Logger.LogInformation("{Action} CrewChief: {Game}, profile {Profile}", takeOver ? "Taking over" : "Starting", request.GameId, request.ProfileName);
+        if (takeOver)
+            await supervisor.TakeOverAsync(request, CancellationToken.None);
+        else
+            await supervisor.StartAsync(request, CancellationToken.None);
+    });
+
+    private Task StopAsync() => RunAsync(supervisor =>
+    {
+        Logger.LogInformation("Stopping CrewChief");
+        return supervisor.StopAsync(CancellationToken.None);
+    });
+
+    private Task ShowWindowAsync() => RunAsync(supervisor =>
+    {
+        Logger.LogInformation("Showing the original CrewChief window");
+        return supervisor.ShowCrewChiefWindowAsync();
+    });
+
+    private async Task InstallUpdateAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        _updateMessage = null;
+        _updateProgress = 0;
+        try
+        {
+            var progress = new Progress<double>(value =>
+            {
+                _updateProgress = value;
+                _ = InvokeAsync(StateHasChanged);
+            });
+            var version = State.Update?.Available?.Version;
+            var result = await Controller.InstallUpdateAsync(progress, CancellationToken.None);
+            _updateFailed = result.Outcome != UpdateOutcome.Installed;
+            _updateMessage = _updateFailed
+                ? T.Format("UpdateFailed", result.Message)
+                : T.Format("UpdateInstalled", version) + (result.Message is { } note ? " " + note : string.Empty);
+        }
+        finally
+        {
+            _updateProgress = null;
+            _busy = false;
+        }
+    }
+
+    /// <summary>Runs a supervisor operation with the buttons disabled; failures are logged and shown, never thrown.</summary>
+    private async Task RunAsync(Func<ICrewChiefSupervisor, Task> operation)
+    {
+        if (_busy || State.Supervisor is not { } supervisor) return;
+
+        _busy = true;
+        _operationError = null;
+        try
+        {
+            await operation(supervisor);
+        }
+        catch (Exception e)
+        {
+            Logger.LogError(e, "CrewChief operation failed");
+            _operationError = e.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void SaveLastChoice(LaunchRequest request)
+    {
+        try
+        {
+            Settings.Save(Settings.Load() with { LastGameId = request.GameId, LastProfile = request.ProfileName });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "Could not save the last game and profile");
+        }
+    }
+
+    private string StatusText(SupervisorState state) => T[state switch
+    {
+        SupervisorState.Stopped => "StatusStopped",
+        SupervisorState.Starting => "StatusStarting",
+        SupervisorState.Running => "StatusRunning",
+        SupervisorState.Hung => "StatusHung",
+        SupervisorState.Restarting => "StatusRestarting",
+        SupervisorState.Error => "StatusError",
+        SupervisorState.ForeignRunning => "StatusForeignRunning",
+        _ => state.ToString(),
+    }];
+
+    private static string StatusClass(SupervisorState state) => state switch
+    {
+        SupervisorState.Running => "ok",
+        SupervisorState.Starting or SupervisorState.Restarting or SupervisorState.ForeignRunning => "pending",
+        SupervisorState.Hung or SupervisorState.Error => "bad",
+        _ => "idle",
+    };
+}

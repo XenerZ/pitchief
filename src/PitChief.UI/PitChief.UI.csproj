@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <ItemGroup>
+    <SupportedPlatform Include="windows" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
+    <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
+    <ProjectReference Include="..\PitChief.Supervisor\PitChief.Supervisor.csproj" />
+  </ItemGroup>
+</Project>

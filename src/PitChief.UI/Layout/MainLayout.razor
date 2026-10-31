@@ -1,0 +1,52 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject AppState State
+@inject AppController Controller
+@inject Texts T
+@inject ILogger<MainLayout> Logger
+
+<div class="shell">
+    <header>
+        <NavMenu />
+    </header>
+
+    <main>
+        <ErrorBoundary @ref="_errorBoundary">
+            <ChildContent>@Body</ChildContent>
+            <ErrorContent Context="exception">
+                @{ LogUiError(exception); }
+                <p class="error" role="alert">@T["UnexpectedUiError"]</p>
+            </ErrorContent>
+        </ErrorBoundary>
+    </main>
+
+    <footer>
+        <span>@T["LanguageLabel"]:</span>
+        <button id="lang-pl" class="lang @(IsLanguage("pl") ? "active" : null)" @onclick='() => SetLanguage("pl")'>PL</button>
+        <button id="lang-en" class="lang @(IsLanguage("en") ? "active" : null)" @onclick='() => SetLanguage("en")'>EN</button>
+    </footer>
+</div>
+
+@code {
+    private ErrorBoundary? _errorBoundary;
+    private Exception? _loggedError;
+
+    protected override void OnInitialized() => State.Changed += OnChanged;
+
+    protected override void OnParametersSet() => _errorBoundary?.Recover();
+
+    private bool IsLanguage(string name) => State.Culture.Name == name;
+
+    private void SetLanguage(string name) => Controller.SetLanguage(name);
+
+    private void LogUiError(Exception exception)
+    {
+        if (ReferenceEquals(exception, _loggedError)) return;
+        _loggedError = exception;
+        Logger.LogError(exception, "Unhandled exception in a UI component");
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.Changed -= OnChanged;
+}

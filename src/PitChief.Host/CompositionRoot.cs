@@ -1,0 +1,83 @@
+using System.Net.Http.Headers;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using PitChief.Core;
+using PitChief.Core.Logging;
+using PitChief.Settings;
+using PitChief.Supervisor;
+using PitChief.Supervisor.Installation;
+using PitChief.Supervisor.Processes;
+using PitChief.Supervisor.Shortcuts;
+using PitChief.Supervisor.Updates;
+using PitChief.Supervisor.Watchdog;
+using PitChief.UI;
+
+namespace PitChief.Host;
+
+/// <summary>The only place where PitChief's implementations are created and wired together.</summary>
+public static class CompositionRoot
+{
+    public static IServiceProvider Build()
+    {
+        var services = new ServiceCollection();
+        var clock = new SystemClock();
+        var documentsFolder = CrewChiefPaths.DefaultDocumentsFolder();
+
+        services.AddSingleton<IClock>(clock);
+        services.AddLogging(logging => logging
+            .SetMinimumLevel(LogLevel.Information)
+            .AddProvider(new FileLoggerProvider(AppPaths.LogsFolder, clock)));
+
+        services.AddWpfBlazorWebView();
+#if DEBUG
+        services.AddBlazorWebViewDeveloperTools();
+#endif
+
+        services.AddSingleton(new AppSettingsStore(AppPaths.SettingsFile));
+        services.AddSingleton(_ =>
+        {
+            var http = new HttpClient();
+            http.DefaultRequestHeaders.UserAgent.Add(
+                new ProductInfoHeaderValue("PitChief", typeof(CompositionRoot).Assembly.GetName().Version?.ToString(3)));
+            return http;
+        });
+        services.AddSingleton(sp => new ProfileStore(
+            new CrewChiefPaths(string.Empty, documentsFolder).ProfilesFolder, AppPaths.BackupsFolder, sp.GetRequiredService<IClock>()));
+        services.AddSingleton(sp => new CrewChiefLocator(
+            new WindowsInstallSources(sp.GetRequiredService<AppSettingsStore>()),
+            WindowsInstallSources.ReadExeVersion,
+            documentsFolder));
+        services.AddSingleton(sp => new UpdateChecker(sp.GetRequiredService<HttpClient>(), UpdateChecker.DefaultMirrors));
+        services.AddSingleton(_ => new ShortcutManager(
+            new WindowsShellLinks(), ShortcutManager.DefaultSearchFolders(), ShortcutManager.ElevatedCmdDelete()));
+        services.AddSingleton(_ => new ShortcutLocations(
+            Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "PitChief.exe"),
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+            Environment.GetFolderPath(Environment.SpecialFolder.Programs)));
+        services.AddSingleton<ShortcutReplacer>();
+        services.AddSingleton<IFolderPicker, FolderPicker>();
+
+        // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
+        services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(sp => install =>
+        {
+            var processHost = new WindowsProcessHost();
+            var supervisor = new CrewChiefSupervisor(
+                new CrewChiefLauncher(processHost, install),
+                processHost,
+                install,
+                new WatchdogPolicy(),
+                [new ProfileLaunchStep(sp.GetRequiredService<ProfileStore>())],
+                NullHeartbeatSource.Instance,
+                sp.GetRequiredService<AppSettingsStore>(),
+                sp.GetRequiredService<IClock>());
+            var updater = new UpdateInstaller(sp.GetRequiredService<HttpClient>(), processHost, supervisor);
+            return new CrewChiefSession(supervisor, updater);
+        });
+
+        services.AddSingleton<AppState>();
+        services.AddSingleton<Texts>();
+        services.AddSingleton<AppController>();
+
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    }
+}

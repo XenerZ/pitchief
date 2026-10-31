@@ -6,6 +6,7 @@ namespace PitChief.Tests.Supervisor;
 /// Tests here create real windows in the test process; xUnit runs one class's tests sequentially, so
 /// <see cref="Test_process_without_windows_is_not_reported_hung"/> never sees another test's window.
 /// </remarks>
+[Collection(PitChief.Tests.UI.UiCollection.Name)]
 public class WindowResponsivenessTests
 {
     private const string FatalStartupTitle = "Fatal error during start up";

@@ -1,0 +1,10 @@
+<Window x:Class="PitChief.Host.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:blazor="clr-namespace:Microsoft.AspNetCore.Components.WebView.Wpf;assembly=Microsoft.AspNetCore.Components.WebView.Wpf"
+        Title="PitChief"
+        Width="860" Height="680" MinWidth="560" MinHeight="420"
+        Background="#1B1E24"
+        WindowStartupLocation="CenterScreen">
+    <blazor:BlazorWebView x:Name="WebView" HostPage="wwwroot\index.html" />
+</Window>
