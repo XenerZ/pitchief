@@ -3,4 +3,8 @@
     <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
     <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+    <PackageReference Include="MQTTnet.Server" Version="5.2.0.1603" />
+  </ItemGroup>
 </Project>
