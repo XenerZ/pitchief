@@ -121,6 +121,9 @@ public static class CompositionRoot
         services.AddSingleton<AppState>();
         services.AddSingleton<Texts>();
         services.AddSingleton<WindowActivation>();
+        // The main window attaches itself to it when created (after the container is built).
+        services.AddSingleton<WindowChromeService>();
+        services.AddSingleton<IWindowChrome>(sp => sp.GetRequiredService<WindowChromeService>());
         services.AddSingleton<AppController>();
 
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });

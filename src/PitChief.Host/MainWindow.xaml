@@ -3,8 +3,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:blazor="clr-namespace:Microsoft.AspNetCore.Components.WebView.Wpf;assembly=Microsoft.AspNetCore.Components.WebView.Wpf"
         Title="PitChief"
-        Width="860" Height="680" MinWidth="560" MinHeight="420"
-        Background="#1B1E24"
+        Width="1040" Height="720" MinWidth="560" MinHeight="420"
+        Background="#07090F"
         WindowStartupLocation="CenterScreen">
-    <blazor:BlazorWebView x:Name="WebView" HostPage="wwwroot\index.html" />
+    <!--
+      The system title bar is replaced by the HTML one (TitleBar.razor, through WindowChromeService). The frame keeps
+      native resizing from the edges, snapping, Win+arrows and the Windows 11 rounded corners (MainWindow.xaml.cs).
+      Background: the glass scene's night colour (PitChief.UI.Theme.Background), so nothing flashes white on start.
+    -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Border x:Name="Root" Background="#07090F">
+        <blazor:BlazorWebView x:Name="WebView" HostPage="wwwroot\index.html" />
+    </Border>
 </Window>

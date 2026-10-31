@@ -10,6 +10,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>PitChief.Host</RootNamespace>
     <AssemblyName>PitChief</AssemblyName>
+    <!-- Required by the LibraryImport source generator (dwmapi/user32 calls of the custom window frame). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <!-- WPF and WinForms both define Application, MessageBox, ...; WinForms is used only for the tray icon. -->
