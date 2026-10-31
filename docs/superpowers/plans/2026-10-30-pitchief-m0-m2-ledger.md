@@ -177,3 +177,7 @@ FINAL FIX WAVE: dispatched (fix base b3891ed)
 FINAL FIX WAVE: re-review clean (commits b3891ed..de82380, 7 findings addressed). Suite 393/393 at de82380 (controller verified).
 Remaining minors: fatal dialog after a hung window seen only as hang; sleep inside a probe not detected as gap.
 OPEN (needs user): in-game smoke of Task 18 Step 5 (msgs/s, SessionKey, spotter phrases in radio log, CC speaks "Radio check", 3-lap record/replay, no watchdog restart after leaving the game, CC reconnects to the broker after PitChief adopts it); real CC window stays hidden after full start (9b/10b); tray/exit prompt manual check.
+
+## Smoke test 2026-10-31 (AC) — see docs/superpowers/spikes/2026-10-31-smoke-ac.md
+- Ruling R28: an Unresponsive CC window counts as hung only when the heartbeat is not advancing (TickExpected false, or TickCount not increased since the previous sample, or null); FatalDialog stays immediate; 45 s startup grace stays — live test: CC UI froze >10 s during AC session load while tickCount kept rising and the watchdog killed a working CC — cost if wrong: a CC whose UI stays frozen forever while its engine ticks is never auto-restarted.
+- R28 fix b17dbe7, review Approved; minors: frozen-heartbeat test restart also explained by tick-stall rule; fatal-dialog test not inside grace; no test for decreasing/null counter mid-run.
