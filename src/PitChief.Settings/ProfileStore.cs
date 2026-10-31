@@ -16,6 +16,8 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
 
     private const string UserSettingsKey = "userSettings";
 
+    private const string StampFormat = "yyyyMMdd-HHmmss-fff";
+
     private static readonly JsonSerializerOptions WriteOptions = new()
     {
         WriteIndented = true,
@@ -107,18 +109,52 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
         var folder = Path.Combine(backupsFolder, "profiles", name);
         Directory.CreateDirectory(folder);
 
-        var stamp = clock.UtcNow.UtcDateTime.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
-        var target = Path.Combine(folder, stamp + ".json");
+        var stamp = clock.UtcNow.UtcDateTime.ToString(StampFormat, CultureInfo.InvariantCulture);
 
         // Byte-exact copy via a temp file in the same folder, so a backup is never half-written.
-        var temp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        var temp = Path.Combine(folder, stamp + "." + Guid.NewGuid().ToString("N") + ".tmp");
         File.Copy(path, temp);
-        File.Move(temp, target, overwrite: true);
+        try
+        {
+            // Two writes in one millisecond (both launch steps write the profile) get "<stamp>-1", "<stamp>-2", ...;
+            // an existing backup, e.g. the one of the file as it was before PitChief, is never overwritten.
+            for (var counter = 0; ; counter++)
+            {
+                var target = Path.Combine(folder, (counter == 0 ? stamp : $"{stamp}-{counter}") + ".json");
+                if (File.Exists(target)) continue;
+
+                try
+                {
+                    File.Move(temp, target, overwrite: false);
+                    break;
+                }
+                catch (IOException) when (File.Exists(target))
+                {
+                    // Taken between the check and the move; try the next name.
+                }
+            }
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
 
         var stale = Directory.EnumerateFiles(folder, "*.json")
-            .OrderBy(f => Path.GetFileName(f), StringComparer.Ordinal)
+            .OrderBy(f => BackupSortKey(f).Stamp, StringComparer.Ordinal)
+            .ThenBy(f => BackupSortKey(f).Counter)
             .SkipLast(MaxBackupsPerProfile)
             .ToList();
         foreach (var file in stale) File.Delete(file);
+    }
+
+    /// <summary>Oldest first: by time stamp, then by the same-millisecond counter ("<c>-N</c>" suffix, none = 0).</summary>
+    private static (string Stamp, int Counter) BackupSortKey(string file)
+    {
+        var name = Path.GetFileNameWithoutExtension(file);
+        return name.Length > StampFormat.Length
+               && name[StampFormat.Length] == '-'
+               && int.TryParse(name.AsSpan(StampFormat.Length + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var counter)
+            ? (name[..StampFormat.Length], counter)
+            : (name, 0);
     }
 }

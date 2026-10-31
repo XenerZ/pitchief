@@ -161,6 +161,43 @@ public sealed class ProfileStoreTests : IDisposable
     }
 
     [Fact]
+    public void Writes_in_the_same_millisecond_never_overwrite_a_backup()
+    {
+        var original = File.ReadAllText(ProfilePath("defaultSettings"));
+
+        // ProfileLaunchStep and BridgeLaunchStep both write the profile within one launch.
+        _store.ApplyOverrides("defaultSettings", new Dictionary<string, JsonNode?> { ["run_immediately"] = true });
+        var afterFirst = File.ReadAllText(ProfilePath("defaultSettings"));
+        _store.ApplyOverrides("defaultSettings", new Dictionary<string, JsonNode?> { ["enable_mqtt_telemetry"] = true });
+
+        var backups = Directory.GetFiles(BackupFolder("defaultSettings")).Select(File.ReadAllText).ToArray();
+        Assert.Equal(2, backups.Length);
+        Assert.Contains(original, backups); // the pre-PitChief state survives
+        Assert.Contains(afterFirst, backups);
+    }
+
+    [Fact]
+    public void Same_millisecond_backups_beyond_10_drop_the_oldest()
+    {
+        var original = File.ReadAllText(ProfilePath("defaultSettings"));
+        var profile = _store.Read("defaultSettings");
+        profile["userSettings"]!["marker"] = 0;
+        _store.Write("defaultSettings", profile); // backup #1: the original file
+
+        for (var i = 1; i <= 10; i++)
+        {
+            profile["userSettings"]!["marker"] = i;
+            _store.Write("defaultSettings", profile); // backup of the file with marker i - 1
+        }
+
+        var backups = Directory.GetFiles(BackupFolder("defaultSettings")).Select(File.ReadAllText).ToArray();
+        Assert.Equal(10, backups.Length);
+        Assert.DoesNotContain(original, backups); // the oldest of 11 is the one dropped
+        Assert.Contains(backups, b => b.Contains("\"marker\": 9", StringComparison.Ordinal));
+        Assert.Contains(backups, b => b.Contains("\"marker\": 0", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Read_corrupt_profile_throws_and_leaves_file_untouched()
     {
         File.WriteAllText(ProfilePath("Broken"), "{");
