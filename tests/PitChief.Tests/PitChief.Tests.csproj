@@ -23,5 +23,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PitChief.Supervisor\PitChief.Supervisor.csproj" />
     <ProjectReference Include="..\..\src\PitChief.UI\PitChief.UI.csproj" />
+    <ProjectReference Include="..\..\src\PitChief.Bridge\PitChief.Bridge.csproj" />
   </ItemGroup>
 </Project>
