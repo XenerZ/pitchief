@@ -13,9 +13,11 @@ internal sealed partial class TestWindow : IDisposable
     private const uint WsVisible = 0x10000000;
     private const uint WsExToolWindow = 0x00000080;
     private const uint WmQuit = 0x0012;
+    private const uint WmApp = 0x8000;
 
     private readonly Thread _thread;
     private readonly ManualResetEventSlim _created = new();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Action> _actions = new();
     private uint _threadId;
     private Exception? _error;
 
@@ -47,6 +49,23 @@ internal sealed partial class TestWindow : IDisposable
         return true;
     }
 
+    /// <summary>
+    /// Makes the window's thread stop pumping messages (so the window is hung) until <paramref name="release"/> is
+    /// set. Dispose only after releasing.
+    /// </summary>
+    public void Hang(ManualResetEventSlim release)
+    {
+        using var blocked = new ManualResetEventSlim();
+        _actions.Enqueue(() =>
+        {
+            blocked.Set();
+            // Spin: a managed wait on an STA thread would pump sent messages and keep the window responsive.
+            while (!release.IsSet) Thread.SpinWait(10_000);
+        });
+        PostThreadMessageW(_threadId, WmApp, 0, 0);
+        if (!blocked.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException("Test window thread did not block.");
+    }
+
     public void Dispose()
     {
         PostThreadMessageW(_threadId, WmQuit, 0, 0);
@@ -74,6 +93,12 @@ internal sealed partial class TestWindow : IDisposable
         _created.Set();
         while (GetMessageW(out var msg, 0, 0, 0) > 0)
         {
+            if (msg.Hwnd == 0 && msg.Message == WmApp)
+            {
+                if (_actions.TryDequeue(out var action)) action();
+                continue;
+            }
+
             TranslateMessage(in msg);
             DispatchMessageW(in msg);
         }

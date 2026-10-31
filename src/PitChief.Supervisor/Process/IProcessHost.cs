@@ -9,8 +9,11 @@ public interface IRunningProcess
 
     bool HasExited { get; }
 
-    /// <summary>True when the process's UI is not responding; false if it has exited.</summary>
-    bool IsHung();
+    /// <summary>
+    /// Probes the process's top-level windows (hidden ones included); can block for ~2 s per unresponsive window.
+    /// Returns <c>default</c> (healthy) if the process has exited.
+    /// </summary>
+    WindowHealth CheckWindows();
 
     /// <summary>Hides every visible top-level window of the process and reports what was hidden.</summary>
     WindowHideResult HideWindows();
@@ -23,6 +26,11 @@ public interface IRunningProcess
 
     void Kill();
 }
+
+/// <summary>Outcome of one <see cref="IRunningProcess.CheckWindows"/> probe.</summary>
+/// <param name="FatalDialog">A top-level window of the process is titled exactly "Fatal error during start up" (M0/E9).</param>
+/// <param name="Unresponsive">Some top-level window of the process is not processing messages (hung or timing out).</param>
+public readonly record struct WindowHealth(bool FatalDialog, bool Unresponsive);
 
 /// <summary>Outcome of one <see cref="IRunningProcess.HideWindows"/> call.</summary>
 /// <param name="AnyHidden">At least one visible window was hidden in this call.</param>

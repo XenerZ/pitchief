@@ -12,7 +12,11 @@ public sealed class FakeRunningProcess : IRunningProcess
 
     public bool HasExited { get; set; }
 
-    public bool Hung { get; set; }
+    /// <summary>Reported as WindowHealth.Unresponsive while the process is alive.</summary>
+    public bool Unresponsive { get; set; }
+
+    /// <summary>Reported as WindowHealth.FatalDialog while the process is alive.</summary>
+    public bool FatalDialog { get; set; }
 
     /// <summary>How long the process needs to exit after a stop request; <c>null</c> means it never exits on its own.</summary>
     public TimeSpan? ExitsAfter { get; set; }
@@ -43,7 +47,7 @@ public sealed class FakeRunningProcess : IRunningProcess
 
     private int _hideWindowsCount;
 
-    public bool IsHung() => !HasExited && Hung;
+    public WindowHealth CheckWindows() => HasExited ? default : new WindowHealth(FatalDialog, Unresponsive);
 
     public WindowHideResult HideWindows()
     {

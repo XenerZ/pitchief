@@ -11,7 +11,7 @@ internal static partial class WindowResponsiveness
 {
     /// <summary>
     /// Title of the dialog CrewChief shows when its start-up fails (M0/E9). The process keeps pumping messages but
-    /// does no work and ignores <c>-c_exit</c>, so the dialog counts as a hang.
+    /// does no work and ignores <c>-c_exit</c>, so the dialog counts as a hang, with no startup grace.
     /// </summary>
     public const string FatalStartupErrorTitle = "Fatal error during start up";
 
@@ -22,21 +22,28 @@ internal static partial class WindowResponsiveness
     private const int ErrorTimeout = 1460;
 
     /// <summary>
-    /// True when any top-level window of <paramref name="processId"/> is hung or is CrewChief's fatal start-up
-    /// error dialog. False when none is, or the process has no top-level windows at all.
+    /// Probes every top-level window of <paramref name="processId"/>: whether one is CrewChief's fatal start-up error
+    /// dialog and whether any is hung. Both false when neither is, or the process has no top-level windows at all.
+    /// Costs up to <see cref="ProbeTimeoutMs"/> per unresponsive window.
     /// </summary>
-    public static bool HasHungWindow(int processId)
+    public static WindowHealth Check(int processId)
     {
+        var fatalDialog = false;
+        var unresponsive = false;
         foreach (var hWnd in ProcessWindows.TopLevelWindows(processId))
         {
-            if (string.Equals(ProcessWindows.GetTitle(hWnd), FatalStartupErrorTitle, StringComparison.Ordinal)
-                || IsWindowHung(hWnd))
+            // The fatal dialog keeps pumping messages, so a hung window is never it; skipping its title also avoids
+            // a WM_GETTEXT that would block on a window of another thread of this process.
+            if (IsWindowHung(hWnd))
             {
-                return true;
+                unresponsive = true;
+                continue;
             }
+
+            fatalDialog |= string.Equals(ProcessWindows.GetTitle(hWnd), FatalStartupErrorTitle, StringComparison.Ordinal);
         }
 
-        return false;
+        return new WindowHealth(fatalDialog, unresponsive);
     }
 
     private static bool IsWindowHung(nint hWnd)

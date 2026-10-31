@@ -4,7 +4,7 @@ namespace PitChief.Tests.Supervisor;
 
 /// <remarks>
 /// Tests here create real windows in the test process; xUnit runs one class's tests sequentially, so
-/// <see cref="Test_process_without_windows_is_not_reported_hung"/> never sees another test's window.
+/// <see cref="Test_process_without_windows_is_healthy"/> never sees another test's window.
 /// </remarks>
 [Collection(PitChief.Tests.UI.UiCollection.Name)]
 public class WindowResponsivenessTests
@@ -12,21 +12,21 @@ public class WindowResponsivenessTests
     private const string FatalStartupTitle = "Fatal error during start up";
 
     [Fact]
-    public void Test_process_without_windows_is_not_reported_hung()
-        => Assert.False(WindowResponsiveness.HasHungWindow(Environment.ProcessId));
+    public void Test_process_without_windows_is_healthy()
+        => Assert.Equal(default, WindowResponsiveness.Check(Environment.ProcessId));
 
     [Fact]
-    public void Unknown_process_id_is_not_reported_hung()
-        => Assert.False(WindowResponsiveness.HasHungWindow(int.MaxValue));
+    public void Unknown_process_id_is_healthy()
+        => Assert.Equal(default, WindowResponsiveness.Check(int.MaxValue));
 
     [Fact]
-    public async Task Windowless_process_is_not_hung_and_exited_process_is_not_hung()
+    public async Task Windowless_process_and_exited_process_are_healthy()
     {
         var ping = Path.Combine(Environment.SystemDirectory, "ping.exe");
         var process = new WindowsProcessHost().Start(ping, "-n 30 127.0.0.1");
         try
         {
-            Assert.False(process.IsHung());
+            Assert.Equal(default, process.CheckWindows());
         }
         finally
         {
@@ -34,29 +34,58 @@ public class WindowResponsivenessTests
         }
 
         Assert.True(await process.WaitForExitAsync(TimeSpan.FromSeconds(5), CancellationToken.None));
-        Assert.False(process.IsHung());
+        Assert.Equal(default, process.CheckWindows());
     }
 
     [Fact]
-    public void Hidden_fatal_startup_dialog_is_reported_hung_until_it_is_destroyed()
+    public void Hidden_fatal_startup_dialog_is_reported_until_it_is_destroyed_and_is_not_unresponsive()
     {
         using (TestWindow.Create(FatalStartupTitle, visible: false))
         {
-            Assert.True(WindowResponsiveness.HasHungWindow(Environment.ProcessId));
+            Assert.Equal(
+                new WindowHealth(FatalDialog: true, Unresponsive: false),
+                WindowResponsiveness.Check(Environment.ProcessId));
         }
 
-        Assert.False(WindowResponsiveness.HasHungWindow(Environment.ProcessId));
+        Assert.Equal(default, WindowResponsiveness.Check(Environment.ProcessId));
     }
 
     [Theory]
     [InlineData("fatal error during start up")]
     [InlineData("Fatal error during start up - details")]
     [InlineData("Crew Chief V4")]
-    public void Responsive_window_with_other_title_is_not_reported_hung(string title)
+    public void Responsive_window_with_other_title_is_healthy(string title)
     {
         using var window = TestWindow.Create(title, visible: false);
 
-        Assert.False(WindowResponsiveness.HasHungWindow(Environment.ProcessId));
+        Assert.Equal(default, WindowResponsiveness.Check(Environment.ProcessId));
+    }
+
+    [Fact]
+    public void Responsive_visible_window_is_not_unresponsive()
+    {
+        using var window = TestWindow.Create("Crew Chief V4", visible: true);
+
+        Assert.False(WindowResponsiveness.Check(Environment.ProcessId).Unresponsive);
+    }
+
+    [Fact]
+    public void Window_whose_thread_stopped_pumping_is_unresponsive_but_not_a_fatal_dialog()
+    {
+        using var release = new ManualResetEventSlim();
+        using var window = TestWindow.Create("Crew Chief V4", visible: false);
+        try
+        {
+            window.Hang(release);
+
+            Assert.Equal(
+                new WindowHealth(FatalDialog: false, Unresponsive: true),
+                WindowResponsiveness.Check(Environment.ProcessId));
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 
     [Fact]

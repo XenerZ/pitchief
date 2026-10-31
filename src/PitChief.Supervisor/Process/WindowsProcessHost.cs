@@ -88,18 +88,18 @@ public sealed class WindowsProcessHost : IProcessHost
 
         public bool HasExited => process.HasExited;
 
-        public bool IsHung()
+        public WindowHealth CheckWindows()
         {
             try
             {
-                if (process.HasExited) return false;
+                if (process.HasExited) return default;
 
                 // CrewChief's windows are hidden (no visible main window), so probe every top-level window it owns.
-                return WindowResponsiveness.HasHungWindow(Id);
+                return WindowResponsiveness.Check(Id);
             }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
             {
-                return false; // exited while probing
+                return default; // exited while probing
             }
         }
 

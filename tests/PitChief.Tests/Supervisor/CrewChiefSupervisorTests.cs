@@ -86,6 +86,11 @@ public sealed class CrewChiefSupervisorTests : IDisposable
         await supervisor.RunWatchdogOnceAsync();
     }
 
+    private async Task TickAsync(CrewChiefSupervisor supervisor, int seconds)
+    {
+        for (var i = 0; i < seconds; i++) await TickAsync(supervisor);
+    }
+
     private List<FakeRunningProcess> QueueProcesses(int count)
     {
         var processes = Enumerable.Range(1, count)
@@ -334,7 +339,8 @@ public sealed class CrewChiefSupervisorTests : IDisposable
         await supervisor.StartAsync(Acc, Ct);
         var events = Record(supervisor);
 
-        processes[0].Hung = true;
+        await TickAsync(supervisor, 45); // the startup grace (45 s) passes with a responsive window
+        processes[0].Unresponsive = true;
         for (var i = 0; i < 10; i++) await TickAsync(supervisor); // hung for 0..9 s
 
         Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
@@ -475,6 +481,114 @@ public sealed class CrewChiefSupervisorTests : IDisposable
     }
 
     [Fact]
+    public async Task Unresponsive_window_during_the_startup_grace_is_not_a_hang()
+    {
+        var processes = QueueProcesses(2);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        var events = Record(supervisor);
+
+        processes[0].Unresponsive = true;
+        await TickAsync(supervisor, 44); // 1..44 s after launch
+
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+        Assert.Empty(events);
+        Assert.Single(_host.Started);
+        Assert.Empty(_host.RunToExitCalls);
+    }
+
+    [Fact]
+    public async Task Window_unresponsive_for_10_seconds_after_the_grace_triggers_restart()
+    {
+        var processes = QueueProcesses(2);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        var events = Record(supervisor);
+
+        processes[0].Unresponsive = true;
+        await TickAsync(supervisor, 54); // grace over at 45 s; hung for 0..9 s at 45..54 s
+
+        Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
+        Assert.Single(_host.Started);
+
+        await TickAsync(supervisor); // 55 s: hung for 10 s
+
+        Assert.Equal([SupervisorState.Hung, SupervisorState.Restarting, SupervisorState.Running], States(events));
+        Assert.Equal(2, _host.Started.Count);
+    }
+
+    [Fact]
+    public async Task Fatal_startup_dialog_is_a_hang_from_the_first_second_without_grace()
+    {
+        var processes = QueueProcesses(2);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        var events = Record(supervisor);
+
+        processes[0].FatalDialog = true;
+        await TickAsync(supervisor, 10); // dialog seen at 1 s; hung for 0..9 s
+
+        Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
+        Assert.Single(_host.Started);
+
+        await TickAsync(supervisor); // 11 s: hung for 10 s
+
+        Assert.Equal([SupervisorState.Hung, SupervisorState.Restarting, SupervisorState.Running], States(events));
+        Assert.Equal(2, _host.Started.Count);
+        Assert.True(processes[0].HasExited);
+    }
+
+    [Fact]
+    public async Task Relaunched_process_gets_a_fresh_startup_grace()
+    {
+        var processes = QueueProcesses(2);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+
+        processes[0].Unresponsive = true;
+        await TickAsync(supervisor, 55); // watchdog restart at 55 s
+        Assert.Equal(2, _host.Started.Count);
+
+        processes[1].Unresponsive = true;
+        await TickAsync(supervisor, 44); // 1..44 s after the relaunch
+
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+        Assert.Equal(2, _host.Started.Count);
+
+        await TickAsync(supervisor); // 45 s after the relaunch: grace over, hang starts
+
+        Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
+        Assert.Equal(2, _host.Started.Count);
+    }
+
+    [Fact]
+    public async Task Adopted_process_gets_its_startup_grace_from_the_adoption_time()
+    {
+        var startedAt = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+        var running = new FakeRunningProcess { Id = 4321, StartedAt = startedAt };
+        _host.Running = running;
+        _settings.Save(new AppSettings
+        {
+            LastLaunchedPid = 4321,
+            LastLaunchedAt = startedAt.AddMilliseconds(1500),
+            LastGameId = "ACC",
+            LastProfile = "Wyścig liga",
+        });
+        _clock.Advance(TimeSpan.FromHours(1)); // long after the process' own start time
+        var supervisor = CreateSupervisor();
+        await supervisor.InitializeAsync(Ct);
+
+        running.Unresponsive = true;
+        await TickAsync(supervisor, 44);
+
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+
+        await TickAsync(supervisor); // 45 s after adoption
+
+        Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
+    }
+
+    [Fact]
     public async Task Status_changes_are_raised_once_per_transition()
     {
         var process = new FakeRunningProcess { ExitsAfter = TimeSpan.FromSeconds(1) };
@@ -485,11 +599,11 @@ public sealed class CrewChiefSupervisorTests : IDisposable
         await supervisor.InitializeAsync(Ct);
         await supervisor.StartAsync(Acc, Ct);
         await supervisor.StartAsync(Acc, Ct);
+        await TickAsync(supervisor, 45);
+        process.Unresponsive = true;
         await TickAsync(supervisor);
-        process.Hung = true;
         await TickAsync(supervisor);
-        await TickAsync(supervisor);
-        process.Hung = false;
+        process.Unresponsive = false;
         await TickAsync(supervisor);
         await TickAsync(supervisor);
         await supervisor.StopAsync(Ct);

@@ -34,6 +34,13 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
 
     private const string RestartFailedPrefix = "Restart failed";
 
+    /// <summary>
+    /// After a launch (or adoption) CrewChief's UI thread may not process window messages for 8-15 s while it starts,
+    /// so an unresponsive window only counts as a hang once this much time has passed. The fatal start-up dialog
+    /// and the tick stall are not subject to it.
+    /// </summary>
+    public static readonly TimeSpan StartupGrace = TimeSpan.FromSeconds(45);
+
     private static readonly TimeSpan WatchdogInterval = TimeSpan.FromSeconds(1);
 
     /// <summary>A longer gap between samples means the system slept; timers measured across it are meaningless.</summary>
@@ -68,6 +75,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
     private SupervisorStatus _status = new(SupervisorState.Stopped, null, null, []);
     private IRunningProcess? _process;
     private DateTimeOffset? _lastSampleAt;
+    private DateTimeOffset _launchedAt; // launch or adoption time of _process, on _clock
     private CancellationTokenSource? _loopCts;
     private Task _loopTask = Task.CompletedTask;
     private CancellationTokenSource? _windowHidingCts;
@@ -159,8 +167,10 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             }
 
             var alive = !process.HasExited;
-            // IsHung probes windows and can block for ~2 s; keep it off any caller's synchronization context.
-            var hung = alive && await Task.Run(() => process.IsHung(), ct).ConfigureAwait(false);
+            // CheckWindows probes windows and can block for ~2 s; keep it off any caller's synchronization context.
+            var health = alive ? await Task.Run(() => process.CheckWindows(), ct).ConfigureAwait(false) : default;
+            // The fatal dialog is a hang at once; a merely unresponsive window only after the startup grace.
+            var hung = health.FatalDialog || (health.Unresponsive && now - _launchedAt >= StartupGrace);
             var sample = new HealthSample(
                 At: now,
                 ProcessAlive: alive,
@@ -256,6 +266,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             _process = running;
             _policy.Reset();
             _lastSampleAt = _clock.UtcNow;
+            _launchedAt = _lastSampleAt.Value; // adoption time: how long it already ran is unknown
             SetStatus(SupervisorState.Running, request, null);
             // It was hidden before PitChief went away; keep it so. An already hidden main window never counts as
             // "hidden by this loop", so the loop just polls for the full 60 s and hides it if it reappears (R21).
@@ -448,6 +459,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
 
         _process = process;
         _lastSampleAt = _clock.UtcNow;
+        _launchedAt = _lastSampleAt.Value;
         SaveLaunch(process, request);
         StartWindowHiding(process);
         return true;
