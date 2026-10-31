@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 using PitChief.Bridge.Mqtt;
+using PitChief.Bridge.Recording;
 using PitChief.Bridge.SharedMemory;
 using PitChief.Bridge.State;
 using PitChief.Bridge.Telemetry;
@@ -78,6 +79,18 @@ public sealed class BridgeService(
             var inSession = state.LastTelemetryAt is { } at && clock.UtcNow - at <= RaceStateBuilder.InSessionWindow;
             return inSession == state.InSession ? state : state with { InSession = inSession };
         }
+    }
+
+    private SessionRecorder? _recorder;
+
+    /// <summary>
+    /// When set and recording, every input (MQTT and shared memory, including null snapshots) is also forwarded to it.
+    /// The recorder only enqueues onto its own channel, so this stays cheap on the broker's hot path.
+    /// </summary>
+    public SessionRecorder? Recorder
+    {
+        get => Volatile.Read(ref _recorder);
+        set => Volatile.Write(ref _recorder, value);
     }
 
     public long? TickCount => _heartbeat.TickCount;
@@ -172,6 +185,7 @@ public sealed class BridgeService(
         }
 
         _queue.Writer.TryWrite(inbound);
+        Recorder?.OnMqtt(inbound);
     }
 
     /// <summary>Enqueues one shared-memory read. Cheap and thread-safe; never throws.</summary>
@@ -179,6 +193,7 @@ public sealed class BridgeService(
     {
         if (Volatile.Read(ref _disposed)) return;
         _queue.Writer.TryWrite(new SharedMemoryItem(snapshot));
+        Recorder?.OnSharedMemory(snapshot);
     }
 
     public async ValueTask DisposeAsync()
