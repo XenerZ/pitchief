@@ -221,6 +221,94 @@ public sealed class RecordingTests : IDisposable
         Assert.Single(sink.Shm);
     }
 
+    private sealed class FailingStream(long okBytes) : Stream
+    {
+        private long _written;
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => _written; set => throw new NotSupportedException(); }
+        public override void Flush() { if (_written >= okBytes) throw new IOException("disk full"); }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (_written + count > okBytes) throw new IOException("disk full");
+            _written += count;
+        }
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (!condition() && DateTime.UtcNow < deadline) await Task.Delay(1);
+    }
+
+    [Fact]
+    public async Task Mid_stream_write_failure_stops_recording_sets_fault_and_stop_does_not_throw()
+    {
+        var clock = new FakeClock();
+        await using var rec = new SessionRecorder(clock, _ => new FailingStream(okBytes: 0));
+        await rec.StartAsync(NewPath());
+
+        // Incompressible payloads so gzip hits the stream while we are still recording.
+        var big = Encoding.UTF8.GetBytes(Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(200_000)));
+        for (var i = 0; i < 20 && rec.IsRecording; i++)
+        {
+            rec.OnMqtt(new MqttInbound("t", big, clock.UtcNow));
+            await Task.Delay(5);
+        }
+
+        await WaitUntilAsync(() => !rec.IsRecording);
+        Assert.False(rec.IsRecording);
+        Assert.IsType<IOException>(rec.Fault);
+
+        // Further input is dropped, not queued.
+        rec.OnMqtt(new MqttInbound("t", big, clock.UtcNow));
+        rec.OnSharedMemory(null);
+        await rec.StopAsync();
+        Assert.False(rec.IsRecording);
+    }
+
+    [Fact]
+    public async Task Failure_while_flushing_on_stop_sets_fault_and_stop_does_not_throw()
+    {
+        var clock = new FakeClock();
+        await using var rec = new SessionRecorder(clock, _ => new FailingStream(okBytes: 0));
+        await rec.StartAsync(NewPath());
+        rec.OnSharedMemory(null);
+
+        await rec.StopAsync(); // the failure only surfaces when gzip flushes on close
+
+        Assert.False(rec.IsRecording);
+        Assert.IsType<IOException>(rec.Fault);
+    }
+
+    [Fact]
+    public async Task Start_after_fault_clears_fault_and_records_again()
+    {
+        var clock = new FakeClock();
+        var fail = true;
+        await using var rec = new SessionRecorder(clock, p => fail ? new FailingStream(0) : new FileStream(p, FileMode.Create));
+        await rec.StartAsync(NewPath());
+        await rec.StopAsync();
+        Assert.NotNull(rec.Fault);
+
+        fail = false;
+        var path = NewPath();
+        await rec.StartAsync(path);
+        Assert.Null(rec.Fault);
+        rec.OnSharedMemory(null);
+        await rec.StopAsync();
+
+        Assert.Null(rec.Fault);
+        var sink = new CollectingInput();
+        Assert.Equal(1, await new SessionReplayer().ReplayAsync(path, sink, 0, CancellationToken.None));
+    }
+
     [Fact]
     public async Task Truncated_file_replays_complete_lines_and_stops_cleanly()
     {
