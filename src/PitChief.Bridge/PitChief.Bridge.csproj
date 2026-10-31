@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="PitChief.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
     <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
   </ItemGroup>
