@@ -83,7 +83,12 @@
         _busy = true;
         try
         {
-            Settings.Save(Settings.Load() with { CrewChiefFolder = install.Folder, ReplaceShortcuts = _replaceShortcuts });
+            Settings.Save(Settings.Load() with
+            {
+                CrewChiefFolder = install.Folder,
+                ReplaceShortcuts = _replaceShortcuts,
+                ShortcutsAsked = true, // answered here, so the Start page does not ask again
+            });
             Logger.LogInformation("CrewChief folder set to {Folder}, replace shortcuts: {Replace}", install.Folder, _replaceShortcuts);
 
             var shortcutsReplaced = !_replaceShortcuts || await Controller.Shortcuts.ReplaceAsync();

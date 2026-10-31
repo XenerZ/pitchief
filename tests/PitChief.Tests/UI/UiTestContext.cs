@@ -12,6 +12,7 @@ using PitChief.Core;
 using PitChief.Settings;
 using PitChief.Supervisor;
 using PitChief.Supervisor.Installation;
+using PitChief.Supervisor.Processes;
 using PitChief.Supervisor.Shortcuts;
 using PitChief.Supervisor.Updates;
 using PitChief.Tests.Fakes;
@@ -92,6 +93,8 @@ public sealed class UiTestContext : BunitContext
 
     public AppController Controller => EnsureServices().GetRequiredService<AppController>();
 
+    public WindowActivation Activation => EnsureServices().GetRequiredService<WindowActivation>();
+
     /// <summary>Makes the install known and attaches the fake supervisor, as after a successful startup.</summary>
     public void Activate()
     {
@@ -164,6 +167,8 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());
             Services.AddSingleton<AppState>();
             Services.AddSingleton<Texts>();
+            Services.AddSingleton<IProcessHost>(ProcessHost);
+            Services.AddSingleton<WindowActivation>();
             Services.AddSingleton<AppController>();
         }
 

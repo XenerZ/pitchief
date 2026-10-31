@@ -17,6 +17,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         _state = services.GetRequiredService<AppState>();
 
+        // The user is back in PitChief: pages refresh what may have changed meanwhile (e.g. CrewChief's profiles).
+        var activation = services.GetRequiredService<WindowActivation>();
+        Activated += (_, _) => activation.RaiseActivated();
+
         using (var png = new MemoryStream(AppIcon.CreatePng(64)))
             Icon = BitmapFrame.Create(png, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
 

@@ -5,6 +5,7 @@
 @inject TelemetryBridge Bridge
 @inject AppSettingsStore Settings
 @inject ProfileStore Profiles
+@inject WindowActivation Activation
 @inject Texts T
 @inject ILogger<Start> Logger
 
@@ -24,6 +25,15 @@ else
         @if (_shortcutsFailed)
         {
             <p id="shortcut-message" class="notice warn">@T["ShortcutsFailed"]</p>
+        }
+
+        @if (_offerShortcuts)
+        {
+            <div id="shortcuts-offer" class="notice">
+                <span>@T["ShortcutsOffer"]</span>
+                <button id="shortcuts-yes" class="primary" disabled="@_busy" @onclick="AcceptShortcutsAsync">@T["ShortcutsYes"]</button>
+                <button id="shortcuts-no" disabled="@_busy" @onclick="DeclineShortcuts">@T["ShortcutsNo"]</button>
+            </div>
         }
 
         @if (State.Update?.Available is { } update)
@@ -81,11 +91,15 @@ else
                     }
                 </select>
             </label>
-            @if (_profiles.Count == 0)
-            {
-                <p class="hint">@T.Format("NoProfiles", install.Paths.ProfilesFolder)</p>
-            }
         </div>
+
+        @if (_profiles.Count == 0)
+        {
+            <div id="no-profiles" class="notice">
+                <span>@T["NoProfiles"]</span>
+                <button id="run-crewchief-once" disabled="@_busy" @onclick="RunCrewChiefOnceAsync">@T["RunCrewChiefOnceButton"]</button>
+            </div>
+        }
 
         <div id="status" class="status @StatusClass(status.State)">
             <span>@T["StatusLabel"]:</span>
@@ -130,6 +144,11 @@ else
             <p id="replay-blocks-start" class="hint">@_launchRefused</p>
         }
 
+        @if (_profileMissing is not null)
+        {
+            <p id="profile-missing" class="notice warn">@_profileMissing</p>
+        }
+
         @if (_operationError is not null)
         {
             <p class="error" role="alert">@T.Format("OperationFailed", _operationError)</p>
@@ -149,6 +168,8 @@ else
     private string? _launchRefused;
     private string? _updateMessage;
     private bool _updateFailed;
+    private bool _offerShortcuts;
+    private string? _profileMissing;
 
     private bool SelectionLocked => _busy || State.IsCrewChiefActive;
 
@@ -158,6 +179,7 @@ else
     {
         State.Changed += OnStateChanged;
         Bridge.ReplayChanged += OnReplayChanged;
+        Activation.Activated += OnWindowActivated;
         SyncSelection();
     }
 
@@ -165,7 +187,15 @@ else
     {
         State.Changed -= OnStateChanged;
         Bridge.ReplayChanged -= OnReplayChanged;
+        Activation.Activated -= OnWindowActivated;
     }
+
+    // Profiles may have been created (CrewChief's first run), renamed or deleted while PitChief was in the background.
+    private void OnWindowActivated() => _ = InvokeAsync(() =>
+    {
+        ReloadProfiles();
+        StateHasChanged();
+    });
 
     private void OnReplayChanged() => _ = InvokeAsync(() =>
     {
@@ -179,7 +209,10 @@ else
         StateHasChanged();
     });
 
-    /// <summary>Loads profiles and the last choice once the install is known; follows the request CrewChief actually runs.</summary>
+    /// <summary>
+    /// Loads profiles and the last choice once the install is known (each time the page is shown, as the page is created
+    /// anew); follows the request CrewChief actually runs.
+    /// </summary>
     private void SyncSelection()
     {
         if (State.Install is null) return;
@@ -191,8 +224,25 @@ else
             var settings = Settings.Load();
             _gameId = settings.LastGameId is { } lastGame && GameCatalog.Find(lastGame) is not null ? lastGame : null;
             _profile = settings.LastProfile is { } lastProfile && _profiles.Contains(lastProfile) ? lastProfile : null;
+            // Asked once per install of PitChief; a "yes" given in onboarding before the question existed counts too.
+            _offerShortcuts = !settings.ShortcutsAsked && !settings.ReplaceShortcuts;
         }
 
+        FollowRunningRequest();
+    }
+
+    /// <summary>Re-reads the profile folder; a selected profile that is gone is deselected.</summary>
+    private void ReloadProfiles()
+    {
+        if (State.Install is null || !_selectionLoaded) return;
+
+        _profiles = LoadProfiles();
+        if (_profile is not null && !_profiles.Contains(_profile)) _profile = null;
+        FollowRunningRequest();
+    }
+
+    private void FollowRunningRequest()
+    {
         if (State.IsCrewChiefActive && State.Status.Request is { } running)
         {
             _gameId = running.GameId;
@@ -216,7 +266,11 @@ else
 
     private void OnGameChanged(ChangeEventArgs e) => _gameId = NullIfEmpty(e.Value as string);
 
-    private void OnProfileChanged(ChangeEventArgs e) => _profile = NullIfEmpty(e.Value as string);
+    private void OnProfileChanged(ChangeEventArgs e)
+    {
+        _profile = NullIfEmpty(e.Value as string);
+        _profileMissing = null;
+    }
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
 
@@ -235,10 +289,59 @@ else
     {
         if (_gameId is null || _profile is null) return;
 
+        _profileMissing = null;
+        if (!Profiles.Exists(_profile))
+        {
+            // Deleted or renamed (e.g. in CrewChief's own window) since the list was read.
+            Logger.LogWarning("Profile {Profile} does not exist; not starting CrewChief", _profile);
+            _profileMissing = T.Format("ProfileMissing", _profile);
+            ReloadProfiles();
+            return;
+        }
+
         var request = new LaunchRequest(_gameId, _profile);
         SaveLastChoice(request);
         _launchRefused = await Controller.LaunchAsync(request, takeOver, CancellationToken.None);
     });
+
+    /// <summary>On a PC where CrewChief has never run: starts it plainly and visibly so it creates its profiles.</summary>
+    private Task RunCrewChiefOnceAsync() => RunAsync(_ => Controller.RunCrewChiefOnceAsync(CancellationToken.None));
+
+    private async Task AcceptShortcutsAsync()
+    {
+        if (_busy) return;
+
+        _busy = true;
+        try
+        {
+            SaveShortcutAnswer(replace: true);
+            _offerShortcuts = false;
+            _shortcutsFailed = !await Controller.Shortcuts.ReplaceAsync(); // never throws
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void DeclineShortcuts()
+    {
+        SaveShortcutAnswer(replace: false);
+        _offerShortcuts = false;
+    }
+
+    private void SaveShortcutAnswer(bool replace)
+    {
+        Logger.LogInformation("Replace CrewChief shortcuts: {Replace}", replace);
+        try
+        {
+            Settings.Save(Settings.Load() with { ShortcutsAsked = true, ReplaceShortcuts = replace });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "Could not save the shortcut choice");
+        }
+    }
 
     private Task StopAsync() => RunAsync(supervisor =>
     {

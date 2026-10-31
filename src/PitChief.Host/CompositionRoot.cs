@@ -63,6 +63,7 @@ public static class CompositionRoot
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
         services.AddSingleton(DiagnosticsFolders.Default);
+        services.AddSingleton<IProcessHost, WindowsProcessHost>();
 
         // One bridge for the whole run. App starts it (TelemetryBridge.StartAsync) before the supervisor is created, and
         // the container disposes it on exit, after AppController.ShutdownAsync has disposed the supervisor.
@@ -82,7 +83,7 @@ public static class CompositionRoot
         // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
         services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(sp => install =>
         {
-            var processHost = new WindowsProcessHost();
+            var processHost = sp.GetRequiredService<IProcessHost>();
             var bridge = sp.GetRequiredService<TelemetryBridge>();
             var profiles = sp.GetRequiredService<ProfileStore>();
 
@@ -119,6 +120,7 @@ public static class CompositionRoot
 
         services.AddSingleton<AppState>();
         services.AddSingleton<Texts>();
+        services.AddSingleton<WindowActivation>();
         services.AddSingleton<AppController>();
 
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });

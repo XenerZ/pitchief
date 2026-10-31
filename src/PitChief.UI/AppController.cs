@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using PitChief.Core;
 using PitChief.Supervisor;
 using PitChief.Supervisor.Installation;
+using PitChief.Supervisor.Processes;
 using PitChief.Supervisor.Updates;
 
 namespace PitChief.UI;
@@ -18,6 +19,7 @@ public sealed class AppController(
     UpdateChecker updateChecker,
     Func<CrewChiefInstall, CrewChiefSession> sessionFactory,
     ShortcutReplacer shortcuts,
+    IProcessHost processHost,
     TelemetryBridge bridge,
     ILogger<AppController> logger)
 {
@@ -148,6 +150,27 @@ public sealed class AppController(
         logger.LogInformation("Restarting CrewChief");
         await supervisor.RestartAsync(ct);
         return null;
+    }
+
+    /// <summary>
+    /// Starts CrewChief plainly (no game, no profile, not supervised, its own window visible), so that on a PC where it
+    /// has never run it creates its profiles. Does nothing when a CrewChief already runs.
+    /// </summary>
+    public Task RunCrewChiefOnceAsync(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (state.Install is not { } install) return Task.CompletedTask;
+
+        var exe = install.Paths.ExePath;
+        if (processHost.FindRunning(exe) is { HasExited: false })
+        {
+            logger.LogInformation("CrewChief already runs; not starting it again to create profiles");
+            return Task.CompletedTask;
+        }
+
+        logger.LogInformation("Starting CrewChief plainly so it creates its profiles: {Exe}", exe);
+        processHost.Start(exe, string.Empty);
+        return Task.CompletedTask;
     }
 
     /// <summary>Switches the UI language ("pl" or "en"), saves it and re-renders without a restart.</summary>

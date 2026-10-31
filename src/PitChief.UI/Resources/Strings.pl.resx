@@ -64,7 +64,7 @@
     <value>— wybierz profil —</value>
   </data>
   <data name="NoProfiles" xml:space="preserve">
-    <value>Nie znaleziono profili CrewChief w {0}.</value>
+    <value>Brak profili CrewChief. Uruchom CrewChief raz, aby je utworzył.</value>
   </data>
   <data name="StartButton" xml:space="preserve">
     <value>Uruchom</value>
@@ -330,5 +330,20 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   </data>
   <data name="RecordingStopFailed" xml:space="preserve">
     <value>Nie udało się zatrzymać nagrywania: {0}</value>
+  </data>
+  <data name="RunCrewChiefOnceButton" xml:space="preserve">
+    <value>Uruchom CrewChief</value>
+  </data>
+  <data name="ShortcutsOffer" xml:space="preserve">
+    <value>Zastąpić skróty CrewChief skrótami PitChief?</value>
+  </data>
+  <data name="ShortcutsYes" xml:space="preserve">
+    <value>Tak</value>
+  </data>
+  <data name="ShortcutsNo" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="ProfileMissing" xml:space="preserve">
+    <value>Profil „{0}” nie istnieje. Wybierz inny profil.</value>
   </data>
 </root>
