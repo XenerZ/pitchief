@@ -87,6 +87,40 @@ public sealed class GlassLayoutTests : IDisposable
     }
 
     [Fact]
+    public async Task Layout_pauses_animations_while_the_window_is_not_active()
+    {
+        var cut = RenderLayout();
+        Assert.DoesNotContain("idle", cut.Find(".window").ClassList);
+
+        await Task.Run(() => _ctx.WindowChrome.SetActive(false));
+        cut.WaitForAssertion(() => Assert.Contains("idle", cut.Find(".window").ClassList));
+
+        await Task.Run(() => _ctx.WindowChrome.SetActive(true));
+        cut.WaitForAssertion(() => Assert.DoesNotContain("idle", cut.Find(".window").ClassList));
+    }
+
+    [Fact]
+    public void Right_click_on_the_drag_area_opens_the_system_menu()
+    {
+        var cut = _ctx.RenderWithServices<TitleBar>();
+
+        cut.Find("#titlebar-drag").ContextMenu();
+
+        Assert.Equal(["ShowSystemMenu"], _ctx.WindowChrome.Calls);
+    }
+
+    [Fact]
+    public void Nav_links_keep_their_names_when_the_sidebar_shows_icons_only()
+    {
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<NavMenu>();
+
+        var links = cut.FindAll("a.nav-link");
+        Assert.Equal(["Start", "Diagnostyka"], links.Select(a => a.GetAttribute("aria-label")));
+        Assert.Equal(["Start", "Diagnostyka"], links.Select(a => a.GetAttribute("title")));
+    }
+
+    [Fact]
     public void Sidebar_shows_upcoming_sections_as_disabled_items_not_links()
     {
         _ctx.Activate();

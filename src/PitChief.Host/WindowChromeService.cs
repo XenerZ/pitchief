@@ -21,20 +21,53 @@ public sealed partial class WindowChromeService : IWindowChrome
 
     private Window? _window;
     private volatile bool _maximized;
+    private volatile bool _active;
 
     public bool IsMaximized => _maximized;
 
+    public bool IsActive => _active;
+
     public event Action? StateChanged;
+
+    public event Action? ActiveChanged;
 
     public void Attach(Window window)
     {
         _window = window;
         _maximized = window.WindowState == WindowState.Maximized;
+        _active = IsActiveNow(window);
         window.StateChanged += (_, _) =>
         {
             _maximized = window.WindowState == WindowState.Maximized;
             StateChanged?.Invoke();
+            UpdateActive(window);
         };
+        window.Activated += (_, _) => UpdateActive(window);
+        window.Deactivated += (_, _) => UpdateActive(window);
+        window.IsVisibleChanged += (_, _) => UpdateActive(window); // hidden to the tray
+    }
+
+    public void ShowSystemMenu() => Post(window =>
+    {
+        // The cursor in device pixels, converted to the window's DIPs as SystemCommands.ShowSystemMenu expects.
+        if (!GetCursorPos(out var cursor)) return;
+        var source = PresentationSource.FromVisual(window);
+        var point = source?.CompositionTarget is { } target
+            ? target.TransformFromDevice.Transform(new Point(cursor.X, cursor.Y))
+            : new Point(cursor.X, cursor.Y);
+        SystemCommands.ShowSystemMenu(window, point);
+    });
+
+    // Minimized or hidden counts as inactive: the UI then pauses its animations.
+    private static bool IsActiveNow(Window window)
+        => window.IsActive && window.IsVisible && window.WindowState != WindowState.Minimized;
+
+    private void UpdateActive(Window window)
+    {
+        var active = IsActiveNow(window);
+        if (active == _active) return;
+        _active = active;
+        ActiveChanged?.Invoke();
     }
 
     public void Minimize() => Post(SystemCommands.MinimizeWindow);
@@ -73,4 +106,15 @@ public sealed partial class WindowChromeService : IWindowChrome
 
     [LibraryImport("user32.dll")]
     private static partial nint SendMessageW(nint hWnd, int msg, nint wParam, nint lParam);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetCursorPos(out NativePoint point);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+    }
 }

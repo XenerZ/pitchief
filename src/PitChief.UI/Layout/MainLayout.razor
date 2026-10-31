@@ -6,7 +6,7 @@
 @inject Texts T
 @inject ILogger<MainLayout> Logger
 
-<div class="window @(_maximized ? "maximized" : null)">
+<div class="window @(_maximized ? "maximized" : null) @(_active ? null : "idle")">
     @* What shows through the glass: night graphite, drifting colour blobs and a faint track outline. *@
     <div class="scene" aria-hidden="true">
         <div class="blob b1"></div>
@@ -46,12 +46,15 @@
     private ErrorBoundary? _errorBoundary;
     private Exception? _loggedError;
     private bool _maximized;
+    private bool _active = true;
 
     protected override void OnInitialized()
     {
         State.Changed += OnChanged;
         _maximized = Chrome.IsMaximized;
+        _active = Chrome.IsActive;
         Chrome.StateChanged += OnWindowStateChanged;
+        Chrome.ActiveChanged += OnWindowActiveChanged;
     }
 
     protected override void OnParametersSet() => _errorBoundary?.Recover();
@@ -76,9 +79,18 @@
         StateHasChanged();
     });
 
+    // Not active (in the background, behind a sim, minimized): "idle" pauses every animation, so the glass layers stop
+    // re-blurring a moving scene each frame.
+    private void OnWindowActiveChanged() => _ = InvokeAsync(() =>
+    {
+        _active = Chrome.IsActive;
+        StateHasChanged();
+    });
+
     public void Dispose()
     {
         State.Changed -= OnChanged;
         Chrome.StateChanged -= OnWindowStateChanged;
+        Chrome.ActiveChanged -= OnWindowActiveChanged;
     }
 }

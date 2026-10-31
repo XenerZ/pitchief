@@ -32,7 +32,12 @@ public partial class MainWindow : Window
         _state = services.GetRequiredService<AppState>();
         services.GetRequiredService<WindowChromeService>().Attach(this);
         SourceInitialized += (_, _) => ApplyFrameAttributes();
-        StateChanged += (_, _) => FitToScreenWhenMaximized();
+        StateChanged += (_, _) =>
+        {
+            FitToScreenWhenMaximized();
+            // Minimized, WPF still reports the window visible and WebView2 keeps rendering; hiding the control stops it.
+            WebView.Visibility = WindowState == WindowState.Minimized ? Visibility.Hidden : Visibility.Visible;
+        };
         DpiChanged += (_, _) => FitToScreenWhenMaximized();
 
         // The user is back in PitChief: pages refresh what may have changed meanwhile (e.g. CrewChief's profiles).

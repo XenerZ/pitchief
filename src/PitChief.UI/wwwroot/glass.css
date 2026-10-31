@@ -9,11 +9,13 @@
     --bg: #07090F;
     --bg-2: #141B2E;
     --ink: #F4F6FB;
-    --ink-2: rgba(244, 246, 251, 0.68);
-    --ink-3: rgba(244, 246, 251, 0.44);
+    --ink-2: rgba(244, 246, 251, 0.80);
+    --ink-3: rgba(244, 246, 251, 0.74);
 
-    --glass: rgba(255, 255, 255, 0.075);
-    --glass-2: rgba(255, 255, 255, 0.12);
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-2: rgba(255, 255, 255, 0.10);
+    /* Dark tint under the white glass: keeps text >= 4.5:1 even over the amber blob (see the report for the numbers). */
+    --tint: rgba(8, 10, 18, 0.60);
     --glass-3: rgba(255, 255, 255, 0.18);
     --edge: rgba(255, 255, 255, 0.22);
     --edge-soft: rgba(255, 255, 255, 0.10);
@@ -73,7 +75,7 @@ html, body {
     animation: drift 26s ease-in-out infinite alternate;
 }
 
-.b1 { width: 520px; height: 520px; left: -120px; top: -140px; background: #FFB21E; }
+.b1 { width: 520px; height: 520px; left: -120px; top: -140px; background: #FFB21E; opacity: 0.5; }
 .b2 { width: 460px; height: 460px; right: -100px; top: 80px; background: #FF4B5C; opacity: 0.55; animation-delay: -8s; }
 .b3 { width: 560px; height: 420px; left: 30%; bottom: -220px; background: #2E7BFF; opacity: 0.6; animation-delay: -14s; }
 
@@ -89,7 +91,7 @@ html, body {
 /* Full glass (backdrop blur): only the big surfaces — sidebar, hero, cards. */
 .glass {
     position: relative;
-    background: linear-gradient(180deg, var(--glass-2), var(--glass));
+    background: linear-gradient(180deg, var(--glass-2), var(--glass)), linear-gradient(var(--tint), var(--tint));
     -webkit-backdrop-filter: var(--blur);
     backdrop-filter: var(--blur);
     border: 1px solid var(--edge-soft);
@@ -104,8 +106,8 @@ html, body {
     border-radius: inherit;
     pointer-events: none;
     background: linear-gradient(120deg,
-        rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 32%,
-        rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.06) 100%);
+        rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 32%,
+        rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.04) 100%);
 }
 
 /* Light glass: same look, no blur — for small or numerous elements (chips, notices, mini cards). */
@@ -299,6 +301,12 @@ a.nav-link:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); }
 }
 
 /* ---------- Motion ---------- */
+/*
+ * Window not active (background, behind a fullscreen sim, minimized; set by MainLayout from IWindowChrome.IsActive):
+ * every animation pauses, so the blobs stand still and the glass layers stop re-blurring a moving scene each frame.
+ */
+.window.idle *, .window.idle *::before, .window.idle *::after { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: reduce) {
     .blob { animation: none; }
     *, *::before, *::after { transition: none !important; }
