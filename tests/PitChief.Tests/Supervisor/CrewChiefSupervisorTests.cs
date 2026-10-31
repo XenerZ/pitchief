@@ -332,6 +332,30 @@ public sealed class CrewChiefSupervisorTests : IDisposable
     }
 
     [Fact]
+    public async Task Crash_while_another_CrewChief_runs_reports_foreign_instead_of_launching_a_second()
+    {
+        var processes = QueueProcesses(2);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        var events = Record(supervisor);
+
+        // CrewChief restarted itself (e.g. after a setting was saved in its own window): ours died, a new one runs.
+        processes[0].HasExited = true;
+        _host.Running = new FakeRunningProcess { Id = 777 };
+        await TickAsync(supervisor);
+
+        Assert.Single(_host.Started);
+        Assert.Equal([SupervisorState.Restarting, SupervisorState.ForeignRunning], States(events));
+        Assert.Equal(CrewChiefSupervisor.ForeignRunningMessage, supervisor.Status.Message);
+        Assert.Null(supervisor.Status.Request);
+
+        // The watchdog has stopped: nothing else happens.
+        await TickAsync(supervisor);
+        Assert.Single(_host.Started);
+        Assert.Equal(SupervisorState.ForeignRunning, supervisor.Status.State);
+    }
+
+    [Fact]
     public async Task Hung_window_for_10_seconds_triggers_restart()
     {
         var processes = QueueProcesses(2);

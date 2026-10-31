@@ -364,6 +364,10 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             if (!ReferenceEquals(_status, restarting)) return;
 
             var request = restarting.Request!;
+            // Ours died (it was not hung): CrewChief may have restarted itself, e.g. after a setting was saved in its
+            // own window. Never launch a second instance; we cannot know the new one's profile, so it is not adopted.
+            if (BlockedByForeignInstance()) return;
+
             // The process may already be dead; stopping it is then a no-op.
             if (await RelaunchAsync(request, request, RestartFailedPrefix, ct).ConfigureAwait(false))
             {
