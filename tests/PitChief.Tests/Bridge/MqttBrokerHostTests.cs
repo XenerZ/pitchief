@@ -83,7 +83,7 @@ public sealed class MqttBrokerHostTests
     }
 
     [Fact]
-    public async Task Listens_on_loopback_only()
+    public async Task Listens_on_ipv4_loopback_only()
     {
         await using var broker = new MqttBrokerHost(new FakeClock());
         await broker.StartAsync(FreeLoopbackPort(), CancellationToken.None);
@@ -91,10 +91,8 @@ public sealed class MqttBrokerHostTests
         var listeners = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
             .Where(e => e.Port == broker.Port).ToList();
 
-        Assert.NotEmpty(listeners);
-        Assert.Contains(listeners, e => e.Address.Equals(IPAddress.Loopback));
-        // MQTTnet also opens an IPv6 endpoint by default; it must be ::1, never the wildcard address.
-        Assert.All(listeners, e => Assert.True(IPAddress.IsLoopback(e.Address), $"non-loopback listener {e}"));
+        // 127.0.0.1 only (spec): MQTTnet's default IPv6 endpoint is disabled, so no ::1 or wildcard listener exists.
+        Assert.Equal([new IPEndPoint(IPAddress.Loopback, broker.Port)], listeners);
     }
 
     [Fact]

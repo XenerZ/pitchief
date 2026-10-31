@@ -114,7 +114,9 @@ public sealed class MqttBrokerHost(IClock clock) : IAsyncDisposable
         var options = factory.CreateServerOptionsBuilder()
             .WithDefaultEndpoint()
             .WithDefaultEndpointBoundIPAddress(IPAddress.Loopback)
-            .WithDefaultEndpointBoundIPV6Address(IPAddress.IPv6Loopback)
+            // 127.0.0.1 only: IPAddress.None disables the default IPv6 listener (MQTTnet skips a None-bound family), so a
+            // failing ::1 bind can never fail the start and the IPv4-only free-port probe stays correct.
+            .WithDefaultEndpointBoundIPV6Address(IPAddress.None)
             .WithDefaultEndpointPort(port)
             .Build();
 
