@@ -80,15 +80,16 @@ public sealed class AppController(
 
     /// <summary>
     /// Installs the release from the update check. On success re-reads the installed version, hides the banner and, when
-    /// <see cref="AppSettings.ReplaceShortcuts"/> is on, removes the Start Menu shortcut the MSI re-created.
+    /// <see cref="AppSettings.ReplaceShortcuts"/> is on, removes the Start Menu shortcut the MSI re-created, reporting
+    /// a failed removal in <see cref="UpdateInstallResult.ShortcutsReplaced"/>. Never throws for a failed install.
     /// </summary>
-    public async Task<UpdateResult> InstallUpdateAsync(IProgress<double>? progress, CancellationToken ct)
+    public async Task<UpdateInstallResult> InstallUpdateAsync(IProgress<double>? progress, CancellationToken ct)
     {
         var install = state.Install;
         var session = state.Session;
         var info = state.Update?.Available;
         if (install is null || session is null || info is null)
-            return new UpdateResult(UpdateOutcome.Failed, null, "No update to install.");
+            return new UpdateInstallResult(new UpdateResult(UpdateOutcome.Failed, null, "No update to install."), ShortcutsReplaced: true);
 
         logger.LogInformation("Installing CrewChief {Version}", info.Version);
         UpdateResult result;
@@ -99,23 +100,23 @@ public sealed class AppController(
         catch (Exception e) when (e is not OperationCanceledException)
         {
             logger.LogError(e, "CrewChief update failed");
-            return new UpdateResult(UpdateOutcome.Failed, null, e.Message);
+            return new UpdateInstallResult(new UpdateResult(UpdateOutcome.Failed, null, e.Message), ShortcutsReplaced: true);
         }
 
         if (result.Outcome != UpdateOutcome.Installed)
         {
             logger.LogWarning("CrewChief update failed: {Message} (msi log: {Log})", result.Message, result.MsiLogPath);
-            return result;
+            return new UpdateInstallResult(result, ShortcutsReplaced: true);
         }
 
         logger.LogInformation("CrewChief {Version} installed (msi log: {Log})", info.Version, result.MsiLogPath);
         state.SetInstall(locator.TryFromFolder(install.Folder) ?? install with { Version = info.Version });
         state.SetUpdate(state.Update! with { Available = null });
 
-        if (settings.Load().ReplaceShortcuts)
-            await shortcuts.RemoveCrewChiefShortcutsAsync(); // the MSI re-creates CrewChief's Start Menu shortcut
+        // The MSI re-creates CrewChief's Start Menu shortcut; a failed removal is reported so the UI can say so.
+        var shortcutsReplaced = !settings.Load().ReplaceShortcuts || await shortcuts.RemoveCrewChiefShortcutsAsync();
 
-        return result;
+        return new UpdateInstallResult(result, shortcutsReplaced);
     }
 
     /// <summary>Switches the UI language ("pl" or "en"), saves it and re-renders without a restart.</summary>

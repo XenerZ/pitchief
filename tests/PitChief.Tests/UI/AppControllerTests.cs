@@ -62,8 +62,9 @@ public sealed class AppControllerTests : IDisposable
 
         var result = await _ctx.Controller.InstallUpdateAsync(null, CancellationToken.None);
 
-        Assert.Equal(UpdateOutcome.Installed, result.Outcome);
+        Assert.Equal(UpdateOutcome.Installed, result.Update.Outcome);
         Assert.Single(_ctx.DeleteElevatedCalls);
+        Assert.True(result.ShortcutsReplaced);
         Assert.Equal(New, _ctx.State.Install?.Version);
         Assert.Null(_ctx.State.Update?.Available);
     }
@@ -79,8 +80,29 @@ public sealed class AppControllerTests : IDisposable
 
         var result = await _ctx.Controller.InstallUpdateAsync(null, CancellationToken.None);
 
-        Assert.Equal(UpdateOutcome.Installed, result.Outcome);
+        Assert.Equal(UpdateOutcome.Installed, result.Update.Outcome);
+        Assert.True(result.ShortcutsReplaced); // nothing was asked for, so nothing failed
         Assert.Empty(_ctx.DeleteElevatedCalls);
+    }
+
+    [Theory]
+    [InlineData(false)] // the user declined the UAC prompt
+    [InlineData(true)]  // the elevated delete threw a Win32Exception other than ERROR_CANCELLED
+    public async Task Successful_update_reports_shortcut_removal_failure(bool throws)
+    {
+        _ctx.SaveSettings(new AppSettings { ReplaceShortcuts = true });
+        _ctx.AddCrewChiefShortcut();
+        _ctx.DeleteElevated = _ => throws ? throw new Win32Exception(5) : false;
+        _ctx.Http = new HttpClient(new StubHttpHandler((_, _) => Task.FromResult(StubHttpHandler.Bytes(new byte[1000]))));
+        _ctx.ExeVersion = New;
+        _ctx.Activate();
+        _ctx.State.SetUpdate(new UpdateCheckResult(NewRelease(), true, false));
+
+        var result = await _ctx.Controller.InstallUpdateAsync(null, CancellationToken.None);
+
+        Assert.Equal(UpdateOutcome.Installed, result.Update.Outcome);
+        Assert.Single(_ctx.DeleteElevatedCalls);
+        Assert.False(result.ShortcutsReplaced);
     }
 
     [Fact]
@@ -106,7 +128,7 @@ public sealed class AppControllerTests : IDisposable
 
         var result = await _ctx.Controller.InstallUpdateAsync(null, CancellationToken.None);
 
-        Assert.Equal(UpdateOutcome.Failed, result.Outcome);
+        Assert.Equal(UpdateOutcome.Failed, result.Update.Outcome);
         Assert.Empty(_ctx.DeleteElevatedCalls);
         Assert.NotNull(_ctx.State.Update?.Available);
     }

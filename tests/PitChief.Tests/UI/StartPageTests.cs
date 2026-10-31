@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using PitChief.Core;
 using PitChief.Supervisor;
 using PitChief.Supervisor.Updates;
+using PitChief.Tests.Fakes;
 using PitChief.UI.Layout;
 using PitChief.UI.Pages;
 
@@ -137,6 +138,50 @@ public sealed class StartPageTests : IDisposable
         Assert.Equal(changelog.ToString(), cut.Find("#changelog-link").GetAttribute("href"));
         Assert.NotNull(cut.Find("#update-button"));
         Assert.Empty(cut.FindAll("#sound-pack-notice"));
+    }
+
+    [Theory]
+    [InlineData(false)] // the user declined the UAC prompt
+    [InlineData(true)]  // the elevated delete threw a Win32Exception other than ERROR_CANCELLED
+    public void Shows_shortcut_notice_when_removal_fails_after_update(bool throws)
+    {
+        PrepareInstallableUpdate(replaceShortcuts: true);
+        _ctx.DeleteElevated = _ => throws ? throw new System.ComponentModel.Win32Exception(5) : false;
+        var cut = _ctx.RenderWithServices<Start>();
+        Assert.Empty(cut.FindAll("#shortcut-message"));
+
+        cut.Find("#update-button").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("4.19.5.8", cut.Find("#update-message").TextContent));
+        Assert.Single(_ctx.DeleteElevatedCalls);
+        Assert.Contains("skrótów CrewChief", cut.Find("#shortcut-message").TextContent);
+    }
+
+    [Fact]
+    public void Shows_no_shortcut_notice_when_removal_succeeds_after_update()
+    {
+        PrepareInstallableUpdate(replaceShortcuts: true);
+        var cut = _ctx.RenderWithServices<Start>();
+
+        cut.Find("#update-button").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("4.19.5.8", cut.Find("#update-message").TextContent));
+        Assert.Single(_ctx.DeleteElevatedCalls);
+        Assert.Empty(cut.FindAll("#shortcut-message"));
+    }
+
+    /// <summary>An update to 4.19.5.8 that installs successfully (MSI download stubbed, msiexec faked).</summary>
+    private void PrepareInstallableUpdate(bool replaceShortcuts)
+    {
+        _ctx.SaveSettings(new AppSettings { ReplaceShortcuts = replaceShortcuts });
+        _ctx.AddCrewChiefShortcut();
+        _ctx.Http = new HttpClient(new StubHttpHandler((_, _) => Task.FromResult(StubHttpHandler.Bytes(new byte[1000]))));
+        _ctx.ExeVersion = new Version(4, 19, 5, 8);
+        _ctx.Activate();
+        _ctx.State.SetUpdate(new UpdateCheckResult(
+            new UpdateInfo(new Version(4, 19, 5, 8), new Uri("https://example.test/cc.msi"), null, "Crew Chief", null),
+            FeedReachable: true,
+            SoundPackOutdated: false));
     }
 
     [Fact]

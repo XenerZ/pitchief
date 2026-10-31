@@ -245,8 +245,10 @@ else
                 _ = InvokeAsync(StateHasChanged);
             });
             var version = State.Update?.Available?.Version;
-            var result = await Controller.InstallUpdateAsync(progress, CancellationToken.None);
+            var outcome = await Controller.InstallUpdateAsync(progress, CancellationToken.None);
+            var result = outcome.Update;
             _updateFailed = result.Outcome != UpdateOutcome.Installed;
+            if (!outcome.ShortcutsReplaced) _shortcutsFailed = true; // same notice as after onboarding
             _updateMessage = _updateFailed
                 ? T.Format("UpdateFailed", result.Message)
                 : T.Format("UpdateInstalled", version) + (result.Message is { } note ? " " + note : string.Empty);
