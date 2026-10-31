@@ -262,22 +262,55 @@ public sealed class StartPageTests : IDisposable
     }
 
     [Fact]
-    public async Task Shows_no_telemetry_banner_when_the_monitor_warns()
+    public async Task Shows_waiting_for_telemetry_info_instead_of_a_warning()
     {
         _ctx.Supervisor.Status = Status(SupervisorState.Running, LmuSpike);
         _ctx.Activate();
         var cut = _ctx.RenderWithServices<Start>();
-        Assert.Empty(cut.FindAll("#no-telemetry-warning"));
+        Assert.Empty(cut.FindAll("#waiting-telemetry"));
 
-        _ctx.Bridge.Service.OnSharedMemory(new PitChief.Bridge.SharedMemory.CrewChiefSharedSnapshot(2, 40, 10, 0, [], false));
-        _ctx.Bridge.Service.ProcessPending();
+        await _ctx.StartBridgeAsync(new PitChief.Bridge.SharedMemory.CrewChiefSharedSnapshot(2, 40, 10, 0, [], false));
         for (var i = 0; i <= 16; i++)
         {
             await Task.Run(_ctx.Monitor.Poll);
             _ctx.Clock.Advance(TimeSpan.FromSeconds(1));
         }
 
-        cut.WaitForAssertion(() => Assert.Contains(
-            "CrewChief jest połączony z grą, ale nie wysyła telemetrii", cut.Find("#no-telemetry-warning").TextContent));
+        cut.WaitForAssertion(() =>
+        {
+            var info = cut.Find("#waiting-telemetry");
+            Assert.Contains("Czekam na telemetrię z gry…", info.TextContent);
+            Assert.Contains("info", info.ClassList);
+            Assert.Empty(info.QuerySelectorAll("li")); // the checklist is on Diagnostics only
+        });
+    }
+
+    [Fact]
+    public async Task Start_is_disabled_and_refused_while_a_recording_is_replayed()
+    {
+        _ctx.SaveSettings(new AppSettings { LastGameId = "LMU", LastProfile = "PitChief-Spike" });
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+        Assert.False(cut.Find("#start-button").HasAttribute("disabled"));
+
+        _ctx.Bridge.Service.BeginReplay();
+        try
+        {
+            Assert.Equal("Trwa odtwarzanie nagrania", await _ctx.Controller.LaunchAsync(LmuSpike, takeOver: false, CancellationToken.None));
+            Assert.Equal("Trwa odtwarzanie nagrania", await _ctx.Controller.LaunchAsync(LmuSpike, takeOver: true, CancellationToken.None));
+            Assert.Equal("Trwa odtwarzanie nagrania", await _ctx.Controller.RestartAsync(CancellationToken.None));
+            Assert.DoesNotContain(_ctx.Supervisor.Calls, c => c is "Start" or "TakeOver" or "Restart");
+
+            cut.Render(); // BeginReplay on the service directly raises no event; re-render to see the state
+            Assert.True(cut.Find("#start-button").HasAttribute("disabled"));
+            Assert.Equal("Trwa odtwarzanie nagrania", cut.Find("#replay-blocks-start").TextContent.Trim());
+        }
+        finally
+        {
+            _ctx.Bridge.Service.EndReplay();
+        }
+
+        Assert.Null(await _ctx.Controller.LaunchAsync(LmuSpike, takeOver: false, CancellationToken.None));
+        Assert.Equal([LmuSpike], _ctx.Supervisor.StartRequests);
     }
 }

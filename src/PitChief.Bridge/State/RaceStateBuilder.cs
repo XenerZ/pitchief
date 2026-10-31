@@ -24,6 +24,14 @@ public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel)
     /// <summary>The state as of now (InSession evaluated at read time).</summary>
     public RaceState Current => WithClock(_state);
 
+    /// <summary>Back to <see cref="RaceState.Empty"/> with a fresh fuel strategy (e.g. before a replay).</summary>
+    public RaceState Reset()
+    {
+        fuel.Reset();
+        _state = RaceState.Empty;
+        return Current;
+    }
+
     public RaceState Apply(TelemetryMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);

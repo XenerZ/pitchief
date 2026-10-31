@@ -17,7 +17,7 @@
 }
 
 <section id="diagnostics" class="diagnostics">
-    <NoTelemetryWarning />
+    <WaitingForTelemetry ShowChecklist="true" />
 
     @if (reading.BrokerError is { } brokerError)
     {
@@ -113,7 +113,7 @@
         }
         @if (_recordError is not null)
         {
-            <p class="error" role="alert">@T.Format("RecordingFailed", _recordError)</p>
+            <p id="record-error" class="error" role="alert">@_recordError</p>
         }
 
         <div class="actions">
@@ -131,7 +131,7 @@
             }
             else
             {
-                <button id="replay-button" disabled="@State.IsCrewChiefActive" @onclick="ReplayAsync">@T["ReplayButton"]</button>
+                <button id="replay-button" disabled="@(State.IsCrewChiefActive || Bridge.IsReplaying)" @onclick="ReplayAsync">@T["ReplayButton"]</button>
             }
         </div>
         @if (State.IsCrewChiefActive && _replay is null)
@@ -179,6 +179,7 @@
     {
         Monitor.Changed += OnChanged;
         State.Changed += OnChanged;
+        Bridge.ReplayChanged += OnChanged;
         CheckTts();
         RefreshLogs();
     }
@@ -187,6 +188,7 @@
     {
         Monitor.Changed -= OnChanged;
         State.Changed -= OnChanged;
+        Bridge.ReplayChanged -= OnChanged;
         _replay?.Cancel();
     }
 
@@ -285,7 +287,7 @@
         catch (Exception e)
         {
             Logger.LogError(e, "Could not start recording");
-            _recordError = e.Message;
+            _recordError = T.Format("RecordingFailed", e.Message);
         }
         finally
         {
@@ -297,9 +299,15 @@
     {
         if (_recordBusy) return;
         _recordBusy = true;
+        _recordError = null;
         try
         {
             await Bridge.StopRecordingAsync();
+        }
+        catch (Exception e)
+        {
+            Logger.LogError(e, "Could not stop recording");
+            _recordError = T.Format("RecordingStopFailed", e.Message);
         }
         finally
         {
@@ -318,18 +326,21 @@
     private async Task ReplayAsync()
     {
         // Live and replayed data would mix in the same bridge.
-        if (_replay is not null || State.IsCrewChiefActive) return;
+        if (_replay is not null || State.IsCrewChiefActive || Bridge.IsReplaying) return;
 
-        var path = FilePicker.PickFile(Folders.RecordingsFolder, T["ReplayFileType"], RecordingExtension);
-        if (path is null) return;
-
-        using var cts = new CancellationTokenSource();
-        _replay = cts;
-        _replayFailed = false;
-        _replayStatus = T.Format("ReplayRunning", Path.GetFileName(path));
-        StateHasChanged();
+        // An exception escaping an event handler would break the BlazorWebView renderer: everything is caught here.
+        var cts = new CancellationTokenSource();
+        string? path = null;
         try
         {
+            path = FilePicker.PickFile(Folders.RecordingsFolder, T["ReplayFileType"], RecordingExtension);
+            if (path is null) return;
+
+            _replay = cts;
+            _replayFailed = false;
+            _replayStatus = T.Format("ReplayRunning", Path.GetFileName(path));
+            StateHasChanged();
+
             var count = await Bridge.ReplayAsync(path, _speed, cts.Token);
             _replayStatus = T.Format("ReplayDone", count);
         }
@@ -346,6 +357,7 @@
         finally
         {
             _replay = null;
+            cts.Dispose();
         }
     }
 }

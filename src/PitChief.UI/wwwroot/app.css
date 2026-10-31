@@ -195,6 +195,10 @@ input[type="text"]:focus, select:focus { outline: 1px solid var(--accent); }
 
 .notice.warn { border-color: var(--red); }
 
+.notice.info { border-color: var(--purple); }
+
+.checklist-intro { flex-basis: 100%; color: var(--text-dim); font-size: 13px; }
+
 progress { accent-color: var(--accent); width: 160px; }
 
 .log { margin: 0 0 12px; }

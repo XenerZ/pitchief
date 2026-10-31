@@ -29,6 +29,7 @@ public sealed record BridgeStats(
 /// channel. A single consumer loop drains it, so <see cref="RaceStateBuilder"/> and <see cref="RadioLog"/> are never
 /// touched concurrently, and delivers states to subscribers (rate-limited per subscriber, latest state wins).
 /// Subscriber callbacks therefore run on that loop: they must be fast and marshal to their own thread.
+/// During a replay (<see cref="BeginReplay"/>) live input is ignored and only the replay input is processed.
 /// </remarks>
 public sealed class BridgeService(
     MqttBrokerHost broker,
@@ -41,7 +42,20 @@ public sealed class BridgeService(
     private static readonly TimeSpan RateWindow = TimeSpan.FromSeconds(1);
 
     /// <summary>A shared-memory read (null snapshot = region unavailable) travelling through the queue.</summary>
-    private sealed record SharedMemoryItem(CrewChiefSharedSnapshot? Snapshot);
+    /// <param name="Replayed">From a replay: processed normally but never fed to the heartbeat.</param>
+    private sealed record SharedMemoryItem(CrewChiefSharedSnapshot? Snapshot, bool Replayed);
+
+    /// <summary>A broker message from a replay.</summary>
+    private sealed record ReplayedMqttItem(MqttInbound Inbound);
+
+    /// <summary>Marks the start of a replay: the consumer clears race state and radio log when it reaches it.</summary>
+    private sealed class ReplayResetItem
+    {
+        public static readonly ReplayResetItem Instance = new();
+    }
+
+    private int _replaying;
+    private ReplayInput? _replayInput;
 
     private readonly Channel<object> _queue = Channel.CreateUnbounded<object>(
         new UnboundedChannelOptions { SingleReader = true, SingleWriter = false });
@@ -176,11 +190,56 @@ public sealed class BridgeService(
         return subscriber;
     }
 
-    /// <summary>Enqueues a broker message. Cheap and thread-safe; never throws.</summary>
+    /// <summary>True between <see cref="BeginReplay"/> and <see cref="EndReplay"/>; live input is ignored meanwhile.</summary>
+    public bool IsReplaying => Volatile.Read(ref _replaying) == 1;
+
+    /// <summary>
+    /// Switches the bridge to a replay: clears the race state (including the fuel strategy) and the radio log - so
+    /// replayed phrases are not deduplicated against live ones - and ignores live input (broker messages and the
+    /// shared-memory poll; neither processed nor recorded) until <see cref="EndReplay"/>. The heartbeat is cleared and
+    /// stays fed by live input only, so replayed ticks never reach the watchdog. Returns the input the replay must
+    /// feed: it goes through normal processing but never to <see cref="Recorder"/>. Call <see cref="EndReplay"/> in a
+    /// <c>finally</c>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">A replay is already running.</exception>
+    public IBridgeInput BeginReplay()
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed), this);
+        if (Interlocked.Exchange(ref _replaying, 1) == 1)
+            throw new InvalidOperationException("A replay is already running.");
+
+        _heartbeat.Update(null);
+        lock (_statsGate) _lastTickCount = null;
+        _queue.Writer.TryWrite(ReplayResetItem.Instance);
+        return _replayInput ??= new ReplayInput(this);
+    }
+
+    /// <summary>Resumes live input after a replay. Safe to call when no replay runs.</summary>
+    public void EndReplay()
+    {
+        Interlocked.Exchange(ref _replaying, 0);
+    }
+
+    /// <summary>Enqueues a broker message. Cheap and thread-safe; never throws. Ignored while replaying.</summary>
     public void OnMqtt(MqttInbound inbound)
     {
-        if (inbound is null || Volatile.Read(ref _disposed)) return;
+        if (inbound is null || Volatile.Read(ref _disposed) || IsReplaying) return;
 
+        CountMqtt();
+        _queue.Writer.TryWrite(inbound);
+        Recorder?.OnMqtt(inbound);
+    }
+
+    /// <summary>Enqueues one shared-memory read. Cheap and thread-safe; never throws. Ignored while replaying.</summary>
+    public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
+    {
+        if (Volatile.Read(ref _disposed) || IsReplaying) return;
+        _queue.Writer.TryWrite(new SharedMemoryItem(snapshot, Replayed: false));
+        Recorder?.OnSharedMemory(snapshot);
+    }
+
+    private void CountMqtt()
+    {
         var now = clock.UtcNow;
         lock (_statsGate)
         {
@@ -189,17 +248,23 @@ public sealed class BridgeService(
             _recentMqtt.Enqueue(now);
             PruneRate(now);
         }
-
-        _queue.Writer.TryWrite(inbound);
-        Recorder?.OnMqtt(inbound);
     }
 
-    /// <summary>Enqueues one shared-memory read. Cheap and thread-safe; never throws.</summary>
-    public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
+    /// <summary>Input handed to the replayer: normal processing, no recorder, accepted only while replaying.</summary>
+    private sealed class ReplayInput(BridgeService owner) : IBridgeInput
     {
-        if (Volatile.Read(ref _disposed)) return;
-        _queue.Writer.TryWrite(new SharedMemoryItem(snapshot));
-        Recorder?.OnSharedMemory(snapshot);
+        public void OnMqtt(MqttInbound inbound)
+        {
+            if (inbound is null || Volatile.Read(ref owner._disposed) || !owner.IsReplaying) return;
+            owner.CountMqtt();
+            owner._queue.Writer.TryWrite(new ReplayedMqttItem(inbound));
+        }
+
+        public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
+        {
+            if (Volatile.Read(ref owner._disposed) || !owner.IsReplaying) return;
+            owner._queue.Writer.TryWrite(new SharedMemoryItem(snapshot, Replayed: true));
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -305,11 +370,21 @@ public sealed class BridgeService(
         {
             switch (item)
             {
-                case MqttInbound inbound:
+                // Live input still queued when a replay began is dropped as well.
+                case MqttInbound inbound when !IsReplaying:
                     ProcessMqtt(inbound);
                     break;
-                case SharedMemoryItem shared:
-                    ProcessSharedMemory(shared.Snapshot);
+                case ReplayedMqttItem replayed:
+                    ProcessMqtt(replayed.Inbound);
+                    break;
+                case SharedMemoryItem { Replayed: true } shared:
+                    ProcessSharedMemory(shared.Snapshot, live: false);
+                    break;
+                case SharedMemoryItem shared when !IsReplaying:
+                    ProcessSharedMemory(shared.Snapshot, live: true);
+                    break;
+                case ReplayResetItem:
+                    ResetForReplay();
                     break;
             }
         }
@@ -330,10 +405,19 @@ public sealed class BridgeService(
         Publish(builder.Apply(message));
     }
 
-    private void ProcessSharedMemory(CrewChiefSharedSnapshot? snapshot)
+    private void ResetForReplay()
     {
-        _heartbeat.Update(snapshot);
-        lock (_statsGate) _lastTickCount = snapshot?.TickCount;
+        radio.Clear();
+        Publish(builder.Reset());
+    }
+
+    private void ProcessSharedMemory(CrewChiefSharedSnapshot? snapshot, bool live)
+    {
+        if (live)
+        {
+            _heartbeat.Update(snapshot);
+            lock (_statsGate) _lastTickCount = snapshot?.TickCount;
+        }
 
         if (snapshot is not null)
         {

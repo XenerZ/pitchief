@@ -2,6 +2,7 @@
 @implements IDisposable
 @inject AppState State
 @inject AppController Controller
+@inject TelemetryBridge Bridge
 @inject AppSettingsStore Settings
 @inject ProfileStore Profiles
 @inject Texts T
@@ -18,7 +19,7 @@ else
     <section class="start">
         <p class="install">@T.Format("InstalledVersion", install.Version, install.Folder)</p>
 
-        <NoTelemetryWarning />
+        <WaitingForTelemetry />
 
         @if (_shortcutsFailed)
         {
@@ -120,6 +121,15 @@ else
             <button id="show-window-button" disabled="@(!State.IsCrewChiefActive)" @onclick="ShowWindowAsync">@T["ShowWindowButton"]</button>
         </div>
 
+        @if (Bridge.IsReplaying && !State.IsCrewChiefActive)
+        {
+            <p id="replay-blocks-start" class="hint">@T["ReplayBlocksStart"]</p>
+        }
+        else if (_launchRefused is not null)
+        {
+            <p id="replay-blocks-start" class="hint">@_launchRefused</p>
+        }
+
         @if (_operationError is not null)
         {
             <p class="error" role="alert">@T.Format("OperationFailed", _operationError)</p>
@@ -136,20 +146,32 @@ else
     private string? _operationError;
     private bool _shortcutsFailed;
     private double? _updateProgress;
+    private string? _launchRefused;
     private string? _updateMessage;
     private bool _updateFailed;
 
     private bool SelectionLocked => _busy || State.IsCrewChiefActive;
 
-    private bool CanLaunch => !_busy && _gameId is not null && _profile is not null;
+    private bool CanLaunch => !_busy && !Bridge.IsReplaying && _gameId is not null && _profile is not null;
 
     protected override void OnInitialized()
     {
         State.Changed += OnStateChanged;
+        Bridge.ReplayChanged += OnReplayChanged;
         SyncSelection();
     }
 
-    public void Dispose() => State.Changed -= OnStateChanged;
+    public void Dispose()
+    {
+        State.Changed -= OnStateChanged;
+        Bridge.ReplayChanged -= OnReplayChanged;
+    }
+
+    private void OnReplayChanged() => _ = InvokeAsync(() =>
+    {
+        if (!Bridge.IsReplaying) _launchRefused = null;
+        StateHasChanged();
+    });
 
     private void OnStateChanged() => _ = InvokeAsync(() =>
     {
@@ -208,17 +230,14 @@ else
 
     private Task TakeOverAsync() => LaunchAsync(takeOver: true);
 
-    private Task LaunchAsync(bool takeOver) => RunAsync(async supervisor =>
+    // AppController refuses while a recording is replayed; its message is shown next to the button.
+    private Task LaunchAsync(bool takeOver) => RunAsync(async _ =>
     {
         if (_gameId is null || _profile is null) return;
 
         var request = new LaunchRequest(_gameId, _profile);
         SaveLastChoice(request);
-        Logger.LogInformation("{Action} CrewChief: {Game}, profile {Profile}", takeOver ? "Taking over" : "Starting", request.GameId, request.ProfileName);
-        if (takeOver)
-            await supervisor.TakeOverAsync(request, CancellationToken.None);
-        else
-            await supervisor.StartAsync(request, CancellationToken.None);
+        _launchRefused = await Controller.LaunchAsync(request, takeOver, CancellationToken.None);
     });
 
     private Task StopAsync() => RunAsync(supervisor =>

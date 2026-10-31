@@ -15,7 +15,10 @@ namespace PitChief.UI;
 /// <param name="Session">Session of the latest telemetry message; null before the first.</param>
 /// <param name="SharedMemory">Latest shared-memory read; null while CrewChief's region is unavailable.</param>
 /// <param name="HeartbeatMoving">CrewChief's <c>TickCount</c> changed since the previous poll.</param>
-/// <param name="NoTelemetryWarning">See <see cref="TelemetryWatch"/>.</param>
+/// <param name="WaitingForTelemetry">
+/// <see cref="TelemetryWatch.NoTelemetryWarning"/> while the broker runs; shown as neutral info, since CrewChief also
+/// reports a connected game (status 2) before any game runs. Always false without a broker (its error is shown instead).
+/// </param>
 /// <param name="Radio">The newest radio entries, newest first (at most <see cref="DiagnosticsMonitor.RadioEntryLimit"/>).</param>
 public sealed record DiagnosticsReading(
     bool BrokerRunning,
@@ -25,7 +28,7 @@ public sealed record DiagnosticsReading(
     SessionKey? Session,
     CrewChiefSharedSnapshot? SharedMemory,
     bool HeartbeatMoving,
-    bool NoTelemetryWarning,
+    bool WaitingForTelemetry,
     IReadOnlyList<RadioEntry> Radio)
 {
     /// <summary>CrewChief's shared-memory region exists, i.e. CrewChief runs with shared memory enabled.</summary>
@@ -132,7 +135,7 @@ public sealed class DiagnosticsMonitor : IDisposable
             service.Current.Session,
             shm,
             moving,
-            _watch.NoTelemetryWarning,
+            _watch.NoTelemetryWarning && _bridge.IsStarted,
             radio);
     }
 

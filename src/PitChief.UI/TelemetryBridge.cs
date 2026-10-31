@@ -124,13 +124,50 @@ public sealed class TelemetryBridge(
             logger.LogInformation("Session recording saved to {Path}", RecordingPath);
     }
 
-    /// <summary>Replays a recording into the bridge; returns the number of events delivered.</summary>
+    /// <summary>True while a replay runs; CrewChief must not be started meanwhile (see <see cref="BridgeService.BeginReplay"/>).</summary>
+    public bool IsReplaying => service.IsReplaying;
+
+    /// <summary>Raised (on the replaying thread) when a replay begins or ends.</summary>
+    public event Action? ReplayChanged;
+
+    /// <summary>
+    /// Replays a recording into the bridge, isolated from live input (<see cref="BridgeService.BeginReplay"/>); live
+    /// input resumes when it ends, also on error or cancellation. Returns the number of events delivered.
+    /// </summary>
     public async Task<int> ReplayAsync(string path, double speed, CancellationToken ct)
     {
         logger.LogInformation("Replaying {Path} at speed {Speed}", path, speed);
-        var count = await new SessionReplayer(clock).ReplayAsync(path, service, speed, ct).ConfigureAwait(false);
-        logger.LogInformation("Replayed {Count} events from {Path}", count, path);
-        return count;
+        var input = service.BeginReplay();
+        RaiseReplayChanged();
+        try
+        {
+            var count = await new SessionReplayer(clock).ReplayAsync(path, input, speed, ct).ConfigureAwait(false);
+            logger.LogInformation("Replayed {Count} events from {Path}", count, path);
+            return count;
+        }
+        finally
+        {
+            service.EndReplay();
+            RaiseReplayChanged();
+        }
+    }
+
+    private void RaiseReplayChanged()
+    {
+        var handlers = ReplayChanged;
+        if (handlers is null) return;
+
+        foreach (var handler in handlers.GetInvocationList().Cast<Action>())
+        {
+            try
+            {
+                handler();
+            }
+            catch (Exception)
+            {
+                // One broken subscriber must not starve the others.
+            }
+        }
     }
 
     /// <summary>Synchronous disposal for containers that dispose synchronously; everything inside avoids the caller's context.</summary>

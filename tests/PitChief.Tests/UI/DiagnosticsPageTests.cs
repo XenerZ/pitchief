@@ -209,6 +209,51 @@ public sealed class DiagnosticsPageTests : IDisposable
     }
 
     [Fact]
+    public void Failed_replay_shows_the_error_and_resumes_live_input()
+    {
+        _ctx.FilePicker.NextResult = Path.Combine(_ctx.RecordingsFolder, "missing.pcrec");
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Diagnostics>();
+
+        cut.Find("#replay-button").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("Odtwarzanie nie powiodło się", cut.Find("#replay-status").TextContent), Timeout);
+        Assert.False(_ctx.Bridge.IsReplaying);
+        _ctx.Bridge.Service.OnMqtt(Telemetry(_ctx.Clock.UtcNow));
+        Assert.Equal(1, _ctx.Bridge.Service.Stats.MqttMessagesTotal);
+        Assert.NotNull(cut.Find("#replay-button")); // usable again
+    }
+
+    [Fact]
+    public void File_picker_failure_is_shown_not_thrown()
+    {
+        _ctx.FilePicker.Throw = new InvalidOperationException("dialog broke");
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Diagnostics>();
+
+        cut.Find("#replay-button").Click();
+
+        Assert.Contains("dialog broke", cut.Find("#replay-status").TextContent);
+        Assert.False(_ctx.Bridge.IsReplaying);
+    }
+
+    [Fact]
+    public void Replay_button_disabled_while_another_replay_runs()
+    {
+        _ctx.Activate();
+        _ctx.Bridge.Service.BeginReplay();
+        try
+        {
+            var cut = _ctx.RenderWithServices<Diagnostics>();
+            Assert.True(cut.Find("#replay-button").HasAttribute("disabled"));
+        }
+        finally
+        {
+            _ctx.Bridge.Service.EndReplay();
+        }
+    }
+
+    [Fact]
     public void Replay_disabled_while_crewchief_running()
     {
         SetRunning();
@@ -221,11 +266,11 @@ public sealed class DiagnosticsPageTests : IDisposable
     }
 
     [Fact]
-    public void Shows_no_telemetry_warning_with_checklist()
+    public async Task Shows_waiting_for_telemetry_info_with_checklist()
     {
         SetRunning();
         _ctx.Activate();
-        Feed(Snapshot(2, 10));
+        await _ctx.StartBridgeAsync(Snapshot(2, 10));
         for (var i = 0; i <= 16; i++)
         {
             _ctx.Monitor.Poll();
@@ -234,10 +279,12 @@ public sealed class DiagnosticsPageTests : IDisposable
 
         var cut = _ctx.RenderWithServices<Diagnostics>();
 
-        var warning = cut.Find("#no-telemetry-warning");
-        Assert.Contains("CrewChief jest połączony z grą, ale nie wysyła telemetrii", warning.TextContent);
-        Assert.Contains("enable_mqtt_telemetry", warning.TextContent);
-        Assert.Equal(3, warning.QuerySelectorAll("li").Length);
+        var info = cut.Find("#waiting-telemetry");
+        Assert.Contains("info", info.ClassList);
+        Assert.DoesNotContain("warn", info.ClassList);
+        Assert.Contains("Czekam na telemetrię z gry…", info.TextContent);
+        Assert.Contains("enable_mqtt_telemetry", info.TextContent);
+        Assert.Equal(3, info.QuerySelectorAll("li").Length);
     }
 
     [Fact]

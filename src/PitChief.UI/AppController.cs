@@ -18,6 +18,7 @@ public sealed class AppController(
     UpdateChecker updateChecker,
     Func<CrewChiefInstall, CrewChiefSession> sessionFactory,
     ShortcutReplacer shortcuts,
+    TelemetryBridge bridge,
     ILogger<AppController> logger)
 {
     private readonly Lock _activateLock = new();
@@ -119,6 +120,36 @@ public sealed class AppController(
         return new UpdateInstallResult(result, shortcutsReplaced);
     }
 
+    /// <summary>
+    /// Starts CrewChief (or takes over a foreign instance) with <paramref name="request"/>. Refused while a recording is
+    /// replayed, since live and replayed data would mix: returns the text to show, or null when the supervisor was asked.
+    /// Supervisor failures propagate.
+    /// </summary>
+    public async Task<string?> LaunchAsync(LaunchRequest request, bool takeOver, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (state.Supervisor is not { } supervisor) return null;
+        if (RefuseWhileReplaying(takeOver ? "Take over" : "Start") is { } refused) return refused;
+
+        logger.LogInformation("{Action} CrewChief: {Game}, profile {Profile}", takeOver ? "Taking over" : "Starting", request.GameId, request.ProfileName);
+        if (takeOver)
+            await supervisor.TakeOverAsync(request, ct);
+        else
+            await supervisor.StartAsync(request, ct);
+        return null;
+    }
+
+    /// <summary>Restarts CrewChief; refused while a recording is replayed (see <see cref="LaunchAsync"/>).</summary>
+    public async Task<string?> RestartAsync(CancellationToken ct)
+    {
+        if (state.Supervisor is not { } supervisor) return null;
+        if (RefuseWhileReplaying("Restart") is { } refused) return refused;
+
+        logger.LogInformation("Restarting CrewChief");
+        await supervisor.RestartAsync(ct);
+        return null;
+    }
+
     /// <summary>Switches the UI language ("pl" or "en"), saves it and re-renders without a restart.</summary>
     public void SetLanguage(string language)
     {
@@ -154,6 +185,13 @@ public sealed class AppController(
                 "CrewChief status {State} ({Game}, {Profile}) {Message}",
                 status.State, status.Request?.GameId, status.Request?.ProfileName, status.Message);
         }
+    }
+
+    private string? RefuseWhileReplaying(string action)
+    {
+        if (!bridge.IsReplaying) return null;
+        logger.LogWarning("{Action} refused: a recording is being replayed", action);
+        return Texts.Get("ReplayBlocksStart", state.Culture);
     }
 
     private CultureInfo ApplyLanguage(string? language)

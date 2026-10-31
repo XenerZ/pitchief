@@ -32,14 +32,14 @@ public sealed class DiagnosticsMonitorTests : IDisposable
     }
 
     [Fact]
-    public void Warns_when_game_connected_and_no_mqtt_since_crewchief_started_then_clears_on_first_message()
+    public async Task Waits_for_telemetry_when_game_connected_and_no_mqtt_since_crewchief_started_then_clears_on_first_message()
     {
         Running();
+        await _ctx.StartBridgeAsync(Snapshot(2, 10));
         var monitor = _ctx.Monitor;
         var changes = 0;
         monitor.Changed += () => changes++;
 
-        Feed(Snapshot(2, 10));
         monitor.Poll();
         for (var i = 0; i < 16; i++)
         {
@@ -47,13 +47,29 @@ public sealed class DiagnosticsMonitorTests : IDisposable
             monitor.Poll();
         }
 
-        Assert.True(monitor.Current.NoTelemetryWarning);
+        Assert.True(monitor.Current.WaitingForTelemetry);
         Assert.Equal(17, changes);
 
         _ctx.Bridge.Service.OnMqtt(new MqttInbound("crewchief/x", Encoding.UTF8.GetBytes("{}"), _ctx.Clock.UtcNow));
         monitor.Poll();
 
-        Assert.False(monitor.Current.NoTelemetryWarning);
+        Assert.False(monitor.Current.WaitingForTelemetry);
+    }
+
+    [Fact]
+    public void Never_waits_for_telemetry_without_a_broker()
+    {
+        Running(); // bridge never started, as after a failed broker start
+        var monitor = _ctx.Monitor;
+
+        Feed(Snapshot(2, 10));
+        for (var i = 0; i <= 20; i++)
+        {
+            monitor.Poll();
+            _ctx.Clock.Advance(DiagnosticsMonitor.PollInterval);
+        }
+
+        Assert.False(monitor.Current.WaitingForTelemetry);
     }
 
     [Fact]

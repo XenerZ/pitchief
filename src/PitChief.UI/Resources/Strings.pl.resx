@@ -310,9 +310,6 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="LogEmpty" xml:space="preserve">
     <value>(brak logu)</value>
   </data>
-  <data name="NoTelemetryTitle" xml:space="preserve">
-    <value>CrewChief jest połączony z grą, ale nie wysyła telemetrii</value>
-  </data>
   <data name="NoTelemetryCheckPlugin" xml:space="preserve">
     <value>Czy plugin CrewChief dla tej gry jest zainstalowany (CrewChief proponuje go przy starcie gry)?</value>
   </data>
@@ -321,5 +318,17 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   </data>
   <data name="NoTelemetryCheckPort" xml:space="preserve">
     <value>Czy Documents\CrewChiefV4\mqtt_telemetry.json wskazuje port {0} (broker PitChief)?</value>
+  </data>
+  <data name="WaitingForTelemetry" xml:space="preserve">
+    <value>Czekam na telemetrię z gry…</value>
+  </data>
+  <data name="WaitingForTelemetryCheck" xml:space="preserve">
+    <value>Jeśli gra już działa i jesteś na torze, sprawdź:</value>
+  </data>
+  <data name="ReplayBlocksStart" xml:space="preserve">
+    <value>Trwa odtwarzanie nagrania</value>
+  </data>
+  <data name="RecordingStopFailed" xml:space="preserve">
+    <value>Nie udało się zatrzymać nagrywania: {0}</value>
   </data>
 </root>

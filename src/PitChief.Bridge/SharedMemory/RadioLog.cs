@@ -38,6 +38,17 @@ public sealed class RadioLog
         }
     }
 
+    /// <summary>Removes all entries and forgets the phrases seen, so the same phrases count as new again.</summary>
+    public void Clear()
+    {
+        lock (_gate)
+        {
+            _entries.Clear();
+            _seen.Clear();
+            _seenOrder.Clear();
+        }
+    }
+
     public void Ingest(CrewChiefSharedSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);

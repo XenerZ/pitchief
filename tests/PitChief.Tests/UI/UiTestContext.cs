@@ -101,6 +101,22 @@ public sealed class UiTestContext : BunitContext
 
     public void SaveSettings(AppSettings settings) => SettingsStore.Save(settings);
 
+    /// <summary>
+    /// Starts the real bridge (broker on a free port) with <paramref name="snapshot"/> in the fake shared memory, and waits
+    /// until the bridge's poll has read it.
+    /// </summary>
+    public async Task StartBridgeAsync(CrewChiefSharedSnapshot? snapshot)
+    {
+        SettingsStore.Save(SettingsStore.Load() with { BrokerPort = 0 });
+        SharedMemory.Snapshot = snapshot;
+        await Bridge.StartAsync(CancellationToken.None);
+        Assert.True(Bridge.IsStarted, Bridge.StartError);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        while (!Equals(Bridge.Service.SharedMemory, snapshot) && DateTime.UtcNow < deadline)
+            await Task.Delay(10);
+        Assert.Equal(snapshot, Bridge.Service.SharedMemory);
+    }
+
     public void AddCrewChiefShortcut()
     {
         var lnk = Path.Combine(ShortcutSearchFolder, "CrewChiefV4.lnk");
@@ -199,7 +215,11 @@ public sealed class FakeFilePicker : IFilePicker
 {
     public string? NextResult { get; set; }
 
-    public string? PickFile(string? initialFolder, string description, string extension) => NextResult;
+    /// <summary>When set, <see cref="PickFile"/> throws it (e.g. the native dialog failed).</summary>
+    public Exception? Throw { get; set; }
+
+    public string? PickFile(string? initialFolder, string description, string extension)
+        => Throw is { } e ? throw e : NextResult;
 }
 
 public sealed class FakeSharedMemorySource : ISharedMemorySource
