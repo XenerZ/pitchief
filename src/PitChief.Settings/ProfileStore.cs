@@ -36,6 +36,7 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
             .ToList();
     }
 
+    /// <exception cref="ProfileNotFoundException">There is no such profile file.</exception>
     /// <exception cref="ProfileCorruptException">The file is not valid JSON or its root is not an object.</exception>
     public JsonObject Read(string name)
     {
@@ -45,9 +46,26 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
             return JsonNode.Parse(File.ReadAllText(path)) as JsonObject
                 ?? throw new JsonException("The root of the profile is not a JSON object.");
         }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            throw new ProfileNotFoundException(name, path, ex);
+        }
         catch (JsonException ex)
         {
             throw new ProfileCorruptException(name, path, ex);
+        }
+    }
+
+    /// <summary>Whether the profile file exists (an invalid name never does).</summary>
+    public bool Exists(string name)
+    {
+        try
+        {
+            return File.Exists(ProfilePath(name));
+        }
+        catch (ArgumentException)
+        {
+            return false;
         }
     }
 

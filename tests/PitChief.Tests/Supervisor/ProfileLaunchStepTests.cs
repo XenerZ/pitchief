@@ -62,4 +62,15 @@ public sealed class ProfileLaunchStepTests : IDisposable
         Assert.Equal(keysBefore, settings.Count);
         Assert.Equal(untouchedBefore, File.ReadAllText(Path.Combine(_profiles, "defaultSettings.json")));
     }
+
+    [Fact]
+    public async Task Missing_profile_fails_with_a_clear_message()
+    {
+        var step = new ProfileLaunchStep(new ProfileStore(_profiles, Path.Combine(_root, "backups"), new FakeClock()));
+
+        var error = await Assert.ThrowsAsync<ProfileNotFoundException>(
+            () => step.RunAsync(new LaunchRequest("ACC", "Nie ma"), CancellationToken.None));
+
+        Assert.Equal("Profile 'Nie ma' does not exist.", error.Message);
+    }
 }
