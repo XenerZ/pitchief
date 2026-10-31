@@ -1,0 +1,28 @@
+using PitChief.UI;
+
+namespace PitChief.Tests.Fakes;
+
+/// <summary>Records the window commands the custom title bar sends to the host.</summary>
+public sealed class FakeWindowChrome : IWindowChrome
+{
+    public List<string> Calls { get; } = [];
+
+    public bool IsMaximized { get; private set; }
+
+    public event Action? StateChanged;
+
+    public void Minimize() => Calls.Add("Minimize");
+
+    public void ToggleMaximize() => Calls.Add("ToggleMaximize");
+
+    public void Close() => Calls.Add("Close");
+
+    public void BeginDrag() => Calls.Add("BeginDrag");
+
+    /// <summary>Simulates the host window being maximized or restored (e.g. with Win+Up), on another thread like the host may.</summary>
+    public void SetMaximized(bool maximized)
+    {
+        IsMaximized = maximized;
+        StateChanged?.Invoke();
+    }
+}

@@ -2,13 +2,51 @@
 @inject AppState State
 @inject Texts T
 
+<div class="brand">
+    <div class="mark" aria-hidden="true">P</div>
+    <div>
+        <b>@T["AppTitle"]</b>
+        <small>@T["BrandSubtitle"]</small>
+    </div>
+</div>
+
 <nav class="nav">
-    <span class="brand">@T["AppTitle"]</span>
-    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">@T["NavStart"]</NavLink>
-    <NavLink class="nav-link" href="diagnostics">@T["NavDiagnostics"]</NavLink>
+    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="2.6" class="fill" /></svg>
+        <span>@T["NavStart"]</span>
+    </NavLink>
+    @* Sections of later milestones: shown so the app's shape is visible, but not links yet. *@
+    @foreach (var (key, milestone, icon) in Upcoming)
+    {
+        <span class="nav-link soon" aria-disabled="true" title="@T.Format("NavSoonTooltip", milestone)">
+            @icon
+            <span>@T[key]</span>
+            <span class="tag">@T["NavSoon"]</span>
+        </span>
+    }
+    <NavLink class="nav-link" href="diagnostics">
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h3.5l2-5 3.5 10 2-5H18" /></svg>
+        <span>@T["NavDiagnostics"]</span>
+    </NavLink>
 </nav>
 
 @code {
+    private static readonly RenderFragment LiveIcon =
+        @<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="6.5" /><path d="M10 11V7.5M8 2.5h4" /></svg>;
+
+    private static readonly RenderFragment TelemetryIcon =
+        @<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 12c2.5 0 2.5-6 5-6s2.5 8 5 8 2.5-6 6-6" /></svg>;
+
+    private static readonly RenderFragment SettingsIcon =
+        @<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.8" /><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6" /></svg>;
+
+    private static readonly (string Key, string Milestone, RenderFragment Icon)[] Upcoming =
+    [
+        ("NavLive", "M4", LiveIcon),
+        ("NavTelemetry", "M5", TelemetryIcon),
+        ("NavSettings", "M3", SettingsIcon),
+    ];
+
     protected override void OnInitialized() => State.Changed += OnChanged;
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);

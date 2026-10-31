@@ -1,0 +1,69 @@
+@* PitChief's own title bar: the host hides the system one (WindowChrome). The drag area moves the window, a double click
+   maximizes or restores it; the caption buttons go through IWindowChrome, so Close keeps the host's close behaviour. *@
+@implements IDisposable
+@inject IWindowChrome Chrome
+@inject AppState State
+@inject Texts T
+
+<div class="titlebar">
+    <div id="titlebar-drag" class="titlebar-drag" @onmousedown="OnDragAreaMouseDown">
+        <span class="titlebar-title">@T["AppTitle"]</span>
+    </div>
+    <div class="caption-buttons">
+        <button id="win-minimize" class="caption" type="button" title="@T["WinMinimize"]" aria-label="@T["WinMinimize"]"
+                @onclick="Chrome.Minimize">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5.5h8" /></svg>
+        </button>
+        <button id="win-maximize" class="caption" type="button" data-icon="@(_maximized ? "restore" : "maximize")"
+                title="@MaximizeText" aria-label="@MaximizeText" @onclick="Chrome.ToggleMaximize">
+            @if (_maximized)
+            {
+                <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5h5.5V7" /><rect x="1.5" y="3" width="5.5" height="5.5" rx="1" /></svg>
+            }
+            else
+            {
+                <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" rx="1.2" /></svg>
+            }
+        </button>
+        <button id="win-close" class="caption close" type="button" title="@T["WinClose"]" aria-label="@T["WinClose"]"
+                @onclick="Chrome.Close">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
+        </button>
+    </div>
+</div>
+
+@code {
+    private bool _maximized;
+
+    private string MaximizeText => T[_maximized ? "WinRestore" : "WinMaximize"];
+
+    protected override void OnInitialized()
+    {
+        _maximized = Chrome.IsMaximized;
+        Chrome.StateChanged += OnWindowStateChanged;
+        State.Changed += OnAppStateChanged; // e.g. a language switch
+    }
+
+    public void Dispose()
+    {
+        Chrome.StateChanged -= OnWindowStateChanged;
+        State.Changed -= OnAppStateChanged;
+    }
+
+    // Left button only. The second press of a double click arrives with Detail 2: maximize/restore instead of dragging
+    // (the drag's modal move loop would swallow a separate dblclick event).
+    private void OnDragAreaMouseDown(MouseEventArgs e)
+    {
+        if (e.Button != 0) return;
+        if (e.Detail >= 2) Chrome.ToggleMaximize();
+        else Chrome.BeginDrag();
+    }
+
+    private void OnWindowStateChanged() => _ = InvokeAsync(() =>
+    {
+        _maximized = Chrome.IsMaximized;
+        StateHasChanged();
+    });
+
+    private void OnAppStateChanged() => _ = InvokeAsync(StateHasChanged);
+}

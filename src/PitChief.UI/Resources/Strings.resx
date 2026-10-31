@@ -346,4 +346,61 @@ No: leave it running and show its window.</value>
   <data name="ProfileMissing" xml:space="preserve">
     <value>Profile “{0}” does not exist. Choose another profile.</value>
   </data>
+  <data name="WinMinimize" xml:space="preserve">
+    <value>Minimize</value>
+  </data>
+  <data name="WinMaximize" xml:space="preserve">
+    <value>Maximize</value>
+  </data>
+  <data name="WinRestore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="WinClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="BrandSubtitle" xml:space="preserve">
+    <value>for CrewChief</value>
+  </data>
+  <data name="NavLive" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="NavTelemetry" xml:space="preserve">
+    <value>Telemetry</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="NavSoon" xml:space="preserve">
+    <value>soon</value>
+  </data>
+  <data name="NavSoonTooltip" xml:space="preserve">
+    <value>Coming soon (milestone {0})</value>
+  </data>
+  <data name="SideStatusLabel" xml:space="preserve">
+    <value>Connection status</value>
+  </data>
+  <data name="SideMqtt" xml:space="preserve">
+    <value>MQTT</value>
+  </data>
+  <data name="SideHeartbeat" xml:space="preserve">
+    <value>Heartbeat</value>
+  </data>
+  <data name="SideBroker" xml:space="preserve">
+    <value>Broker</value>
+  </data>
+  <data name="StartSubtitle" xml:space="preserve">
+    <value>Pick a game and a profile, PitChief takes care of the rest.</value>
+  </data>
+  <data name="SessionTitle" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="ChipProfile" xml:space="preserve">
+    <value>profile</value>
+  </data>
+  <data name="RadioPreviewMore" xml:space="preserve">
+    <value>Full log in Diagnostics</value>
+  </data>
+  <data name="DiagnosticsSubtitle" xml:space="preserve">
+    <value>MQTT, shared memory, radio, recordings and logs.</value>
+  </data>
 </root>

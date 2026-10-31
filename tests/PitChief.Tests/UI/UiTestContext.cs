@@ -66,6 +66,8 @@ public sealed class UiTestContext : BunitContext
 
     public FakeClock Clock { get; } = new();
 
+    public FakeWindowChrome WindowChrome { get; } = new();
+
     public string RecordingsFolder => Path.Combine(Root, "recordings");
 
     public string LogsFolder => Path.Combine(Root, "logs");
@@ -169,6 +171,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<Texts>();
             Services.AddSingleton<IProcessHost>(ProcessHost);
             Services.AddSingleton<WindowActivation>();
+            Services.AddSingleton<IWindowChrome>(WindowChrome);
             Services.AddSingleton<AppController>();
         }
 

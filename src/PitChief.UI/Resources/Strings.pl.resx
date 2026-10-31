@@ -346,4 +346,61 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="ProfileMissing" xml:space="preserve">
     <value>Profil „{0}” nie istnieje. Wybierz inny profil.</value>
   </data>
+  <data name="WinMinimize" xml:space="preserve">
+    <value>Minimalizuj</value>
+  </data>
+  <data name="WinMaximize" xml:space="preserve">
+    <value>Maksymalizuj</value>
+  </data>
+  <data name="WinRestore" xml:space="preserve">
+    <value>Przywróć</value>
+  </data>
+  <data name="WinClose" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="BrandSubtitle" xml:space="preserve">
+    <value>dla CrewChief</value>
+  </data>
+  <data name="NavLive" xml:space="preserve">
+    <value>Na żywo</value>
+  </data>
+  <data name="NavTelemetry" xml:space="preserve">
+    <value>Telemetria</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+  <data name="NavSoon" xml:space="preserve">
+    <value>wkrótce</value>
+  </data>
+  <data name="NavSoonTooltip" xml:space="preserve">
+    <value>Wkrótce (etap {0})</value>
+  </data>
+  <data name="SideStatusLabel" xml:space="preserve">
+    <value>Stan połączenia</value>
+  </data>
+  <data name="SideMqtt" xml:space="preserve">
+    <value>MQTT</value>
+  </data>
+  <data name="SideHeartbeat" xml:space="preserve">
+    <value>Bicie serca</value>
+  </data>
+  <data name="SideBroker" xml:space="preserve">
+    <value>Broker</value>
+  </data>
+  <data name="StartSubtitle" xml:space="preserve">
+    <value>Wybierz grę i profil, a PitChief zajmie się resztą.</value>
+  </data>
+  <data name="SessionTitle" xml:space="preserve">
+    <value>Sesja</value>
+  </data>
+  <data name="ChipProfile" xml:space="preserve">
+    <value>profil</value>
+  </data>
+  <data name="RadioPreviewMore" xml:space="preserve">
+    <value>Cały dziennik w Diagnostyce</value>
+  </data>
+  <data name="DiagnosticsSubtitle" xml:space="preserve">
+    <value>MQTT, pamięć współdzielona, radio, nagrania i logi.</value>
+  </data>
 </root>

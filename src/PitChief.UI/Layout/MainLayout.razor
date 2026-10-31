@@ -2,36 +2,57 @@
 @implements IDisposable
 @inject AppState State
 @inject AppController Controller
+@inject IWindowChrome Chrome
 @inject Texts T
 @inject ILogger<MainLayout> Logger
 
-<div class="shell">
-    <header>
-        <NavMenu />
-    </header>
+<div class="window @(_maximized ? "maximized" : null)">
+    @* What shows through the glass: night graphite, drifting colour blobs and a faint track outline. *@
+    <div class="scene" aria-hidden="true">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+        <svg class="track" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+            <path d="M120 620 C 240 420, 420 700, 560 520 S 760 160, 900 300 S 1120 520, 1080 640 S 760 760, 520 700 S 60 760, 120 620 Z" />
+        </svg>
+    </div>
 
-    <main>
-        <ErrorBoundary @ref="_errorBoundary">
-            <ChildContent>@Body</ChildContent>
-            <ErrorContent Context="exception">
-                @{ LogUiError(exception); }
-                <p class="error" role="alert">@T["UnexpectedUiError"]</p>
-            </ErrorContent>
-        </ErrorBoundary>
-    </main>
+    <TitleBar />
 
-    <footer>
-        <span>@T["LanguageLabel"]:</span>
-        <button id="lang-pl" class="lang @(IsLanguage("pl") ? "active" : null)" @onclick='() => SetLanguage("pl")'>PL</button>
-        <button id="lang-en" class="lang @(IsLanguage("en") ? "active" : null)" @onclick='() => SetLanguage("en")'>EN</button>
-    </footer>
+    <div class="app">
+        <aside class="side glass">
+            <NavMenu />
+            <div class="grow"></div>
+            <SidebarStatus />
+            <div class="seg" role="group" aria-label="@T["LanguageLabel"]">
+                <button id="lang-pl" class="lang @(IsLanguage("pl") ? "active" : null)" aria-pressed="@(IsLanguage("pl") ? "true" : "false")" @onclick='() => SetLanguage("pl")'>PL</button>
+                <button id="lang-en" class="lang @(IsLanguage("en") ? "active" : null)" aria-pressed="@(IsLanguage("en") ? "true" : "false")" @onclick='() => SetLanguage("en")'>EN</button>
+            </div>
+        </aside>
+
+        <main class="main">
+            <ErrorBoundary @ref="_errorBoundary">
+                <ChildContent>@Body</ChildContent>
+                <ErrorContent Context="exception">
+                    @{ LogUiError(exception); }
+                    <p class="error notice warn" role="alert">@T["UnexpectedUiError"]</p>
+                </ErrorContent>
+            </ErrorBoundary>
+        </main>
+    </div>
 </div>
 
 @code {
     private ErrorBoundary? _errorBoundary;
     private Exception? _loggedError;
+    private bool _maximized;
 
-    protected override void OnInitialized() => State.Changed += OnChanged;
+    protected override void OnInitialized()
+    {
+        State.Changed += OnChanged;
+        _maximized = Chrome.IsMaximized;
+        Chrome.StateChanged += OnWindowStateChanged;
+    }
 
     protected override void OnParametersSet() => _errorBoundary?.Recover();
 
@@ -48,5 +69,16 @@
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
-    public void Dispose() => State.Changed -= OnChanged;
+    // Maximized: no outer padding or rounding, the content fills the screen.
+    private void OnWindowStateChanged() => _ = InvokeAsync(() =>
+    {
+        _maximized = Chrome.IsMaximized;
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        State.Changed -= OnChanged;
+        Chrome.StateChanged -= OnWindowStateChanged;
+    }
 }
