@@ -76,6 +76,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
     private IRunningProcess? _process;
     private DateTimeOffset? _lastSampleAt;
     private DateTimeOffset _launchedAt; // launch or adoption time of _process, on _clock
+    private long? _lastHeartbeatTick; // heartbeat TickCount at the previous watchdog sample; null = none yet
     private CancellationTokenSource? _loopCts;
     private Task _loopTask = Task.CompletedTask;
     private CancellationTokenSource? _windowHidingCts;
@@ -162,6 +163,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
                 // The system slept: the hang/stall timers span the sleep, so they start afresh. The restart history
                 // stays, so a sleep can never defeat the restart cap.
                 _lastSampleAt = now;
+                _lastHeartbeatTick = null;
                 _policy.ResetTimers();
                 return;
             }
@@ -171,15 +173,27 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             var health = alive ? await Task.Run(() => process.CheckWindows(), ct).ConfigureAwait(false) : default;
             // The gap is measured from the end of this sample, so a slow probe never looks like a system sleep.
             _lastSampleAt = _clock.UtcNow;
-            // The fatal dialog is a hang at once; a merely unresponsive window only after the startup grace.
-            var hung = health.FatalDialog || (health.Unresponsive && now - _launchedAt >= StartupGrace);
+            var tick = _heartbeat.TickCount;
+            var tickExpected = _heartbeat.TickExpected;
+            // The heartbeat proves the engine alive only while it is expected and rose since the previous sample.
+            var engineTicking = tickExpected && tick is { } latestTick && _lastHeartbeatTick is { } previousTick
+                && latestTick > previousTick;
+            _lastHeartbeatTick = tick;
+            // The fatal dialog is a hang at once, whatever the heartbeat says. A merely unresponsive window is a hang
+            // only after the startup grace and only while the heartbeat is NOT advancing (R28): in a live Assetto
+            // Corsa test CrewChief's UI stopped responding for >10 s while a session loaded, yet its shared-memory
+            // tickCount kept rising every 200 ms, and restarting it killed a working engineer at the start of the
+            // race. A UI stall with a frozen or absent heartbeat is still a hang; WatchdogPolicy's tick-stall rule is
+            // unchanged.
+            var hung = health.FatalDialog
+                || (health.Unresponsive && now - _launchedAt >= StartupGrace && !engineTicking);
             var sample = new HealthSample(
                 At: now,
                 ProcessAlive: alive,
                 ExitRequested: false, // our own stops never run while the watchdog samples (same lock)
                 WindowHung: hung,
-                TickCount: _heartbeat.TickCount,
-                TickExpected: _heartbeat.TickExpected);
+                TickCount: tick,
+                TickExpected: tickExpected);
 
             var decision = _policy.Evaluate(sample);
             switch (decision.Verdict)
@@ -269,6 +283,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             _policy.Reset();
             _lastSampleAt = _clock.UtcNow;
             _launchedAt = _lastSampleAt.Value; // adoption time: how long it already ran is unknown
+            _lastHeartbeatTick = null;
             SetStatus(SupervisorState.Running, request, null);
             // It was hidden before PitChief went away; keep it so. An already hidden main window never counts as
             // "hidden by this loop", so the loop just polls for the full 60 s and hides it if it reappears (R21).
@@ -466,6 +481,7 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
         _process = process;
         _lastSampleAt = _clock.UtcNow;
         _launchedAt = _lastSampleAt.Value;
+        _lastHeartbeatTick = null; // a new process counts afresh
         SaveLaunch(process, request);
         StartWindowHiding(process);
         return true;

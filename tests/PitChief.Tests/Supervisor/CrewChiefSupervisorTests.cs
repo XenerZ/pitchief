@@ -606,6 +606,106 @@ public sealed class CrewChiefSupervisorTests : IDisposable
         Assert.True(processes[0].HasExited);
     }
 
+    /// <summary>Watchdog ticks, one second apart, with the heartbeat advancing by 5 before each one (R28).</summary>
+    private async Task TickWithHeartbeatAsync(CrewChiefSupervisor supervisor, int seconds)
+    {
+        for (var i = 0; i < seconds; i++)
+        {
+            _heartbeat.TickCount = (_heartbeat.TickCount ?? 0) + 5;
+            await TickAsync(supervisor);
+        }
+    }
+
+    [Fact]
+    public async Task Unresponsive_window_while_the_heartbeat_advances_is_not_a_hang()
+    {
+        // Live AC test (R28): CrewChief's UI froze for >10 s while a session loaded, but its engine kept ticking.
+        var processes = QueueProcesses(2);
+        _heartbeat.TickExpected = true;
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        await TickWithHeartbeatAsync(supervisor, 45); // past the startup grace
+        var events = Record(supervisor);
+
+        processes[0].Unresponsive = true;
+        await TickWithHeartbeatAsync(supervisor, 30);
+
+        Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+        Assert.Empty(events); // never Hung
+        Assert.Single(_host.Started);
+        Assert.Empty(_host.RunToExitCalls);
+    }
+
+    [Fact]
+    public async Task Unresponsive_window_with_a_frozen_heartbeat_triggers_restart_after_10_seconds()
+    {
+        var processes = QueueProcesses(2);
+        _heartbeat.TickExpected = true;
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        await TickWithHeartbeatAsync(supervisor, 45); // past the startup grace, engine ticking
+        var events = Record(supervisor);
+
+        processes[0].Unresponsive = true; // and from now on TickCount stays where it is
+        await TickAsync(supervisor, 10); // hung for 0..9 s
+
+        Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
+        Assert.Single(_host.Started);
+
+        await TickAsync(supervisor); // hung (and stalled) for 10 s
+
+        Assert.Equal([SupervisorState.Hung, SupervisorState.Restarting, SupervisorState.Running], States(events));
+        Assert.Equal(2, _host.Started.Count);
+        Assert.True(processes[0].HasExited);
+    }
+
+    [Fact]
+    public async Task Unresponsive_window_without_an_expected_heartbeat_triggers_restart_after_10_seconds()
+    {
+        // No game / shared memory disabled: TickExpected is false, so a changing TickCount proves nothing.
+        var processes = QueueProcesses(2);
+        _heartbeat.TickExpected = false;
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        await TickWithHeartbeatAsync(supervisor, 45);
+        var events = Record(supervisor);
+
+        processes[0].Unresponsive = true;
+        await TickWithHeartbeatAsync(supervisor, 10); // hung for 0..9 s
+
+        Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
+        Assert.Single(_host.Started);
+
+        await TickWithHeartbeatAsync(supervisor, 1); // hung for 10 s
+
+        Assert.Equal([SupervisorState.Hung, SupervisorState.Restarting, SupervisorState.Running], States(events));
+        Assert.Equal(2, _host.Started.Count);
+    }
+
+    [Fact]
+    public async Task Fatal_dialog_while_the_heartbeat_advances_triggers_restart_after_10_seconds()
+    {
+        var processes = QueueProcesses(2);
+        _heartbeat.TickExpected = true;
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        await TickWithHeartbeatAsync(supervisor, 45);
+        var events = Record(supervisor);
+
+        processes[0].FatalDialog = true;
+        processes[0].Unresponsive = true;
+        await TickWithHeartbeatAsync(supervisor, 10); // hung for 0..9 s
+
+        Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
+        Assert.Single(_host.Started);
+
+        await TickWithHeartbeatAsync(supervisor, 1); // hung for 10 s
+
+        Assert.Equal([SupervisorState.Hung, SupervisorState.Restarting, SupervisorState.Running], States(events));
+        Assert.Equal(2, _host.Started.Count);
+        Assert.True(processes[0].HasExited);
+    }
+
     [Fact]
     public async Task Relaunched_process_gets_a_fresh_startup_grace()
     {
