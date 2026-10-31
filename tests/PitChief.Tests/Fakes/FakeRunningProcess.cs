@@ -47,7 +47,14 @@ public sealed class FakeRunningProcess : IRunningProcess
 
     private int _hideWindowsCount;
 
-    public WindowHealth CheckWindows() => HasExited ? default : new WindowHealth(FatalDialog, Unresponsive);
+    /// <summary>Runs inside every <see cref="CheckWindows"/> call; lets a test model a slow probe (e.g. advance the clock).</summary>
+    public Action? OnCheckWindows { get; set; }
+
+    public WindowHealth CheckWindows()
+    {
+        OnCheckWindows?.Invoke();
+        return HasExited ? default : new WindowHealth(FatalDialog, Unresponsive);
+    }
 
     public WindowHideResult HideWindows()
     {

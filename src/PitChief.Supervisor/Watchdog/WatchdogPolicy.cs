@@ -7,7 +7,7 @@ namespace PitChief.Supervisor.Watchdog;
 /// </summary>
 /// <remarks>
 /// Not thread-safe by design: the supervisor serialises all calls to <see cref="Evaluate"/>,
-/// <see cref="RecordRestart"/> and <see cref="Reset"/>.
+/// <see cref="RecordRestart"/>, <see cref="Reset"/> and <see cref="ResetTimers"/>.
 /// </remarks>
 public sealed class WatchdogPolicy
 {
@@ -69,6 +69,12 @@ public sealed class WatchdogPolicy
         _restarts.Clear();
         ClearBadStates();
     }
+
+    /// <summary>
+    /// Forgets the hang and tick-stall timers but keeps the restart history, e.g. after a system sleep: timers measured
+    /// across it are meaningless, but the restarts before it still count towards <see cref="MaxRestarts"/>.
+    /// </summary>
+    public void ResetTimers() => ClearBadStates();
 
     private static WatchdogDecision Healthy { get; } = new(WatchdogVerdict.Healthy, "healthy");
 

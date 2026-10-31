@@ -393,7 +393,7 @@ public sealed class CrewChiefSupervisorTests : IDisposable
     }
 
     [Fact]
-    public async Task Gap_over_5_seconds_resets_watchdog_and_skips_tick()
+    public async Task Gap_over_5_seconds_skips_tick_and_keeps_restart_history()
     {
         var processes = QueueProcesses(5);
         var supervisor = CreateSupervisor();
@@ -414,9 +414,53 @@ public sealed class CrewChiefSupervisorTests : IDisposable
 
         await TickAsync(supervisor);
 
-        // The restart history was reset, so this crash restarts instead of giving up.
-        Assert.Equal(5, _host.Started.Count);
+        // The sleep does not forgive the three restarts: this crash gives up.
+        Assert.Equal(4, _host.Started.Count);
+        Assert.Equal(SupervisorState.Error, supervisor.Status.State);
+        Assert.StartsWith("too many restarts", supervisor.Status.Message);
+    }
+
+    [Fact]
+    public async Task Gap_over_5_seconds_restarts_the_hang_timer()
+    {
+        var processes = QueueProcesses(2);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        await TickAsync(supervisor, 45); // past the startup grace
+        processes[0].Unresponsive = true;
+        await TickAsync(supervisor, 5); // hung for 0..4 s
+
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        await TickAsync(supervisor); // gap: skipped, timers reset
+        await TickAsync(supervisor, 9); // hung for 0..8 s after the gap
+
+        Assert.Single(_host.Started);
+        Assert.Equal(SupervisorState.Hung, supervisor.Status.State);
+    }
+
+    [Fact]
+    public async Task Slow_window_probe_is_not_a_sleep_gap_and_keeps_restart_history()
+    {
+        var processes = QueueProcesses(5);
+        var supervisor = CreateSupervisor();
+        await supervisor.StartAsync(Acc, Ct);
+        for (var i = 0; i < WatchdogPolicy.MaxRestarts; i++)
+        {
+            processes[i].HasExited = true;
+            await TickAsync(supervisor);
+        }
+
+        // A WinForms CrewChief with several unresponsive windows: each probe takes ~6 s.
+        processes[3].OnCheckWindows = () => _clock.Advance(TimeSpan.FromSeconds(6));
+        await TickAsync(supervisor, 3);
         Assert.Equal(SupervisorState.Running, supervisor.Status.State);
+
+        processes[3].HasExited = true;
+        await TickAsync(supervisor);
+
+        Assert.Equal(4, _host.Started.Count);
+        Assert.Equal(SupervisorState.Error, supervisor.Status.State);
+        Assert.StartsWith("too many restarts", supervisor.Status.Message);
     }
 
     [Fact]

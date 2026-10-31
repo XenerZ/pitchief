@@ -157,18 +157,20 @@ public sealed class CrewChiefSupervisor : ICrewChiefSupervisor, IAsyncDisposable
             }
 
             var now = _clock.UtcNow;
-            var previous = _lastSampleAt;
-            _lastSampleAt = now;
-            if (previous is { } last && now - last > MaxSampleGap)
+            if (_lastSampleAt is { } last && now - last > MaxSampleGap)
             {
-                // The system slept: hang/stall timers and restart history span the sleep, so start afresh.
-                _policy.Reset();
+                // The system slept: the hang/stall timers span the sleep, so they start afresh. The restart history
+                // stays, so a sleep can never defeat the restart cap.
+                _lastSampleAt = now;
+                _policy.ResetTimers();
                 return;
             }
 
             var alive = !process.HasExited;
             // CheckWindows probes windows and can block for ~2 s; keep it off any caller's synchronization context.
             var health = alive ? await Task.Run(() => process.CheckWindows(), ct).ConfigureAwait(false) : default;
+            // The gap is measured from the end of this sample, so a slow probe never looks like a system sleep.
+            _lastSampleAt = _clock.UtcNow;
             // The fatal dialog is a hang at once; a merely unresponsive window only after the startup grace.
             var hung = health.FatalDialog || (health.Unresponsive && now - _launchedAt >= StartupGrace);
             var sample = new HealthSample(

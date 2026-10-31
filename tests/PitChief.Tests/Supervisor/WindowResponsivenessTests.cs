@@ -149,3 +149,34 @@ public class WindowResponsivenessTests
         Assert.Equal(0, ProcessWindows.SelectMainWindow([]));
     }
 }
+
+public class WindowResponsivenessProbeOrderTests
+{
+    [Fact]
+    public void Probing_stops_at_the_first_hung_window()
+    {
+        var probed = new List<nint>();
+        var health = WindowResponsiveness.Check(
+            [1, 2, 3],
+            hWnd =>
+            {
+                probed.Add(hWnd);
+                return true;
+            },
+            _ => throw new InvalidOperationException("A hung window's title must not be read."));
+
+        Assert.Equal(new WindowHealth(FatalDialog: false, Unresponsive: true), health);
+        Assert.Equal([(nint)1], probed);
+    }
+
+    [Fact]
+    public void Fatal_dialog_seen_before_a_hung_window_is_still_reported()
+    {
+        var health = WindowResponsiveness.Check(
+            [1, 2, 3],
+            hWnd => hWnd == 2,
+            hWnd => hWnd == 1 ? WindowResponsiveness.FatalStartupErrorTitle : "Other");
+
+        Assert.Equal(new WindowHealth(FatalDialog: true, Unresponsive: true), health);
+    }
+}

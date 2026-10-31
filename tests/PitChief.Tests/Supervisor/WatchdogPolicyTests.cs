@@ -236,4 +236,23 @@ public class WatchdogPolicyTests
         Assert.Equal(WatchdogVerdict.Healthy, policy.Evaluate(Sample(T0.AddSeconds(13), windowHung: true)).Verdict);
         Assert.Equal(WatchdogVerdict.Restart, policy.Evaluate(Sample(T0.AddSeconds(14), alive: false)).Verdict);
     }
+
+    [Fact]
+    public void ResetTimers_clears_hang_and_stall_timers_but_keeps_restart_history()
+    {
+        var policy = new WatchdogPolicy();
+        policy.RecordRestart(T0);
+        policy.RecordRestart(T0.AddSeconds(1));
+        policy.RecordRestart(T0.AddSeconds(2));
+        policy.Evaluate(Sample(T0.AddSeconds(3), windowHung: true, tick: 5, tickExpected: true));
+        policy.Evaluate(Sample(T0.AddSeconds(4), windowHung: true, tick: 5, tickExpected: true));
+
+        policy.ResetTimers();
+
+        // Fresh timers: 9 s after the reset is still within the threshold.
+        Assert.Equal(WatchdogVerdict.Healthy, policy.Evaluate(Sample(T0.AddSeconds(5), windowHung: true, tick: 5, tickExpected: true)).Verdict);
+        Assert.Equal(WatchdogVerdict.Healthy, policy.Evaluate(Sample(T0.AddSeconds(14), windowHung: true, tick: 5, tickExpected: true)).Verdict);
+        // The three restarts still count.
+        Assert.Equal(WatchdogVerdict.GiveUp, policy.Evaluate(Sample(T0.AddSeconds(15), alive: false)).Verdict);
+    }
 }

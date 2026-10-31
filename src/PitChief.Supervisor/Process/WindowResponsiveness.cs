@@ -22,25 +22,30 @@ internal static partial class WindowResponsiveness
     private const int ErrorTimeout = 1460;
 
     /// <summary>
-    /// Probes every top-level window of <paramref name="processId"/>: whether one is CrewChief's fatal start-up error
+    /// Probes the top-level windows of <paramref name="processId"/>, stopping at the first hung one: whether one is CrewChief's fatal start-up error
     /// dialog and whether any is hung. Both false when neither is, or the process has no top-level windows at all.
-    /// Costs up to <see cref="ProbeTimeoutMs"/> per unresponsive window.
+    /// Costs up to <see cref="ProbeTimeoutMs"/> (one unresponsive window).
     /// </summary>
     public static WindowHealth Check(int processId)
+        => Check(ProcessWindows.TopLevelWindows(processId), IsWindowHung, ProcessWindows.GetTitle);
+
+    /// <summary>The probe loop behind <see cref="Check(int)"/>, with the window probes injectable for tests.</summary>
+    internal static WindowHealth Check(IEnumerable<nint> windows, Func<nint, bool> isHung, Func<nint, string> getTitle)
     {
         var fatalDialog = false;
         var unresponsive = false;
-        foreach (var hWnd in ProcessWindows.TopLevelWindows(processId))
+        foreach (var hWnd in windows)
         {
-            // The fatal dialog keeps pumping messages, so a hung window is never it; skipping its title also avoids
-            // a WM_GETTEXT that would block on a window of another thread of this process.
-            if (IsWindowHung(hWnd))
+            // One hung window is enough: probing the rest would cost up to 2 s each (several for a WinForms app) and
+            // stretch the watchdog tick. The fatal dialog keeps pumping messages, so a hung window is never it, and
+            // skipping its title also avoids a WM_GETTEXT that would block on a hung thread of this process.
+            if (isHung(hWnd))
             {
                 unresponsive = true;
-                continue;
+                break;
             }
 
-            fatalDialog |= string.Equals(ProcessWindows.GetTitle(hWnd), FatalStartupErrorTitle, StringComparison.Ordinal);
+            fatalDialog |= string.Equals(getTitle(hWnd), FatalStartupErrorTitle, StringComparison.Ordinal);
         }
 
         return new WindowHealth(fatalDialog, unresponsive);
