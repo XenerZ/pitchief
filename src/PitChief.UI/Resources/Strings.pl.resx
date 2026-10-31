@@ -24,9 +24,6 @@
   <data name="UnexpectedUiError" xml:space="preserve">
     <value>Coś poszło nie tak. Szczegóły są w logu PitChief.</value>
   </data>
-  <data name="StatusLabel" xml:space="preserve">
-    <value>Stan</value>
-  </data>
   <data name="StatusStopped" xml:space="preserve">
     <value>Zatrzymany</value>
   </data>

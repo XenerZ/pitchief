@@ -11,7 +11,8 @@
 </div>
 
 <nav class="nav">
-    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+    @* title/aria-label: the narrow, icon-only sidebar hides the text. *@
+    <NavLink class="nav-link" href="" Match="NavLinkMatch.All" title="@T["NavStart"]" aria-label="@T["NavStart"]">
         <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="2.6" class="fill" /></svg>
         <span>@T["NavStart"]</span>
     </NavLink>
@@ -24,7 +25,7 @@
             <span class="tag">@T["NavSoon"]</span>
         </span>
     }
-    <NavLink class="nav-link" href="diagnostics">
+    <NavLink class="nav-link" href="diagnostics" title="@T["NavDiagnostics"]" aria-label="@T["NavDiagnostics"]">
         <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h3.5l2-5 3.5 10 2-5H18" /></svg>
         <span>@T["NavDiagnostics"]</span>
     </NavLink>

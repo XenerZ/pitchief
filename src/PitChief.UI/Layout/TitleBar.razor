@@ -6,7 +6,8 @@
 @inject Texts T
 
 <div class="titlebar">
-    <div id="titlebar-drag" class="titlebar-drag" @onmousedown="OnDragAreaMouseDown">
+    <div id="titlebar-drag" class="titlebar-drag" @onmousedown="OnDragAreaMouseDown"
+         @oncontextmenu="Chrome.ShowSystemMenu" @oncontextmenu:preventDefault="true">
         <span class="titlebar-title">@T["AppTitle"]</span>
     </div>
     <div class="caption-buttons">
