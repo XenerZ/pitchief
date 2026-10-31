@@ -145,7 +145,8 @@ html, body {
     cursor: default;
 }
 
-.titlebar-title { font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.06em; }
+/* --ink, not a dimmer shade: the title sits on the raw scene (no glass tint); worst case over the amber blob 5.46:1. */
+.titlebar-title { font-size: 12.5px; color: var(--ink); letter-spacing: 0.06em; }
 
 .caption-buttons { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; }
 

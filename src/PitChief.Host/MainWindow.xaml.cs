@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Microsoft.AspNetCore.Components.WebView.Wpf;
 using Microsoft.Extensions.DependencyInjection;
 using PitChief.UI;
@@ -36,7 +37,10 @@ public partial class MainWindow : Window
         {
             FitToScreenWhenMaximized();
             // Minimized, WPF still reports the window visible and WebView2 keeps rendering; hiding the control stops it.
-            WebView.Visibility = WindowState == WindowState.Minimized ? Visibility.Hidden : Visibility.Visible;
+            var minimized = WindowState == WindowState.Minimized;
+            WebView.Visibility = minimized ? Visibility.Hidden : Visibility.Visible;
+            // Hiding the WebView dropped keyboard focus; give it back once it is visible again, so keys work without a click.
+            if (!minimized) _ = Dispatcher.InvokeAsync(() => WebView.Focus(), DispatcherPriority.Input);
         };
         DpiChanged += (_, _) => FitToScreenWhenMaximized();
 
