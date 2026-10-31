@@ -14,12 +14,19 @@ public sealed record ShortcutLocations(string PitChiefExe, string DesktopFolder,
 /// </summary>
 public sealed class ShortcutReplacer(ShortcutManager manager, ShortcutLocations locations, ILogger<ShortcutReplacer> logger)
 {
-    /// <summary>Creates PitChief's shortcuts, then removes CrewChief's (one UAC prompt). True when both succeeded.</summary>
+    /// <summary>
+    /// Creates PitChief's shortcuts, then removes CrewChief's (one UAC prompt). True when both succeeded. When creating
+    /// failed, CrewChief's shortcuts are kept, so the user is never left without any icon.
+    /// </summary>
     public async Task<bool> ReplaceAsync()
     {
-        var created = CreatePitChiefShortcuts();
-        var removed = await RemoveCrewChiefShortcutsAsync();
-        return created && removed;
+        if (!CreatePitChiefShortcuts())
+        {
+            logger.LogWarning("Kept CrewChief shortcuts because PitChief shortcuts could not be created");
+            return false;
+        }
+
+        return await RemoveCrewChiefShortcutsAsync();
     }
 
     public bool CreatePitChiefShortcuts()

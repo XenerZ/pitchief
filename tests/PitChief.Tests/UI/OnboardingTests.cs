@@ -71,6 +71,24 @@ public sealed class OnboardingTests : IDisposable
     }
 
     [Fact]
+    public void Onboarding_keeps_CrewChief_shortcuts_when_PitChief_shortcuts_could_not_be_created()
+    {
+        File.WriteAllText(Path.Combine(_ctx.CrewChiefFolder, "CrewChiefV4.exe"), "dummy");
+        _ctx.AddCrewChiefShortcut();
+        _ctx.ShellLinks.CreateException = new IOException("disk full");
+        var cut = _ctx.RenderWithServices<Start>();
+
+        cut.Find("#cc-folder").Change(_ctx.CrewChiefFolder);
+        cut.Find("#replace-shortcuts").Change(true);
+        cut.Find("#onboarding-save").Click();
+
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#start-button")));
+        Assert.Empty(_ctx.DeleteElevatedCalls); // the user is never left without any icon
+        Assert.True(File.Exists(Path.Combine(_ctx.ShortcutSearchFolder, "CrewChiefV4.lnk")));
+        Assert.NotNull(cut.Find("#shortcut-message"));
+    }
+
+    [Fact]
     public void Onboarding_survives_shortcut_removal_failure()
     {
         File.WriteAllText(Path.Combine(_ctx.CrewChiefFolder, "CrewChiefV4.exe"), "dummy");
