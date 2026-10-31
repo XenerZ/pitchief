@@ -25,6 +25,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\PitChief.Bridge\PitChief.Bridge.csproj" />
     <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
     <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
     <ProjectReference Include="..\PitChief.Supervisor\PitChief.Supervisor.csproj" />

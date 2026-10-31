@@ -157,4 +157,169 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="AlreadyRunning" xml:space="preserve">
     <value>PitChief już działa. Jego ikona jest w obszarze powiadomień.</value>
   </data>
+  <data name="NavDiagnostics" xml:space="preserve">
+    <value>Diagnostyka</value>
+  </data>
+  <data name="DiagMqttTitle" xml:space="preserve">
+    <value>MQTT</value>
+  </data>
+  <data name="DiagBrokerPort" xml:space="preserve">
+    <value>Port brokera</value>
+  </data>
+  <data name="DiagBrokerNotRunning" xml:space="preserve">
+    <value>nie działa</value>
+  </data>
+  <data name="DiagBrokerError" xml:space="preserve">
+    <value>Broker MQTT nie wystartował, więc telemetria jest niedostępna: {0}</value>
+  </data>
+  <data name="DiagMessagesPerSecond" xml:space="preserve">
+    <value>Wiadomości/s</value>
+  </data>
+  <data name="DiagMessagesTotal" xml:space="preserve">
+    <value>Wiadomości łącznie</value>
+  </data>
+  <data name="DiagLastMessage" xml:space="preserve">
+    <value>Ostatnia wiadomość</value>
+  </data>
+  <data name="DiagNever" xml:space="preserve">
+    <value>nigdy</value>
+  </data>
+  <data name="DiagParseErrors" xml:space="preserve">
+    <value>Błędy parsowania</value>
+  </data>
+  <data name="DiagSession" xml:space="preserve">
+    <value>Ostatnia sesja</value>
+  </data>
+  <data name="DiagNone" xml:space="preserve">
+    <value>brak</value>
+  </data>
+  <data name="DiagSharedMemoryTitle" xml:space="preserve">
+    <value>Pamięć współdzielona</value>
+  </data>
+  <data name="DiagCrewChief" xml:space="preserve">
+    <value>CrewChief</value>
+  </data>
+  <data name="DiagOnline" xml:space="preserve">
+    <value>online</value>
+  </data>
+  <data name="DiagOffline" xml:space="preserve">
+    <value>offline (brak pamięci współdzielonej)</value>
+  </data>
+  <data name="DiagHeartbeat" xml:space="preserve">
+    <value>tickCount</value>
+  </data>
+  <data name="DiagTicking" xml:space="preserve">
+    <value>rośnie</value>
+  </data>
+  <data name="DiagNotTicking" xml:space="preserve">
+    <value>stoi</value>
+  </data>
+  <data name="DiagYes" xml:space="preserve">
+    <value>Tak</value>
+  </data>
+  <data name="DiagNo" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="DiagRadioTitle" xml:space="preserve">
+    <value>Radio</value>
+  </data>
+  <data name="RadioTestButton" xml:space="preserve">
+    <value>Test radia</value>
+  </data>
+  <data name="RadioTestSent" xml:space="preserve">
+    <value>Wysłano „Radio check” na {0}.</value>
+  </data>
+  <data name="RadioTestFailed" xml:space="preserve">
+    <value>Test radia nie powiódł się: {0}</value>
+  </data>
+  <data name="TtsNeverHint" xml:space="preserve">
+    <value>CrewChief czyta wiadomości z PitChief tylko z włączoną syntezą mowy, a profil {0} ma ją wyłączoną. Ustaw w CrewChief: TTS → ONLY_WHEN_NECESSARY.</value>
+  </data>
+  <data name="RadioLogTitle" xml:space="preserve">
+    <value>Log radia (ostatnie 50)</value>
+  </data>
+  <data name="RadioLogEmpty" xml:space="preserve">
+    <value>Na razie nic nie padło.</value>
+  </data>
+  <data name="VoiceChief" xml:space="preserve">
+    <value>Szef</value>
+  </data>
+  <data name="VoiceSpotter" xml:space="preserve">
+    <value>Spotter</value>
+  </data>
+  <data name="VoiceYou" xml:space="preserve">
+    <value>Ty</value>
+  </data>
+  <data name="DiagRecordingTitle" xml:space="preserve">
+    <value>Nagrywanie</value>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>Nagrywaj sesję</value>
+  </data>
+  <data name="RecordStopButton" xml:space="preserve">
+    <value>Zatrzymaj</value>
+  </data>
+  <data name="RecordingTo" xml:space="preserve">
+    <value>Nagrywanie do {0}</value>
+  </data>
+  <data name="RecordingSaved" xml:space="preserve">
+    <value>Zapisano: {0}</value>
+  </data>
+  <data name="RecordingFailed" xml:space="preserve">
+    <value>Nagrywanie przerwane przez błąd: {0}</value>
+  </data>
+  <data name="ReplayButton" xml:space="preserve">
+    <value>Odtwórz nagranie…</value>
+  </data>
+  <data name="ReplaySpeed" xml:space="preserve">
+    <value>Prędkość</value>
+  </data>
+  <data name="ReplaySpeedNoDelay" xml:space="preserve">
+    <value>bez opóźnień</value>
+  </data>
+  <data name="ReplayDisabledHint" xml:space="preserve">
+    <value>Zatrzymaj CrewChief, aby odtworzyć nagranie: dane na żywo i z nagrania by się wymieszały.</value>
+  </data>
+  <data name="ReplayRunning" xml:space="preserve">
+    <value>Odtwarzanie {0}…</value>
+  </data>
+  <data name="ReplayDone" xml:space="preserve">
+    <value>Odtworzono zdarzeń: {0}.</value>
+  </data>
+  <data name="ReplayFailed" xml:space="preserve">
+    <value>Odtwarzanie nie powiodło się: {0}</value>
+  </data>
+  <data name="ReplayCancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="ReplayFileType" xml:space="preserve">
+    <value>Nagranie PitChief</value>
+  </data>
+  <data name="DiagLogsTitle" xml:space="preserve">
+    <value>Logi</value>
+  </data>
+  <data name="PitChiefLogTitle" xml:space="preserve">
+    <value>Log PitChief</value>
+  </data>
+  <data name="CrewChiefLogTitle" xml:space="preserve">
+    <value>Log CrewChief</value>
+  </data>
+  <data name="LogsRefresh" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="LogEmpty" xml:space="preserve">
+    <value>(brak logu)</value>
+  </data>
+  <data name="NoTelemetryTitle" xml:space="preserve">
+    <value>CrewChief jest połączony z grą, ale nie wysyła telemetrii</value>
+  </data>
+  <data name="NoTelemetryCheckPlugin" xml:space="preserve">
+    <value>Czy plugin CrewChief dla tej gry jest zainstalowany (CrewChief proponuje go przy starcie gry)?</value>
+  </data>
+  <data name="NoTelemetryCheckProfile" xml:space="preserve">
+    <value>Czy w profilu CrewChief jest włączone enable_mqtt_telemetry? PitChief ustawia je przy każdym starcie.</value>
+  </data>
+  <data name="NoTelemetryCheckPort" xml:space="preserve">
+    <value>Czy Documents\CrewChiefV4\mqtt_telemetry.json wskazuje port {0} (broker PitChief)?</value>
+  </data>
 </root>

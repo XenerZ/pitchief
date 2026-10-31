@@ -18,6 +18,8 @@ else
     <section class="start">
         <p class="install">@T.Format("InstalledVersion", install.Version, install.Folder)</p>
 
+        <NoTelemetryWarning />
+
         @if (_shortcutsFailed)
         {
             <p id="shortcut-message" class="notice warn">@T["ShortcutsFailed"]</p>

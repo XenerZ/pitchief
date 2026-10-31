@@ -50,6 +50,11 @@ public partial class App : System.Windows.Application
             _state = _services.GetRequiredService<AppState>();
             _controller = _services.GetRequiredService<AppController>();
 
+            // The broker must listen before the supervisor exists: its port goes into CrewChief's MQTT config at launch
+            // and the bridge is the watchdog's heartbeat. A failed start is logged and shown in Diagnostics; never throws.
+            await _services.GetRequiredService<TelemetryBridge>().StartAsync(CancellationToken.None);
+            _services.GetRequiredService<DiagnosticsMonitor>().Start();
+
             // Detection runs synchronously up to the first await, so the first render already knows the install.
             var startup = _controller.StartupAsync(CancellationToken.None);
 

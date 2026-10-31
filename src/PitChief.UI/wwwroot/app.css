@@ -214,6 +214,72 @@ progress { accent-color: var(--accent); width: 160px; }
 
 .error { color: var(--red); }
 
+/* Diagnostics */
+.diag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 16px; }
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 0 0 12px;
+}
+
+.card h2 { font-size: 15px; margin: 0 0 10px; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+
+.card h3 { font-size: 13px; margin: 14px 0 6px; color: var(--text-dim); font-weight: 600; }
+
+.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: 14px; }
+
+.card dt { color: var(--text-dim); }
+
+.card dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.card dd.ok { color: var(--green); }
+
+.card dd.dim { color: var(--text-dim); }
+
+.card .actions + .actions { margin-top: 10px; }
+
+label.inline { display: flex; align-items: center; gap: 8px; color: var(--text-dim); font-size: 13px; }
+
+button.small { padding: 2px 8px; font-size: 12px; }
+
+.checklist { flex-basis: 100%; margin: 0; padding-left: 20px; font-size: 13px; }
+
+.radio-log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 300px;
+    overflow: auto;
+    font-size: 13px;
+}
+
+.radio-entry { display: flex; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--surface-2); }
+
+.radio-entry .time { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+.radio-entry .voice { min-width: 64px; font-weight: 600; }
+
+.radio-entry.voice-chief .voice { color: var(--accent); }
+
+.radio-entry.voice-spotter .voice { color: var(--purple); }
+
+.radio-entry.voice-you .voice { color: var(--green); }
+
+.logbox {
+    max-height: 220px;
+    overflow: auto;
+    background: #12141A;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    margin: 0;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
 #blazor-error-ui {
     display: none;
     position: fixed;

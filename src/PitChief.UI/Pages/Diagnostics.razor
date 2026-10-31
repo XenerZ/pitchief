@@ -1,0 +1,351 @@
+@page "/diagnostics"
+@implements IDisposable
+@inject AppState State
+@inject DiagnosticsMonitor Monitor
+@inject TelemetryBridge Bridge
+@inject DiagnosticsFolders Folders
+@inject AppSettingsStore Settings
+@inject ProfileStore Profiles
+@inject IFilePicker FilePicker
+@inject Texts T
+@inject ILogger<Diagnostics> Logger
+
+@{
+    var reading = Monitor.Current;
+    var stats = reading.Stats;
+    var shm = reading.SharedMemory;
+}
+
+<section id="diagnostics" class="diagnostics">
+    <NoTelemetryWarning />
+
+    @if (reading.BrokerError is { } brokerError)
+    {
+        <p id="broker-error" class="notice warn" role="alert">@T.Format("DiagBrokerError", brokerError)</p>
+    }
+
+    <div class="diag-grid">
+        <div class="card">
+            <h2>@T["DiagMqttTitle"]</h2>
+            <dl>
+                <dt>@T["DiagBrokerPort"]</dt>
+                <dd id="mqtt-port">@(reading.BrokerRunning ? $"127.0.0.1:{reading.BrokerPort.ToString(CultureInfo.InvariantCulture)}" : T["DiagBrokerNotRunning"])</dd>
+                <dt>@T["DiagMessagesPerSecond"]</dt>
+                <dd id="mqtt-rate">@stats.MqttMessagesPerSecond.ToString("0", State.Culture)</dd>
+                <dt>@T["DiagMessagesTotal"]</dt>
+                <dd id="mqtt-total">@stats.MqttMessagesTotal.ToString(CultureInfo.InvariantCulture)</dd>
+                <dt>@T["DiagLastMessage"]</dt>
+                <dd id="mqtt-last">@(stats.LastMqttAt is { } last ? last.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture) : T["DiagNever"])</dd>
+                <dt>@T["DiagParseErrors"]</dt>
+                <dd id="parse-errors">@stats.ParseErrors.ToString(CultureInfo.InvariantCulture)</dd>
+                <dt>@T["DiagSession"]</dt>
+                <dd id="session-key">@(reading.Session is { } s ? $"{s.Game} · {s.Track} · {s.Car} · {s.SessionType}" : T["DiagNone"])</dd>
+            </dl>
+        </div>
+
+        <div class="card">
+            <h2>@T["DiagSharedMemoryTitle"]</h2>
+            <dl>
+                <dt>@T["DiagCrewChief"]</dt>
+                <dd id="cc-online" class="@(reading.CrewChiefOnline ? "ok" : "dim")">@(reading.CrewChiefOnline ? T["DiagOnline"] : T["DiagOffline"])</dd>
+                <dt>UpdateStatus</dt>
+                <dd id="shm-update-status">@(shm?.UpdateStatus.ToString(CultureInfo.InvariantCulture) ?? "-")</dd>
+                <dt>TickCount</dt>
+                <dd id="shm-tick-count">@(shm?.TickCount.ToString(CultureInfo.InvariantCulture) ?? "-")</dd>
+                <dt>@T["DiagHeartbeat"]</dt>
+                <dd id="heartbeat">@(reading.HeartbeatMoving ? T["DiagTicking"] : T["DiagNotTicking"])</dd>
+                <dt>IsPlaying</dt>
+                <dd id="shm-is-playing">@(shm is null ? "-" : shm.IsPlaying ? T["DiagYes"] : T["DiagNo"])</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>@T["DiagRadioTitle"]</h2>
+        <div class="actions">
+            <button id="radio-test" disabled="@(_radioBusy || !reading.BrokerRunning)" @onclick="SendRadioCheckAsync">@T["RadioTestButton"]</button>
+            @if (_radioMessage is not null)
+            {
+                <span id="radio-test-message" class="@(_radioFailed ? "error" : "hint")">@_radioMessage</span>
+            }
+        </div>
+        @if (_ttsNeverProfile is { } quietProfile)
+        {
+            <p id="tts-hint" class="hint">@T.Format("TtsNeverHint", quietProfile)</p>
+        }
+
+        <h3>@T["RadioLogTitle"]</h3>
+        <ol id="radio-log" class="radio-log">
+            @if (reading.Radio.Count == 0)
+            {
+                <li class="hint">@T["RadioLogEmpty"]</li>
+            }
+            @foreach (var entry in reading.Radio)
+            {
+                <li class="radio-entry voice-@entry.Voice.ToString().ToLowerInvariant()">
+                    <span class="time">@entry.Time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)</span>
+                    <span class="voice">@VoiceLabel(entry.Voice)</span>
+                    <span class="text">@entry.Text</span>
+                </li>
+            }
+        </ol>
+    </div>
+
+    <div class="card">
+        <h2>@T["DiagRecordingTitle"]</h2>
+        <div class="actions">
+            @if (Bridge.IsRecording)
+            {
+                <button id="record-stop" class="danger" disabled="@_recordBusy" @onclick="StopRecordingAsync">@T["RecordStopButton"]</button>
+            }
+            else
+            {
+                <button id="record-start" disabled="@_recordBusy" @onclick="StartRecordingAsync">@T["RecordButton"]</button>
+            }
+            @if (Bridge.RecordingPath is { } path)
+            {
+                <span id="recording-path" class="hint">@T.Format(Bridge.IsRecording ? "RecordingTo" : "RecordingSaved", path)</span>
+            }
+        </div>
+        @if (Bridge.RecordingFault is { } fault)
+        {
+            <p id="recording-fault" class="error" role="alert">@T.Format("RecordingFailed", fault.Message)</p>
+        }
+        @if (_recordError is not null)
+        {
+            <p class="error" role="alert">@T.Format("RecordingFailed", _recordError)</p>
+        }
+
+        <div class="actions">
+            <label class="inline">
+                <span>@T["ReplaySpeed"]</span>
+                <select id="replay-speed" disabled="@(_replay is not null)" @onchange="OnSpeedChanged">
+                    <option value="1" selected="@(_speed == 1)">1×</option>
+                    <option value="10" selected="@(_speed == 10)">10×</option>
+                    <option value="0" selected="@(_speed == 0)">@T["ReplaySpeedNoDelay"]</option>
+                </select>
+            </label>
+            @if (_replay is not null)
+            {
+                <button id="replay-cancel" @onclick="CancelReplay">@T["ReplayCancel"]</button>
+            }
+            else
+            {
+                <button id="replay-button" disabled="@State.IsCrewChiefActive" @onclick="ReplayAsync">@T["ReplayButton"]</button>
+            }
+        </div>
+        @if (State.IsCrewChiefActive && _replay is null)
+        {
+            <p id="replay-hint" class="hint">@T["ReplayDisabledHint"]</p>
+        }
+        @if (_replayStatus is not null)
+        {
+            <p id="replay-status" class="@(_replayFailed ? "error" : "hint")">@_replayStatus</p>
+        }
+    </div>
+
+    <div class="card">
+        <h2>@T["DiagLogsTitle"] <button id="refresh-logs" class="small" @onclick="RefreshLogs">@T["LogsRefresh"]</button></h2>
+        <h3>@T["PitChiefLogTitle"]</h3>
+        <pre id="pitchief-log" class="logbox">@LogText(_pitChiefLog)</pre>
+        <h3>@T["CrewChiefLogTitle"]</h3>
+        <pre id="crewchief-log" class="logbox">@LogText(_crewChiefLog)</pre>
+    </div>
+</section>
+
+@code {
+    private const int LogLines = 30;
+    private const string RecordingExtension = ".pcrec";
+
+    private bool _radioBusy;
+    private string? _radioMessage;
+    private bool _radioFailed;
+    private bool _ttsChecked;
+    private string? _ttsProfileChecked;
+    private string? _ttsNeverProfile;
+
+    private bool _recordBusy;
+    private string? _recordError;
+
+    private double _speed = 1;
+    private CancellationTokenSource? _replay;
+    private string? _replayStatus;
+    private bool _replayFailed;
+
+    private IReadOnlyList<string> _pitChiefLog = [];
+    private IReadOnlyList<string> _crewChiefLog = [];
+
+    protected override void OnInitialized()
+    {
+        Monitor.Changed += OnChanged;
+        State.Changed += OnChanged;
+        CheckTts();
+        RefreshLogs();
+    }
+
+    public void Dispose()
+    {
+        Monitor.Changed -= OnChanged;
+        State.Changed -= OnChanged;
+        _replay?.Cancel();
+    }
+
+    private void OnChanged() => _ = InvokeAsync(() =>
+    {
+        CheckTts();
+        StateHasChanged();
+    });
+
+    private string VoiceLabel(PhraseVoice voice) => T[voice switch
+    {
+        PhraseVoice.Spotter => "VoiceSpotter",
+        PhraseVoice.You => "VoiceYou",
+        _ => "VoiceChief",
+    }];
+
+    private string LogText(IReadOnlyList<string> lines)
+        => lines.Count == 0 ? T["LogEmpty"] : string.Join(Environment.NewLine, lines);
+
+    private void RefreshLogs()
+    {
+        _pitChiefLog = LogTail.FromNewestFile(Folders.LogsFolder, LogLines);
+        _crewChiefLog = State.Install is { } install ? LogTail.FromNewestFile(install.Paths.DebugLogsFolder, LogLines) : [];
+    }
+
+    /// <summary>
+    /// M0/E8: CrewChief ignores /coach text while its TTS setting is NEVER. Checks the profile CrewChief runs, or else the
+    /// last one chosen on Start; re-reads only when that name changes. PitChief never changes the setting itself.
+    /// </summary>
+    private void CheckTts()
+    {
+        string? profile;
+        try
+        {
+            profile = State.Status.Request?.ProfileName ?? Settings.Load().LastProfile;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            profile = null;
+        }
+
+        if (_ttsChecked && profile == _ttsProfileChecked) return;
+        _ttsChecked = true;
+        _ttsProfileChecked = profile;
+        _ttsNeverProfile = profile is not null && IsTtsNever(profile) ? profile : null;
+    }
+
+    private bool IsTtsNever(string profile)
+    {
+        try
+        {
+            var value = Profiles.Read(profile)["userSettings"]?["tts_setting_listprop"];
+            return value is System.Text.Json.Nodes.JsonValue json
+                && json.TryGetValue<string>(out var text)
+                && string.Equals(text, "NEVER", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException
+            or ProfileCorruptException or InvalidOperationException)
+        {
+            Logger.LogWarning(e, "Could not read the TTS setting of profile {Profile}", profile);
+            return false;
+        }
+    }
+
+    private async Task SendRadioCheckAsync()
+    {
+        if (_radioBusy) return;
+        _radioBusy = true;
+        try
+        {
+            var topic = await Bridge.SendRadioCheckAsync(CancellationToken.None);
+            _radioFailed = false;
+            _radioMessage = T.Format("RadioTestSent", topic);
+        }
+        catch (Exception e)
+        {
+            Logger.LogError(e, "Radio check failed");
+            _radioFailed = true;
+            _radioMessage = T.Format("RadioTestFailed", e.Message);
+        }
+        finally
+        {
+            _radioBusy = false;
+        }
+    }
+
+    private async Task StartRecordingAsync()
+    {
+        if (_recordBusy) return;
+        _recordBusy = true;
+        _recordError = null;
+        try
+        {
+            await Bridge.StartRecordingAsync();
+        }
+        catch (Exception e)
+        {
+            Logger.LogError(e, "Could not start recording");
+            _recordError = e.Message;
+        }
+        finally
+        {
+            _recordBusy = false;
+        }
+    }
+
+    private async Task StopRecordingAsync()
+    {
+        if (_recordBusy) return;
+        _recordBusy = true;
+        try
+        {
+            await Bridge.StopRecordingAsync();
+        }
+        finally
+        {
+            _recordBusy = false;
+        }
+    }
+
+    private void OnSpeedChanged(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value as string, NumberStyles.Float, CultureInfo.InvariantCulture, out var speed))
+            _speed = speed;
+    }
+
+    private void CancelReplay() => _replay?.Cancel();
+
+    private async Task ReplayAsync()
+    {
+        // Live and replayed data would mix in the same bridge.
+        if (_replay is not null || State.IsCrewChiefActive) return;
+
+        var path = FilePicker.PickFile(Folders.RecordingsFolder, T["ReplayFileType"], RecordingExtension);
+        if (path is null) return;
+
+        using var cts = new CancellationTokenSource();
+        _replay = cts;
+        _replayFailed = false;
+        _replayStatus = T.Format("ReplayRunning", Path.GetFileName(path));
+        StateHasChanged();
+        try
+        {
+            var count = await Bridge.ReplayAsync(path, _speed, cts.Token);
+            _replayStatus = T.Format("ReplayDone", count);
+        }
+        catch (OperationCanceledException)
+        {
+            _replayStatus = null;
+        }
+        catch (Exception e)
+        {
+            Logger.LogError(e, "Replay of {Path} failed", path);
+            _replayFailed = true;
+            _replayStatus = T.Format("ReplayFailed", e.Message);
+        }
+        finally
+        {
+            _replay = null;
+        }
+    }
+}

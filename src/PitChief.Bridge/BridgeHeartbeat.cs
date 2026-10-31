@@ -17,6 +17,9 @@ internal sealed class BridgeHeartbeat : IHeartbeatSource
 
     private CrewChiefSharedSnapshot? _snapshot;
 
+    /// <summary>The latest read; null while the region is unavailable (unlike <c>RaceState.CrewChief</c>, never stale).</summary>
+    public CrewChiefSharedSnapshot? Snapshot => Volatile.Read(ref _snapshot);
+
     public long? TickCount => Volatile.Read(ref _snapshot)?.TickCount;
 
     public bool TickExpected => Volatile.Read(ref _snapshot) is { UpdateStatus: UpdatingStatus };

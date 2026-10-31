@@ -1,0 +1,45 @@
+@* Shown on Start and Diagnostics while DiagnosticsMonitor reports "connected to the game, but no telemetry". *@
+@implements IDisposable
+@inject DiagnosticsMonitor Monitor
+@inject AppState State
+@inject Texts T
+
+@if (Monitor.Current is { NoTelemetryWarning: true } reading)
+{
+    <div id="no-telemetry-warning" class="notice warn" role="alert">
+        <strong>@T["NoTelemetryTitle"]</strong>
+        <ul class="checklist">
+            <li>@T["NoTelemetryCheckPlugin"]</li>
+            <li>@T["NoTelemetryCheckProfile"]</li>
+            <li>@T.Format("NoTelemetryCheckPort", reading.BrokerPort)</li>
+        </ul>
+    </div>
+}
+
+@code {
+    private bool _shown;
+
+    protected override void OnInitialized()
+    {
+        _shown = Monitor.Current.NoTelemetryWarning;
+        Monitor.Changed += OnChanged;
+        State.Changed += OnStateChanged; // e.g. a language switch
+    }
+
+    public void Dispose()
+    {
+        Monitor.Changed -= OnChanged;
+        State.Changed -= OnStateChanged;
+    }
+
+    private void OnStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // The monitor polls every second; re-render only when the warning appears or disappears.
+    private void OnChanged()
+    {
+        var shown = Monitor.Current.NoTelemetryWarning;
+        if (shown == _shown) return;
+        _shown = shown;
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

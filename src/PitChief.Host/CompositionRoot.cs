@@ -1,6 +1,11 @@
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using PitChief.Bridge;
+using PitChief.Bridge.Config;
+using PitChief.Bridge.Mqtt;
+using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Core.Logging;
 using PitChief.Settings;
@@ -56,18 +61,56 @@ public static class CompositionRoot
             Environment.GetFolderPath(Environment.SpecialFolder.Programs)));
         services.AddSingleton<ShortcutReplacer>();
         services.AddSingleton<IFolderPicker, FolderPicker>();
+        services.AddSingleton<IFilePicker, FilePicker>();
+        services.AddSingleton(DiagnosticsFolders.Default);
+
+        // One bridge for the whole run. App starts it (TelemetryBridge.StartAsync) before the supervisor is created, and
+        // the container disposes it on exit, after AppController.ShutdownAsync has disposed the supervisor.
+        services.AddSingleton(sp =>
+        {
+            var bridgeClock = sp.GetRequiredService<IClock>();
+            var broker = new MqttBrokerHost(bridgeClock);
+            var radio = new RadioLog();
+            var service = new BridgeService(
+                broker, new SharedMemoryReader(), new RaceStateBuilder(bridgeClock, new FuelStrategy()), radio, bridgeClock);
+            return new TelemetryBridge(
+                service, broker, radio, sp.GetRequiredService<AppSettingsStore>(), sp.GetRequiredService<DiagnosticsFolders>(),
+                bridgeClock, sp.GetRequiredService<ILogger<TelemetryBridge>>());
+        });
+        services.AddSingleton<DiagnosticsMonitor>();
 
         // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
         services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(sp => install =>
         {
             var processHost = new WindowsProcessHost();
+            var bridge = sp.GetRequiredService<TelemetryBridge>();
+            var profiles = sp.GetRequiredService<ProfileStore>();
+
+            // Without a running broker CrewChief is left as it is: no MQTT config pointing nowhere, no heartbeat.
+            List<IPreLaunchStep> steps = [new ProfileLaunchStep(profiles)];
+            IHeartbeatSource heartbeat = NullHeartbeatSource.Instance;
+            if (bridge.IsStarted)
+            {
+                steps.Add(new BridgeLaunchStep(
+                    new MqttConfigWriter(install.Paths, AppPaths.BackupsFolder),
+                    profiles,
+                    () => bridge.Broker.Port,
+                    () => bridge.DriverTopicName));
+                heartbeat = bridge.Service;
+            }
+            else
+            {
+                sp.GetRequiredService<ILogger<TelemetryBridge>>().LogWarning(
+                    "Supervisor created without the telemetry bridge (broker not running): no MQTT setup, no heartbeat");
+            }
+
             var supervisor = new CrewChiefSupervisor(
                 new CrewChiefLauncher(processHost, install),
                 processHost,
                 install,
                 new WatchdogPolicy(),
-                [new ProfileLaunchStep(sp.GetRequiredService<ProfileStore>())],
-                NullHeartbeatSource.Instance,
+                steps,
+                heartbeat,
                 sp.GetRequiredService<AppSettingsStore>(),
                 sp.GetRequiredService<IClock>());
             var updater = new UpdateInstaller(sp.GetRequiredService<HttpClient>(), processHost, supervisor);

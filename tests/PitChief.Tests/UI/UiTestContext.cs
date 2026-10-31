@@ -4,6 +4,10 @@ using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using PitChief.Bridge;
+using PitChief.Bridge.Mqtt;
+using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Settings;
 using PitChief.Supervisor;
@@ -57,6 +61,21 @@ public sealed class UiTestContext : BunitContext
 
     public FakeFolderPicker FolderPicker { get; } = new();
 
+    public FakeFilePicker FilePicker { get; } = new();
+
+    public FakeClock Clock { get; } = new();
+
+    public string RecordingsFolder => Path.Combine(Root, "recordings");
+
+    public string LogsFolder => Path.Combine(Root, "logs");
+
+    /// <summary>Fake shared memory polled by the bridge (only once the bridge is started).</summary>
+    public FakeSharedMemorySource SharedMemory { get; } = new();
+
+    public TelemetryBridge Bridge => EnsureServices().GetRequiredService<TelemetryBridge>();
+
+    public DiagnosticsMonitor Monitor => EnsureServices().GetRequiredService<DiagnosticsMonitor>();
+
     public HttpClient Http { get; set; }
 
     public AppSettingsStore SettingsStore { get; }
@@ -99,7 +118,7 @@ public sealed class UiTestContext : BunitContext
             _servicesBuilt = true;
             Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
             Services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
-            Services.AddSingleton<IClock>(new FakeClock());
+            Services.AddSingleton<IClock>(Clock);
             Services.AddSingleton(SettingsStore);
             Services.AddSingleton(sp => new ProfileStore(ProfilesFolder, Path.Combine(Root, "backups"), sp.GetRequiredService<IClock>()));
             Services.AddSingleton(new CrewChiefLocator(
@@ -114,6 +133,18 @@ public sealed class UiTestContext : BunitContext
                 Path.Combine(Root, "PitChief", "PitChief.Host.exe"), Path.Combine(Root, "Desktop"), Path.Combine(Root, "Programs")));
             Services.AddSingleton<ShortcutReplacer>();
             Services.AddSingleton<IFolderPicker>(FolderPicker);
+            Services.AddSingleton<IFilePicker>(FilePicker);
+            Services.AddSingleton(new DiagnosticsFolders(LogsFolder, RecordingsFolder));
+            Services.AddSingleton(sp =>
+            {
+                var broker = new MqttBrokerHost(Clock);
+                var radio = new RadioLog();
+                var service = new BridgeService(broker, SharedMemory, new RaceStateBuilder(Clock, new FuelStrategy()), radio, Clock);
+                return new TelemetryBridge(
+                    service, broker, radio, SettingsStore, sp.GetRequiredService<DiagnosticsFolders>(), Clock,
+                    sp.GetRequiredService<ILogger<TelemetryBridge>>());
+            });
+            Services.AddSingleton<DiagnosticsMonitor>();
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());
             Services.AddSingleton<AppState>();
             Services.AddSingleton<Texts>();
@@ -162,4 +193,24 @@ public sealed class FakeFolderPicker : IFolderPicker
     public string? NextResult { get; set; }
 
     public string? PickFolder(string? initialFolder) => NextResult;
+}
+
+public sealed class FakeFilePicker : IFilePicker
+{
+    public string? NextResult { get; set; }
+
+    public string? PickFile(string? initialFolder, string description, string extension) => NextResult;
+}
+
+public sealed class FakeSharedMemorySource : ISharedMemorySource
+{
+    private volatile CrewChiefSharedSnapshot? _snapshot;
+
+    public CrewChiefSharedSnapshot? Snapshot
+    {
+        get => _snapshot;
+        set => _snapshot = value;
+    }
+
+    public CrewChiefSharedSnapshot? TryRead() => _snapshot;
 }

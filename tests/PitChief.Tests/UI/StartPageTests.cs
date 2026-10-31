@@ -260,4 +260,24 @@ public sealed class StartPageTests : IDisposable
         cut.Find("#lang-pl").Click();
         cut.WaitForAssertion(() => Assert.Equal("Uruchom", cut.Find("#start-button").TextContent.Trim()));
     }
+
+    [Fact]
+    public async Task Shows_no_telemetry_banner_when_the_monitor_warns()
+    {
+        _ctx.Supervisor.Status = Status(SupervisorState.Running, LmuSpike);
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+        Assert.Empty(cut.FindAll("#no-telemetry-warning"));
+
+        _ctx.Bridge.Service.OnSharedMemory(new PitChief.Bridge.SharedMemory.CrewChiefSharedSnapshot(2, 40, 10, 0, [], false));
+        _ctx.Bridge.Service.ProcessPending();
+        for (var i = 0; i <= 16; i++)
+        {
+            await Task.Run(_ctx.Monitor.Poll);
+            _ctx.Clock.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        cut.WaitForAssertion(() => Assert.Contains(
+            "CrewChief jest połączony z grą, ale nie wysyła telemetrii", cut.Find("#no-telemetry-warning").TextContent));
+    }
 }

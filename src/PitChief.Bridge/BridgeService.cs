@@ -93,6 +93,12 @@ public sealed class BridgeService(
         set => Volatile.Write(ref _recorder, value);
     }
 
+    /// <summary>
+    /// The latest shared-memory read; null while CrewChief's region is unavailable. Unlike <see cref="RaceState.CrewChief"/>,
+    /// which keeps the last snapshot seen, this goes back to null when the region disappears.
+    /// </summary>
+    public CrewChiefSharedSnapshot? SharedMemory => _heartbeat.Snapshot;
+
     public long? TickCount => _heartbeat.TickCount;
 
     public bool TickExpected => _heartbeat.TickExpected;
