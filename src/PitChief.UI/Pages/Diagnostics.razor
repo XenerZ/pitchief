@@ -16,7 +16,12 @@
     var shm = reading.SharedMemory;
 }
 
-<section id="diagnostics" class="diagnostics">
+<section id="diagnostics" class="diagnostics page">
+    <header class="page-head">
+        <h1>@T["NavDiagnostics"]</h1>
+        <p class="sub">@T["DiagnosticsSubtitle"]</p>
+    </header>
+
     <WaitingForTelemetry ShowChecklist="true" />
 
     @if (reading.BrokerError is { } brokerError)
@@ -25,7 +30,7 @@
     }
 
     <div class="diag-grid">
-        <div class="card">
+        <div class="card glass">
             <h2>@T["DiagMqttTitle"]</h2>
             <dl>
                 <dt>@T["DiagBrokerPort"]</dt>
@@ -43,7 +48,7 @@
             </dl>
         </div>
 
-        <div class="card">
+        <div class="card glass">
             <h2>@T["DiagSharedMemoryTitle"]</h2>
             <dl>
                 <dt>@T["DiagCrewChief"]</dt>
@@ -60,7 +65,7 @@
         </div>
     </div>
 
-    <div class="card">
+    <div class="card glass">
         <h2>@T["DiagRadioTitle"]</h2>
         <div class="actions">
             <button id="radio-test" disabled="@(_radioBusy || !reading.BrokerRunning)" @onclick="SendRadioCheckAsync">@T["RadioTestButton"]</button>
@@ -91,7 +96,7 @@
         </ol>
     </div>
 
-    <div class="card">
+    <div class="card glass">
         <h2>@T["DiagRecordingTitle"]</h2>
         <div class="actions">
             @if (Bridge.IsRecording)
@@ -144,7 +149,7 @@
         }
     </div>
 
-    <div class="card">
+    <div class="card glass">
         <h2>@T["DiagLogsTitle"] <button id="refresh-logs" class="small" @onclick="RefreshLogs">@T["LogsRefresh"]</button></h2>
         <h3>@T["PitChiefLogTitle"]</h3>
         <pre id="pitchief-log" class="logbox">@LogText(_pitChiefLog)</pre>

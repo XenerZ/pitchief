@@ -17,28 +17,80 @@ else
 {
     var status = State.Status;
 
-    <section class="start">
-        <p class="install">@T.Format("InstalledVersion", install.Version, install.Folder)</p>
+    <section class="start page">
+        <header class="page-head">
+            <h1>@T["NavStart"]</h1>
+            <p class="sub">@T["StartSubtitle"]</p>
+            <p class="install">@T.Format("InstalledVersion", install.Version, install.Folder)</p>
+        </header>
 
-        <WaitingForTelemetry />
+        <div class="hero glass">
+            <div id="status-orb" class="orb @OrbClass(status.State)" aria-hidden="true">
+                <OrbGlyph State="status.State" />
+            </div>
 
-        @if (_shortcutsFailed)
+            <div class="hero-body">
+                <div id="status" class="status @StatusClass(status.State)">
+                    <span class="status-label">CrewChief</span>
+                    <strong class="status-text">@StatusText(status.State)</strong>
+                    @if (status.State is SupervisorState.Error or SupervisorState.Restarting && status.Message is { } message)
+                    {
+                        <span class="status-message">@message</span>
+                    }
+                </div>
+                @if (status.Request is { } running)
+                {
+                    <div class="meta">
+                        <span id="status-game" class="chip"><b>@(GameCatalog.Find(running.GameId)?.DisplayName ?? running.GameId)</b></span>
+                        <span id="status-profile" class="chip">@T["ChipProfile"] <b>@running.ProfileName</b></span>
+                    </div>
+                }
+            </div>
+
+            <div class="actions hero-actions">
+                @switch (status.State)
+                {
+                    case SupervisorState.ForeignRunning:
+                        <p class="hint">@T["TakeOverHint"]</p>
+                        <button id="take-over-button" class="primary big" disabled="@(!CanLaunch)" @onclick="TakeOverAsync">@T["TakeOverButton"]</button>
+                        break;
+                    case SupervisorState.Stopped or SupervisorState.Error:
+                        <button id="start-button" class="primary big" disabled="@(!CanLaunch)" @onclick="StartAsync">@T["StartButton"]</button>
+                        break;
+                    default:
+                        <button id="stop-button" class="danger big" disabled="@_busy" @onclick="StopAsync">@T["StopButton"]</button>
+                        break;
+                }
+                <button id="show-window-button" class="ghost" disabled="@(!State.IsCrewChiefActive)" @onclick="ShowWindowAsync">@T["ShowWindowButton"]</button>
+            </div>
+
+            @if (Bridge.IsReplaying && !State.IsCrewChiefActive)
+            {
+                <p id="replay-blocks-start" class="hint hero-note">@T["ReplayBlocksStart"]</p>
+            }
+            else if (_launchRefused is not null)
+            {
+                <p id="replay-blocks-start" class="hint hero-note">@_launchRefused</p>
+            }
+        </div>
+
+        @if (_operationError is not null)
         {
-            <p id="shortcut-message" class="notice warn">@T["ShortcutsFailed"]</p>
+            <p class="error notice warn" role="alert">@T.Format("OperationFailed", _operationError)</p>
         }
 
-        @if (_offerShortcuts)
+        @if (status.State == SupervisorState.Error && status.LogTail.Count > 0)
         {
-            <div id="shortcuts-offer" class="notice">
-                <span>@T["ShortcutsOffer"]</span>
-                <button id="shortcuts-yes" class="primary" disabled="@_busy" @onclick="AcceptShortcutsAsync">@T["ShortcutsYes"]</button>
-                <button id="shortcuts-no" disabled="@_busy" @onclick="DeclineShortcuts">@T["ShortcutsNo"]</button>
-            </div>
+            <details class="log glass-lite">
+                <summary>@T["LogTailSummary"]</summary>
+                <pre id="log-tail">@string.Join(Environment.NewLine, status.LogTail)</pre>
+            </details>
         }
 
         @if (State.Update?.Available is { } update)
         {
             <div id="update-banner" class="banner">
+                <svg class="banner-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5" /></svg>
                 <span class="banner-text">@T.Format("UpdateAvailable", update.Version)</span>
                 @if (update.ChangelogUrl is { } changelog)
                 {
@@ -61,98 +113,73 @@ else
             <p id="update-message" class="notice @(_updateFailed ? "warn" : null)">@_updateMessage</p>
         }
 
+        @if (_shortcutsFailed)
+        {
+            <p id="shortcut-message" class="notice warn">@T["ShortcutsFailed"]</p>
+        }
+
+        @if (_offerShortcuts)
+        {
+            <div id="shortcuts-offer" class="notice">
+                <span class="notice-text">@T["ShortcutsOffer"]</span>
+                <button id="shortcuts-yes" class="primary" disabled="@_busy" @onclick="AcceptShortcutsAsync">@T["ShortcutsYes"]</button>
+                <button id="shortcuts-no" disabled="@_busy" @onclick="DeclineShortcuts">@T["ShortcutsNo"]</button>
+            </div>
+        }
+
         @if (State.Update?.SoundPackOutdated == true)
         {
             <div id="sound-pack-notice" class="notice">
-                <span>@T["SoundPackOutdated"]</span>
+                <span class="notice-text">@T["SoundPackOutdated"]</span>
                 <button id="sound-pack-show-window" disabled="@(!State.IsCrewChiefActive)" @onclick="ShowWindowAsync">@T["SoundPackShowWindow"]</button>
             </div>
         }
 
-        <div class="selection">
-            <label class="field">
-                <span>@T["GameLabel"]</span>
-                <select id="game" disabled="@SelectionLocked" @onchange="OnGameChanged">
-                    <option value="" selected="@(_gameId is null)">@T["ChooseGame"]</option>
-                    @foreach (var game in GameCatalog.All)
-                    {
-                        <option value="@game.Id" selected="@(game.Id == _gameId)">@game.DisplayName</option>
-                    }
-                </select>
-            </label>
+        <WaitingForTelemetry />
 
-            <label class="field">
-                <span>@T["ProfileLabel"]</span>
-                <select id="profile" disabled="@SelectionLocked" @onchange="OnProfileChanged">
-                    <option value="" selected="@(_profile is null)">@T["ChooseProfile"]</option>
-                    @foreach (var profile in _profiles)
-                    {
-                        <option value="@profile" selected="@(profile == _profile)">@profile</option>
-                    }
-                </select>
-            </label>
-        </div>
+        <div class="grid">
+            <div class="card glass session">
+                <h2>@T["SessionTitle"]</h2>
+                <div class="selection">
+                    <label class="field">
+                        <span>@T["GameLabel"]</span>
+                        <select id="game" disabled="@SelectionLocked" @onchange="OnGameChanged">
+                            <option value="" selected="@(_gameId is null)">@T["ChooseGame"]</option>
+                            @foreach (var game in GameCatalog.All)
+                            {
+                                <option value="@game.Id" selected="@(game.Id == _gameId)">@game.DisplayName</option>
+                            }
+                        </select>
+                    </label>
 
-        @if (_profiles.Count == 0)
-        {
-            <div id="no-profiles" class="notice">
-                <span>@T["NoProfiles"]</span>
-                <button id="run-crewchief-once" disabled="@_busy" @onclick="RunCrewChiefOnceAsync">@T["RunCrewChiefOnceButton"]</button>
+                    <label class="field">
+                        <span>@T["ProfileLabel"]</span>
+                        <select id="profile" disabled="@SelectionLocked" @onchange="OnProfileChanged">
+                            <option value="" selected="@(_profile is null)">@T["ChooseProfile"]</option>
+                            @foreach (var profile in _profiles)
+                            {
+                                <option value="@profile" selected="@(profile == _profile)">@profile</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+
+                @if (_profiles.Count == 0)
+                {
+                    <div id="no-profiles" class="notice">
+                        <span class="notice-text">@T["NoProfiles"]</span>
+                        <button id="run-crewchief-once" disabled="@_busy" @onclick="RunCrewChiefOnceAsync">@T["RunCrewChiefOnceButton"]</button>
+                    </div>
+                }
+
+                @if (_profileMissing is not null)
+                {
+                    <p id="profile-missing" class="notice warn">@_profileMissing</p>
+                }
             </div>
-        }
 
-        <div id="status" class="status @StatusClass(status.State)">
-            <span>@T["StatusLabel"]:</span>
-            <strong>@StatusText(status.State)</strong>
-            @if (status.State is SupervisorState.Error or SupervisorState.Restarting && status.Message is { } message)
-            {
-                <span class="status-message">@message</span>
-            }
+            <RadioPreview />
         </div>
-
-        @if (status.State == SupervisorState.Error && status.LogTail.Count > 0)
-        {
-            <details class="log">
-                <summary>@T["LogTailSummary"]</summary>
-                <pre id="log-tail">@string.Join(Environment.NewLine, status.LogTail)</pre>
-            </details>
-        }
-
-        <div class="actions">
-            @switch (status.State)
-            {
-                case SupervisorState.ForeignRunning:
-                    <p class="hint">@T["TakeOverHint"]</p>
-                    <button id="take-over-button" class="primary" disabled="@(!CanLaunch)" @onclick="TakeOverAsync">@T["TakeOverButton"]</button>
-                    break;
-                case SupervisorState.Stopped or SupervisorState.Error:
-                    <button id="start-button" class="primary" disabled="@(!CanLaunch)" @onclick="StartAsync">@T["StartButton"]</button>
-                    break;
-                default:
-                    <button id="stop-button" class="danger" disabled="@_busy" @onclick="StopAsync">@T["StopButton"]</button>
-                    break;
-            }
-            <button id="show-window-button" disabled="@(!State.IsCrewChiefActive)" @onclick="ShowWindowAsync">@T["ShowWindowButton"]</button>
-        </div>
-
-        @if (Bridge.IsReplaying && !State.IsCrewChiefActive)
-        {
-            <p id="replay-blocks-start" class="hint">@T["ReplayBlocksStart"]</p>
-        }
-        else if (_launchRefused is not null)
-        {
-            <p id="replay-blocks-start" class="hint">@_launchRefused</p>
-        }
-
-        @if (_profileMissing is not null)
-        {
-            <p id="profile-missing" class="notice warn">@_profileMissing</p>
-        }
-
-        @if (_operationError is not null)
-        {
-            <p class="error" role="alert">@T.Format("OperationFailed", _operationError)</p>
-        }
     </section>
 }
 
@@ -436,5 +463,15 @@ else
         SupervisorState.Starting or SupervisorState.Restarting or SupervisorState.ForeignRunning => "pending",
         SupervisorState.Hung or SupervisorState.Error => "bad",
         _ => "idle",
+    };
+
+    /// <summary>The hero orb's colour: green pulsing running, amber on the way, red failed, violet foreign, neutral stopped.</summary>
+    private static string OrbClass(SupervisorState state) => state switch
+    {
+        SupervisorState.Running => "orb-running",
+        SupervisorState.Starting or SupervisorState.Restarting => "orb-starting",
+        SupervisorState.Hung or SupervisorState.Error => "orb-error",
+        SupervisorState.ForeignRunning => "orb-foreign",
+        _ => "orb-stopped",
     };
 }

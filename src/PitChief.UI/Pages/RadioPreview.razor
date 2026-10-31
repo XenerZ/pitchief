@@ -1,0 +1,76 @@
+@* The last few things CrewChief said (the radio log the Diagnostics page shows in full). *@
+@implements IDisposable
+@inject DiagnosticsMonitor Monitor
+@inject AppState State
+@inject Texts T
+
+@{
+    var entries = Monitor.Current.Radio;
+}
+
+<div id="radio-preview" class="card glass radio-card">
+    <h2>@T["DiagRadioTitle"]</h2>
+    <ul class="radio">
+        @if (entries.Count == 0)
+        {
+            <li class="hint">@T["RadioLogEmpty"]</li>
+        }
+        @foreach (var entry in entries.Take(Shown))
+        {
+            <li class="radio-entry voice-@entry.Voice.ToString().ToLowerInvariant()">
+                <span class="who">@VoiceLabel(entry.Voice)</span>
+                <span class="text">@entry.Text</span>
+                <time>@entry.Time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)</time>
+            </li>
+        }
+    </ul>
+    <a class="more" href="diagnostics">@T["RadioPreviewMore"]</a>
+</div>
+
+@code {
+    private const int Shown = 4;
+
+    private RadioEntry? _newest;
+    private int _count;
+
+    protected override void OnInitialized()
+    {
+        Remember();
+        Monitor.Changed += OnMonitorChanged;
+        State.Changed += OnStateChanged; // e.g. a language switch
+    }
+
+    public void Dispose()
+    {
+        Monitor.Changed -= OnMonitorChanged;
+        State.Changed -= OnStateChanged;
+    }
+
+    private void OnStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    // The monitor polls every second; re-render only when something new was said.
+    private void OnMonitorChanged()
+    {
+        var radio = Monitor.Current.Radio;
+        if (radio.Count == _count && Equals(radio.FirstOrDefault(), _newest)) return;
+        _ = InvokeAsync(() =>
+        {
+            Remember();
+            StateHasChanged();
+        });
+    }
+
+    private void Remember()
+    {
+        var radio = Monitor.Current.Radio;
+        _count = radio.Count;
+        _newest = radio.FirstOrDefault();
+    }
+
+    private string VoiceLabel(PhraseVoice voice) => T[voice switch
+    {
+        PhraseVoice.Spotter => "VoiceSpotter",
+        PhraseVoice.You => "VoiceYou",
+        _ => "VoiceChief",
+    }];
+}

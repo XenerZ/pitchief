@@ -5,31 +5,37 @@
 @inject Texts T
 @inject ILogger<Onboarding> Logger
 
-<section id="onboarding" class="onboarding">
-    <h1>@T["OnboardingTitle"]</h1>
-    <p>@T["OnboardingIntro"]</p>
+<section id="onboarding" class="onboarding page">
+    <header class="page-head">
+        <h1>@T["OnboardingTitle"]</h1>
+        <p class="sub">@T["OnboardingIntro"]</p>
+    </header>
 
-    <label class="field" for="cc-folder">@T["FolderLabel"]</label>
-    <div class="row">
-        <input id="cc-folder" type="text" spellcheck="false" value="@_folder" @onchange="OnFolderChanged" />
-        <button id="browse-button" disabled="@_busy" @onclick="Browse">@T["BrowseButton"]</button>
+    <div class="card glass onboarding-card">
+        <label class="field-label" for="cc-folder">@T["FolderLabel"]</label>
+        <div class="row">
+            <input id="cc-folder" type="text" spellcheck="false" value="@_folder" @onchange="OnFolderChanged" />
+            <button id="browse-button" disabled="@_busy" @onclick="Browse">@T["BrowseButton"]</button>
+        </div>
+
+        <label class="check">
+            <input id="replace-shortcuts" type="checkbox" checked="@_replaceShortcuts" @onchange="OnReplaceShortcutsChanged" />
+            <span>@T["ReplaceShortcutsLabel"]</span>
+        </label>
+
+        @if (_invalidFolder)
+        {
+            <p id="onboarding-error" class="error notice warn" role="alert">@T["OnboardingInvalidFolder"]</p>
+        }
+        @if (_saveError is not null)
+        {
+            <p class="error notice warn" role="alert">@T.Format("OperationFailed", _saveError)</p>
+        }
+
+        <div class="actions end">
+            <button id="onboarding-save" class="primary big" disabled="@_busy" @onclick="SaveAsync">@T["OnboardingSave"]</button>
+        </div>
     </div>
-
-    <label class="check">
-        <input id="replace-shortcuts" type="checkbox" checked="@_replaceShortcuts" @onchange="OnReplaceShortcutsChanged" />
-        <span>@T["ReplaceShortcutsLabel"]</span>
-    </label>
-
-    @if (_invalidFolder)
-    {
-        <p id="onboarding-error" class="error" role="alert">@T["OnboardingInvalidFolder"]</p>
-    }
-    @if (_saveError is not null)
-    {
-        <p class="error" role="alert">@T.Format("OperationFailed", _saveError)</p>
-    }
-
-    <button id="onboarding-save" class="primary" disabled="@_busy" @onclick="SaveAsync">@T["OnboardingSave"]</button>
 </section>
 
 @code {

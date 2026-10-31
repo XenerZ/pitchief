@@ -8,7 +8,8 @@
 @if (Monitor.Current is { WaitingForTelemetry: true } reading)
 {
     <div id="waiting-telemetry" class="notice info" role="status">
-        <span>@T["WaitingForTelemetry"]</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="notice-text">@T["WaitingForTelemetry"]</span>
         @if (ShowChecklist)
         {
             <span class="checklist-intro">@T["WaitingForTelemetryCheck"]</span>
