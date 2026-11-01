@@ -19,6 +19,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
     private bool _pit;
     private double _lastLapTime;
     private double? _lastLength;
+    private bool? _lastValid;
 
     /// <summary>Forgets the lap in progress; the next lap seen is treated as a partial first lap.</summary>
     public void Reset()
@@ -30,6 +31,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         _pit = false;
         _lastLapTime = 0;
         _lastLength = null;
+        _lastValid = null;
     }
 
     public RecordedLap? OnFrame(SessionKey session, TelemetryFrame frame)
@@ -37,7 +39,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(frame);
 
-        if (_session is not null && !session.Equals(_session)) Reset();
+        if (_session is not null && !SameSession(_session, session)) Reset();
         _session = session;
 
         if (frame.CurrentLap is not { } lap) return null;
@@ -51,6 +53,14 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
 
         if (lap == _lap)
         {
+            if (frame.CurrentLapTime is { } t && t < _lastLapTime - 1)
+            {
+                // Lap time went backwards inside one lap: session restart or teleport.
+                Reset();
+                _session = session;
+                Begin(lap, first: true);
+            }
+
             AddSample(frame);
             return null;
         }
@@ -72,6 +82,11 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         return result;
     }
 
+    /// <summary>Same session, except that CrewChief swaps the session-type segment to or from NewSession.</summary>
+    private static bool SameSession(SessionKey a, SessionKey b) =>
+        a.Equals(b)
+        || ((a.IsNewSessionMarker || b.IsNewSessionMarker) && a with { SessionType = b.SessionType } == b);
+
     private void Begin(int lap, bool first)
     {
         _samples.Clear();
@@ -79,16 +94,18 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         _first = first;
         _pit = false;
         _lastLapTime = 0;
+        _lastValid = null;
     }
 
     private void AddSample(TelemetryFrame frame)
     {
         if (frame.InPitlane == true) _pit = true;
+        if (frame.CurrentLapIsValid is { } isValid) _lastValid = isValid;
         if (frame.DistanceRoundTrack is not { } distance || frame.CurrentLapTime is not { } time) return;
 
         // Game reset the lap time/lap number before the distance wrapped: a sample right after the change with a
         // distance near the end of the track is still the previous lap.
-        if (!_first && _lastLength is { } len && time < 3 && distance > (1 - WrapZone) * len) return;
+        if (!_first && (knownTrackLength() ?? _lastLength) is { } len && time < 3 && distance > (1 - WrapZone) * len) return;
 
         _lastLapTime = time;
         _samples.Add(new LapSample(
@@ -127,7 +144,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         if (coverage < MinCoverage) return null;
 
         var pit = _pit || _first || samples.Any(s => s.InPit);
-        var valid = (next.PreviousLapWasValid ?? true) && !_first;
+        var valid = (_lastValid ?? next.PreviousLapWasValid ?? true) && !_first;
         return new RecordedLap(session, number, lapTime, valid, pit, coverage, length.Value, points);
     }
 }

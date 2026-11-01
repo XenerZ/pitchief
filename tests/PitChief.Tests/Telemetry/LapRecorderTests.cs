@@ -12,7 +12,7 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     private static readonly SessionKey Session = new("Bartek", 1000, "Assetto Corsa", "monza", "ferrari", "Practice");
 
     private static TelemetryFrame F(
-        int lap, double distance, double time, double? prevTime = null, bool? prevValid = null, bool pit = false) =>
+        int lap, double distance, double time, double? prevTime = null, bool? prevValid = null, bool pit = false, bool? isValid = null) =>
         new()
         {
             CurrentLap = lap,
@@ -20,6 +20,7 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
             CurrentLapTime = time,
             LapTimePrevious = prevTime,
             PreviousLapWasValid = prevValid,
+            CurrentLapIsValid = isValid,
             InPitlane = pit,
             SpeedMs = 50,
             Throttle = 1,
@@ -34,12 +35,13 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
 
     /// <summary>Feeds the frames of one lap (from <paramref name="from"/> to just before the line) and returns any emitted lap.</summary>
     private static RecordedLap? Drive(
-        LapRecorder recorder, int lap, double from = 0, double step = 10, double lapTime = 90, SessionKey? session = null)
+        LapRecorder recorder, int lap, double from = 0, double step = 10, double lapTime = 90, SessionKey? session = null,
+        Func<double, bool?>? isValid = null)
     {
         RecordedLap? emitted = null;
         for (var d = from; d < Length; d += step)
         {
-            var lapOut = recorder.OnFrame(session ?? Session, F(lap, d, d / Length * lapTime));
+            var lapOut = recorder.OnFrame(session ?? Session, F(lap, d, d / Length * lapTime, isValid: isValid?.Invoke(d)));
             emitted ??= lapOut;
         }
 
@@ -180,6 +182,7 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.False(lap.Valid);
     }
 
+
     [Fact]
     public void Session_change_discards_current_lap()
     {
@@ -189,6 +192,125 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         var other = Session with { SessionStartUnix = 2000 };
 
         Assert.Null(rec.OnFrame(other, F(3, 2, 0.1, prevTime: 90, prevValid: true)));
+
+        // The lap that follows is a partial first lap again.
+        Drive(rec, 3, from: 20, session: other);
+        var lap = rec.OnFrame(other, F(4, 2, 0.1, prevTime: 90, prevValid: true));
+        Assert.NotNull(lap);
+        Assert.Equal(3, lap.Number);
+        Assert.True(lap.Pit);
+        Assert.False(lap.Valid);
+    }
+
+    [Theory]
+    [InlineData("Practice")]
+    [InlineData("Race")]
+    public void NewSession_marker_swap_mid_lap_keeps_the_lap(string realType)
+    {
+        var real = Session with { SessionType = realType };
+        var marker = Session with { SessionType = SessionKey.NewSessionSegment };
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000, session: marker);
+        Drive(rec, 2, session: marker);
+        // marker -> real mid-lap
+        rec.OnFrame(real, F(2, 5000, 80));
+        Drive(rec, 3, from: 0, session: real);
+
+        var lap = rec.OnFrame(marker, F(4, 2, 0.1, prevTime: 90, prevValid: true));
+
+        Assert.NotNull(lap);
+        Assert.Equal(3, lap.Number);
+        Assert.False(lap.Pit);
+    }
+
+    [Fact]
+    public void Valid_comes_from_CurrentLapIsValid_when_seen()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2, isValid: _ => true);
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: false, isValid: true));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Valid);
+    }
+
+    [Fact]
+    public void Lap_is_not_valid_when_CurrentLapIsValid_turns_false_mid_lap()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2, isValid: d => d < 3000);
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: true, isValid: true));
+
+        Assert.NotNull(lap);
+        Assert.False(lap.Valid);
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void PreviousLapWasValid_is_used_without_CurrentLapIsValid(bool previous, bool expected)
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: previous));
+
+        Assert.NotNull(lap);
+        Assert.Equal(expected, lap.Valid);
+    }
+
+    [Fact]
+    public void Valid_defaults_to_true_when_both_flags_missing()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Valid);
+    }
+
+    [Fact]
+    public void Late_samples_at_the_end_of_the_track_right_after_CurrentLap_change_are_dropped()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+        rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: true));
+        // game changed CurrentLap first; distance has not wrapped yet
+        rec.OnFrame(Session, F(3, 5799, 0.2));
+        Drive(rec, 3, from: 10);
+
+        var lap = rec.OnFrame(Session, F(4, 2, 0.1, prevTime: 90, prevValid: true));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Points[^1].Time > 85, $"end of lap polluted: {lap.Points[^1].Time}");
+        Assert.True(lap.Points[0].Time < 1);
+    }
+
+    [Fact]
+    public void Lap_time_going_backwards_within_a_lap_restarts_as_first_lap()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+        rec.OnFrame(Session, F(2, 5790, 89.5));
+        rec.OnFrame(Session, F(2, 1000, 2.0)); // restart/teleport in the same lap number
+        Drive(rec, 2, from: 1020);
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: true));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Pit);
+        Assert.False(lap.Valid);
+        Assert.True(lap.Coverage < 0.95); // the earlier samples were discarded
     }
 
     [Fact]
