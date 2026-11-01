@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PitChief.Bridge;
 using PitChief.Bridge.State;
@@ -50,10 +51,11 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         return store;
     }
 
-    private TelemetryService NewService(ITelemetryStore store, Func<bool>? replaying = null, bool attach = true)
+    private TelemetryService NewService(
+        ITelemetryStore store, Func<bool>? replaying = null, bool attach = true, ILogger<TelemetryService>? logger = null)
     {
         var service = new TelemetryService(
-            _stream, replaying ?? (() => false), store, new LapAnalyzer(), _clock, NullLogger<TelemetryService>.Instance);
+            _stream, replaying ?? (() => false), store, new LapAnalyzer(), _clock, logger ?? NullLogger<TelemetryService>.Instance);
         _disposables.Add(service);
         if (attach) service.Attach();
         return service;
@@ -689,7 +691,76 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         Assert.Equal(new ReferenceChoice(ReferenceKind.SessionBest, null), svc.Reference);
     }
 
+    [Fact]
+    public async Task Corrupt_points_of_the_reference_lap_leave_it_unresolved_and_the_service_running()
+    {
+        var store = NewStore();
+        var fast = new Profile(boost: 10);
+        var slow = new Profile(extra: [0, 15, 25, 35]);
+        var first = NewService(store);
+        DriveLap(Base);
+        DriveLap(fast);
+        DriveLap(slow);
+        CrossLine();
+        await first.DrainAsync();
+        var slowId = first.LastSummary!.Lap!.Id;
+        var set = first.SetReferenceAsync(new ReferenceChoice(ReferenceKind.Lap, slowId), _ct);
+        await first.DrainAsync();
+        await set;
+        await first.DisposeAsync();
+        _stream.Clear();
+
+        using (var c = new SqliteConnection($"Data Source={Path.Combine(_dir, "sessions.db")};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "UPDATE laps SET points = x'0102' WHERE id = $id";
+            cmd.Parameters.AddWithValue("$id", slowId);
+            cmd.ExecuteNonQuery();
+        }
+
+        // Track load resolves the stored lap choice: its blob is unreadable (InvalidDataException).
+        var logger = new ListLogger<TelemetryService>();
+        var svc = NewService(store, logger: logger);
+        At(100, 1.7);
+        await svc.DrainAsync();
+
+        Assert.Equal(new ReferenceChoice(ReferenceKind.Lap, slowId), svc.Reference);
+        Assert.Null(svc.ReferenceLap);
+        Assert.Null(svc.Delta.DeltaSeconds);
+        Assert.DoesNotContain(logger.Entries, e => e.Level >= LogLevel.Error);
+        Assert.Contains(logger.Entries, e => e.Level == LogLevel.Warning);
+
+        // Still working: another reference applies at once (the seeded session best).
+        var back = svc.SetReferenceAsync(new ReferenceChoice(ReferenceKind.SessionBest, null), _ct);
+        await svc.DrainAsync();
+        await back;
+        At(500, fast.TimeAt(500) + 0.2);
+        await svc.DrainAsync();
+        Assert.Equal(0.2, svc.Delta.DeltaSeconds!.Value, 0.02);
+        Assert.DoesNotContain(logger.Entries, e => e.Level >= LogLevel.Error);
+    }
+
     // ------------------------------------------------------------------ fakes
+
+    private sealed class ListLogger<T> : ILogger<T>
+    {
+        private readonly List<(LogLevel Level, string Message)> _entries = [];
+
+        public IReadOnlyList<(LogLevel Level, string Message)> Entries
+        {
+            get { lock (_entries) return [.. _entries]; }
+        }
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            lock (_entries) _entries.Add((logLevel, formatter(state, exception)));
+        }
+    }
 
     private sealed class FakeStream : IRaceStateStream
     {

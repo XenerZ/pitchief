@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Text.Json;
 using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 using PitChief.Bridge;
@@ -623,7 +624,8 @@ public sealed class TelemetryService(
         => ReferenceEquals(a, b) || (a.LapId is { } id && b?.LapId == id);
 
     private static bool IsStoreFailure(Exception ex)
-        => ex is InvalidOperationException or DbException or IOException or ArgumentException or UnauthorizedAccessException;
+        => ex is InvalidOperationException or DbException or IOException or ArgumentException or UnauthorizedAccessException
+              or InvalidDataException or JsonException; // unreadable points blob or corner map
 
     private void Raise()
     {
