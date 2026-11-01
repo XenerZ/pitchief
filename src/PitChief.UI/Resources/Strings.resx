@@ -400,4 +400,16 @@ No: leave it running and show its window.</value>
   <data name="DiagnosticsSubtitle" xml:space="preserve">
     <value>MQTT, shared memory, radio, recordings and logs.</value>
   </data>
+  <data name="CornerBrakesEarlier" xml:space="preserve">
+    <value>you brake about {0:0} m earlier</value>
+  </data>
+  <data name="CornerSlowerAtApex" xml:space="preserve">
+    <value>{0:0} km/h slower at the apex</value>
+  </data>
+  <data name="CornerLaterOnThrottle" xml:space="preserve">
+    <value>on the throttle about {0:0} m later</value>
+  </data>
+  <data name="CornerLosesOnExit" xml:space="preserve">
+    <value>losing time on exit</value>
+  </data>
 </root>

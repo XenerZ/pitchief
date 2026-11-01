@@ -1,8 +1,6 @@
-using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.Recording;
 using PitChief.Bridge.Telemetry;
 using PitChief.Telemetry.Laps;
+using PitChief.Tests.TestSupport;
 
 namespace PitChief.Tests.Telemetry;
 
@@ -342,11 +340,7 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     [Fact]
     public async Task Real_recording_yields_three_laps_of_monza()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Recordings", "monza-3laps.pcrec");
-        var laps = new List<RecordedLap>();
-        var input = new RecorderInput(new LapRecorder(() => null), laps);
-
-        var events = await new SessionReplayer().ReplayAsync(path, input, 0, CancellationToken.None);
+        var (laps, events) = await MonzaRecording.ReplayAsync();
 
         Assert.True(events > 0);
         foreach (var l in laps)
@@ -357,17 +351,4 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.All(good, l => Assert.Equal(RecordedLap.PointCount, l.Points.Count));
     }
 
-    private sealed class RecorderInput(LapRecorder recorder, List<RecordedLap> laps) : IBridgeInput
-    {
-        public void OnMqtt(MqttInbound inbound)
-        {
-            if (!TelemetryMessageParser.TryParse(inbound, out var message)) return;
-            var lap = recorder.OnFrame(message.Session, TelemetryFrame.From(message));
-            if (lap is not null) laps.Add(lap);
-        }
-
-        public void OnSharedMemory(PitChief.Bridge.SharedMemory.CrewChiefSharedSnapshot? snapshot)
-        {
-        }
-    }
 }

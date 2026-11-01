@@ -400,4 +400,16 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="DiagnosticsSubtitle" xml:space="preserve">
     <value>MQTT, pamięć współdzielona, radio, nagrania i logi.</value>
   </data>
+  <data name="CornerBrakesEarlier" xml:space="preserve">
+    <value>hamujesz ok. {0:0} m wcześniej</value>
+  </data>
+  <data name="CornerSlowerAtApex" xml:space="preserve">
+    <value>w szczycie wolniej o {0:0} km/h</value>
+  </data>
+  <data name="CornerLaterOnThrottle" xml:space="preserve">
+    <value>gaz ok. {0:0} m później</value>
+  </data>
+  <data name="CornerLosesOnExit" xml:space="preserve">
+    <value>tracisz na wyjściu</value>
+  </data>
 </root>
