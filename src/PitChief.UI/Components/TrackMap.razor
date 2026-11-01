@@ -10,13 +10,13 @@
         @foreach (var corner in map.Corners)
         {
             <g class="corner-mark">
-                <circle cx="@F(corner.X)" cy="@F(corner.Y)" r="18" />
+                <circle cx="@F(corner.X)" cy="@F(corner.Y)" r="32" />
                 <text x="@F(corner.X)" y="@F(corner.Y)" dy="0.35em">@corner.Number</text>
             </g>
         }
         @if (map.Car is { } car)
         {
-            <circle class="car" cx="@F(car.X)" cy="@F(car.Y)" r="12" />
+            <circle class="car" cx="@F(car.X)" cy="@F(car.Y)" r="18" />
         }
     </svg>
 }

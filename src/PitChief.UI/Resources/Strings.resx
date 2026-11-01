@@ -440,7 +440,7 @@ No: leave it running and show its window.</value>
     <value>The reference lap was invalid (e.g. a cut corner); there is no valid lap.</value>
   </data>
   <data name="RefChangeFailed" xml:space="preserve">
-    <value>Could not change the reference: {0}</value>
+    <value>Could not change the reference. See the log for details.</value>
   </data>
   <data name="LivePosition" xml:space="preserve">
     <value>Position</value>

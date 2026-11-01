@@ -226,29 +226,94 @@ public sealed class LivePageTests : IDisposable
     }
 
     [Fact]
-    public void Invalid_reference_lap_is_marked()
+    public void Invalid_reference_lap_is_marked_from_the_service_even_without_a_store()
     {
-        _ctx.TelemetryStore.Record = Lap(21, 2, 81.0, valid: false);
-        _ctx.TelemetryStore.Points[21] = Circle();
-        _ctx.Telemetry.Reference = new ReferenceChoice(ReferenceKind.Record, null);
+        // R8: the in-memory session best of a replay (LapId null), with a store that knows nothing and fails.
+        _ctx.TelemetryStore.FailLapReads = true;
+        _ctx.Telemetry.ReferenceLap = new ReferenceLapInfo(null, 81.0, false, Circle());
         var cut = RenderLive(Racing(Frame()));
 
-        cut.WaitForAssertion(() => Assert.Contains("nieważne", cut.Find("#reference-invalid").TextContent));
+        Assert.Contains("nieważne", cut.Find("#reference-invalid").TextContent);
+        Assert.NotEmpty(cut.FindAll("#track-map polyline.outline"));
+    }
+
+    [Fact]
+    public void Valid_reference_lap_has_no_marker()
+    {
+        _ctx.Telemetry.ReferenceLap = new ReferenceLapInfo(21, 81.0, true, Circle());
+        var cut = RenderLive(Racing(Frame()));
+
+        Assert.Empty(cut.FindAll("#reference-invalid"));
     }
 
     [Fact]
     public void Track_map_draws_reference_outline_car_and_loss_corners()
     {
-        _ctx.TelemetryStore.Record = Lap(21, 2, 81.0);
-        _ctx.TelemetryStore.Points[21] = Circle();
-        _ctx.Telemetry.Reference = new ReferenceChoice(ReferenceKind.Record, null);
+        _ctx.Telemetry.ReferenceLap = new ReferenceLapInfo(null, 81.0, true, Circle());
         _ctx.Telemetry.LastSummary = new LapSummary(Lap(11, 7, 84.0), 7, 84.0, 0.35,
             [Loss(4, 120, 0.15), Loss(9, 300, 0.10)], []);
         var cut = RenderLive(Racing(Frame()));
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#track-map polyline.outline")));
+        Assert.NotEmpty(cut.FindAll("#track-map polyline.outline"));
         Assert.Single(cut.FindAll("#track-map circle.car"));
         Assert.Equal(2, cut.FindAll("#track-map .corner-mark").Count);
+    }
+
+    [Fact]
+    public async Task Track_map_follows_a_new_reference_lap_from_the_service()
+    {
+        var cut = RenderLive(Racing(Frame()));
+        Assert.Empty(cut.FindAll("#track-map"));
+
+        _ctx.Telemetry.ReferenceLap = new ReferenceLapInfo(null, 81.0, true, Circle());
+        await Task.Run(_ctx.Telemetry.Raise);
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#track-map polyline.outline")));
+    }
+
+    [Fact]
+    public void Failed_reference_change_restores_the_selector_and_shows_a_localized_error()
+    {
+        _ctx.Telemetry.FailSetReference = new InvalidOperationException("SQLite Error 5: database is locked");
+        var cut = RenderLive(Racing(Frame()));
+
+        cut.Find("#reference").Change("record");
+
+        cut.WaitForAssertion(() => Assert.Contains("Nie udało się zmienić odniesienia", cut.Find("#reference-error").TextContent));
+        Assert.DoesNotContain("SQLite", cut.Find("#reference-error").TextContent);
+        Assert.True(cut.Find("#reference option[value='session-best']").HasAttribute("selected"));
+        Assert.False(cut.Find("#reference option[value='record']").HasAttribute("selected"));
+    }
+
+    [Fact]
+    public void Failed_lap_list_read_is_retried_on_the_next_tick()
+    {
+        _ctx.TelemetryStore.Laps[11] = Lap(11, 3, 84.0);
+        _ctx.TelemetryStore.FailLapReads = true;
+        _ctx.Telemetry.LastSummary = new LapSummary(Lap(11, 3, 84.0), 3, 84.0, null, [], []);
+        var cut = RenderLive(Racing(Frame()));
+        cut.WaitForAssertion(() => Assert.True(_ctx.TelemetryStore.LapReads >= 1));
+        Assert.Equal(2, cut.FindAll("#reference option").Count);
+
+        _ctx.TelemetryStore.FailLapReads = false;
+        _ctx.Monitor.Poll(); // the 1 Hz tick
+
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("#reference option").Count));
+    }
+
+    [Fact]
+    public void Pit_window_says_no_stop_when_the_fuel_lasts_to_the_finish()
+    {
+        var nearlyNothing = RenderLive(Racing(Frame(lap: 10), new FuelEstimate(20, 2.5, 8, 0.01, 3)));
+        Assert.Equal("bez tankowania do mety", nearlyNothing.Find("#pit-window").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Pit_window_says_no_stop_when_the_pit_lap_is_past_the_last_lap()
+    {
+        // Pit lap 17 >= 15 laps in the race.
+        var cut = RenderLive(Racing(Frame(lap: 10) with { SessionNumberOfLaps = 15 }, new FuelEstimate(20, 2.5, 8, 1.0, 3)));
+        Assert.Equal("bez tankowania do mety", cut.Find("#pit-window").TextContent.Trim());
     }
 
     [Fact]

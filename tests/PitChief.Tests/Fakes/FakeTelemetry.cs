@@ -88,6 +88,17 @@ public sealed class FakeTelemetryService : ITelemetryService
         set => _reference = value;
     }
 
+    private volatile ReferenceLapInfo? _referenceLap;
+
+    public ReferenceLapInfo? ReferenceLap
+    {
+        get => _referenceLap;
+        set => _referenceLap = value;
+    }
+
+    /// <summary>When set, <see cref="SetReferenceAsync"/> records the call and fails with it (the choice is not applied).</summary>
+    public Exception? FailSetReference { get; set; }
+
     public List<ReferenceChoice> Calls { get; } = [];
 
     public int SubscriberCount => Changed?.GetInvocationList().Length ?? 0;
@@ -99,6 +110,7 @@ public sealed class FakeTelemetryService : ITelemetryService
     public Task SetReferenceAsync(ReferenceChoice choice, CancellationToken ct)
     {
         lock (Calls) Calls.Add(choice);
+        if (FailSetReference is { } failure) return Task.FromException(failure);
         _reference = choice;
         Raise();
         return Task.CompletedTask;
@@ -125,9 +137,26 @@ public sealed class FakeTelemetryStore : ITelemetryStore
     public Task<IReadOnlyList<StoredSession>> GetSessionsAsync(CancellationToken ct)
         => Task.FromResult<IReadOnlyList<StoredSession>>([.. Sessions]);
 
+    /// <summary>While true, <see cref="GetLapsAsync"/> fails like an unavailable database.</summary>
+    public bool FailLapReads
+    {
+        get => Volatile.Read(ref _failLapReads);
+        set => Volatile.Write(ref _failLapReads, value);
+    }
+
+    private bool _failLapReads;
+    private int _lapReads;
+
+    public int LapReads => Volatile.Read(ref _lapReads);
+
     public Task<IReadOnlyList<StoredLap>> GetLapsAsync(long sessionId, CancellationToken ct)
-        => Task.FromResult<IReadOnlyList<StoredLap>>(
-            [.. Laps.Values.Where(l => l.SessionId == sessionId).OrderBy(l => l.Number)]);
+    {
+        Interlocked.Increment(ref _lapReads);
+        if (FailLapReads) return Task.FromException<IReadOnlyList<StoredLap>>(new InvalidOperationException("database unavailable"));
+        lock (Laps)
+            return Task.FromResult<IReadOnlyList<StoredLap>>(
+                [.. Laps.Values.Where(l => l.SessionId == sessionId).OrderBy(l => l.Number)]);
+    }
 
     public Task<IReadOnlyList<LapPoint>> GetPointsAsync(long lapId, CancellationToken ct)
         => Task.FromResult(Points.TryGetValue(lapId, out var points) ? points : (IReadOnlyList<LapPoint>)[]);

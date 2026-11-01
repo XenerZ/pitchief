@@ -53,6 +53,7 @@ public sealed class TelemetryService(
     private LiveDelta _delta = new(null, null, DefaultChoice);
     private volatile LapSummary? _lastSummary;
     private volatile ReferenceChoice _choice = DefaultChoice;
+    private volatile ReferenceLapInfo? _referenceLap;
 
     // Consumer only.
     private readonly Dictionary<long, IReadOnlyList<LapPoint>> _points = [];
@@ -79,6 +80,8 @@ public sealed class TelemetryService(
     public LapSummary? LastSummary => _lastSummary;
 
     public ReferenceChoice Reference => _choice;
+
+    public ReferenceLapInfo? ReferenceLap => _referenceLap;
 
     public event Action? Changed;
 
@@ -206,7 +209,7 @@ public sealed class TelemetryService(
                 // Practice -> qualifying etc.: a new session, so a new session best.
                 _sessionBest = null;
                 _sessionId = null;
-                _reference = await ResolveReferenceAsync(ct).ConfigureAwait(false);
+                if (UseReference(await ResolveReferenceAsync(ct).ConfigureAwait(false))) Raise();
             }
 
             _sessionType = key.SessionType;
@@ -228,7 +231,7 @@ public sealed class TelemetryService(
         _sessionId = null;
         _lastLapAt = null;
         _record = null;
-        _reference = null;
+        UseReference(null);
         _corners = [];
         _cornerSource = null;
         _points.Clear();
@@ -275,7 +278,7 @@ public sealed class TelemetryService(
             await UpdateCornersAsync(ct).ConfigureAwait(false);
         }
 
-        _reference = await ResolveReferenceAsync(ct).ConfigureAwait(false);
+        UseReference(await ResolveReferenceAsync(ct).ConfigureAwait(false));
         SetDelta(new LiveDelta(null, null, _choice), immediate: true);
     }
 
@@ -324,7 +327,7 @@ public sealed class TelemetryService(
         if (newSession)
         {
             // Driven in a new session: the previous session's best was never its reference.
-            _reference = await ResolveReferenceAsync(ct).ConfigureAwait(false);
+            if (UseReference(await ResolveReferenceAsync(ct).ConfigureAwait(false))) Raise();
             reference = _reference;
         }
 
@@ -359,7 +362,7 @@ public sealed class TelemetryService(
         var next = await ResolveReferenceAsync(ct).ConfigureAwait(false);
         if (!ReferenceEquals(next, _reference))
         {
-            _reference = next;
+            UseReference(next);
             SetDelta(new LiveDelta(null, null, _choice), immediate: true);
         }
     }
@@ -376,7 +379,7 @@ public sealed class TelemetryService(
         }
 
         await PersistChoiceAsync(choice, ct).ConfigureAwait(false);
-        _reference = await ResolveReferenceAsync(ct).ConfigureAwait(false);
+        UseReference(await ResolveReferenceAsync(ct).ConfigureAwait(false));
         SetDelta(new LiveDelta(null, null, choice), immediate: true);
     }
 
@@ -525,6 +528,18 @@ public sealed class TelemetryService(
             logger.LogWarning(ex, "Could not read back saved lap {LapId}", lapId);
             return null;
         }
+    }
+
+    /// <summary>Makes <paramref name="reference"/> the active reference and publishes it; true when it changed.</summary>
+    /// <remarks>Callers raise <see cref="Changed"/> (most reset the delta right after, which raises).</remarks>
+    private bool UseReference(RefLap? reference)
+    {
+        if (ReferenceEquals(reference, _reference)) return false;
+        _reference = reference;
+        _referenceLap = reference is null
+            ? null
+            : new ReferenceLapInfo(reference.LapId, reference.LapTime, reference.Valid, reference.Points);
+        return true;
     }
 
     // ---------------------------------------------------------------- delta

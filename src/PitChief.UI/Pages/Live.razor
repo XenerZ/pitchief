@@ -15,6 +15,8 @@
     var culture = State.Culture;
     var summary = Telemetry.LastSummary;
     var view = _view;
+    var reference = Telemetry.ReferenceLap;
+    var outline = OutlineOf(reference);
 }
 
 <section class="live page">
@@ -36,7 +38,8 @@
         <DeltaBar Delta="Telemetry.Delta">
             <label class="ref-picker">
                 <span>@T["LiveReference"]</span>
-                <select id="reference" disabled="@_settingReference" @onchange="OnReferenceChangedAsync">
+                @* @key: after a failed change the element is recreated, so it shows the effective reference again. *@
+                <select id="reference" @key="_selectVersion" disabled="@_settingReference" @onchange="OnReferenceChangedAsync">
                     <option value="@SessionBestValue" selected="@(ChoiceValue == SessionBestValue)">@T["RefSessionBest"]</option>
                     <option value="@RecordValue" selected="@(ChoiceValue == RecordValue)">@T["RefRecord"]</option>
                     @foreach (var lap in view.Laps)
@@ -46,15 +49,15 @@
                     }
                 </select>
             </label>
-            @if (view.Reference is { Valid: false })
+            @if (reference is { Valid: false })
             {
                 <span id="reference-invalid" class="pill-invalid" title="@T["RefInvalidHint"]">@T["RefInvalid"]</span>
             }
         </DeltaBar>
 
-        @if (_referenceError is not null)
+        @if (_referenceFailed)
         {
-            <p class="notice warn" role="alert">@T.Format("RefChangeFailed", _referenceError)</p>
+            <p id="reference-error" class="notice warn" role="alert">@T["RefChangeFailed"]</p>
         }
 
         <div class="live-stats">
@@ -181,7 +184,7 @@
                                  && LiveFormat.PitWindowLap(lapNow, fuelLeft, average) is { } pitLap)
                             {
                                 <dt>@T["PitWindowLabel"]</dt>
-                                @if (fuel.FuelToFinish is 0)
+                                @if (NoStopNeeded(fuel, frame, pitLap))
                                 {
                                     <dd id="pit-window" class="ok">@T["PitNotNeeded"]</dd>
                                 }
@@ -196,7 +199,7 @@
             </div>
 
             <div class="live-col">
-                @if (view.Outline is { } outline)
+                @if (outline is not null)
                 {
                     <div id="track-map" class="card glass map-card">
                         <h2>@T["TrackMapTitle"]</h2>
@@ -228,8 +231,12 @@
     private LoadKey? _loadKey;
     private int _generation;
     private ReferenceView _view = ReferenceView.Empty;
+    private bool _loadFailing;
     private bool _settingReference;
-    private string? _referenceError;
+    private bool _referenceFailed;
+    private int _selectVersion;
+    private ReferenceLapInfo? _outlineSource;
+    private IReadOnlyList<LapPoint>? _outline;
 
     private string ChoiceValue => Telemetry.Reference switch
     {
@@ -272,7 +279,12 @@
         RequestRender();
     }
 
-    private void OnTick() => RequestRender();
+    // Also retries a failed lap-list read (MaybeReload is a no-op while nothing changed and nothing failed).
+    private void OnTick()
+    {
+        MaybeReload();
+        RequestRender();
+    }
 
     /// <summary>Coalesces render requests from the stream, the service and the 1 Hz tick to at most ~10 renders per second.</summary>
     private void RequestRender()
@@ -293,16 +305,20 @@
                 if (!_disposed) StateHasChanged();
             });
         }
-        catch (Exception e) when (e is ObjectDisposedException or InvalidOperationException)
+        catch (Exception e)
         {
-            // The page (or the renderer) went away meanwhile.
+            // Fire-and-forget: nothing may escape. Usually the page or the renderer went away meanwhile.
             Volatile.Write(ref _renderPending, 0);
+            if (!_disposed && e is not ObjectDisposedException) Logger.LogWarning(e, "Live view render failed");
         }
     }
 
-    // ---------------------------------------------------------------- reference, lap list and outline
+    // ---------------------------------------------------------------- lap list (store) and outline (service)
 
-    /// <summary>Re-reads the reference lap, the session's laps and the map outline when the track, choice or last lap changed.</summary>
+    /// <summary>
+    /// Re-reads the session's laps for the reference selector when the track, the choice or the last lap changed, or
+    /// after a failed read (then <see cref="_loadKey"/> is null and the 1 Hz tick retries).
+    /// </summary>
     private void MaybeReload()
     {
         if (_disposed) return;
@@ -312,39 +328,47 @@
             Telemetry.Reference,
             Telemetry.LastSummary);
         int generation;
-        ReferenceView current;
         lock (_gate)
         {
             if (key == _loadKey) return;
             _loadKey = key;
             generation = ++_generation;
-            current = _view;
         }
 
-        _ = LoadAsync(session, key, current, generation);
+        _ = LoadAsync(session, key, generation);
     }
 
-    private async Task LoadAsync(SessionKey? session, LoadKey key, ReferenceView current, int generation)
+    /// <summary>Fire-and-forget: never throws; a failure is logged once per failing streak and retried on the next tick.</summary>
+    private async Task LoadAsync(SessionKey? session, LoadKey key, int generation)
     {
         try
         {
-            var view = await Task.Run(() => ResolveAsync(session, key, current)).ConfigureAwait(false);
+            var view = await Task.Run(() => ResolveAsync(session, key)).ConfigureAwait(false);
             lock (_gate)
             {
                 if (generation != _generation) return;
                 _view = view;
+                _loadFailing = false;
             }
 
             RequestRender();
         }
         catch (Exception e)
         {
-            // The store reports its own problems in Diagnostics; the live view just keeps what it had.
-            Logger.LogWarning(e, "Could not read the reference lap for the live view");
+            bool first;
+            lock (_gate)
+            {
+                if (generation == _generation) _loadKey = null; // retry on the next tick
+                first = !_loadFailing;
+                _loadFailing = true;
+            }
+
+            // The store reports its own problems in Diagnostics; the live view keeps the list it had.
+            if (first && !_disposed) Logger.LogWarning(e, "Could not read the session laps for the live view; retrying");
         }
     }
 
-    private async Task<ReferenceView> ResolveAsync(SessionKey? session, LoadKey key, ReferenceView current)
+    private async Task<ReferenceView> ResolveAsync(SessionKey? session, LoadKey key)
     {
         if (session is null) return ReferenceView.Empty;
         var ct = CancellationToken.None;
@@ -360,35 +384,24 @@
         List<StoredLap> laps = sessionId is { } sid
             ? [.. (await Store.GetLapsAsync(sid, ct).ConfigureAwait(false)).Where(l => !l.Pit).OrderBy(l => l.Number)]
             : [];
-        var record = await Store.GetRecordAsync(session.Game, session.Track, session.Car, ct).ConfigureAwait(false);
 
-        StoredLap? reference = null;
-        switch (key.Choice.Kind)
-        {
-            case ReferenceKind.SessionBest when sessionId is { } best:
-                reference = await Store.GetSessionBestAsync(best, ct).ConfigureAwait(false);
-                break;
-            case ReferenceKind.Record:
-                reference = record;
-                break;
-            case ReferenceKind.Lap when key.Choice.LapId is { } lapId:
-                reference = laps.FirstOrDefault(l => l.Id == lapId) ?? await Store.GetLapAsync(lapId, ct).ConfigureAwait(false);
-                if (reference is not null && laps.All(l => l.Id != reference.Id)) laps.Insert(0, reference); // from another session
-                break;
-        }
+        // A chosen lap of another session is offered too, so the selector can show it.
+        if (key.Choice is { Kind: ReferenceKind.Lap, LapId: { } lapId } && laps.All(l => l.Id != lapId)
+            && await Store.GetLapAsync(lapId, ct).ConfigureAwait(false) is { } chosen)
+            laps.Insert(0, chosen);
 
-        // The outline is drawn from the reference lap, else from the record (any lap of this track and car would do).
-        var outlineLap = reference ?? record;
-        IReadOnlyList<LapPoint>? outline = null;
-        if (outlineLap is not null)
-        {
-            outline = outlineLap.Id == current.OutlineLapId && current.Outline is not null
-                ? current.Outline
-                : await Store.GetPointsAsync(outlineLap.Id, ct).ConfigureAwait(false);
-            if (outline.Count(p => float.IsFinite(p.X) && float.IsFinite(p.Z)) < 2) outline = null;
-        }
+        return new ReferenceView(laps);
+    }
 
-        return new ReferenceView(reference, laps, outline, outline is null ? null : outlineLap!.Id);
+    /// <summary>The service's reference lap points when they carry at least two positions (cached per reference).</summary>
+    private IReadOnlyList<LapPoint>? OutlineOf(ReferenceLapInfo? reference)
+    {
+        if (ReferenceEquals(reference, _outlineSource)) return _outline;
+        _outlineSource = reference;
+        _outline = reference is not null && reference.Points.Count(p => float.IsFinite(p.X) && float.IsFinite(p.Z)) >= 2
+            ? reference.Points
+            : null;
+        return _outline;
     }
 
     private async Task OnReferenceChangedAsync(ChangeEventArgs e)
@@ -396,7 +409,7 @@
         if (ParseChoice(e.Value as string) is not { } choice || choice == Telemetry.Reference) return;
 
         _settingReference = true;
-        _referenceError = null;
+        _referenceFailed = false;
         try
         {
             await Telemetry.SetReferenceAsync(choice, CancellationToken.None);
@@ -404,7 +417,8 @@
         catch (Exception ex)
         {
             Logger.LogError(ex, "Could not change the live reference to {Choice}", choice);
-            _referenceError = ex.Message;
+            _referenceFailed = true;
+            _selectVersion++; // recreate the select: it shows the effective reference again
         }
         finally
         {
@@ -444,6 +458,14 @@
         => seconds is { } s ? s.ToString("0.000", culture) + " s" : LiveFormat.Dash;
 
     private static string Litres(double value, string format, CultureInfo culture) => value.ToString(format, culture) + " l";
+
+    /// <summary>
+    /// No stop needed: the fuel to add for the finish is (nearly) zero, or in a lap race the last lap to pit on is at or
+    /// after the final lap.
+    /// </summary>
+    private static bool NoStopNeeded(FuelEstimate fuel, TelemetryFrame frame, int pitLap)
+        => fuel.FuelToFinish is < 0.05
+           || (frame.SessionNumberOfLaps is int total and > 0 && pitLap >= total);
 
     private static string? DeltaClass(double delta)
     {
@@ -486,8 +508,8 @@
 
     private sealed record LoadKey(TrackKey? Track, ReferenceChoice Choice, LapSummary? Summary);
 
-    private sealed record ReferenceView(StoredLap? Reference, IReadOnlyList<StoredLap> Laps, IReadOnlyList<LapPoint>? Outline, long? OutlineLapId)
+    private sealed record ReferenceView(IReadOnlyList<StoredLap> Laps)
     {
-        public static ReferenceView Empty { get; } = new(null, [], null, null);
+        public static ReferenceView Empty { get; } = new([]);
     }
 }

@@ -223,6 +223,51 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Reference_lap_is_published_including_the_in_memory_session_best_in_replay()
+    {
+        var svc = NewService(NewStore(), replaying: () => true);
+        var raised = 0;
+        svc.Changed += () => Interlocked.Increment(ref raised);
+        Assert.Null(svc.ReferenceLap);
+
+        DriveLap(Base);
+        DriveLap(Base);
+        CrossLine();
+        await svc.DrainAsync();
+
+        var reference = svc.ReferenceLap;
+        Assert.NotNull(reference);
+        Assert.Null(reference!.LapId); // replay: never stored
+        Assert.True(reference.Valid);
+        Assert.Equal(Base.LapTime, reference.LapTimeSeconds, 0.01);
+        Assert.Equal(500, reference.Points.Count);
+        Assert.True(raised > 0);
+
+        // A faster lap becomes the new session best and is published as the new reference.
+        var fast = new Profile(boost: 10);
+        DriveLap(fast);
+        CrossLine();
+        await svc.DrainAsync();
+        Assert.Equal(fast.LapTime, svc.ReferenceLap!.LapTimeSeconds, 0.01);
+        Assert.NotSame(reference, svc.ReferenceLap);
+    }
+
+    [Fact]
+    public async Task Reference_lap_marks_an_invalid_lap_used_without_a_valid_one()
+    {
+        var svc = NewService(NewStore());
+
+        DriveLap(Base);
+        DriveLap(Base, valid: false);
+        CrossLine();
+        await svc.DrainAsync();
+
+        Assert.NotNull(svc.ReferenceLap);
+        Assert.False(svc.ReferenceLap!.Valid);
+        Assert.NotNull(svc.ReferenceLap.LapId);
+    }
+
+    [Fact]
     public async Task Completed_lap_produces_summary_with_top_3_losses()
     {
         var svc = NewService(NewStore());

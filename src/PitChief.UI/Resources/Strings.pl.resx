@@ -440,7 +440,7 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
     <value>Okrążenie odniesienia było nieważne (np. ścięty zakręt); brak ważnego okrążenia.</value>
   </data>
   <data name="RefChangeFailed" xml:space="preserve">
-    <value>Nie udało się zmienić odniesienia: {0}</value>
+    <value>Nie udało się zmienić odniesienia. Szczegóły są w logu.</value>
   </data>
   <data name="LivePosition" xml:space="preserve">
     <value>Pozycja</value>

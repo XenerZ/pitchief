@@ -479,11 +479,11 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 .track-map .outline { fill: none; stroke: rgba(244, 246, 251, 0.85); stroke-width: 9; stroke-linejoin: round; }
 
-.track-map .corner-mark circle { fill: rgba(255, 90, 78, 0.85); stroke: #fff; stroke-width: 3; }
+.track-map .corner-mark circle { fill: rgba(255, 90, 78, 0.9); stroke: #fff; stroke-width: 4; }
 
-.track-map .corner-mark text { fill: #fff; font: 600 20px var(--font); text-anchor: middle; }
+.track-map .corner-mark text { fill: #fff; font: 700 36px var(--font); text-anchor: middle; }
 
-.track-map .car { fill: var(--amber); stroke: #1B1405; stroke-width: 4; }
+.track-map .car { fill: var(--amber); stroke: #1B1405; stroke-width: 5; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 920px) {
