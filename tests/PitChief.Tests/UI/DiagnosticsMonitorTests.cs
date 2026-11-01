@@ -127,4 +127,17 @@ public sealed class DiagnosticsMonitorTests : IDisposable
         Assert.True(monitor.Current.BrokerPort > 0);
         Assert.Null(monitor.Current.BrokerError);
     }
+
+    [Fact]
+    public void Reading_carries_the_telemetry_store_state()
+    {
+        var monitor = _ctx.Monitor;
+        monitor.Poll();
+        Assert.Equal(PitChief.Telemetry.Storage.TelemetryStoreProblem.None, monitor.Current.TelemetryStore);
+
+        _ctx.TelemetryStore.Problem = PitChief.Telemetry.Storage.TelemetryStoreProblem.WriteFailed;
+        monitor.Poll();
+
+        Assert.Equal(PitChief.Telemetry.Storage.TelemetryStoreProblem.WriteFailed, monitor.Current.TelemetryStore);
+    }
 }

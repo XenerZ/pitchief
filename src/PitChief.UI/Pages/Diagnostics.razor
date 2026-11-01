@@ -45,6 +45,9 @@
                 <dd id="parse-errors">@stats.ParseErrors.ToString(CultureInfo.InvariantCulture)</dd>
                 <dt>@T["DiagSession"]</dt>
                 <dd id="session-key">@(reading.Session is { } s ? $"{s.Game} · {s.Track} · {s.Car} · {s.SessionType}" : T["DiagNone"])</dd>
+                <dt>@T["DiagTelemetryStore"]</dt>
+                <dd id="telemetry-store" class="@(reading.TelemetryStore == TelemetryStoreProblem.None ? "ok" : "error")"
+                    data-problem="@reading.TelemetryStore">@T.StoreProblem(reading.TelemetryStore)</dd>
             </dl>
         </div>
 

@@ -319,4 +319,22 @@ public sealed class DiagnosticsPageTests : IDisposable
 
         public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot) => Count++;
     }
+
+    [Fact]
+    public void Diagnostics_shows_the_telemetry_store_state_localized()
+    {
+        _ctx.Activate();
+        _ctx.Monitor.Poll();
+        var cut = _ctx.RenderWithServices<Diagnostics>();
+        Assert.Equal("OK", cut.Find("#telemetry-store").TextContent.Trim());
+        Assert.True(cut.Find("#telemetry-store").ClassList.Contains("ok"));
+
+        _ctx.TelemetryStore.Problem = PitChief.Telemetry.Storage.TelemetryStoreProblem.Unavailable;
+        _ctx.TelemetryStore.LastError = "SQLite Error 14: unable to open database file";
+        _ctx.Monitor.Poll();
+
+        cut.WaitForAssertion(() => Assert.Contains("Baza telemetrii jest niedostępna", cut.Find("#telemetry-store").TextContent));
+        Assert.True(cut.Find("#telemetry-store").ClassList.Contains("error"));
+        Assert.DoesNotContain("SQLite Error", cut.Markup);
+    }
 }

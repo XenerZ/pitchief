@@ -4,6 +4,7 @@ using PitChief.Bridge.SharedMemory;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
 using PitChief.Supervisor;
+using PitChief.Telemetry.Storage;
 
 namespace PitChief.UI;
 
@@ -20,6 +21,7 @@ namespace PitChief.UI;
 /// reports a connected game (status 2) before any game runs. Always false without a broker (its error is shown instead).
 /// </param>
 /// <param name="Radio">The newest radio entries, newest first (at most <see cref="DiagnosticsMonitor.RadioEntryLimit"/>).</param>
+/// <param name="TelemetryStore">State of the telemetry database (shown localized; the raw detail is in the log).</param>
 public sealed record DiagnosticsReading(
     bool BrokerRunning,
     int BrokerPort,
@@ -29,7 +31,8 @@ public sealed record DiagnosticsReading(
     CrewChiefSharedSnapshot? SharedMemory,
     bool HeartbeatMoving,
     bool WaitingForTelemetry,
-    IReadOnlyList<RadioEntry> Radio)
+    IReadOnlyList<RadioEntry> Radio,
+    TelemetryStoreProblem TelemetryStore)
 {
     /// <summary>CrewChief's shared-memory region exists, i.e. CrewChief runs with shared memory enabled.</summary>
     public bool CrewChiefOnline => SharedMemory is not null;
@@ -50,16 +53,18 @@ public sealed class DiagnosticsMonitor : IDisposable
     private readonly AppState _state;
     private readonly TelemetryBridge _bridge;
     private readonly TelemetryWatch _watch;
+    private readonly ITelemetryStore _store;
     private readonly Lock _gate = new();
     private Timer? _timer;
     private long? _previousTick;
     private volatile DiagnosticsReading _current;
     private bool _disposed;
 
-    public DiagnosticsMonitor(AppState state, TelemetryBridge bridge, IClock clock)
+    public DiagnosticsMonitor(AppState state, TelemetryBridge bridge, IClock clock, ITelemetryStore store)
     {
         _state = state;
         _bridge = bridge;
+        _store = store;
         _watch = new TelemetryWatch(clock);
         lock (_gate) _current = Read();
     }
@@ -136,7 +141,8 @@ public sealed class DiagnosticsMonitor : IDisposable
             shm,
             moving,
             _watch.NoTelemetryWarning && _bridge.IsStarted,
-            radio);
+            radio,
+            _store.Problem);
     }
 
     private void RaiseChanged()
