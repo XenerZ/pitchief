@@ -19,7 +19,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
     private static readonly double[] Apexes = [150, 400, 650, 870];
     private static readonly double[] BaseDrops = [70, 60, 50, 80];
 
-    private static readonly SessionKey Key = new("Bart", 1000, "AC", "Monza", "GT3", "Practice");
+    private SessionKey _key = new("Bart", 1000, "AC", "Monza", "GT3", "Practice");
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "pitchief-svc-" + Guid.NewGuid().ToString("N"));
     private readonly FakeClock _clock = new();
     private readonly FakeStream _stream = new();
@@ -143,7 +143,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
     private void Push(TelemetryFrame frame, int stepMs = 48)
     {
         _clock.Advance(TimeSpan.FromMilliseconds(stepMs));
-        _stream.Push(new RaceState(Key, frame, FuelEstimate.None, _clock.UtcNow, null, true));
+        _stream.Push(new RaceState(_key, frame, FuelEstimate.None, _clock.UtcNow, null, true));
     }
 
     /// <summary>Drives one full lap (its first frame completes the previous lap).</summary>
@@ -449,6 +449,137 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         Assert.Equal(0.2, svc.Delta.DeltaSeconds!.Value, 0.02);
     }
 
+    [Fact]
+    public async Task Session_best_is_seeded_from_the_stored_session_after_a_restart()
+    {
+        var store = NewStore();
+        var fast = new Profile(boost: 10);
+        var first = NewService(store);
+        DriveLap(Base);
+        DriveLap(fast);
+        CrossLine();
+        await first.DrainAsync();
+        await first.DisposeAsync();
+
+        // PitChief restarted one minute later; the store continues the same session.
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        var second = NewService(store);
+        At(500, fast.TimeAt(500) + 0.25);
+        await second.DrainAsync();
+
+        Assert.Equal(0.25, second.Delta.DeltaSeconds!.Value, 0.02);
+        Assert.Equal(fast.LapTime + 0.25, second.Delta.PredictedLapSeconds!.Value, 0.02);
+    }
+
+    [Fact]
+    public async Task New_stored_session_resets_the_session_best()
+    {
+        var store = NewStore();
+        var svc = NewService(store);
+        var fast = new Profile(boost: 10);
+        var slow = new Profile(extra: [0, 15, 25, 35]);
+        DriveLap(Base);
+        DriveLap(fast);
+        CrossLine();
+        await svc.DrainAsync();
+        var oldSession = svc.LastSummary!.Lap!.SessionId;
+
+        // A new practice on the same track/car/type hours later: the store starts a new session.
+        _clock.Advance(TimeSpan.FromHours(2));
+        _key = _key with { SessionStartUnix = 5000 };
+        _lap = 1;
+        _prevLapTime = null;
+        DriveLap(Base);
+        DriveLap(slow);
+        CrossLine();
+        At(500, slow.TimeAt(500));
+        await svc.DrainAsync();
+
+        Assert.NotEqual(oldSession, svc.LastSummary!.Lap!.SessionId);
+        Assert.Null(svc.LastSummary.DiffToReferenceSeconds); // the old session's best is not this session's reference
+        Assert.Equal(0, svc.Delta.DeltaSeconds!.Value, 0.02);
+        Assert.Equal(slow.LapTime, svc.Delta.PredictedLapSeconds!.Value, 0.02);
+    }
+
+    [Fact]
+    public async Task Without_store_a_gap_over_5_minutes_resets_the_session_best()
+    {
+        var svc = NewService(new FailingStore(() => new IOException("disk gone")));
+        var fast = new Profile(boost: 10);
+        var slow = new Profile(extra: [0, 15, 25, 35]);
+        DriveLap(Base);
+        DriveLap(fast);
+        CrossLine(slow);
+        await svc.DrainAsync();
+
+        _clock.Advance(TimeSpan.FromMinutes(6));
+        DriveLap(slow);
+        CrossLine();
+        At(500, slow.TimeAt(500));
+        await svc.DrainAsync();
+
+        Assert.Null(svc.LastSummary!.DiffToReferenceSeconds);
+        Assert.Equal(0, svc.Delta.DeltaSeconds!.Value, 0.02);
+        Assert.Equal(slow.LapTime, svc.Delta.PredictedLapSeconds!.Value, 0.02);
+    }
+
+    [Fact]
+    public async Task Reference_chosen_before_telemetry_is_kept_and_persisted()
+    {
+        var store = NewStore();
+        var svc = NewService(store);
+        var set = svc.SetReferenceAsync(new ReferenceChoice(ReferenceKind.Record, null), _ct);
+        await svc.DrainAsync();
+        await set;
+
+        At(0, 0);
+        At(100, 1.7);
+        await svc.DrainAsync();
+
+        Assert.Equal(ReferenceKind.Record, svc.Reference.Kind);
+        Assert.Equal(ReferenceKind.Record, svc.Delta.Reference.Kind);
+        Assert.Equal(ReferenceKind.Record, (await store.GetReferenceAsync("AC", "Monza", "GT3", _ct)).Kind);
+    }
+
+    [Fact]
+    public async Task Delta_has_no_spike_when_distance_wraps_before_the_lap_time()
+    {
+        var svc = NewService(NewStore());
+        DriveLap(Base);
+        DriveLap(Base);
+        CrossLine();
+        await svc.DrainAsync();
+
+        // Distance already past the line, lap time not yet reset: the car is at the end of the reference lap.
+        At(3, Base.LapTime + 0.1);
+        await svc.DrainAsync();
+
+        Assert.Equal(0.1, svc.Delta.DeltaSeconds!.Value, 0.05);
+    }
+
+    [Fact]
+    public async Task Failed_reference_read_on_track_switch_resets_to_session_best()
+    {
+        using var open = new ManualResetEventSlim(true);
+        var store = new GatedStore(NewStore(), open) { FailReferenceForTrack = "Spa" };
+        var svc = NewService(store);
+        DriveLap(Base);
+        DriveLap(Base);
+        CrossLine();
+        await svc.DrainAsync();
+        var set = svc.SetReferenceAsync(new ReferenceChoice(ReferenceKind.Lap, svc.LastSummary!.Lap!.Id), _ct);
+        await svc.DrainAsync();
+        await set;
+        Assert.Equal(ReferenceKind.Lap, svc.Reference.Kind);
+
+        _key = _key with { Track = "Spa" };
+        _lap = 1;
+        At(0, 0);
+        await svc.DrainAsync();
+
+        Assert.Equal(new ReferenceChoice(ReferenceKind.SessionBest, null), svc.Reference);
+    }
+
     // ------------------------------------------------------------------ fakes
 
     private sealed class FakeStream : IRaceStateStream
@@ -484,6 +615,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public Task<IReadOnlyList<StoredSession>> GetSessionsAsync(CancellationToken ct) => throw failure();
         public Task<IReadOnlyList<StoredLap>> GetLapsAsync(long sessionId, CancellationToken ct) => throw failure();
         public Task<IReadOnlyList<LapPoint>> GetPointsAsync(long lapId, CancellationToken ct) => throw failure();
+        public Task<StoredLap?> GetLapAsync(long lapId, CancellationToken ct) => throw failure();
         public Task<StoredLap?> GetRecordAsync(string game, string track, string car, CancellationToken ct) => throw failure();
         public Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct) => throw failure();
         public Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(string game, string track, string car, CancellationToken ct) => throw failure();
@@ -510,11 +642,14 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public Task<IReadOnlyList<StoredSession>> GetSessionsAsync(CancellationToken ct) => inner.GetSessionsAsync(ct);
         public Task<IReadOnlyList<StoredLap>> GetLapsAsync(long sessionId, CancellationToken ct) => inner.GetLapsAsync(sessionId, ct);
         public Task<IReadOnlyList<LapPoint>> GetPointsAsync(long lapId, CancellationToken ct) => inner.GetPointsAsync(lapId, ct);
+        public Task<StoredLap?> GetLapAsync(long lapId, CancellationToken ct) => inner.GetLapAsync(lapId, ct);
         public Task<StoredLap?> GetRecordAsync(string game, string track, string car, CancellationToken ct) => inner.GetRecordAsync(game, track, car, ct);
         public Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct) => inner.GetSessionBestAsync(sessionId, ct);
         public Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(string game, string track, string car, CancellationToken ct) => inner.GetTrackAsync(game, track, car, ct);
         public Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct) => inner.SaveTrackAsync(game, track, car, length, corners, ct);
-        public Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct) => inner.GetReferenceAsync(game, track, car, ct);
+        public string? FailReferenceForTrack { get; set; }
+        public Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct)
+            => track == FailReferenceForTrack ? throw new IOException("reference unreadable") : inner.GetReferenceAsync(game, track, car, ct);
         public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct) => inner.SetReferenceAsync(game, track, car, choice, ct);
     }
 }

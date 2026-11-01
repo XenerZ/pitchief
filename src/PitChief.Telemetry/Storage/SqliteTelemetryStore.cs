@@ -471,6 +471,12 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         return v is byte[] blob ? LapPointsCodec.Decode(blob) : [];
     }
 
+    public async Task<StoredLap?> GetLapAsync(long lapId, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        return await GetLapByIdAsync(c, lapId, ct).ConfigureAwait(false);
+    }
+
     public async Task<StoredLap?> GetRecordAsync(string game, string track, string car, CancellationToken ct)
     {
         await using var c = await OpenAsync(ct).ConfigureAwait(false);

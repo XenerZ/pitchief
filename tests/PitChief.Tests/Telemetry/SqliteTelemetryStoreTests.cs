@@ -173,6 +173,19 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Get_lap_by_id_returns_its_metadata_or_null()
+    {
+        await using var store = NewStore();
+        var id = await store.SaveLapAsync(Lap(number: 7, time: 91.25, valid: false, pit: true), _ct);
+        var sid = (await store.GetSessionsAsync(_ct)).Single().Id;
+
+        var lap = await store.GetLapAsync(id, _ct);
+        Assert.NotNull(lap);
+        Assert.Equal((id, sid, 7, 91.25, false, true), (lap!.Id, lap.SessionId, lap.Number, lap.LapTimeSeconds, lap.Valid, lap.Pit));
+        Assert.Null(await store.GetLapAsync(id + 1000, _ct));
+    }
+
+    [Fact]
     public async Task Retention_keeps_60_recent_plus_session_best_record_and_referenced()
     {
         await using var store = NewStore();

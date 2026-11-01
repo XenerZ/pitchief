@@ -11,6 +11,9 @@ public interface ITelemetryStore
     Task<IReadOnlyList<StoredLap>> GetLapsAsync(long sessionId, CancellationToken ct);
     Task<IReadOnlyList<LapPoint>> GetPointsAsync(long lapId, CancellationToken ct);
 
+    /// <summary>One lap by id (without points); null when it does not exist (e.g. removed by retention).</summary>
+    Task<StoredLap?> GetLapAsync(long lapId, CancellationToken ct);
+
     /// <summary>Fastest valid non-pit lap for the game/track/car; falls back to the fastest non-pit lap (Valid stays false).</summary>
     Task<StoredLap?> GetRecordAsync(string game, string track, string car, CancellationToken ct);
 

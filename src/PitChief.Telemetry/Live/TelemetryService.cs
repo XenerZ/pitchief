@@ -67,6 +67,9 @@ public sealed class TelemetryService(
     private IReadOnlyList<Corner> _corners = [];
     private RefLap? _cornerSource;
     private DateTimeOffset? _lastDeltaRaise;
+    private long? _sessionId;          // stored session the current laps belong to, when known
+    private DateTimeOffset? _lastLapAt;
+    private ReferenceChoice? _pendingChoice; // chosen before the first frame named a game/track/car
 
     public LiveDelta Delta
     {
@@ -193,7 +196,7 @@ public sealed class TelemetryService(
         if (_recorder is null || item.Replaying != _replaying || _track != track)
         {
             _replaying = item.Replaying;
-            await LoadTrackAsync(track, ct).ConfigureAwait(false);
+            await LoadTrackAsync(track, key, ct).ConfigureAwait(false);
         }
 
         if (!key.IsNewSessionMarker)
@@ -202,6 +205,7 @@ public sealed class TelemetryService(
             {
                 // Practice -> qualifying etc.: a new session, so a new session best.
                 _sessionBest = null;
+                _sessionId = null;
                 _reference = await ResolveReferenceAsync(ct).ConfigureAwait(false);
             }
 
@@ -214,13 +218,15 @@ public sealed class TelemetryService(
         UpdateDelta(item.Frame);
     }
 
-    private async Task LoadTrackAsync((string Game, string Track, string Car) track, CancellationToken ct)
+    private async Task LoadTrackAsync((string Game, string Track, string Car) track, SessionKey key, CancellationToken ct)
     {
         _track = track;
         _recorder = new LapRecorder(() => _trackLength);
         _sessionType = null;
         _trackLength = null;
         _sessionBest = null;
+        _sessionId = null;
+        _lastLapAt = null;
         _record = null;
         _reference = null;
         _corners = [];
@@ -243,10 +249,21 @@ public sealed class TelemetryService(
         }
         catch (Exception ex) when (IsStoreFailure(ex))
         {
-            logger.LogWarning(ex, "Could not read the reference choice of {Track}/{Car}; keeping {Choice}", track.Track, track.Car, _choice);
+            // Never keep the previous track's choice: its lap id belongs to another track.
+            logger.LogWarning(ex, "Could not read the reference choice of {Track}/{Car}; using the session best", track.Track, track.Car);
+            _choice = DefaultChoice;
+        }
+
+        if (_pendingChoice is { } pending)
+        {
+            // Chosen in the UI before any telemetry arrived: it wins over the stored choice and is persisted now.
+            _pendingChoice = null;
+            _choice = pending;
+            await PersistChoiceAsync(pending, ct).ConfigureAwait(false);
         }
 
         await RefreshRecordAsync(ct).ConfigureAwait(false);
+        if (!_replaying) await SeedSessionBestAsync(key, ct).ConfigureAwait(false);
         if (cached is { Count: > 0 })
         {
             // The cached map belongs to the current record; it is recomputed only when the record changes.
@@ -280,12 +297,40 @@ public sealed class TelemetryService(
                 logger.LogWarning(ex, "Could not save lap {Lap}; live analysis continues", lap.Number);
             }
 
-            if (lapId is { } id) stored = await FindStoredLapAsync(id, lap.Session, ct).ConfigureAwait(false);
+            if (lapId is { } id) stored = await TryGetLapAsync(id, ct).ConfigureAwait(false);
+        }
+
+        // The session best follows the stored session; without one, the same 5-minute continuity window applies.
+        var now = clock.UtcNow;
+        var newSession = false;
+        if (stored is not null)
+        {
+            if (_sessionId != stored.SessionId)
+            {
+                newSession = _sessionId is not null;
+                if (newSession) _sessionBest = null;
+                _sessionId = stored.SessionId;
+                await MergeStoredSessionBestAsync(stored.SessionId, stored.Id, ct).ConfigureAwait(false);
+            }
+        }
+        else if (_lastLapAt is { } previous && now - previous > SessionContinuity.Window)
+        {
+            newSession = true;
+            _sessionBest = null;
+            _sessionId = null;
+        }
+
+        _lastLapAt = now;
+        if (newSession)
+        {
+            // Driven in a new session: the previous session's best was never its reference.
+            _reference = await ResolveReferenceAsync(ct).ConfigureAwait(false);
+            reference = _reference;
         }
 
         if (qualifies && !lap.Pit)
         {
-            _trackLength ??= lap.TrackLength;
+            _trackLength = Math.Max(_trackLength ?? 0, lap.TrackLength);
             var candidate = new RefLap(lapId, lap.LapTimeSeconds, lap.Valid, lap.Points);
             if (IsBetter(candidate, _sessionBest)) _sessionBest = candidate;
         }
@@ -322,20 +367,67 @@ public sealed class TelemetryService(
     private async Task ApplyReferenceAsync(ReferenceChoice choice, CancellationToken ct)
     {
         _choice = choice;
-        if (_track is { } t && !_replaying)
+        if (_track is null)
         {
-            try
-            {
-                await store.SetReferenceAsync(t.Game, t.Track, t.Car, choice, ct).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (IsStoreFailure(ex))
-            {
-                logger.LogWarning(ex, "Could not save the reference choice; it applies for this run only");
-            }
+            // No game/track/car yet: keep it until the first frame loads the track, then persist and apply it there.
+            _pendingChoice = choice;
+            SetDelta(new LiveDelta(null, null, choice), immediate: true);
+            return;
         }
 
+        await PersistChoiceAsync(choice, ct).ConfigureAwait(false);
         _reference = await ResolveReferenceAsync(ct).ConfigureAwait(false);
         SetDelta(new LiveDelta(null, null, choice), immediate: true);
+    }
+
+    private async Task PersistChoiceAsync(ReferenceChoice choice, CancellationToken ct)
+    {
+        if (_track is not { } t || _replaying) return;
+        try
+        {
+            await store.SetReferenceAsync(t.Game, t.Track, t.Car, choice, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (IsStoreFailure(ex))
+        {
+            logger.LogWarning(ex, "Could not save the reference choice; it applies for this run only");
+        }
+    }
+
+    /// <summary>On track load: the latest stored session that this key continues seeds the session best.</summary>
+    private async Task SeedSessionBestAsync(SessionKey key, CancellationToken ct)
+    {
+        try
+        {
+            var sessions = await store.GetSessionsAsync(ct).ConfigureAwait(false);
+            var last = sessions.FirstOrDefault(s => s.Game == key.Game && s.Track == key.Track && s.Car == key.Car
+                                                    && (key.IsNewSessionMarker || s.SessionType == key.SessionType));
+            if (last is null || !SessionContinuity.Continues(last, key, clock.UtcNow)) return;
+            _sessionId = last.Id;
+            _lastLapAt = last.LastLapAt;
+            await MergeStoredSessionBestAsync(last.Id, null, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (IsStoreFailure(ex))
+        {
+            logger.LogWarning(ex, "Could not read the stored session of {Track}/{Car}", key.Track, key.Car);
+        }
+    }
+
+    /// <summary>Takes the stored session's best lap when it beats the in-memory one (<paramref name="skipLapId"/>: the lap being added).</summary>
+    private async Task MergeStoredSessionBestAsync(long sessionId, long? skipLapId, CancellationToken ct)
+    {
+        try
+        {
+            var best = await store.GetSessionBestAsync(sessionId, ct).ConfigureAwait(false);
+            if (best is null || best.Id == skipLapId || best.Id == _sessionBest?.LapId) return;
+            var points = await PointsAsync(best.Id, ct).ConfigureAwait(false);
+            if (points.Count < 2) return;
+            var seeded = new RefLap(best.Id, best.LapTimeSeconds, best.Valid, points);
+            if (IsBetter(seeded, _sessionBest)) _sessionBest = seeded;
+        }
+        catch (Exception ex) when (IsStoreFailure(ex))
+        {
+            logger.LogWarning(ex, "Could not read the best lap of stored session {SessionId}", sessionId);
+        }
     }
 
     // ---------------------------------------------------------------- references and corners
@@ -401,8 +493,10 @@ public sealed class TelemetryService(
                 if (_reference?.LapId == id) return _reference;
                 try
                 {
+                    var lap = await store.GetLapAsync(id, ct).ConfigureAwait(false);
+                    if (lap is null) return null;
                     var points = await PointsAsync(id, ct).ConfigureAwait(false);
-                    return points.Count >= 2 ? new RefLap(id, EstimateLapTime(points), true, points) : null;
+                    return points.Count >= 2 ? new RefLap(id, lap.LapTimeSeconds, lap.Valid, points) : null;
                 }
                 catch (Exception ex) when (IsStoreFailure(ex))
                 {
@@ -420,16 +514,11 @@ public sealed class TelemetryService(
         return points;
     }
 
-    private async Task<StoredLap?> FindStoredLapAsync(long lapId, SessionKey key, CancellationToken ct)
+    private async Task<StoredLap?> TryGetLapAsync(long lapId, CancellationToken ct)
     {
         try
         {
-            // The session that just received the lap has the newest last_lap_at for this game/track/car.
-            var sessions = await store.GetSessionsAsync(ct).ConfigureAwait(false);
-            var session = sessions.FirstOrDefault(s => s.Game == key.Game && s.Track == key.Track && s.Car == key.Car);
-            if (session is null) return null;
-            var laps = await store.GetLapsAsync(session.Id, ct).ConfigureAwait(false);
-            return laps.FirstOrDefault(l => l.Id == lapId);
+            return await store.GetLapAsync(lapId, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (IsStoreFailure(ex))
         {
@@ -481,6 +570,9 @@ public sealed class TelemetryService(
 
         // Lap time already reset but the distance not yet wrapped: the car is at the start line.
         if (distance > 0.9 * length && lapTime < 0.1 * reference.LapTime) distance = 0;
+
+        // Distance already wrapped but the lap time not yet reset: the car is at the finish line.
+        else if (distance < 0.1 * length && lapTime > 0.9 * reference.LapTime) distance = length;
         distance = Math.Clamp(distance, 0, length);
 
         var x = distance / length * n;
@@ -494,10 +586,6 @@ public sealed class TelemetryService(
     /// <summary>Point i sits at i * L / n, so L follows from the last point.</summary>
     private static double TrackLengthOf(IReadOnlyList<LapPoint> points)
         => points[^1].Distance * points.Count / (points.Count - 1.0);
-
-    /// <summary>Lap time of a stored lap known only by its points: one more bin past the last point.</summary>
-    private static double EstimateLapTime(IReadOnlyList<LapPoint> points)
-        => points[^1].Time + (points[^1].Time - points[^2].Time);
 
     // ---------------------------------------------------------------- helpers
 
