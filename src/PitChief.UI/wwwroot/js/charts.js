@@ -65,8 +65,8 @@ window.pitchiefCharts = (function () {
         charts.set(elementId, { plot: plot, observer: observer });
     }
 
-    // Puts the cursor on `distance` (metres); a zoomed chart is scrolled so the point is visible. Called for one plot:
-    // the cursor is published to the others by uPlot's sync (the scroll is applied to every plot explicitly).
+    // Puts the cursor on `distance` (metres) on every chart; a zoomed chart is scrolled so the point is visible.
+    // Each plot is set explicitly: uPlot's setCursor publishes to the sync group only with its private _pub flag.
     function setCursor(elementId, distance) {
         const entry = charts.get(elementId);
         if (!entry || !Number.isFinite(distance)) return;
@@ -77,7 +77,10 @@ window.pitchiefCharts = (function () {
             charts.forEach(function (other) { other.plot.setScale('x', { min: distance - half, max: distance + half }); });
         }
 
-        plot.setCursor({ left: plot.valToPos(distance, 'x'), top: plot.over.clientHeight / 2 });
+        charts.forEach(function (other) {
+            const p = other.plot;
+            p.setCursor({ left: p.valToPos(distance, 'x'), top: p.over.clientHeight / 2 });
+        });
     }
 
     return { render: render, setCursor: setCursor, destroy: destroy };
