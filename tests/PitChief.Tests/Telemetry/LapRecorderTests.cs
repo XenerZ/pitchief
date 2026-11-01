@@ -1,0 +1,251 @@
+using PitChief.Bridge;
+using PitChief.Bridge.Mqtt;
+using PitChief.Bridge.Recording;
+using PitChief.Bridge.Telemetry;
+using PitChief.Telemetry.Laps;
+
+namespace PitChief.Tests.Telemetry;
+
+public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    private const double Length = 5800;
+    private static readonly SessionKey Session = new("Bartek", 1000, "Assetto Corsa", "monza", "ferrari", "Practice");
+
+    private static TelemetryFrame F(
+        int lap, double distance, double time, double? prevTime = null, bool? prevValid = null, bool pit = false) =>
+        new()
+        {
+            CurrentLap = lap,
+            DistanceRoundTrack = distance,
+            CurrentLapTime = time,
+            LapTimePrevious = prevTime,
+            PreviousLapWasValid = prevValid,
+            InPitlane = pit,
+            SpeedMs = 50,
+            Throttle = 1,
+            Brake = 0,
+            Gear = 4,
+            SteeringAngle = 0,
+            WorldPosition_x = distance,
+            WorldPosition_z = 0,
+        };
+
+    private static LapRecorder NewRecorder(double? length = Length) => new(() => length);
+
+    /// <summary>Feeds the frames of one lap (from <paramref name="from"/> to just before the line) and returns any emitted lap.</summary>
+    private static RecordedLap? Drive(
+        LapRecorder recorder, int lap, double from = 0, double step = 10, double lapTime = 90, SessionKey? session = null)
+    {
+        RecordedLap? emitted = null;
+        for (var d = from; d < Length; d += step)
+        {
+            var lapOut = recorder.OnFrame(session ?? Session, F(lap, d, d / Length * lapTime));
+            emitted ??= lapOut;
+        }
+
+        return emitted;
+    }
+
+    [Fact]
+    public void Recorder_emits_lap_when_CurrentLap_increments()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Assert.True(Drive(rec, 2)?.Pit); // the partial first lap is emitted, flagged as pit
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 91.234, prevValid: false));
+
+        Assert.NotNull(lap);
+        Assert.Equal(2, lap.Number);
+        Assert.Equal(91.234, lap.LapTimeSeconds);
+        Assert.False(lap.Valid);
+        Assert.Equal(Session, lap.Session);
+        Assert.Equal(Length, lap.TrackLength);
+        Assert.Equal(RecordedLap.PointCount, lap.Points.Count);
+        Assert.True(lap.Coverage >= 0.95);
+        Assert.False(lap.Pit);
+
+        Assert.Null(rec.OnFrame(Session, F(3, 40, 0.5)));
+    }
+
+    [Fact]
+    public void Recorder_uses_valid_flag_of_previous_lap()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: true));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Valid);
+    }
+
+    [Fact]
+    public void Recorder_falls_back_to_last_CurrentLapTime()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+        rec.OnFrame(Session, F(2, 5790, 89.9));
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: null));
+
+        Assert.NotNull(lap);
+        Assert.Equal(89.9, lap.LapTimeSeconds);
+    }
+
+    [Fact]
+    public void Wrapped_distance_at_the_line_stays_in_its_lap()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+        rec.OnFrame(Session, F(2, 5795, 89.9));
+        rec.OnFrame(Session, F(2, 3, 90.0)); // game wrapped the distance before CurrentLap changed
+
+        var lap = rec.OnFrame(Session, F(3, 8, 0.1, prevTime: 90.0, prevValid: true));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Points[0].Time < 1, $"start of lap pulled from the end: {lap.Points[0].Time}");
+        Assert.True(lap.Points[^1].Time > 85);
+
+        // The wrapped sample leads the next lap instead.
+        var next = Drive(rec, 3, from: 20);
+        rec.OnFrame(Session, F(3, 5795, 89.9));
+        var lap3 = rec.OnFrame(Session, F(4, 8, 0.1, prevTime: 90, prevValid: true));
+        Assert.Null(next);
+        Assert.NotNull(lap3);
+        Assert.True(lap3.Points[0].Time < 1);
+        Assert.True(lap3.Coverage > 0.95);
+    }
+
+    [Fact]
+    public void First_lap_after_reset_is_marked_pit_and_not_valid()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 7, from: 1000);
+
+        var first = rec.OnFrame(Session, F(8, 2, 0.1, prevTime: 95, prevValid: true));
+        Drive(rec, 8);
+        var second = rec.OnFrame(Session, F(9, 2, 0.1, prevTime: 90, prevValid: true));
+
+        Assert.NotNull(first);
+        Assert.True(first.Pit);
+        Assert.False(first.Valid);
+        Assert.NotNull(second);
+        Assert.False(second.Pit);
+        Assert.True(second.Valid);
+
+        rec.Reset();
+        Drive(rec, 20);
+        var afterReset = rec.OnFrame(Session, F(21, 2, 0.1, prevTime: 90, prevValid: true));
+        Assert.NotNull(afterReset);
+        Assert.True(afterReset.Pit);
+        Assert.False(afterReset.Valid);
+    }
+
+    [Fact]
+    public void Any_pitlane_sample_marks_lap_pit()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+        // overwrite none: add a pit sample in lap 2 near the end
+        rec.OnFrame(Session, F(2, 5790, 89.5, pit: true));
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: true));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Pit);
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(1)]
+    public void Jump_by_more_than_one_or_backwards_discards_lap(int newLap)
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 3);
+
+        Assert.Null(rec.OnFrame(Session, F(newLap, 0, 0, prevTime: 90, prevValid: true)));
+
+        // State was zeroed: the lap that follows is a partial first lap again.
+        Drive(rec, newLap, from: 20);
+        var lap = rec.OnFrame(Session, F(newLap + 1, 2, 0.1, prevTime: 90, prevValid: true));
+        Assert.NotNull(lap);
+        Assert.Equal(newLap, lap.Number);
+        Assert.True(lap.Pit);
+        Assert.False(lap.Valid);
+    }
+
+    [Fact]
+    public void Session_change_discards_current_lap()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+        var other = Session with { SessionStartUnix = 2000 };
+
+        Assert.Null(rec.OnFrame(other, F(3, 2, 0.1, prevTime: 90, prevValid: true)));
+    }
+
+    [Fact]
+    public void Coverage_below_50_percent_is_discarded()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2, step: 40);
+
+        Assert.Null(rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: true)));
+        // recorder keeps working afterwards
+        Drive(rec, 3);
+        Assert.NotNull(rec.OnFrame(Session, F(4, 2, 0.1, prevTime: 90, prevValid: true)));
+    }
+
+    [Fact]
+    public void Track_length_defaults_to_maximum_lap_distance()
+    {
+        var rec = NewRecorder(length: null);
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+
+        var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: true));
+
+        Assert.NotNull(lap);
+        Assert.Equal(5790, lap.TrackLength);
+    }
+
+    [Fact]
+    public async Task Real_recording_yields_three_laps_of_monza()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Recordings", "monza-3laps.pcrec");
+        var laps = new List<RecordedLap>();
+        var input = new RecorderInput(new LapRecorder(() => null), laps);
+
+        var events = await new SessionReplayer().ReplayAsync(path, input, 0, CancellationToken.None);
+
+        Assert.True(events > 0);
+        foreach (var l in laps)
+            output.WriteLine($"lap #{l.Number} {l.LapTimeSeconds:F3}s cov={l.Coverage:F3} len={l.TrackLength:F1} pit={l.Pit} valid={l.Valid}");
+        var good = laps.Where(l => l.Coverage >= 0.85).ToList();
+        Assert.True(good.Count >= 2, $"laps: {string.Join(", ", laps.Select(l => $"#{l.Number} {l.LapTimeSeconds:F3}s cov={l.Coverage:F2} len={l.TrackLength:F0} pit={l.Pit} valid={l.Valid}"))}");
+        Assert.All(good, l => Assert.InRange(l.TrackLength, 5700, 5900));
+        Assert.All(good, l => Assert.Equal(RecordedLap.PointCount, l.Points.Count));
+    }
+
+    private sealed class RecorderInput(LapRecorder recorder, List<RecordedLap> laps) : IBridgeInput
+    {
+        public void OnMqtt(MqttInbound inbound)
+        {
+            if (!TelemetryMessageParser.TryParse(inbound, out var message)) return;
+            var lap = recorder.OnFrame(message.Session, TelemetryFrame.From(message));
+            if (lap is not null) laps.Add(lap);
+        }
+
+        public void OnSharedMemory(PitChief.Bridge.SharedMemory.CrewChiefSharedSnapshot? snapshot)
+        {
+        }
+    }
+}

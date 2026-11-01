@@ -19,10 +19,12 @@
   <ItemGroup>
     <None Include="Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures\**\*.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures\**\*.pcrec" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PitChief.Supervisor\PitChief.Supervisor.csproj" />
     <ProjectReference Include="..\..\src\PitChief.UI\PitChief.UI.csproj" />
     <ProjectReference Include="..\..\src\PitChief.Bridge\PitChief.Bridge.csproj" />
+    <ProjectReference Include="..\..\src\PitChief.Telemetry\PitChief.Telemetry.csproj" />
   </ItemGroup>
 </Project>
