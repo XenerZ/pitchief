@@ -31,6 +31,7 @@
     <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
     <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
     <ProjectReference Include="..\PitChief.Supervisor\PitChief.Supervisor.csproj" />
+    <ProjectReference Include="..\PitChief.Telemetry\PitChief.Telemetry.csproj" />
     <ProjectReference Include="..\PitChief.UI\PitChief.UI.csproj" />
   </ItemGroup>
 </Project>

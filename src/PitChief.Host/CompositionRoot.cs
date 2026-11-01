@@ -15,6 +15,9 @@ using PitChief.Supervisor.Processes;
 using PitChief.Supervisor.Shortcuts;
 using PitChief.Supervisor.Updates;
 using PitChief.Supervisor.Watchdog;
+using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Live;
+using PitChief.Telemetry.Storage;
 using PitChief.UI;
 
 namespace PitChief.Host;
@@ -79,6 +82,23 @@ public static class CompositionRoot
                 bridgeClock, sp.GetRequiredService<ILogger<TelemetryBridge>>());
         });
         services.AddSingleton<DiagnosticsMonitor>();
+
+        // Telemetry: an unavailable database never stops the service (live delta works from laps kept in memory). App
+        // starts the service after the bridge; it is created after the bridge, so the container disposes it first.
+        services.AddSingleton<ITelemetryStore>(sp => new SqliteTelemetryStore(
+            Path.Combine(AppPaths.DataFolder, "sessions.db"), sp.GetRequiredService<IClock>()));
+        services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
+        services.AddSingleton<ITelemetryService>(sp =>
+        {
+            var bridge = sp.GetRequiredService<TelemetryBridge>().Service;
+            return new TelemetryService(
+                bridge,
+                () => bridge.IsReplaying,
+                sp.GetRequiredService<ITelemetryStore>(),
+                sp.GetRequiredService<ILapAnalyzer>(),
+                sp.GetRequiredService<IClock>(),
+                sp.GetRequiredService<ILogger<TelemetryService>>());
+        });
 
         // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
         services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(sp => install =>

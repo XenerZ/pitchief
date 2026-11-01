@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using PitChief.Telemetry.Live;
 using PitChief.UI;
 
 namespace PitChief.Host;
@@ -53,6 +54,16 @@ public partial class App : System.Windows.Application
             // The broker must listen before the supervisor exists: its port goes into CrewChief's MQTT config at launch
             // and the bridge is the watchdog's heartbeat. A failed start is logged and shown in Diagnostics; never throws.
             await _services.GetRequiredService<TelemetryBridge>().StartAsync(CancellationToken.None);
+
+            // Live telemetry analysis subscribes to the bridge; a failure here must not block the rest of the startup.
+            try
+            {
+                await _services.GetRequiredService<ITelemetryService>().StartAsync(CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Telemetry service failed to start; live analysis is off");
+            }
             _services.GetRequiredService<DiagnosticsMonitor>().Start();
 
             // Detection runs synchronously up to the first await, so the first render already knows the install.
