@@ -82,6 +82,9 @@ public static class CompositionRoot
                 bridgeClock, sp.GetRequiredService<ILogger<TelemetryBridge>>());
         });
         services.AddSingleton<DiagnosticsMonitor>();
+        // The live view reads the race state the bridge folds together (fuel, frame, session). Wrapped so the container
+        // does not dispose the bridge's BridgeService a second time (TelemetryBridge owns it).
+        services.AddSingleton<IRaceStateStream>(sp => new BridgeRaceStateStream(sp.GetRequiredService<TelemetryBridge>().Service));
 
         // Telemetry: an unavailable database never stops the service (live delta works from laps kept in memory). App
         // starts the service after the bridge; it is created after the bridge, so the container disposes it first.
@@ -147,5 +150,13 @@ public static class CompositionRoot
         services.AddSingleton<AppController>();
 
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    }
+
+    /// <summary>The bridge's race-state stream without its lifetime (not disposable, so the container leaves it alone).</summary>
+    private sealed class BridgeRaceStateStream(IRaceStateStream inner) : IRaceStateStream
+    {
+        public RaceState Current => inner.Current;
+
+        public IDisposable Subscribe(Action<RaceState> onState, double maxHz) => inner.Subscribe(onState, maxHz);
     }
 }

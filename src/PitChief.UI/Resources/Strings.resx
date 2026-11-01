@@ -412,4 +412,139 @@ No: leave it running and show its window.</value>
   <data name="CornerLosesOnExit" xml:space="preserve">
     <value>losing time on exit</value>
   </data>
+  <data name="LiveSubtitle" xml:space="preserve">
+    <value>Delta to the reference, fuel and lap analysis while you drive.</value>
+  </data>
+  <data name="LiveDelta" xml:space="preserve">
+    <value>Delta</value>
+  </data>
+  <data name="LivePredicted" xml:space="preserve">
+    <value>predicted lap {0}</value>
+  </data>
+  <data name="LiveReference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="RefSessionBest" xml:space="preserve">
+    <value>Session best</value>
+  </data>
+  <data name="RefRecord" xml:space="preserve">
+    <value>Track and car record</value>
+  </data>
+  <data name="RefLap" xml:space="preserve">
+    <value>Lap {0} · {1}</value>
+  </data>
+  <data name="RefInvalid" xml:space="preserve">
+    <value>invalid</value>
+  </data>
+  <data name="RefInvalidHint" xml:space="preserve">
+    <value>The reference lap was invalid (e.g. a cut corner); there is no valid lap.</value>
+  </data>
+  <data name="RefChangeFailed" xml:space="preserve">
+    <value>Could not change the reference: {0}</value>
+  </data>
+  <data name="LivePosition" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="LiveLap" xml:space="preserve">
+    <value>Lap</value>
+  </data>
+  <data name="LiveTimeLeft" xml:space="preserve">
+    <value>Time left</value>
+  </data>
+  <data name="LiveLapNumber" xml:space="preserve">
+    <value>lap {0}</value>
+  </data>
+  <data name="LiveLastLap" xml:space="preserve">
+    <value>Last</value>
+  </data>
+  <data name="LiveBestLap" xml:space="preserve">
+    <value>Best</value>
+  </data>
+  <data name="LiveGapAhead" xml:space="preserve">
+    <value>Gap ahead</value>
+  </data>
+  <data name="LiveGapBehind" xml:space="preserve">
+    <value>Gap behind</value>
+  </data>
+  <data name="LiveFlag" xml:space="preserve">
+    <value>Flag</value>
+  </data>
+  <data name="FlagGreen" xml:space="preserve">
+    <value>green</value>
+  </data>
+  <data name="FlagYellow" xml:space="preserve">
+    <value>yellow</value>
+  </data>
+  <data name="FlagDoubleYellow" xml:space="preserve">
+    <value>double yellow</value>
+  </data>
+  <data name="FlagBlue" xml:space="preserve">
+    <value>blue</value>
+  </data>
+  <data name="FlagWhite" xml:space="preserve">
+    <value>white</value>
+  </data>
+  <data name="FlagBlack" xml:space="preserve">
+    <value>black</value>
+  </data>
+  <data name="FlagChequered" xml:space="preserve">
+    <value>chequered</value>
+  </data>
+  <data name="FlagUnknown" xml:space="preserve">
+    <value>unknown</value>
+  </data>
+  <data name="FlagRed" xml:space="preserve">
+    <value>red</value>
+  </data>
+  <data name="FlagRedYellow" xml:space="preserve">
+    <value>red-yellow</value>
+  </data>
+  <data name="FlagOther" xml:space="preserve">
+    <value>flag {0}</value>
+  </data>
+  <data name="LastLapTitle" xml:space="preserve">
+    <value>Last lap vs reference</value>
+  </data>
+  <data name="LastLapEmpty" xml:space="preserve">
+    <value>The analysis appears after the first full lap.</value>
+  </data>
+  <data name="LastLapNoReference" xml:space="preserve">
+    <value>No reference yet: this lap becomes the reference for the next ones.</value>
+  </data>
+  <data name="LastLapNoLosses" xml:space="preserve">
+    <value>No time lost in the corners.</value>
+  </data>
+  <data name="CornerLabel" xml:space="preserve">
+    <value>Turn {0}</value>
+  </data>
+  <data name="FuelTitle" xml:space="preserve">
+    <value>Fuel</value>
+  </data>
+  <data name="FuelLeft" xml:space="preserve">
+    <value>In the tank</value>
+  </data>
+  <data name="FuelAverage" xml:space="preserve">
+    <value>Average per lap</value>
+  </data>
+  <data name="FuelLearning" xml:space="preserve">
+    <value>learning consumption…</value>
+  </data>
+  <data name="FuelLaps" xml:space="preserve">
+    <value>Laps of fuel</value>
+  </data>
+  <data name="FuelToFinish" xml:space="preserve">
+    <value>To add for the finish</value>
+  </data>
+  <data name="PitWindowLabel" xml:space="preserve">
+    <value>Pit window</value>
+  </data>
+  <data name="PitWindow" xml:space="preserve">
+    <value>on lap {0} at the latest</value>
+  </data>
+  <data name="PitNotNeeded" xml:space="preserve">
+    <value>no fuel stop needed</value>
+  </data>
+  <data name="TrackMapTitle" xml:space="preserve">
+    <value>Track map</value>
+  </data>
 </root>

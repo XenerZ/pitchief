@@ -11,5 +11,6 @@
     <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
     <ProjectReference Include="..\PitChief.Supervisor\PitChief.Supervisor.csproj" />
     <ProjectReference Include="..\PitChief.Bridge\PitChief.Bridge.csproj" />
+    <ProjectReference Include="..\PitChief.Telemetry\PitChief.Telemetry.csproj" />
   </ItemGroup>
 </Project>

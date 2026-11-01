@@ -1,0 +1,493 @@
+@page "/live"
+@implements IDisposable
+@inject IRaceStateStream Stream
+@inject ITelemetryService Telemetry
+@inject ITelemetryStore Store
+@inject DiagnosticsMonitor Monitor
+@inject AppState State
+@inject IClock Clock
+@inject Texts T
+@inject ILogger<Live> Logger
+
+@{
+    var race = Stream.Current;
+    var frame = race.Frame;
+    var culture = State.Culture;
+    var summary = Telemetry.LastSummary;
+    var view = _view;
+}
+
+<section class="live page">
+    <header class="page-head">
+        <h1>@T["NavLive"]</h1>
+        <p class="sub">@T["LiveSubtitle"]</p>
+    </header>
+
+    @if (!race.InSession)
+    {
+        <div id="live-waiting" class="notice info" role="status">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="notice-text">@T["WaitingForTelemetry"]</span>
+        </div>
+    }
+
+    @if (frame is not null)
+    {
+        <DeltaBar Delta="Telemetry.Delta">
+            <label class="ref-picker">
+                <span>@T["LiveReference"]</span>
+                <select id="reference" disabled="@_settingReference" @onchange="OnReferenceChangedAsync">
+                    <option value="@SessionBestValue" selected="@(ChoiceValue == SessionBestValue)">@T["RefSessionBest"]</option>
+                    <option value="@RecordValue" selected="@(ChoiceValue == RecordValue)">@T["RefRecord"]</option>
+                    @foreach (var lap in view.Laps)
+                    {
+                        var value = LapValue(lap.Id);
+                        <option value="@value" selected="@(ChoiceValue == value)">@LapLabel(lap)</option>
+                    }
+                </select>
+            </label>
+            @if (view.Reference is { Valid: false })
+            {
+                <span id="reference-invalid" class="pill-invalid" title="@T["RefInvalidHint"]">@T["RefInvalid"]</span>
+            }
+        </DeltaBar>
+
+        @if (_referenceError is not null)
+        {
+            <p class="notice warn" role="alert">@T.Format("RefChangeFailed", _referenceError)</p>
+        }
+
+        <div class="live-stats">
+            <div class="stat glass-lite">
+                <span class="stat-label">@T["LivePosition"]</span>
+                <strong id="live-position" class="stat-value">@(frame.Position is { } position ? "P" + position.ToString(CultureInfo.InvariantCulture) : LiveFormat.Dash)</strong>
+            </div>
+
+            @if (frame.SessionNumberOfLaps is int total and > 0)
+            {
+                <div class="stat glass-lite">
+                    <span class="stat-label">@T["LiveLap"]</span>
+                    <strong id="live-lap" class="stat-value">@(frame.CurrentLap?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash) / @total.ToString(CultureInfo.InvariantCulture)</strong>
+                </div>
+            }
+            else if (frame.SessionTimeRemaining is double remaining and > 0)
+            {
+                <div class="stat glass-lite">
+                    <span class="stat-label">@T["LiveTimeLeft"]</span>
+                    <strong id="live-lap" class="stat-value">@LiveFormat.Clock(remaining)</strong>
+                    @if (frame.CurrentLap is { } current)
+                    {
+                        <small class="stat-sub">@T.Format("LiveLapNumber", current)</small>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="stat glass-lite">
+                    <span class="stat-label">@T["LiveLap"]</span>
+                    <strong id="live-lap" class="stat-value">@(frame.CurrentLap?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash)</strong>
+                </div>
+            }
+
+            <div class="stat glass-lite">
+                <span class="stat-label">@T["LiveLastLap"]</span>
+                <strong id="live-last" class="stat-value @(Improved(frame) ? "improved" : null)">@LapTimeOrDash(frame.LapTimePrevious)</strong>
+            </div>
+
+            <div class="stat glass-lite">
+                <span class="stat-label">@T["LiveBestLap"]</span>
+                <strong id="live-best" class="stat-value @(frame.LapTimeBest is > 0 ? "best" : null)">@LapTimeOrDash(frame.LapTimeBest)</strong>
+            </div>
+
+            <div class="stat glass-lite">
+                <span class="stat-label">@T["LiveGapAhead"]</span>
+                <strong id="live-gap-ahead" class="stat-value">@Gap(frame.GapAhead, culture)</strong>
+            </div>
+
+            <div class="stat glass-lite">
+                <span class="stat-label">@T["LiveGapBehind"]</span>
+                <strong id="live-gap-behind" class="stat-value">@Gap(frame.GapBehind, culture)</strong>
+            </div>
+
+            <div class="stat glass-lite">
+                <span class="stat-label">@T["LiveFlag"]</span>
+                @{ var flag = frame.Flag is { } f ? LiveFormat.FlagName(f) : null; }
+                <strong id="live-flag" class="stat-value flag @(frame.Flag is null ? null : "flag-" + (flag ?? "other"))">
+                    @if (frame.Flag is not null)
+                    {
+                        <span class="flag-swatch" aria-hidden="true"></span>
+                    }
+                    @FlagText(frame.Flag)
+                </strong>
+            </div>
+        </div>
+
+        <div class="live-grid">
+            <div class="live-col">
+                <div id="last-lap" class="card glass">
+                    <h2>@T["LastLapTitle"]</h2>
+                    @if (summary is null)
+                    {
+                        <p class="hint">@T["LastLapEmpty"]</p>
+                    }
+                    else
+                    {
+                        <div class="last-head">
+                            <span id="last-lap-time">@T.Format("LiveLapNumber", summary.Number) · <b>@LiveFormat.LapTime(summary.LapTimeSeconds)</b></span>
+                            @if (summary.DiffToReferenceSeconds is { } diff)
+                            {
+                                <strong id="last-lap-diff" class="diff @DeltaClass(diff)">@(LiveFormat.Signed(diff, culture)) s</strong>
+                            }
+                        </div>
+                        @if (summary.DiffToReferenceSeconds is null)
+                        {
+                            <p class="hint">@T["LastLapNoReference"]</p>
+                        }
+                        else if (summary.TopLosses.Count == 0)
+                        {
+                            <p class="hint">@T["LastLapNoLosses"]</p>
+                        }
+                        else
+                        {
+                            <ol class="losses">
+                                @foreach (var loss in summary.TopLosses)
+                                {
+                                    <li class="loss-row">
+                                        <span class="corner-no">@T.Format("CornerLabel", loss.Corner.Number)</span>
+                                        <span class="loss-value">@(LiveFormat.Signed(loss.TimeLossSeconds, culture)) s</span>
+                                        <span class="loss-comments">@Comments(loss)</span>
+                                    </li>
+                                }
+                            </ol>
+                        }
+                    }
+                </div>
+
+                @if (race.Fuel.FuelLeft is { } fuelLeft)
+                {
+                    var fuel = race.Fuel;
+                    <div id="fuel-card" class="card glass-lite fuel-card">
+                        <h2>@T["FuelTitle"]</h2>
+                        <dl>
+                            <dt>@T["FuelLeft"]</dt>
+                            <dd id="fuel-left">@Litres(fuelLeft, "0.0", culture)</dd>
+                            <dt>@T["FuelAverage"]</dt>
+                            <dd id="fuel-avg" class="@(fuel.AveragePerLap is null ? "dim" : null)">@(fuel.AveragePerLap is { } avg ? Litres(avg, "0.00", culture) : T["FuelLearning"])</dd>
+                            <dt>@T["FuelLaps"]</dt>
+                            <dd id="fuel-laps">@(fuel.LapsOfFuel is { } laps ? laps.ToString("0.0", culture) : LiveFormat.Dash)</dd>
+                            <dt>@T["FuelToFinish"]</dt>
+                            <dd id="fuel-to-finish">@(fuel.FuelToFinish is { } toFinish ? Litres(toFinish, "0.0", culture) : LiveFormat.Dash)</dd>
+                            @if (fuel.AveragePerLap is { } average && frame.CurrentLap is { } lapNow
+                                 && LiveFormat.PitWindowLap(lapNow, fuelLeft, average) is { } pitLap)
+                            {
+                                <dt>@T["PitWindowLabel"]</dt>
+                                @if (fuel.FuelToFinish is 0)
+                                {
+                                    <dd id="pit-window" class="ok">@T["PitNotNeeded"]</dd>
+                                }
+                                else
+                                {
+                                    <dd id="pit-window" class="pit">@T.Format("PitWindow", pitLap)</dd>
+                                }
+                            }
+                        </dl>
+                    </div>
+                }
+            </div>
+
+            <div class="live-col">
+                @if (view.Outline is { } outline)
+                {
+                    <div id="track-map" class="card glass map-card">
+                        <h2>@T["TrackMapTitle"]</h2>
+                        <TrackMap Outline="outline" CarX="frame.WorldPosition_x" CarZ="frame.WorldPosition_z"
+                                  Highlight="Highlight(summary)" AriaLabel="@T["TrackMapTitle"]" />
+                    </div>
+                }
+                <RadioPreview />
+            </div>
+        </div>
+    }
+    else
+    {
+        <RadioPreview />
+    }
+</section>
+
+@code {
+    private const string SessionBestValue = "session-best";
+    private const string RecordValue = "record";
+    private const double RenderHz = 10;
+    private static readonly long RenderIntervalMs = (long)(1000 / RenderHz);
+
+    private readonly Lock _gate = new();
+    private IDisposable? _subscription;
+    private volatile bool _disposed;
+    private int _renderPending;
+    private long _lastRenderAt;
+    private LoadKey? _loadKey;
+    private int _generation;
+    private ReferenceView _view = ReferenceView.Empty;
+    private bool _settingReference;
+    private string? _referenceError;
+
+    private string ChoiceValue => Telemetry.Reference switch
+    {
+        { Kind: ReferenceKind.Record } => RecordValue,
+        { Kind: ReferenceKind.Lap, LapId: { } id } => LapValue(id),
+        _ => SessionBestValue,
+    };
+
+    protected override void OnInitialized()
+    {
+        Telemetry.Changed += OnTelemetryChanged;
+        Monitor.Changed += OnTick;   // 1 Hz: InSession turns false by the clock, without a new state
+        State.Changed += OnTick;     // e.g. a language switch
+        _subscription = Stream.Subscribe(OnRaceState, RenderHz);
+        MaybeReload();
+    }
+
+    protected override void OnAfterRender(bool firstRender) => Volatile.Write(ref _lastRenderAt, Environment.TickCount64);
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _subscription?.Dispose();
+        Telemetry.Changed -= OnTelemetryChanged;
+        Monitor.Changed -= OnTick;
+        State.Changed -= OnTick;
+    }
+
+    // ---------------------------------------------------------------- refresh (any thread)
+
+    private void OnRaceState(RaceState state)
+    {
+        MaybeReload();
+        RequestRender();
+    }
+
+    private void OnTelemetryChanged()
+    {
+        MaybeReload();
+        RequestRender();
+    }
+
+    private void OnTick() => RequestRender();
+
+    /// <summary>Coalesces render requests from the stream, the service and the 1 Hz tick to at most ~10 renders per second.</summary>
+    private void RequestRender()
+    {
+        if (_disposed || Interlocked.Exchange(ref _renderPending, 1) == 1) return;
+        _ = RenderSoonAsync();
+    }
+
+    private async Task RenderSoonAsync()
+    {
+        try
+        {
+            var wait = RenderIntervalMs - (Environment.TickCount64 - Volatile.Read(ref _lastRenderAt));
+            if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait));
+            await InvokeAsync(() =>
+            {
+                Volatile.Write(ref _renderPending, 0);
+                if (!_disposed) StateHasChanged();
+            });
+        }
+        catch (Exception e) when (e is ObjectDisposedException or InvalidOperationException)
+        {
+            // The page (or the renderer) went away meanwhile.
+            Volatile.Write(ref _renderPending, 0);
+        }
+    }
+
+    // ---------------------------------------------------------------- reference, lap list and outline
+
+    /// <summary>Re-reads the reference lap, the session's laps and the map outline when the track, choice or last lap changed.</summary>
+    private void MaybeReload()
+    {
+        if (_disposed) return;
+        var session = Stream.Current.Session;
+        var key = new LoadKey(
+            session is null ? null : new TrackKey(session.Game, session.Track, session.Car, session.SessionType),
+            Telemetry.Reference,
+            Telemetry.LastSummary);
+        int generation;
+        ReferenceView current;
+        lock (_gate)
+        {
+            if (key == _loadKey) return;
+            _loadKey = key;
+            generation = ++_generation;
+            current = _view;
+        }
+
+        _ = LoadAsync(session, key, current, generation);
+    }
+
+    private async Task LoadAsync(SessionKey? session, LoadKey key, ReferenceView current, int generation)
+    {
+        try
+        {
+            var view = await Task.Run(() => ResolveAsync(session, key, current)).ConfigureAwait(false);
+            lock (_gate)
+            {
+                if (generation != _generation) return;
+                _view = view;
+            }
+
+            RequestRender();
+        }
+        catch (Exception e)
+        {
+            // The store reports its own problems in Diagnostics; the live view just keeps what it had.
+            Logger.LogWarning(e, "Could not read the reference lap for the live view");
+        }
+    }
+
+    private async Task<ReferenceView> ResolveAsync(SessionKey? session, LoadKey key, ReferenceView current)
+    {
+        if (session is null) return ReferenceView.Empty;
+        var ct = CancellationToken.None;
+
+        var sessionId = key.Summary?.Lap?.SessionId;
+        if (sessionId is null)
+        {
+            var now = Clock.UtcNow;
+            var sessions = await Store.GetSessionsAsync(ct).ConfigureAwait(false);
+            sessionId = sessions.FirstOrDefault(s => SessionContinuity.Continues(s, session, now))?.Id;
+        }
+
+        List<StoredLap> laps = sessionId is { } sid
+            ? [.. (await Store.GetLapsAsync(sid, ct).ConfigureAwait(false)).Where(l => !l.Pit).OrderBy(l => l.Number)]
+            : [];
+        var record = await Store.GetRecordAsync(session.Game, session.Track, session.Car, ct).ConfigureAwait(false);
+
+        StoredLap? reference = null;
+        switch (key.Choice.Kind)
+        {
+            case ReferenceKind.SessionBest when sessionId is { } best:
+                reference = await Store.GetSessionBestAsync(best, ct).ConfigureAwait(false);
+                break;
+            case ReferenceKind.Record:
+                reference = record;
+                break;
+            case ReferenceKind.Lap when key.Choice.LapId is { } lapId:
+                reference = laps.FirstOrDefault(l => l.Id == lapId) ?? await Store.GetLapAsync(lapId, ct).ConfigureAwait(false);
+                if (reference is not null && laps.All(l => l.Id != reference.Id)) laps.Insert(0, reference); // from another session
+                break;
+        }
+
+        // The outline is drawn from the reference lap, else from the record (any lap of this track and car would do).
+        var outlineLap = reference ?? record;
+        IReadOnlyList<LapPoint>? outline = null;
+        if (outlineLap is not null)
+        {
+            outline = outlineLap.Id == current.OutlineLapId && current.Outline is not null
+                ? current.Outline
+                : await Store.GetPointsAsync(outlineLap.Id, ct).ConfigureAwait(false);
+            if (outline.Count(p => float.IsFinite(p.X) && float.IsFinite(p.Z)) < 2) outline = null;
+        }
+
+        return new ReferenceView(reference, laps, outline, outline is null ? null : outlineLap!.Id);
+    }
+
+    private async Task OnReferenceChangedAsync(ChangeEventArgs e)
+    {
+        if (ParseChoice(e.Value as string) is not { } choice || choice == Telemetry.Reference) return;
+
+        _settingReference = true;
+        _referenceError = null;
+        try
+        {
+            await Telemetry.SetReferenceAsync(choice, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Could not change the live reference to {Choice}", choice);
+            _referenceError = ex.Message;
+        }
+        finally
+        {
+            _settingReference = false;
+        }
+
+        MaybeReload();
+    }
+
+    private static ReferenceChoice? ParseChoice(string? value)
+    {
+        if (value == SessionBestValue) return new ReferenceChoice(ReferenceKind.SessionBest, null);
+        if (value == RecordValue) return new ReferenceChoice(ReferenceKind.Record, null);
+        if (value is not null && value.StartsWith("lap:", StringComparison.Ordinal)
+            && long.TryParse(value.AsSpan(4), NumberStyles.None, CultureInfo.InvariantCulture, out var id))
+            return new ReferenceChoice(ReferenceKind.Lap, id);
+        return null;
+    }
+
+    private static string LapValue(long id) => "lap:" + id.ToString(CultureInfo.InvariantCulture);
+
+    // ---------------------------------------------------------------- formatting
+
+    private string LapLabel(StoredLap lap)
+    {
+        var label = T.Format("RefLap", lap.Number, LiveFormat.LapTime(lap.LapTimeSeconds));
+        return lap.Valid ? label : label + " · " + T["RefInvalid"];
+    }
+
+    /// <summary>The last lap is the driver's best so far (the game reports both).</summary>
+    private static bool Improved(TelemetryFrame frame)
+        => frame.LapTimePrevious is double last and > 0 && frame.LapTimeBest is double best and > 0 && last <= best + 0.0005;
+
+    private static string LapTimeOrDash(double? seconds) => seconds is double s and > 0 ? LiveFormat.LapTime(s) : LiveFormat.Dash;
+
+    private static string Gap(double? seconds, CultureInfo culture)
+        => seconds is { } s ? s.ToString("0.000", culture) + " s" : LiveFormat.Dash;
+
+    private static string Litres(double value, string format, CultureInfo culture) => value.ToString(format, culture) + " l";
+
+    private static string? DeltaClass(double delta)
+    {
+        var rounded = Math.Round(delta, 3, MidpointRounding.AwayFromZero);
+        return rounded < 0 ? "gain" : rounded > 0 ? "loss" : null;
+    }
+
+    private string FlagText(int? flag)
+    {
+        if (flag is not { } value) return LiveFormat.Dash;
+        return LiveFormat.FlagName(value) switch
+        {
+            "green" => T["FlagGreen"],
+            "yellow" => T["FlagYellow"],
+            "double-yellow" => T["FlagDoubleYellow"],
+            "blue" => T["FlagBlue"],
+            "white" => T["FlagWhite"],
+            "black" => T["FlagBlack"],
+            "chequered" => T["FlagChequered"],
+            "unknown" => T["FlagUnknown"],
+            "red" => T["FlagRed"],
+            "red-yellow" => T["FlagRedYellow"],
+            _ => T.Format("FlagOther", value),
+        };
+    }
+
+    private string Comments(CornerComparison loss)
+        => string.Join(", ", loss.Comments.Select(c => c.Kind switch
+        {
+            CornerCommentKind.BrakesEarlier => T.Format("CornerBrakesEarlier", c.Amount),
+            CornerCommentKind.SlowerAtApex => T.Format("CornerSlowerAtApex", c.Amount),
+            CornerCommentKind.LaterOnThrottle => T.Format("CornerLaterOnThrottle", c.Amount),
+            _ => T["CornerLosesOnExit"],
+        }));
+
+    private static IReadOnlyList<Corner> Highlight(LapSummary? summary)
+        => summary is null ? [] : [.. summary.TopLosses.Select(c => c.Corner)];
+
+    private sealed record TrackKey(string Game, string Track, string Car, string SessionType);
+
+    private sealed record LoadKey(TrackKey? Track, ReferenceChoice Choice, LapSummary? Summary);
+
+    private sealed record ReferenceView(StoredLap? Reference, IReadOnlyList<StoredLap> Laps, IReadOnlyList<LapPoint>? Outline, long? OutlineLapId)
+    {
+        public static ReferenceView Empty { get; } = new(null, [], null, null);
+    }
+}

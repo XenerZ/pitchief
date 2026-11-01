@@ -16,6 +16,10 @@
         <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="2.6" class="fill" /></svg>
         <span>@T["NavStart"]</span>
     </NavLink>
+    <NavLink class="nav-link" href="live" title="@T["NavLive"]" aria-label="@T["NavLive"]">
+        @LiveIcon
+        <span>@T["NavLive"]</span>
+    </NavLink>
     @* Sections of later milestones: shown so the app's shape is visible, but not links yet. *@
     @foreach (var (key, milestone, icon) in Upcoming)
     {
@@ -43,7 +47,6 @@
 
     private static readonly (string Key, string Milestone, RenderFragment Icon)[] Upcoming =
     [
-        ("NavLive", "M4", LiveIcon),
         ("NavTelemetry", "M5", TelemetryIcon),
         ("NavSettings", "M3", SettingsIcon),
     ];

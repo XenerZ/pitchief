@@ -1,0 +1,50 @@
+@* The live delta capsule: green while gaining on the reference, red while losing, "—" without one. The fill grows from
+   the centre (gain to the left, loss to the right) and saturates at FullScaleSeconds. No transition or animation: it is
+   re-rendered ~10 times per second anyway. *@
+@inject AppState State
+@inject Texts T
+
+@{
+    var delta = Delta.DeltaSeconds;
+    var css = delta switch
+    {
+        < 0 when Math.Round(delta.Value, 3, MidpointRounding.AwayFromZero) < 0 => "gain",
+        > 0 when Math.Round(delta.Value, 3, MidpointRounding.AwayFromZero) > 0 => "loss",
+        _ => null,
+    };
+    var fill = delta is { } d ? Math.Min(1, Math.Abs(d) / FullScaleSeconds) * 50 : 0;
+}
+
+<div id="delta" class="delta-bar glass @css">
+    <div class="delta-main">
+        <span class="delta-label">@T["LiveDelta"]</span>
+        <strong id="delta-value" class="delta-value">@(delta is { } value ? LiveFormat.Signed(value, State.Culture) : LiveFormat.Dash)</strong>
+        <span id="delta-predicted" class="delta-predicted">
+            @T.Format("LivePredicted", Delta.PredictedLapSeconds is { } predicted ? LiveFormat.LapTime(predicted) : LiveFormat.Dash)
+        </span>
+    </div>
+    <div class="delta-track" aria-hidden="true">
+        <span class="delta-fill" style="@FillStyle(css, fill)"></span>
+        <span class="delta-zero"></span>
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="delta-extra">@ChildContent</div>
+    }
+</div>
+
+@code {
+    /// <summary>Delta at which the fill reaches the end of the track.</summary>
+    public const double FullScaleSeconds = 1.0;
+
+    [Parameter, EditorRequired] public LiveDelta Delta { get; set; }
+
+    /// <summary>Shown at the end of the bar (the reference selector).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private static string FillStyle(string? css, double percent)
+    {
+        var width = percent.ToString("0.##", CultureInfo.InvariantCulture);
+        return css == "gain" ? $"right: 50%; width: {width}%" : $"left: 50%; width: {width}%";
+    }
+}

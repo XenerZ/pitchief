@@ -1,0 +1,159 @@
+using PitChief.Bridge;
+using PitChief.Bridge.State;
+using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Laps;
+using PitChief.Telemetry.Live;
+using PitChief.Telemetry.Storage;
+
+namespace PitChief.Tests.Fakes;
+
+/// <summary>A race-state stream the test pushes states into (from any thread, like the bridge's consumer thread).</summary>
+public sealed class FakeRaceStateStream : IRaceStateStream
+{
+    private readonly Lock _gate = new();
+    private readonly List<Action<RaceState>> _subscribers = [];
+    private volatile RaceState _current = RaceState.Empty;
+
+    public RaceState Current
+    {
+        get => _current;
+        set => _current = value;
+    }
+
+    public int SubscriberCount
+    {
+        get { lock (_gate) return _subscribers.Count; }
+    }
+
+    public List<double> SubscribedHz { get; } = [];
+
+    public IDisposable Subscribe(Action<RaceState> onState, double maxHz)
+    {
+        lock (_gate)
+        {
+            _subscribers.Add(onState);
+            SubscribedHz.Add(maxHz);
+        }
+
+        return new Unsubscriber(() =>
+        {
+            lock (_gate) _subscribers.Remove(onState);
+        });
+    }
+
+    /// <summary>Sets <see cref="Current"/> and delivers it to every subscriber on the calling thread.</summary>
+    public void Publish(RaceState state)
+    {
+        _current = state;
+        Action<RaceState>[] subscribers;
+        lock (_gate) subscribers = [.. _subscribers];
+        foreach (var subscriber in subscribers) subscriber(state);
+    }
+
+    private sealed class Unsubscriber(Action dispose) : IDisposable
+    {
+        private int _done;
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _done, 1) == 0) dispose();
+        }
+    }
+}
+
+/// <summary>Telemetry service whose values the test sets; <see cref="Raise"/> fires <see cref="Changed"/>.</summary>
+public sealed class FakeTelemetryService : ITelemetryService
+{
+    private volatile ReferenceChoice _reference = new(ReferenceKind.SessionBest, null);
+    private LiveDelta _delta;
+    private volatile LapSummary? _summary;
+
+    public FakeTelemetryService() => _delta = new LiveDelta(null, null, _reference);
+
+    public LiveDelta Delta
+    {
+        get { lock (Calls) return _delta; }
+        set { lock (Calls) _delta = value; }
+    }
+
+    public LapSummary? LastSummary
+    {
+        get => _summary;
+        set => _summary = value;
+    }
+
+    public ReferenceChoice Reference
+    {
+        get => _reference;
+        set => _reference = value;
+    }
+
+    public List<ReferenceChoice> Calls { get; } = [];
+
+    public int SubscriberCount => Changed?.GetInvocationList().Length ?? 0;
+
+    public event Action? Changed;
+
+    public void Raise() => Changed?.Invoke();
+
+    public Task SetReferenceAsync(ReferenceChoice choice, CancellationToken ct)
+    {
+        lock (Calls) Calls.Add(choice);
+        _reference = choice;
+        Raise();
+        return Task.CompletedTask;
+    }
+
+    public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
+}
+
+/// <summary>In-memory store with only what the live view reads.</summary>
+public sealed class FakeTelemetryStore : ITelemetryStore
+{
+    public Dictionary<long, StoredLap> Laps { get; } = [];
+
+    public Dictionary<long, IReadOnlyList<LapPoint>> Points { get; } = [];
+
+    public List<StoredSession> Sessions { get; } = [];
+
+    public StoredLap? Record { get; set; }
+
+    public string? LastError => null;
+
+    public Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct) => throw new NotSupportedException();
+
+    public Task<IReadOnlyList<StoredSession>> GetSessionsAsync(CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<StoredSession>>([.. Sessions]);
+
+    public Task<IReadOnlyList<StoredLap>> GetLapsAsync(long sessionId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<StoredLap>>(
+            [.. Laps.Values.Where(l => l.SessionId == sessionId).OrderBy(l => l.Number)]);
+
+    public Task<IReadOnlyList<LapPoint>> GetPointsAsync(long lapId, CancellationToken ct)
+        => Task.FromResult(Points.TryGetValue(lapId, out var points) ? points : (IReadOnlyList<LapPoint>)[]);
+
+    public Task<StoredLap?> GetLapAsync(long lapId, CancellationToken ct)
+        => Task.FromResult(Laps.GetValueOrDefault(lapId));
+
+    public Task<StoredLap?> GetRecordAsync(string game, string track, string car, CancellationToken ct)
+        => Task.FromResult(Record);
+
+    public Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct)
+        => Task.FromResult(Laps.Values
+            .Where(l => l.SessionId == sessionId && !l.Pit)
+            .OrderByDescending(l => l.Valid)
+            .ThenBy(l => l.LapTimeSeconds)
+            .FirstOrDefault());
+
+    public Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(string game, string track, string car, CancellationToken ct)
+        => Task.FromResult<(double?, IReadOnlyList<Corner>?)>((null, null));
+
+    public Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct)
+        => Task.CompletedTask;
+
+    public Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct)
+        => Task.FromResult(new ReferenceChoice(ReferenceKind.SessionBest, null));
+
+    public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct)
+        => Task.CompletedTask;
+}

@@ -15,6 +15,8 @@ using PitChief.Supervisor.Installation;
 using PitChief.Supervisor.Processes;
 using PitChief.Supervisor.Shortcuts;
 using PitChief.Supervisor.Updates;
+using PitChief.Telemetry.Live;
+using PitChief.Telemetry.Storage;
 using PitChief.Tests.Fakes;
 using PitChief.UI;
 
@@ -74,6 +76,13 @@ public sealed class UiTestContext : BunitContext
 
     /// <summary>Fake shared memory polled by the bridge (only once the bridge is started).</summary>
     public FakeSharedMemorySource SharedMemory { get; } = new();
+
+    /// <summary>The race-state stream the live view subscribes to (a fake: tests push states).</summary>
+    public FakeRaceStateStream RaceStream { get; } = new();
+
+    public FakeTelemetryService Telemetry { get; } = new();
+
+    public FakeTelemetryStore TelemetryStore { get; } = new();
 
     public TelemetryBridge Bridge => EnsureServices().GetRequiredService<TelemetryBridge>();
 
@@ -166,6 +175,9 @@ public sealed class UiTestContext : BunitContext
                     sp.GetRequiredService<ILogger<TelemetryBridge>>());
             });
             Services.AddSingleton<DiagnosticsMonitor>();
+            Services.AddSingleton<IRaceStateStream>(RaceStream);
+            Services.AddSingleton<ITelemetryService>(Telemetry);
+            Services.AddSingleton<ITelemetryStore>(TelemetryStore);
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());
             Services.AddSingleton<AppState>();
             Services.AddSingleton<Texts>();

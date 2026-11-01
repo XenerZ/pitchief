@@ -1,0 +1,115 @@
+@* Track outline from a lap's world positions (X across, Z down), the car as a dot and the highlighted corners at their
+   apex. Points without a position (NaN) are skipped; with fewer than two positions nothing is drawn. The outline is
+   scaled into a box ViewSize wide or high with the aspect ratio kept. *@
+
+@if (Layout() is { } map)
+{
+    <svg class="track-map" viewBox="@map.ViewBox" preserveAspectRatio="xMidYMid meet" role="img" aria-label="@AriaLabel">
+        <polyline class="outline-shadow" points="@map.Points" />
+        <polyline class="outline" points="@map.Points" />
+        @foreach (var corner in map.Corners)
+        {
+            <g class="corner-mark">
+                <circle cx="@F(corner.X)" cy="@F(corner.Y)" r="18" />
+                <text x="@F(corner.X)" y="@F(corner.Y)" dy="0.35em">@corner.Number</text>
+            </g>
+        }
+        @if (map.Car is { } car)
+        {
+            <circle class="car" cx="@F(car.X)" cy="@F(car.Y)" r="12" />
+        }
+    </svg>
+}
+
+@code {
+    public const double ViewSize = 1000;
+    private const double Pad = 40;
+
+    [Parameter] public IReadOnlyList<LapPoint>? Outline { get; set; }
+
+    [Parameter] public double? CarX { get; set; }
+
+    [Parameter] public double? CarZ { get; set; }
+
+    [Parameter] public IReadOnlyList<Corner>? Highlight { get; set; }
+
+    [Parameter] public string? AriaLabel { get; set; }
+
+    private IReadOnlyList<LapPoint>? _laidOut;
+    private Bounds? _bounds;
+    private string _points = string.Empty;
+
+    private MapLayout? Layout()
+    {
+        if (!ReferenceEquals(_laidOut, Outline))
+        {
+            // The outline changes rarely; the car moves every render: keep the polyline string.
+            _laidOut = Outline;
+            _bounds = Outline is null ? null : Bounds.Of(Outline);
+            if (_bounds is { } b)
+            {
+                var mapped = Outline!.Where(Finite).Select(p => Pt(b.Map(p.X, p.Z))).ToList();
+                mapped.Add(mapped[0]); // a lap is a loop
+                _points = string.Join(' ', mapped);
+            }
+            else
+            {
+                _points = string.Empty;
+            }
+        }
+
+        if (_bounds is not { } bounds) return null;
+
+        var corners = new List<(int Number, double X, double Y)>();
+        foreach (var corner in Highlight ?? [])
+        {
+            if (corner.ApexIndex < 0 || corner.ApexIndex >= Outline!.Count) continue;
+            var apex = Outline[corner.ApexIndex];
+            if (!Finite(apex)) continue;
+            var (x, y) = bounds.Map(apex.X, apex.Z);
+            corners.Add((corner.Number, x, y));
+        }
+
+        (double X, double Y)? car = CarX is { } cx && CarZ is { } cz && double.IsFinite(cx) && double.IsFinite(cz)
+            ? bounds.Map(cx, cz)
+            : null;
+
+        return new MapLayout(bounds.ViewBox, _points, corners, car);
+    }
+
+    private static bool Finite(LapPoint p) => float.IsFinite(p.X) && float.IsFinite(p.Z);
+
+    private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    private static string Pt((double X, double Y) p) => F(p.X) + "," + F(p.Y);
+
+    private sealed record MapLayout(string ViewBox, string Points, List<(int Number, double X, double Y)> Corners, (double X, double Y)? Car);
+
+    private sealed record Bounds(double MinX, double MinZ, double Scale, double Width, double Height)
+    {
+        public string ViewBox => string.Create(CultureInfo.InvariantCulture, $"0 0 {Width + 2 * Pad:0.#} {Height + 2 * Pad:0.#}");
+
+        public (double X, double Y) Map(double x, double z) => (Pad + (x - MinX) * Scale, Pad + (z - MinZ) * Scale);
+
+        public static Bounds? Of(IReadOnlyList<LapPoint> points)
+        {
+            double minX = double.MaxValue, maxX = double.MinValue, minZ = double.MaxValue, maxZ = double.MinValue;
+            var count = 0;
+            foreach (var p in points)
+            {
+                if (!Finite(p)) continue;
+                count++;
+                minX = Math.Min(minX, p.X);
+                maxX = Math.Max(maxX, p.X);
+                minZ = Math.Min(minZ, p.Z);
+                maxZ = Math.Max(maxZ, p.Z);
+            }
+
+            if (count < 2) return null;
+            var extent = Math.Max(maxX - minX, maxZ - minZ);
+            if (!(extent > 0)) return null;
+            var scale = ViewSize / extent;
+            return new Bounds(minX, minZ, scale, (maxX - minX) * scale, (maxZ - minZ) * scale);
+        }
+    }
+}

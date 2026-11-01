@@ -412,4 +412,139 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="CornerLosesOnExit" xml:space="preserve">
     <value>tracisz na wyjściu</value>
   </data>
+  <data name="LiveSubtitle" xml:space="preserve">
+    <value>Delta do odniesienia, paliwo i analiza okrążeń w trakcie jazdy.</value>
+  </data>
+  <data name="LiveDelta" xml:space="preserve">
+    <value>Delta</value>
+  </data>
+  <data name="LivePredicted" xml:space="preserve">
+    <value>przewidywany czas {0}</value>
+  </data>
+  <data name="LiveReference" xml:space="preserve">
+    <value>Odniesienie</value>
+  </data>
+  <data name="RefSessionBest" xml:space="preserve">
+    <value>Najlepsze w sesji</value>
+  </data>
+  <data name="RefRecord" xml:space="preserve">
+    <value>Rekord toru i auta</value>
+  </data>
+  <data name="RefLap" xml:space="preserve">
+    <value>Okrążenie {0} · {1}</value>
+  </data>
+  <data name="RefInvalid" xml:space="preserve">
+    <value>nieważne</value>
+  </data>
+  <data name="RefInvalidHint" xml:space="preserve">
+    <value>Okrążenie odniesienia było nieważne (np. ścięty zakręt); brak ważnego okrążenia.</value>
+  </data>
+  <data name="RefChangeFailed" xml:space="preserve">
+    <value>Nie udało się zmienić odniesienia: {0}</value>
+  </data>
+  <data name="LivePosition" xml:space="preserve">
+    <value>Pozycja</value>
+  </data>
+  <data name="LiveLap" xml:space="preserve">
+    <value>Okrążenie</value>
+  </data>
+  <data name="LiveTimeLeft" xml:space="preserve">
+    <value>Pozostało</value>
+  </data>
+  <data name="LiveLapNumber" xml:space="preserve">
+    <value>okrążenie {0}</value>
+  </data>
+  <data name="LiveLastLap" xml:space="preserve">
+    <value>Ostatnie</value>
+  </data>
+  <data name="LiveBestLap" xml:space="preserve">
+    <value>Najlepsze</value>
+  </data>
+  <data name="LiveGapAhead" xml:space="preserve">
+    <value>Do auta przed</value>
+  </data>
+  <data name="LiveGapBehind" xml:space="preserve">
+    <value>Do auta za</value>
+  </data>
+  <data name="LiveFlag" xml:space="preserve">
+    <value>Flaga</value>
+  </data>
+  <data name="FlagGreen" xml:space="preserve">
+    <value>zielona</value>
+  </data>
+  <data name="FlagYellow" xml:space="preserve">
+    <value>żółta</value>
+  </data>
+  <data name="FlagDoubleYellow" xml:space="preserve">
+    <value>podwójna żółta</value>
+  </data>
+  <data name="FlagBlue" xml:space="preserve">
+    <value>niebieska</value>
+  </data>
+  <data name="FlagWhite" xml:space="preserve">
+    <value>biała</value>
+  </data>
+  <data name="FlagBlack" xml:space="preserve">
+    <value>czarna</value>
+  </data>
+  <data name="FlagChequered" xml:space="preserve">
+    <value>w szachownicę</value>
+  </data>
+  <data name="FlagUnknown" xml:space="preserve">
+    <value>nieznana</value>
+  </data>
+  <data name="FlagRed" xml:space="preserve">
+    <value>czerwona</value>
+  </data>
+  <data name="FlagRedYellow" xml:space="preserve">
+    <value>czerwono-żółta</value>
+  </data>
+  <data name="FlagOther" xml:space="preserve">
+    <value>flaga {0}</value>
+  </data>
+  <data name="LastLapTitle" xml:space="preserve">
+    <value>Ostatnie okrążenie vs odniesienie</value>
+  </data>
+  <data name="LastLapEmpty" xml:space="preserve">
+    <value>Analiza pojawi się po pierwszym pełnym okrążeniu.</value>
+  </data>
+  <data name="LastLapNoReference" xml:space="preserve">
+    <value>Brak odniesienia: to okrążenie zostanie nim dla kolejnych.</value>
+  </data>
+  <data name="LastLapNoLosses" xml:space="preserve">
+    <value>Bez strat w zakrętach.</value>
+  </data>
+  <data name="CornerLabel" xml:space="preserve">
+    <value>Zakręt {0}</value>
+  </data>
+  <data name="FuelTitle" xml:space="preserve">
+    <value>Paliwo</value>
+  </data>
+  <data name="FuelLeft" xml:space="preserve">
+    <value>W zbiorniku</value>
+  </data>
+  <data name="FuelAverage" xml:space="preserve">
+    <value>Śr. zużycie na okrążenie</value>
+  </data>
+  <data name="FuelLearning" xml:space="preserve">
+    <value>uczę się zużycia…</value>
+  </data>
+  <data name="FuelLaps" xml:space="preserve">
+    <value>Okrążeń na zapasie</value>
+  </data>
+  <data name="FuelToFinish" xml:space="preserve">
+    <value>Do dolania do mety</value>
+  </data>
+  <data name="PitWindowLabel" xml:space="preserve">
+    <value>Okno pit-stopu</value>
+  </data>
+  <data name="PitWindow" xml:space="preserve">
+    <value>najpóźniej na okrążeniu {0}</value>
+  </data>
+  <data name="PitNotNeeded" xml:space="preserve">
+    <value>bez tankowania do mety</value>
+  </data>
+  <data name="TrackMapTitle" xml:space="preserve">
+    <value>Mapa toru</value>
+  </data>
 </root>
