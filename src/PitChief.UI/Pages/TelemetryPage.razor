@@ -86,6 +86,10 @@
                                 {
                                     <span class="lap-flag lap-pit">@T["LapPit"]</span>
                                 }
+                                @if (lap.Partial)
+                                {
+                                    <span class="lap-flag lap-partial" title="@T["LapPartialHint"]">@T["LapPartial"]</span>
+                                }
                                 @if (best is not null && lap.Id == best.Id)
                                 {
                                     <span class="lap-flag lap-best">@T["LapBest"]</span>
@@ -369,7 +373,7 @@
         => [.. sessions.OrderByDescending(s => s.LastLapAt).ThenByDescending(s => s.Id)];
 
     /// <summary>
-    /// B candidates (spec §7): the best lap of the session of A, the track/car record, all non-pit laps of that
+    /// B candidates (spec §7): the best lap of the session of A, the track/car record, all eligible laps of that
     /// session and the fastest valid laps (at most <see cref="OtherSessionLapCap"/> each) of every other session of the
     /// same game, track and car. Retention limits the laps per session, not the number of sessions, hence the cap;
     /// lap lists are cached per session until the session changes.
@@ -390,8 +394,8 @@
         {
             var laps = await LapsOfAsync(session, ct).ConfigureAwait(false);
             IEnumerable<StoredLap> candidates = session.Id == a.SessionId
-                ? laps.Where(l => !l.Pit && l.Id != a.Id)
-                : laps.Where(l => !l.Pit && l.Valid).OrderBy(l => l.LapTimeSeconds).Take(OtherSessionLapCap);
+                ? laps.Where(l => Eligible(l) && l.Id != a.Id)
+                : laps.Where(l => Eligible(l) && l.Valid).OrderBy(l => l.LapTimeSeconds).Take(OtherSessionLapCap);
             foreach (var lap in candidates.OrderBy(l => l.Number))
                 options.Add(new RefOption("lap:" + lap.Id.ToString(CultureInfo.InvariantCulture), RefKind.Lap, lap, session));
         }
@@ -592,9 +596,12 @@
 
     // ---------------------------------------------------------------- formatting
 
-    /// <summary>Same rule as the store: the fastest valid non-pit lap, else the fastest non-pit lap.</summary>
+    /// <summary>Same rule as the store: the fastest valid eligible lap, else the fastest eligible lap.</summary>
     private static StoredLap? BestLap(IReadOnlyList<StoredLap> laps)
-        => laps.Where(l => !l.Pit).OrderByDescending(l => l.Valid).ThenBy(l => l.LapTimeSeconds).FirstOrDefault();
+        => laps.Where(Eligible).OrderByDescending(l => l.Valid).ThenBy(l => l.LapTimeSeconds).FirstOrDefault();
+
+    /// <summary>Can be a best lap or a reference: not a pit lap and not the partial first lap.</summary>
+    private static bool Eligible(StoredLap lap) => !lap.Pit && !lap.Partial;
 
     private string OptionLabel(RefOption option, CultureInfo culture)
     {

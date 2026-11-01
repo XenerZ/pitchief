@@ -51,7 +51,9 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         var rec = NewRecorder();
         Drive(rec, 1, from: 1000);
-        Assert.True(Drive(rec, 2)?.Pit); // the partial first lap is emitted, flagged as pit
+        var partial = Drive(rec, 2); // the partial first lap is emitted, flagged as partial (not pit)
+        Assert.True(partial?.Partial);
+        Assert.False(partial!.Pit);
 
         var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 91.234, prevValid: false));
 
@@ -121,7 +123,7 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
-    public void First_lap_after_reset_is_marked_pit_and_not_valid()
+    public void First_lap_after_reset_is_marked_partial_and_not_valid()
     {
         var rec = NewRecorder();
         Drive(rec, 7, from: 1000);
@@ -131,17 +133,20 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         var second = rec.OnFrame(Session, F(9, 2, 0.1, prevTime: 90, prevValid: true));
 
         Assert.NotNull(first);
-        Assert.True(first.Pit);
+        Assert.True(first.Partial);
+        Assert.False(first.Pit);
         Assert.False(first.Valid);
         Assert.NotNull(second);
         Assert.False(second.Pit);
+        Assert.False(second.Partial);
         Assert.True(second.Valid);
 
         rec.Reset();
         Drive(rec, 20);
         var afterReset = rec.OnFrame(Session, F(21, 2, 0.1, prevTime: 90, prevValid: true));
         Assert.NotNull(afterReset);
-        Assert.True(afterReset.Pit);
+        Assert.True(afterReset.Partial);
+        Assert.False(afterReset.Pit);
         Assert.False(afterReset.Valid);
     }
 
@@ -176,7 +181,8 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         var lap = rec.OnFrame(Session, F(newLap + 1, 2, 0.1, prevTime: 90, prevValid: true));
         Assert.NotNull(lap);
         Assert.Equal(newLap, lap.Number);
-        Assert.True(lap.Pit);
+        Assert.True(lap.Partial);
+        Assert.False(lap.Pit);
         Assert.False(lap.Valid);
     }
 
@@ -196,8 +202,27 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         var lap = rec.OnFrame(other, F(4, 2, 0.1, prevTime: 90, prevValid: true));
         Assert.NotNull(lap);
         Assert.Equal(3, lap.Number);
-        Assert.True(lap.Pit);
+        Assert.True(lap.Partial);
+        Assert.False(lap.Pit);
         Assert.False(lap.Valid);
+    }
+
+    [Fact]
+    public void Partial_lap_after_a_key_change_is_pit_only_with_pit_lane_data()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+        var other = Session with { SessionStartUnix = 2000 };
+
+        // Rejoined from the pits under the new key: the pit-lane sample, not the reset, makes it a pit lap.
+        rec.OnFrame(other, F(3, 10, 0.2, pit: true));
+        Drive(rec, 3, from: 20, session: other);
+        var lap = rec.OnFrame(other, F(4, 2, 0.1, prevTime: 90, prevValid: true));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Partial);
+        Assert.True(lap.Pit);
     }
 
     [Theory]
@@ -306,7 +331,8 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         var lap = rec.OnFrame(Session, F(3, 2, 0.1, prevTime: 90, prevValid: true));
 
         Assert.NotNull(lap);
-        Assert.True(lap.Pit);
+        Assert.True(lap.Partial);
+        Assert.False(lap.Pit);
         Assert.False(lap.Valid);
         Assert.True(lap.Coverage < 0.95); // the earlier samples were discarded
     }

@@ -83,7 +83,7 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
                 bridge.EndReplay();
             }
 
-            // A summary exists only for laps with coverage >= 85%. Lap 2 is the partial pit lap but still covers
+            // A summary exists only for laps with coverage >= 85%. Lap 2 is the partial first lap but still covers
             // enough, so laps 2, 3 and 4 qualify; the expected set is derived from the recording itself.
             var expected = recorded.Where(l => l.Coverage >= TelemetryService.AnalysisCoverage).Select(l => l.Number).ToList();
             Assert.True(expected.Count >= 2, $"recording has {expected.Count} qualifying laps");
@@ -105,7 +105,7 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
                 Assert.Null(s.Lap); // replay: nothing saved
             }
 
-            // Corner map. The map follows the session-best lap, so it grows with the session: lap 2 is a pit lap (never
+            // Corner map. The map follows the session-best lap, so it grows with the session: lap 2 is the partial first lap (never
             // a reference) and has no map yet; lap 3 is the first reference candidate (its own, noisier trace gives a
             // few extra minima); from lap 4 on the map is the 8 Monza corners (ruling R6), apexes where the track says.
             Assert.Empty(result[0].Corners);

@@ -14,7 +14,7 @@ public interface ITelemetryStore
     /// <summary>One lap by id (without points); null when it does not exist (e.g. removed by retention).</summary>
     Task<StoredLap?> GetLapAsync(long lapId, CancellationToken ct);
 
-    /// <summary>Fastest valid non-pit lap for the game/track/car; falls back to the fastest non-pit lap (Valid stays false).</summary>
+    /// <summary>Fastest valid lap (not pit, not partial) for the game/track/car; falls back to the fastest such lap (Valid stays false).</summary>
     Task<StoredLap?> GetRecordAsync(string game, string track, string car, CancellationToken ct);
 
     /// <summary>Same selection rule as <see cref="GetRecordAsync"/>, limited to one session.</summary>

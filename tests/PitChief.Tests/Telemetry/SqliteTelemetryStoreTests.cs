@@ -28,12 +28,13 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
     private static SessionKey Key(string car = "GT3", string type = "Practice", long start = 1000, string driver = "Bart", string track = "Monza")
         => new(driver, start, "AC", track, car, type);
 
-    private static RecordedLap Lap(SessionKey? key = null, int number = 1, double time = 90, bool valid = true, bool pit = false)
+    private static RecordedLap Lap(
+        SessionKey? key = null, int number = 1, double time = 90, bool valid = true, bool pit = false, bool partial = false)
     {
         var pts = Enumerable.Range(0, 500)
             .Select(i => new LapPoint(i, i * (float)time / 500f, 150, float.NaN, 0, 3, 0, i, i))
             .ToList();
-        return new RecordedLap(key ?? Key(), number, time, valid, pit, 0.95, 5000, pts);
+        return new RecordedLap(key ?? Key(), number, time, valid, pit, 0.95, 5000, pts, partial);
     }
 
     [Fact]
@@ -77,6 +78,26 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
 
         var s = Assert.Single(await store.GetSessionsAsync(_ct));
         Assert.Equal(2, s.LapCount);
+    }
+
+    [Fact]
+    public async Task Partial_lap_is_stored_but_never_the_session_best_or_record()
+    {
+        await using var store = NewStore();
+        var partial = await store.SaveLapAsync(Lap(number: 1, time: 70, valid: false, partial: true), _ct);
+
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+        Assert.Null(s.BestLapSeconds);
+        Assert.Null(await store.GetSessionBestAsync(s.Id, _ct));
+        Assert.Null(await store.GetRecordAsync("AC", "Monza", "GT3", _ct));
+        var stored = (await store.GetLapAsync(partial, _ct))!;
+        Assert.True(stored.Partial);
+        Assert.False(stored.Pit);
+
+        var full = await store.SaveLapAsync(Lap(number: 2, time: 95, valid: false), _ct);
+        Assert.Equal(full, (await store.GetSessionBestAsync(s.Id, _ct))!.Id);
+        Assert.Equal(full, (await store.GetRecordAsync("AC", "Monza", "GT3", _ct))!.Id);
+        Assert.False((await store.GetLapAsync(full, _ct))!.Partial);
     }
 
     [Fact]

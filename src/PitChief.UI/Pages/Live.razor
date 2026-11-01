@@ -382,7 +382,7 @@
         }
 
         List<StoredLap> laps = sessionId is { } sid
-            ? [.. (await Store.GetLapsAsync(sid, ct).ConfigureAwait(false)).Where(l => !l.Pit).OrderBy(l => l.Number)]
+            ? [.. (await Store.GetLapsAsync(sid, ct).ConfigureAwait(false)).Where(l => !l.Pit && !l.Partial).OrderBy(l => l.Number)]
             : [];
 
         // A chosen lap of another session is offered too, so the selector can show it.

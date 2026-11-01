@@ -413,4 +413,24 @@ public sealed class TelemetryPageTests : IDisposable
         cut.Find("#live-ref-a").Click();
         lock (_ctx.Telemetry.Calls) Assert.Empty(_ctx.Telemetry.Calls);
     }
+
+    [Fact]
+    public void Partial_lap_is_flagged_and_never_offered_as_B()
+    {
+        Seed();
+        _ctx.TelemetryStore.Laps[13] = new StoredLap(13, 1, 4, 70.0, false, false, 0.97, At, Partial: true);
+        _ctx.TelemetryStore.Points[13] = Points();
+        var cut = RenderPage();
+        SelectSession(cut, 1);
+
+        cut.WaitForAssertion(() => Assert.Equal(4, cut.FindAll(".lap-row").Count));
+        var row = cut.Find("[data-lap-id='13']").InnerHtml;
+        Assert.Contains("lap-partial", row);
+        Assert.DoesNotContain("lap-pit", row);
+        Assert.DoesNotContain("lap-best", row);
+
+        SelectLapA(cut, 10);
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#ref-b option")));
+        Assert.DoesNotContain("lap:13", cut.FindAll("#ref-b option").Select(o => o.GetAttribute("value")));
+    }
 }

@@ -176,7 +176,7 @@ public sealed class FakeTelemetryStore : ITelemetryStore
 
     public Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct)
         => Task.FromResult(Laps.Values
-            .Where(l => l.SessionId == sessionId && !l.Pit)
+            .Where(l => l.SessionId == sessionId && !l.Pit && !l.Partial)
             .OrderByDescending(l => l.Valid)
             .ThenBy(l => l.LapTimeSeconds)
             .FirstOrDefault());

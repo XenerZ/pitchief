@@ -337,7 +337,7 @@ public sealed class TelemetryService(
             reference = _reference;
         }
 
-        if (qualifies && !lap.Pit)
+        if (qualifies && !lap.Pit && !lap.Partial)
         {
             _trackLength = Math.Max(_trackLength ?? 0, lap.TrackLength);
             var candidate = new RefLap(lapId, lap.LapTimeSeconds, lap.Valid, lap.Points);

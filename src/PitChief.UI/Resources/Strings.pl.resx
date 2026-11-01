@@ -664,4 +664,10 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="LiveReferenceFailed" xml:space="preserve">
     <value>Nie udało się ustawić odniesienia na żywo. Szczegóły są w logu.</value>
   </data>
+  <data name="LapPartial" xml:space="preserve">
+    <value>niepełne</value>
+  </data>
+  <data name="LapPartialHint" xml:space="preserve">
+    <value>Pierwsze okrążenie po starcie nagrywania: jego początek nie został zapisany, więc nigdy nie jest odniesieniem.</value>
+  </data>
 </root>

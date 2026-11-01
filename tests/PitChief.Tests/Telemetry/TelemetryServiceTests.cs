@@ -174,7 +174,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         var store = NewStore();
         var svc = NewService(store);
 
-        DriveLap(Base);  // out lap: pit, never a reference
+        DriveLap(Base);  // out lap: partial, never a reference
         DriveLap(Base);
         CrossLine();
         At(500, Base.TimeAt(500) + 0.7);
@@ -211,7 +211,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         Assert.Null(svc.Delta.DeltaSeconds);
         Assert.Null(svc.Delta.PredictedLapSeconds);
 
-        // Finishing the out lap gives a summary, but a pit lap never becomes the reference.
+        // Finishing the out lap gives a summary, but a partial lap never becomes the reference.
         _lap = 1;
         DriveLap(Base);
         CrossLine();

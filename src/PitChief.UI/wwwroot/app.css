@@ -551,6 +551,7 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .lap-flag.lap-invalid { color: var(--red); }
 
 .lap-flag.lap-pit { color: var(--amber); }
+.lap-flag.lap-partial { color: var(--ink-3); }
 
 .compare-bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 12px 18px; border-radius: var(--r-xl); }
 

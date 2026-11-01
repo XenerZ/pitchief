@@ -15,14 +15,17 @@ namespace PitChief.Telemetry.Storage;
 /// </summary>
 public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 {
-    /// <summary>2: sessions.last_start_unix (ruling R12). Version 1 databases are migrated in place.</summary>
+    /// <summary>2: sessions.last_start_unix (ruling R12), laps.partial. Version 1 databases are migrated in place.</summary>
     public const int SchemaVersion = 2;
     public const int RetainedLaps = 60;
     private const string UnknownSessionType = "Unknown";
 
     // Shared "best lap" rule (R4): a valid lap beats any invalid one, then fastest; pit laps are filtered by callers.
     private const string BestOrder = "ORDER BY (valid = 1) DESC, time_ms ASC, id ASC LIMIT 1";
-    private const string LapColumns = "id, session_id, number, time_ms, valid, pit, coverage, recorded_at";
+    private const string LapColumns = "id, session_id, number, time_ms, valid, pit, coverage, recorded_at, partial";
+
+    // Laps that can be a best lap / record / reference: not a pit lap and not the partial first lap.
+    private const string Eligible = "pit = 0 AND partial = 0";
 
     private readonly string _path;
     private readonly IClock _clock;
@@ -212,7 +215,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
                 session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
                 number INTEGER NOT NULL, time_ms INTEGER NOT NULL,
                 valid INTEGER NOT NULL, pit INTEGER NOT NULL, coverage REAL NOT NULL,
-                recorded_at INTEGER NOT NULL, points BLOB NOT NULL);
+                recorded_at INTEGER NOT NULL, points BLOB NOT NULL, partial INTEGER NOT NULL DEFAULT 0);
             CREATE INDEX IF NOT EXISTS ix_laps_session ON laps(session_id, id);
             CREATE TABLE IF NOT EXISTS track_cars (
                 game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
@@ -252,6 +255,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     {
         using var tx = c.BeginTransaction();
         AddColumnIfMissing(c, tx, "sessions", "last_start_unix", "INTEGER");
+        AddColumnIfMissing(c, tx, "laps", "partial", "INTEGER NOT NULL DEFAULT 0");
         using (var ver = c.CreateCommand())
         {
             ver.Transaction = tx;
@@ -294,8 +298,8 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
             long lapId;
             await using (var ins = Cmd(c, tx, """
-                INSERT INTO laps(session_id, number, time_ms, valid, pit, coverage, recorded_at, points)
-                VALUES ($s, $n, $t, $v, $p, $cov, $at, $pts); SELECT last_insert_rowid();
+                INSERT INTO laps(session_id, number, time_ms, valid, pit, coverage, recorded_at, points, partial)
+                VALUES ($s, $n, $t, $v, $p, $cov, $at, $pts, $partial); SELECT last_insert_rowid();
                 """))
             {
                 ins.Parameters.AddWithValue("$s", sessionId);
@@ -304,6 +308,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
                 ins.Parameters.AddWithValue("$v", lap.Valid ? 1 : 0);
                 ins.Parameters.AddWithValue("$p", lap.Pit ? 1 : 0);
                 ins.Parameters.AddWithValue("$cov", lap.Coverage);
+                ins.Parameters.AddWithValue("$partial", lap.Partial ? 1 : 0);
                 ins.Parameters.AddWithValue("$at", now.ToUnixTimeMilliseconds());
                 ins.Parameters.AddWithValue("$pts", blob);
                 lapId = (long)(await ins.ExecuteScalarAsync(ct).ConfigureAwait(false))!;
@@ -388,7 +393,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     {
         await using var cmd = Cmd(c, tx, """
             SELECT l.id FROM laps l JOIN sessions s ON s.id = l.session_id
-            WHERE s.game = $g AND s.track = $t AND s.car = $c AND l.pit = 0
+            WHERE s.game = $g AND s.track = $t AND s.car = $c AND l.pit = 0 AND l.partial = 0
             ORDER BY (l.valid = 1) DESC, l.time_ms ASC, l.id ASC LIMIT 1
             """);
         AddKey(cmd, game, track, car);
@@ -400,7 +405,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         SqliteConnection c, SqliteTransaction tx, long sessionId, long? recordId, CancellationToken ct)
     {
         long? sessionBest;
-        await using (var best = Cmd(c, tx, $"SELECT id FROM laps WHERE session_id = $s AND pit = 0 {BestOrder}"))
+        await using (var best = Cmd(c, tx, $"SELECT id FROM laps WHERE session_id = $s AND {Eligible} {BestOrder}"))
         {
             best.Parameters.AddWithValue("$s", sessionId);
             var v = await best.ExecuteScalarAsync(ct).ConfigureAwait(false);
@@ -479,8 +484,8 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         await using var cmd = Cmd(c, null, """
             SELECT s.id, s.game, s.track, s.car, s.session_type, s.driver, s.started_at, s.last_lap_at,
                    (SELECT COUNT(*) FROM laps WHERE session_id = s.id),
-                   COALESCE((SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0 AND valid = 1),
-                            (SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0)),
+                   COALESCE((SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0 AND partial = 0 AND valid = 1),
+                            (SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0 AND partial = 0)),
                    s.last_start_unix
             FROM sessions s ORDER BY s.last_lap_at DESC, s.id DESC
             """);
@@ -526,7 +531,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     public async Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct)
     {
         await using var c = await OpenAsync(ct).ConfigureAwait(false);
-        await using var cmd = Cmd(c, null, $"SELECT {LapColumns} FROM laps WHERE session_id = $s AND pit = 0 {BestOrder}");
+        await using var cmd = Cmd(c, null, $"SELECT {LapColumns} FROM laps WHERE session_id = $s AND {Eligible} {BestOrder}");
         cmd.Parameters.AddWithValue("$s", sessionId);
         await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
         return await r.ReadAsync(ct).ConfigureAwait(false) ? ReadLap(r) : null;
@@ -628,5 +633,6 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     private static StoredLap ReadLap(IDataRecord r) => new(
         r.GetInt64(0), r.GetInt64(1), r.GetInt32(2), r.GetInt64(3) / 1000.0,
         r.GetInt64(4) != 0, r.GetInt64(5) != 0, r.GetDouble(6),
-        DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(7)));
+        DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(7)),
+        r.GetInt64(8) != 0);
 }

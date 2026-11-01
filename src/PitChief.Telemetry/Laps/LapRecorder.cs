@@ -143,8 +143,9 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         var (points, coverage) = LapResampler.Resample(samples, length.Value);
         if (coverage < MinCoverage) return null;
 
-        var pit = _pit || _first || samples.Any(s => s.InPit);
+        // The partial first lap is flagged as such, not as a pit lap: pit only from real pit-lane data.
+        var pit = _pit || samples.Any(s => s.InPit);
         var valid = (_lastValid ?? next.PreviousLapWasValid ?? true) && !_first;
-        return new RecordedLap(session, number, lapTime, valid, pit, coverage, length.Value, points);
+        return new RecordedLap(session, number, lapTime, valid, pit, coverage, length.Value, points, Partial: _first);
     }
 }

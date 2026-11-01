@@ -664,4 +664,10 @@ No: leave it running and show its window.</value>
   <data name="LiveReferenceFailed" xml:space="preserve">
     <value>Could not set the live reference. See the log for details.</value>
   </data>
+  <data name="LapPartial" xml:space="preserve">
+    <value>partial</value>
+  </data>
+  <data name="LapPartialHint" xml:space="preserve">
+    <value>First lap after recording started: its start was not recorded, so it is never a reference.</value>
+  </data>
 </root>
