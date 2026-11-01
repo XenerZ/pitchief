@@ -363,4 +363,20 @@ public sealed class LivePageTests : IDisposable
         Assert.Contains("active", live.ClassList);
         Assert.Contains("Na żywo", live.TextContent);
     }
+
+    [Fact]
+    public void Delta_bar_is_dimmed_with_a_dash_while_in_the_pit_lane()
+    {
+        _ctx.Telemetry.Delta = new LiveDelta(0.42, 83.9, SessionBest);
+        var cut = RenderLive(Racing(Frame() with { InPitlane = true }));
+
+        Assert.Contains("dim", cut.Find("#delta").ClassList);
+        Assert.DoesNotContain("loss", cut.Find("#delta").ClassList);
+        Assert.Equal("—", cut.Find("#delta-value").TextContent.Trim());
+        Assert.Contains("—", cut.Find("#delta-predicted").TextContent);
+
+        _ctx.RaceStream.Publish(Racing(Frame() with { InPitlane = false }));
+        cut.WaitForAssertion(() => Assert.DoesNotContain("dim", cut.Find("#delta").ClassList));
+        Assert.Equal("+0,420", cut.Find("#delta-value").TextContent.Trim());
+    }
 }

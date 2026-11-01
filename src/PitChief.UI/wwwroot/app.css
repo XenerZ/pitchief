@@ -382,6 +382,7 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .delta-bar.gain { border-color: rgba(61, 220, 132, 0.40); }
 
 .delta-bar.loss { border-color: rgba(255, 90, 78, 0.40); }
+.delta-bar.dim .delta-main, .delta-bar.dim .delta-track { opacity: 0.45; }
 
 .delta-track { position: relative; height: 10px; border-radius: var(--r-pill); background: var(--well); overflow: hidden; }
 

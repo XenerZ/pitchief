@@ -35,7 +35,7 @@
 
     @if (frame is not null)
     {
-        <DeltaBar Delta="Telemetry.Delta">
+        <DeltaBar Delta="Telemetry.Delta" InPit="@(frame.InPitlane == true)">
             <label class="ref-picker">
                 <span>@T["LiveReference"]</span>
                 @* @key: after a failed change the element is recreated, so it shows the effective reference again. *@
