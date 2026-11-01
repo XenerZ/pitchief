@@ -30,8 +30,6 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     private string? _recoveryError;
     private string? _writeError;
     private string? _unavailableError;
-    // SQLite may discard a WAL/SHM it cannot use while opening a broken db; keep their bytes so recovery can still preserve them.
-    private Dictionary<string, byte[]> _sideFiles = new();
     private const int SqliteCorrupt = 11;
     private const int SqliteNotADatabase = 26;
 
@@ -67,7 +65,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         {
             var dir = Path.GetDirectoryName(Path.GetFullPath(_path));
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            _sideFiles = CaptureSideFiles();
+            CopySideFiles();
             CreateOrValidateSchema();
         }
         catch (Exception ex) when (IsCorruption(ex))
@@ -84,45 +82,83 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             // Busy/locked/read-only/cannot-open/IO/disk-full are not corruption: leave the file alone.
             _unavailableError = $"Telemetry database is unavailable: {ex.Message}";
         }
+        finally
+        {
+            DeleteSideFileCopies();
+        }
     }
 
     private static bool IsCorruption(Exception ex)
         => ex is InvalidDataException
            || ex is SqliteException { SqliteErrorCode: SqliteCorrupt or SqliteNotADatabase };
 
+    private static readonly string[] SideSuffixes = ["-wal", "-shm"];
+    private const string PreCopySuffix = ".precopy";
+
     private void Recover(Exception cause)
     {
+        var moved = new List<(string From, string To)>();
         try
         {
             var stamp = _clock.UtcNow.ToString("yyyyMMdd-HHmmss");
             var broken = $"{_path}.broken-{stamp}";
             var n = 1;
             while (File.Exists(broken)) broken = $"{_path}.broken-{stamp}-{n++}";
-            File.Move(_path, broken);
-            foreach (var suffix in new[] { "-wal", "-shm" })
+
+            // Side files first, main file last: if anything fails, roll back so nothing is half-recovered.
+            foreach (var suffix in SideSuffixes)
             {
-                if (File.Exists(_path + suffix)) File.Move(_path + suffix, broken + suffix);
-                else if (_sideFiles.TryGetValue(suffix, out var bytes)) File.WriteAllBytes(broken + suffix, bytes);
+                var live = _path + suffix;
+                var pre = live + PreCopySuffix;
+                if (File.Exists(live))
+                {
+                    File.Move(live, broken + suffix);
+                    moved.Add((live, broken + suffix));
+                    if (File.Exists(pre)) File.Delete(pre);
+                }
+                else if (File.Exists(pre))
+                {
+                    // SQLite discarded the side file while opening the broken db; restore it from the pre-open copy.
+                    File.Move(pre, broken + suffix);
+                    moved.Add((pre, broken + suffix));
+                }
             }
+            File.Move(_path, broken);
 
             _recoveryError = $"Telemetry database was unreadable ({cause.Message}); moved to {Path.GetFileName(broken)} and recreated.";
             CreateOrValidateSchema();
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or UnsupportedSchemaException)
         {
+            for (var i = moved.Count - 1; i >= 0; i--)
+            {
+                try { File.Move(moved[i].To, moved[i].From); }
+                catch (Exception rollback) when (rollback is IOException or UnauthorizedAccessException) { }
+            }
             _unavailableError = $"Telemetry database recovery failed: {ex.Message}";
         }
     }
 
-    private Dictionary<string, byte[]> CaptureSideFiles()
+    /// <summary>Copies existing -wal/-shm to temporary files (not memory) so recovery can preserve them.</summary>
+    private void CopySideFiles()
     {
-        var result = new Dictionary<string, byte[]>();
-        foreach (var suffix in new[] { "-wal", "-shm" })
+        foreach (var suffix in SideSuffixes)
         {
-            try { if (File.Exists(_path + suffix)) result[suffix] = File.ReadAllBytes(_path + suffix); }
-            catch (IOException) { }
+            try
+            {
+                if (File.Exists(_path + suffix)) File.Copy(_path + suffix, _path + suffix + PreCopySuffix, overwrite: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* continue without preservation */ }
         }
-        return result;
+    }
+
+    private void DeleteSideFileCopies()
+    {
+        foreach (var suffix in SideSuffixes)
+        {
+            try { File.Delete(_path + suffix + PreCopySuffix); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
     }
 
     private void EnsureAvailable()
@@ -141,6 +177,26 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         using var c = new SqliteConnection(_connectionString);
         c.Open();
         Exec(c, "PRAGMA busy_timeout=5000");
+
+        // Version check first: a newer database must not be altered (no WAL switch, no DDL) by this older build.
+        long? existingVersion = null;
+        using (var probe = c.CreateCommand())
+        {
+            probe.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'schema_version'";
+            if (probe.ExecuteScalar() is not null)
+            {
+                probe.CommandText = "SELECT version FROM schema_version";
+                var v = probe.ExecuteScalar();
+                if (v is not null)
+                {
+                    if (v is long l) existingVersion = l;
+                    else throw new UnsupportedSchemaException($"Telemetry database has an unreadable schema version ('{v}'); file left untouched.");
+                }
+            }
+        }
+        if (existingVersion is { } ev && ev != SchemaVersion)
+            throw new UnsupportedSchemaException($"Telemetry database has unsupported schema version {ev} (this build supports {SchemaVersion}); file left untouched.");
+
         Exec(c, "PRAGMA journal_mode=WAL");
         Exec(c, """
             CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);
@@ -170,17 +226,12 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         using (var cmd = c.CreateCommand())
         {
             cmd.CommandText = "SELECT version FROM schema_version";
-            var version = cmd.ExecuteScalar();
-            if (version is null)
+            if (cmd.ExecuteScalar() is null)
             {
                 using var ins = c.CreateCommand();
                 ins.CommandText = "INSERT INTO schema_version(version) VALUES ($v)";
                 ins.Parameters.AddWithValue("$v", SchemaVersion);
                 ins.ExecuteNonQuery();
-            }
-            else if (Convert.ToInt32(version) != SchemaVersion)
-            {
-                throw new UnsupportedSchemaException($"Telemetry database has unsupported schema version {version} (this build supports {SchemaVersion}); file left untouched.");
             }
         }
 
@@ -195,7 +246,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     public async Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct)
     {
         EnsureAvailable();
-        if (!double.IsFinite(lap.LapTimeSeconds) || lap.LapTimeSeconds <= 0)
+        if (!double.IsFinite(lap.LapTimeSeconds) || lap.LapTimeSeconds <= 0 || lap.LapTimeSeconds > 86_400)
             throw new ArgumentException($"Invalid lap time {lap.LapTimeSeconds}.", nameof(lap));
         var blob = LapPointsCodec.Encode(lap.Points);
         await _writeLock.WaitAsync(ct).ConfigureAwait(false);

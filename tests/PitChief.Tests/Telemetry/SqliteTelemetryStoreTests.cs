@@ -315,6 +315,75 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         Assert.Equal(before, File.ReadAllBytes(DbPath));
     }
 
+    [Fact]
+    public async Task Failed_side_file_move_rolls_back_and_leaves_everything_in_place()
+    {
+        var garbage = "garbage garbage garbage " + new string('x', 500);
+        File.WriteAllText(DbPath, garbage);
+        File.WriteAllText(DbPath + "-wal", "wal-bytes");
+        File.WriteAllText(DbPath + "-shm", "shm-bytes");
+
+        SqliteTelemetryStore store;
+        using (new FileStream(DbPath + "-shm", FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            store = NewStore();
+        }
+        await using (store)
+        {
+            Assert.False(string.IsNullOrEmpty(store.LastError));
+            Assert.Equal(garbage, File.ReadAllText(DbPath));
+            Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
+            Assert.Equal("wal-bytes", File.ReadAllText(DbPath + "-wal"));
+            Assert.Empty(Directory.GetFiles(_dir, "*.precopy"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveLapAsync(Lap(), _ct));
+        }
+    }
+
+    [Fact]
+    public async Task Newer_database_not_in_WAL_and_missing_tables_stays_byte_identical()
+    {
+        using (var c = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "PRAGMA journal_mode=DELETE; CREATE TABLE schema_version(version INTEGER NOT NULL); INSERT INTO schema_version VALUES (7);";
+            cmd.ExecuteNonQuery();
+        }
+        var before = File.ReadAllBytes(DbPath);
+
+        await using var store = NewStore();
+
+        Assert.Contains("7", store.LastError);
+        Assert.Equal(before, File.ReadAllBytes(DbPath));
+        Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
+        Assert.False(File.Exists(DbPath + "-wal"));
+    }
+
+    [Fact]
+    public async Task Malformed_schema_version_is_unsupported_not_a_crash()
+    {
+        using (var c = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "CREATE TABLE schema_version(version); INSERT INTO schema_version VALUES ('abc');";
+            cmd.ExecuteNonQuery();
+        }
+        var before = File.ReadAllBytes(DbPath);
+        await using var store = NewStore();
+        Assert.False(string.IsNullOrEmpty(store.LastError));
+        Assert.Equal(before, File.ReadAllBytes(DbPath));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.GetSessionsAsync(_ct));
+    }
+
+    [Fact]
+    public async Task Lap_time_above_24_hours_is_rejected()
+    {
+        await using var store = NewStore();
+        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveLapAsync(Lap(time: 86_401), _ct));
+        await store.SaveLapAsync(Lap(time: 86_400), _ct);
+    }
+
     [Theory]
     [InlineData(0L)]
     [InlineData(-5L)]
