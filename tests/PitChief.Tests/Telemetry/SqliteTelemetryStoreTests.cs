@@ -80,6 +80,78 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Same_key_continues_its_session_after_a_long_pause_and_keeps_the_session_best()
+    {
+        await using var store = NewStore();
+        var best = await store.SaveLapAsync(Lap(Key(start: 1000), 1, time: 88), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(8)); // a long stop in the garage, same CrewChief session
+        await store.SaveLapAsync(Lap(Key(start: 1000), 2, time: 92), _ct);
+
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+        Assert.Equal(2, s.LapCount);
+        Assert.Equal(1000, s.LastStartUnix);
+        Assert.Equal(best, (await store.GetSessionBestAsync(s.Id, _ct))!.Id);
+    }
+
+    [Fact]
+    public async Task Same_key_is_matched_before_a_newer_session_of_the_same_track()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(Key(start: 1000), 1), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(10));
+        await store.SaveLapAsync(Lap(Key(start: 2000), 1), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        await store.SaveLapAsync(Lap(Key(start: 1000), 2), _ct);
+
+        var sessions = await store.GetSessionsAsync(_ct);
+        Assert.Equal(2, sessions.Count);
+        Assert.Equal(2, sessions.Single(s => s.LastStartUnix == 1000).LapCount);
+    }
+
+    [Fact]
+    public async Task Version_1_database_is_migrated_in_place_without_recovery()
+    {
+        using (var c = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = """
+                PRAGMA journal_mode=WAL;
+                CREATE TABLE schema_version (version INTEGER NOT NULL);
+                INSERT INTO schema_version VALUES (1);
+                CREATE TABLE sessions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
+                    session_type TEXT NOT NULL, driver TEXT NOT NULL,
+                    started_at INTEGER NOT NULL, last_lap_at INTEGER NOT NULL);
+                CREATE TABLE laps (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                    number INTEGER NOT NULL, time_ms INTEGER NOT NULL,
+                    valid INTEGER NOT NULL, pit INTEGER NOT NULL, coverage REAL NOT NULL,
+                    recorded_at INTEGER NOT NULL, points BLOB NOT NULL);
+                INSERT INTO sessions(game, track, car, session_type, driver, started_at, last_lap_at)
+                VALUES ('AC', 'Monza', 'GT3', 'Practice', 'Bart', 1000000, 1000000);
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        await using var store = NewStore();
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+        Assert.Null(store.LastError);
+        Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
+        Assert.Null(s.LastStartUnix);
+
+        await store.SaveLapAsync(Lap(Key(start: 1000)), _ct);
+        Assert.Equal(2, (await store.GetSessionsAsync(_ct)).Count); // the old row is long past the window: a new session
+        using var check = new SqliteConnection($"Data Source={DbPath};Pooling=False");
+        check.Open();
+        using var version = check.CreateCommand();
+        version.CommandText = "SELECT version FROM schema_version";
+        Assert.Equal((long)SqliteTelemetryStore.SchemaVersion, version.ExecuteScalar());
+    }
+
+    [Fact]
     public async Task New_key_after_5_minutes_or_other_car_starts_new_session()
     {
         await using var store = NewStore();

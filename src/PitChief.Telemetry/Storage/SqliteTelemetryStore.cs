@@ -15,7 +15,8 @@ namespace PitChief.Telemetry.Storage;
 /// </summary>
 public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 {
-    public const int SchemaVersion = 1;
+    /// <summary>2: sessions.last_start_unix (ruling R12). Version 1 databases are migrated in place.</summary>
+    public const int SchemaVersion = 2;
     public const int RetainedLaps = 60;
     private const string UnknownSessionType = "Unknown";
 
@@ -194,7 +195,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
                 }
             }
         }
-        if (existingVersion is { } ev && ev != SchemaVersion)
+        if (existingVersion is { } ev && (ev < 1 || ev > SchemaVersion))
             throw new UnsupportedSchemaException($"Telemetry database has unsupported schema version {ev} (this build supports {SchemaVersion}); file left untouched.");
 
         Exec(c, "PRAGMA journal_mode=WAL");
@@ -204,7 +205,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
                 session_type TEXT NOT NULL, driver TEXT NOT NULL,
-                started_at INTEGER NOT NULL, last_lap_at INTEGER NOT NULL);
+                started_at INTEGER NOT NULL, last_lap_at INTEGER NOT NULL, last_start_unix INTEGER);
             CREATE INDEX IF NOT EXISTS ix_sessions_key ON sessions(game, track, car, last_lap_at);
             CREATE TABLE IF NOT EXISTS laps (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -235,10 +236,43 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             }
         }
 
+        if (existingVersion is { } old && old < SchemaVersion) Migrate(c);
+
         using var check = c.CreateCommand();
         check.CommandText = "PRAGMA quick_check";
         if (!"ok".Equals(check.ExecuteScalar() as string, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Integrity check failed.");
+    }
+
+    /// <summary>
+    /// Older (unreleased) schema to the current one in one transaction. Column-based, so it is idempotent: a column that
+    /// already exists is left alone.
+    /// </summary>
+    private static void Migrate(SqliteConnection c)
+    {
+        using var tx = c.BeginTransaction();
+        AddColumnIfMissing(c, tx, "sessions", "last_start_unix", "INTEGER");
+        using (var ver = c.CreateCommand())
+        {
+            ver.Transaction = tx;
+            ver.CommandText = "UPDATE schema_version SET version = $v";
+            ver.Parameters.AddWithValue("$v", SchemaVersion);
+            ver.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+    }
+
+    private static void AddColumnIfMissing(SqliteConnection c, SqliteTransaction tx, string table, string column, string definition)
+    {
+        using var info = c.CreateCommand();
+        info.Transaction = tx;
+        info.CommandText = $"SELECT 1 FROM pragma_table_info('{table}') WHERE name = '{column}'";
+        if (info.ExecuteScalar() is not null) return;
+        using var alter = c.CreateCommand();
+        alter.Transaction = tx;
+        alter.CommandText = $"ALTER TABLE {table} ADD COLUMN {column} {definition}";
+        alter.ExecuteNonQuery();
     }
 
     // ---------------------------------------------------------------- writes
@@ -275,9 +309,10 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
                 lapId = (long)(await ins.ExecuteScalarAsync(ct).ConfigureAwait(false))!;
             }
 
-            await using (var upd = Cmd(c, tx, "UPDATE sessions SET last_lap_at = $at WHERE id = $s"))
+            await using (var upd = Cmd(c, tx, "UPDATE sessions SET last_lap_at = $at, last_start_unix = $start WHERE id = $s"))
             {
                 upd.Parameters.AddWithValue("$at", now.ToUnixTimeMilliseconds());
+                upd.Parameters.AddWithValue("$start", lap.Session.SessionStartUnix);
                 upd.Parameters.AddWithValue("$s", sessionId);
                 await upd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
             }
@@ -315,17 +350,19 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         SqliteConnection c, SqliteTransaction tx, SessionKey key, DateTimeOffset now, CancellationToken ct)
     {
         // The "NewSession" marker is never stored: it matches any typed session of the same game/track/car.
+        // Candidate (R12): the session of the same CrewChief session (same SessionStartUnix) first, else the latest one.
         var marker = key.IsNewSessionMarker;
         var typeFilter = marker ? "" : "AND session_type = $type";
         StoredSession? last = null;
         await using (var cmd = Cmd(c, tx, $"""
-            SELECT id, game, track, car, session_type, driver, started_at, last_lap_at, 0, NULL FROM sessions
+            SELECT id, game, track, car, session_type, driver, started_at, last_lap_at, 0, NULL, last_start_unix FROM sessions
             WHERE game = $g AND track = $t AND car = $c {typeFilter}
-            ORDER BY last_lap_at DESC, id DESC LIMIT 1
+            ORDER BY COALESCE(last_start_unix = $start, 0) DESC, last_lap_at DESC, id DESC LIMIT 1
             """))
         {
             AddKey(cmd, key.Game, key.Track, key.Car);
             if (!marker) cmd.Parameters.AddWithValue("$type", key.SessionType);
+            cmd.Parameters.AddWithValue("$start", key.SessionStartUnix > 0 ? key.SessionStartUnix : DBNull.Value);
             await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
             if (await r.ReadAsync(ct).ConfigureAwait(false)) last = ReadSession(r);
         }
@@ -334,14 +371,15 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             return last.Id;
 
         await using var ins = Cmd(c, tx, """
-            INSERT INTO sessions(game, track, car, session_type, driver, started_at, last_lap_at)
-            VALUES ($g, $t, $c, $type, $d, $start, $at); SELECT last_insert_rowid();
+            INSERT INTO sessions(game, track, car, session_type, driver, started_at, last_lap_at, last_start_unix)
+            VALUES ($g, $t, $c, $type, $d, $start, $at, $unix); SELECT last_insert_rowid();
             """);
         AddKey(ins, key.Game, key.Track, key.Car);
         ins.Parameters.AddWithValue("$type", marker ? UnknownSessionType : key.SessionType);
         ins.Parameters.AddWithValue("$d", key.Driver);
         ins.Parameters.AddWithValue("$start", StartedAt(key.SessionStartUnix, now).ToUnixTimeMilliseconds());
         ins.Parameters.AddWithValue("$at", now.ToUnixTimeMilliseconds());
+        ins.Parameters.AddWithValue("$unix", key.SessionStartUnix);
         return (long)(await ins.ExecuteScalarAsync(ct).ConfigureAwait(false))!;
     }
 
@@ -442,7 +480,8 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             SELECT s.id, s.game, s.track, s.car, s.session_type, s.driver, s.started_at, s.last_lap_at,
                    (SELECT COUNT(*) FROM laps WHERE session_id = s.id),
                    COALESCE((SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0 AND valid = 1),
-                            (SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0))
+                            (SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0)),
+                   s.last_start_unix
             FROM sessions s ORDER BY s.last_lap_at DESC, s.id DESC
             """);
         var list = new List<StoredSession>();
@@ -583,7 +622,8 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(6)),
         DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(7)),
         r.GetInt32(8),
-        r.IsDBNull(9) ? null : r.GetInt64(9) / 1000.0);
+        r.IsDBNull(9) ? null : r.GetInt64(9) / 1000.0,
+        r.IsDBNull(10) ? null : r.GetInt64(10));
 
     private static StoredLap ReadLap(IDataRecord r) => new(
         r.GetInt64(0), r.GetInt64(1), r.GetInt32(2), r.GetInt64(3) / 1000.0,

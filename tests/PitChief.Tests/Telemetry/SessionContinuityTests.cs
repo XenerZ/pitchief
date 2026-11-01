@@ -34,4 +34,32 @@ public class SessionContinuityTests
     [Fact]
     public void NewSession_marker_matches_any_type()
         => Assert.True(SessionContinuity.Continues(Last("Race"), Key(type: SessionKey.NewSessionSegment), T0.AddMinutes(1)));
+
+    [Fact]
+    public void Same_CrewChief_session_continues_however_long_the_pause()
+    {
+        var last = Last() with { LastStartUnix = 999 };
+        Assert.True(SessionContinuity.Continues(last, Key(), T0.AddMinutes(8)));
+        Assert.True(SessionContinuity.Continues(last, Key(), T0.AddHours(3)));
+        Assert.False(SessionContinuity.Continues(last, Key(start: 1234), T0.AddMinutes(8)));
+        Assert.False(SessionContinuity.Continues(last, Key(type: "Race"), T0.AddMinutes(8)));
+    }
+
+    [Fact]
+    public void Unknown_start_never_matches_by_start()
+    {
+        var last = Last() with { LastStartUnix = 0 };
+        Assert.False(SessionContinuity.Continues(last, Key(start: 0), T0.AddMinutes(8)));
+        Assert.False(SessionContinuity.Continues(Last(), Key(), T0.AddMinutes(8))); // row saved before the start was kept
+    }
+
+    [Fact]
+    public void In_memory_rule_matches_the_stored_rule()
+    {
+        var previous = Key();
+        Assert.True(SessionContinuity.Continues(previous, T0, Key(), T0.AddMinutes(8)));
+        Assert.True(SessionContinuity.Continues(previous, T0, Key(start: 2000, driver: "Restarted"), T0.AddMinutes(4)));
+        Assert.False(SessionContinuity.Continues(previous, T0, Key(start: 2000), T0.AddMinutes(6)));
+        Assert.False(SessionContinuity.Continues(previous, T0, Key(car: "Mini"), T0.AddMinutes(1)));
+    }
 }

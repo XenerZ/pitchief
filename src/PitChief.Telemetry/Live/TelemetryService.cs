@@ -70,6 +70,7 @@ public sealed class TelemetryService(
     private DateTimeOffset? _lastDeltaRaise;
     private long? _sessionId;          // stored session the current laps belong to, when known
     private DateTimeOffset? _lastLapAt;
+    private SessionKey? _lastLapKey;   // key the previous lap was driven under (with _lastLapAt: the in-memory continuity)
     private ReferenceChoice? _pendingChoice; // chosen before the first frame named a game/track/car
 
     public LiveDelta Delta
@@ -230,6 +231,7 @@ public sealed class TelemetryService(
         _sessionBest = null;
         _sessionId = null;
         _lastLapAt = null;
+        _lastLapKey = null;
         _record = null;
         UseReference(null);
         _corners = [];
@@ -303,7 +305,8 @@ public sealed class TelemetryService(
             if (lapId is { } id) stored = await TryGetLapAsync(id, ct).ConfigureAwait(false);
         }
 
-        // The session best follows the stored session; without one, the same 5-minute continuity window applies.
+        // The session best follows the stored session; without one, the same continuity rule applies in memory (R12: the
+        // same key always continues, another key only within the 5-minute window).
         var now = clock.UtcNow;
         var newSession = false;
         if (stored is not null)
@@ -316,7 +319,8 @@ public sealed class TelemetryService(
                 await MergeStoredSessionBestAsync(stored.SessionId, stored.Id, ct).ConfigureAwait(false);
             }
         }
-        else if (_lastLapAt is { } previous && now - previous > SessionContinuity.Window)
+        else if (_lastLapAt is { } previous && _lastLapKey is { } previousKey
+                 && !SessionContinuity.Continues(previousKey, previous, lap.Session, now))
         {
             newSession = true;
             _sessionBest = null;
@@ -324,6 +328,7 @@ public sealed class TelemetryService(
         }
 
         _lastLapAt = now;
+        _lastLapKey = lap.Session;
         if (newSession)
         {
             // Driven in a new session: the previous session's best was never its reference.
@@ -407,6 +412,7 @@ public sealed class TelemetryService(
             if (last is null || !SessionContinuity.Continues(last, key, clock.UtcNow)) return;
             _sessionId = last.Id;
             _lastLapAt = last.LastLapAt;
+            _lastLapKey = new SessionKey(last.Driver, last.LastStartUnix ?? 0, last.Game, last.Track, last.Car, last.SessionType);
             await MergeStoredSessionBestAsync(last.Id, null, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (IsStoreFailure(ex))

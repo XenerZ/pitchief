@@ -547,7 +547,69 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Without_store_a_gap_over_5_minutes_resets_the_session_best()
+    public async Task Same_key_after_a_long_pause_continues_the_stored_session_and_keeps_the_session_best()
+    {
+        var store = NewStore();
+        var svc = NewService(store);
+        var fast = new Profile(boost: 10);
+        var slow = new Profile(extra: [0, 15, 25, 35]);
+        DriveLap(Base);
+        DriveLap(fast);
+        CrossLine(slow);
+        await svc.DrainAsync();
+        var session = svc.LastSummary!.Lap!.SessionId;
+
+        _clock.Advance(TimeSpan.FromMinutes(8));
+        DriveLap(slow);
+        CrossLine();
+        await svc.DrainAsync();
+
+        Assert.Equal(session, svc.LastSummary!.Lap!.SessionId);
+        Assert.Equal(slow.LapTime - fast.LapTime, svc.LastSummary.DiffToReferenceSeconds!.Value, 0.01);
+    }
+
+    [Fact]
+    public async Task Without_store_the_same_key_after_a_long_pause_keeps_the_session_best()
+    {
+        var svc = NewService(new FailingStore(() => new IOException("disk gone")));
+        var fast = new Profile(boost: 10);
+        var slow = new Profile(extra: [0, 15, 25, 35]);
+        DriveLap(Base);
+        DriveLap(fast);
+        CrossLine(slow);
+        await svc.DrainAsync();
+
+        _clock.Advance(TimeSpan.FromMinutes(8));
+        DriveLap(slow);
+        CrossLine();
+        await svc.DrainAsync();
+
+        Assert.Equal(slow.LapTime - fast.LapTime, svc.LastSummary!.DiffToReferenceSeconds!.Value, 0.01);
+    }
+
+    [Fact]
+    public async Task Without_store_a_new_key_within_5_minutes_keeps_the_session_best()
+    {
+        var svc = NewService(new FailingStore(() => new IOException("disk gone")));
+        var fast = new Profile(boost: 10);
+        var slow = new Profile(extra: [0, 15, 25, 35]);
+        DriveLap(Base);
+        DriveLap(fast);
+        CrossLine(slow);
+        await svc.DrainAsync();
+
+        _clock.Advance(TimeSpan.FromMinutes(3));
+        _key = _key with { SessionStartUnix = 2000, Driver = "Restarted" }; // watchdog restart of CrewChief
+        DriveLap(slow); // partial first lap under the new key
+        DriveLap(slow);
+        CrossLine();
+        await svc.DrainAsync();
+
+        Assert.Equal(slow.LapTime - fast.LapTime, svc.LastSummary!.DiffToReferenceSeconds!.Value, 0.01);
+    }
+
+    [Fact]
+    public async Task Without_store_a_new_key_after_5_minutes_resets_the_session_best()
     {
         var svc = NewService(new FailingStore(() => new IOException("disk gone")));
         var fast = new Profile(boost: 10);
@@ -558,6 +620,8 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         await svc.DrainAsync();
 
         _clock.Advance(TimeSpan.FromMinutes(6));
+        _key = _key with { SessionStartUnix = 2000 }; // CrewChief started again: another key
+        DriveLap(slow); // partial first lap under the new key
         DriveLap(slow);
         CrossLine();
         At(500, slow.TimeAt(500));
