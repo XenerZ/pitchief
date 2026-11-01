@@ -450,4 +450,59 @@ public sealed class TelemetryPageTests : IDisposable
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#ref-b option")));
         Assert.DoesNotContain("lap:13", cut.FindAll("#ref-b option").Select(o => o.GetAttribute("value")));
     }
+
+    // ---------------------------------------------------------------- growth caps (ruling R14)
+
+    [Fact]
+    public void Session_list_shows_the_50_most_recent_sessions_with_a_note()
+    {
+        for (var i = 1; i <= 55; i++) _ctx.TelemetryStore.Sessions.Add(Session(i, "Le Mans", At.AddHours(i)));
+        var cut = RenderPage();
+
+        cut.WaitForAssertion(() => Assert.Equal(50, cut.FindAll(".session-item").Count));
+        var ids = cut.FindAll(".session-item").Select(e => e.GetAttribute("data-session-id")).ToArray();
+        Assert.Equal("55", ids[0]);
+        Assert.Equal("6", ids[^1]);
+        Assert.Contains("50", cut.Find("#sessions-capped").TextContent);
+    }
+
+    [Fact]
+    public void Few_sessions_show_no_cap_note()
+    {
+        Seed();
+        var cut = RenderPage();
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll(".session-item").Count));
+        Assert.Empty(cut.FindAll("#sessions-capped"));
+    }
+
+    [Fact]
+    public void B_offers_laps_of_the_10_most_recent_other_sessions_only()
+    {
+        var s = _ctx.TelemetryStore;
+        s.Sessions.Add(Session(100, "Le Mans", At.AddDays(1)));
+        s.Laps[1000] = Lap(1000, 100, 1, 84.0);
+        s.Points[1000] = Points();
+        for (var i = 1; i <= 12; i++)
+        {
+            s.Sessions.Add(Session(i, "Le Mans", At.AddHours(i)));
+            for (var n = 1; n <= 22; n++)
+            {
+                var id = i * 100 + n;
+                s.Laps[id] = Lap(id, i, n, 80 + n);
+            }
+        }
+
+        var cut = RenderPage();
+        SelectSession(cut, 100);
+        SelectLapA(cut, 1000);
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#ref-b option")));
+        var values = cut.FindAll("#ref-b option").Select(o => o.GetAttribute("value") ?? "").Where(v => v.StartsWith("lap:")).ToArray();
+
+        // Sessions 3..12 are the 10 most recent others; 1 and 2 are not looked at. Each gives its 20 fastest laps.
+        Assert.Equal(10 * 20, values.Length);
+        Assert.DoesNotContain(values, v => v is "lap:101" or "lap:201");
+        Assert.Contains("lap:301", values);
+        Assert.Contains("lap:1220", values);
+        Assert.DoesNotContain("lap:1221", values);
+    }
 }

@@ -55,6 +55,10 @@
                         </button>
                     }
                 </div>
+                @if (_allSessions.Count > _sessions.Count)
+                {
+                    <p id="sessions-capped" class="hint">@T.Format("TelemetrySessionsCapped", _sessions.Count)</p>
+                }
             }
         </div>
 
@@ -214,6 +218,10 @@
 @code {
     private const long RetryMs = 2000;
     private const int OtherSessionLapCap = 20;
+
+    /// <summary>Ruling R14: the list shows the most recent sessions only; B looks at the most recent other sessions only.</summary>
+    private const int SessionListCap = 50;
+    private const int OtherSessionCap = 10;
     private const string SessionBestValue = "session-best";
     private const string RecordValue = "record";
 
@@ -230,7 +238,8 @@
     private LapSummary? _lastSummary;
     private long _lastAttemptAt;
 
-    private IReadOnlyList<StoredSession> _sessions = [];
+    private IReadOnlyList<StoredSession> _allSessions = []; // every session, newest first
+    private IReadOnlyList<StoredSession> _sessions = [];    // the listed ones (at most SessionListCap)
     private IReadOnlyList<StoredLap> _laps = [];
     private long? _sessionId;
     private StoredLap? _lapA;
@@ -346,7 +355,8 @@
             {
                 // A newer refresh, or a different session/lap picked meanwhile, owns the state.
                 if (generation != _refreshGeneration || sessionId != _sessionId) return;
-                _sessions = sessions;
+                _allSessions = sessions;
+                _sessions = [.. sessions.Take(SessionListCap)];
                 _laps = laps;
                 _loaded = true;
                 _listFailed = false;
@@ -375,9 +385,10 @@
 
     /// <summary>
     /// B candidates (spec §7): the best lap of the session of A, the track/car record, all eligible laps of that
-    /// session and the fastest valid laps (at most <see cref="OtherSessionLapCap"/> each) of every other session of the
-    /// same game, track and car. Retention limits the laps per session, not the number of sessions, hence the cap;
-    /// lap lists are cached per session until the session changes.
+    /// session and the fastest valid laps (at most <see cref="OtherSessionLapCap"/> each) of the
+    /// <see cref="OtherSessionCap"/> most recent other sessions of the same game, track and car (R14). Retention limits
+    /// the laps per session, not the number of sessions, hence the caps; lap lists are cached per session until the
+    /// session changes. <paramref name="sessions"/> is the full list, newest first.
     /// </summary>
     private async Task<List<RefOption>> BuildOptionsAsync(StoredLap a, IReadOnlyList<StoredSession> sessions)
     {
@@ -391,7 +402,10 @@
         if (await Store.GetRecordAsync(own.Game, own.Track, own.Car, ct).ConfigureAwait(false) is { } record && record.Id != a.Id)
             options.Add(new RefOption(RecordValue, RefKind.Record, record, null));
 
-        foreach (var session in sessions.Where(s => s.Game == own.Game && s.Track == own.Track && s.Car == own.Car))
+        var others = sessions
+            .Where(s => s.Id != own.Id && s.Game == own.Game && s.Track == own.Track && s.Car == own.Car)
+            .Take(OtherSessionCap);
+        foreach (var session in sessions.Where(s => s.Id == own.Id).Concat(others).OrderByDescending(s => s.LastLapAt).ThenByDescending(s => s.Id))
         {
             var laps = await LapsOfAsync(session, ct).ConfigureAwait(false);
             IEnumerable<StoredLap> candidates = session.Id == a.SessionId
@@ -439,7 +453,7 @@
         _optionsLoaded = false;
         _bValue = null;
         ClearComparison();
-        var sessions = _sessions;
+        var sessions = _allSessions;
         try
         {
             var options = await Task.Run(() => BuildOptionsAsync(lap, sessions));
@@ -502,7 +516,7 @@
     {
         var a = _lapA;
         var option = _options.FirstOrDefault(o => o.Value == _bValue);
-        var session = _sessions.FirstOrDefault(s => s.Id == a?.SessionId);
+        var session = _allSessions.FirstOrDefault(s => s.Id == a?.SessionId);
         ClearComparison();
         if (a is null || option is null || session is null) return;
 
@@ -546,7 +560,7 @@
     /// against the wrong circuit: the action is offered only while that track and car are being driven.
     /// </summary>
     private bool IsLiveTrack(StoredLap lap)
-        => _sessions.FirstOrDefault(s => s.Id == lap.SessionId) is { } session
+        => _allSessions.FirstOrDefault(s => s.Id == lap.SessionId) is { } session
            && Stream.Current.Session is { } live
            && live.Game == session.Game && live.Track == session.Track && live.Car == session.Car;
 

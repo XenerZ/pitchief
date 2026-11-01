@@ -682,4 +682,7 @@ No: leave it running and show its window.</value>
   <data name="DiagTelemetryStore" xml:space="preserve">
     <value>Telemetry database</value>
   </data>
+  <data name="TelemetrySessionsCapped" xml:space="preserve">
+    <value>Showing the {0} most recent sessions; older ones are kept in the database.</value>
+  </data>
 </root>

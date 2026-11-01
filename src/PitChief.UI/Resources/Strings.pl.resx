@@ -682,4 +682,7 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="DiagTelemetryStore" xml:space="preserve">
     <value>Baza telemetrii</value>
   </data>
+  <data name="TelemetrySessionsCapped" xml:space="preserve">
+    <value>Pokazano {0} najnowszych sesji; starsze zostają w bazie.</value>
+  </data>
 </root>
