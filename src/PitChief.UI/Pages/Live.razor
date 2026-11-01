@@ -158,7 +158,7 @@
                                     <li class="loss-row">
                                         <span class="corner-no">@T.Format("CornerLabel", loss.Corner.Number)</span>
                                         <span class="loss-value">@(LiveFormat.Signed(loss.TimeLossSeconds, culture)) s</span>
-                                        <span class="loss-comments">@Comments(loss)</span>
+                                        <span class="loss-comments">@T.CornerComments(loss)</span>
                                     </li>
                                 }
                             </ol>
@@ -491,15 +491,6 @@
             _ => T.Format("FlagOther", value),
         };
     }
-
-    private string Comments(CornerComparison loss)
-        => string.Join(", ", loss.Comments.Select(c => c.Kind switch
-        {
-            CornerCommentKind.BrakesEarlier => T.Format("CornerBrakesEarlier", c.Amount),
-            CornerCommentKind.SlowerAtApex => T.Format("CornerSlowerAtApex", c.Amount),
-            CornerCommentKind.LaterOnThrottle => T.Format("CornerLaterOnThrottle", c.Amount),
-            _ => T["CornerLosesOnExit"],
-        }));
 
     private static IReadOnlyList<Corner> Highlight(LapSummary? summary)
         => summary is null ? [] : [.. summary.TopLosses.Select(c => c.Corner)];

@@ -4,6 +4,7 @@
 @implements IDisposable
 @inject IJSRuntime Js
 @inject Texts T
+@inject AppState State
 @inject ILogger<LapCharts> Logger
 
 <div id="@_prefix" class="lap-charts">
@@ -20,6 +21,7 @@
 
     private readonly string _prefix = "lapcharts-" + Guid.NewGuid().ToString("N")[..8];
     private LapComparison? _rendered;
+    private CultureInfo? _renderedCulture;
     private IReadOnlyList<LapPoint>? _renderedA;
     private IReadOnlyList<LapPoint>? _renderedB;
     private int _appliedToken = -1;
@@ -55,23 +57,25 @@
         if (_disposed) return;
         try
         {
-            var dataChanged = !ReferenceEquals(_rendered, Comparison) || !ReferenceEquals(_renderedA, A) || !ReferenceEquals(_renderedB, B);
+            var dataChanged = !ReferenceEquals(_rendered, Comparison) || !ReferenceEquals(_renderedA, A) || !ReferenceEquals(_renderedB, B)
+                              || !Equals(_renderedCulture, State.Culture); // titles and legends follow the language
             if (dataChanged)
             {
                 _rendered = Comparison;
                 _renderedA = A;
                 _renderedB = B;
+                _renderedCulture = State.Culture;
                 await RenderAllAsync();
             }
 
             if (CursorDistance is { } distance && CursorToken != _appliedToken)
             {
                 _appliedToken = CursorToken;
-                foreach (var chart in Charts)
-                    await Js.InvokeVoidAsync("pitchiefCharts.setCursor", Id(chart), distance);
+                // One call: the plots share the cursor (uPlot sync), so the others follow.
+                await Js.InvokeVoidAsync("pitchiefCharts.setCursor", Id(Charts[0]), distance);
             }
         }
-        catch (Exception e) when (e is JSDisconnectedException or ObjectDisposedException or TaskCanceledException or InvalidOperationException)
+        catch (Exception e) when (e is JSDisconnectedException or ObjectDisposedException or TaskCanceledException)
         {
             // The page or the web view went away while the charts were drawn.
         }

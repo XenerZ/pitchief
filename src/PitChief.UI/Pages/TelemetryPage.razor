@@ -1,4 +1,5 @@
 @page "/telemetry"
+@using System.Collections.Concurrent
 @implements IDisposable
 @inject ITelemetryStore Store
 @inject ITelemetryService Telemetry
@@ -23,7 +24,7 @@
     {
         <p id="telemetry-error" class="notice warn" role="alert">@T["TelemetryStoreError"] @storeError</p>
     }
-    else if (_loadFailed)
+    else if (_listFailed || _compareFailed)
     {
         <p id="telemetry-error" class="notice warn" role="alert">@T["TelemetryLoadFailed"]</p>
     }
@@ -109,6 +110,10 @@
                     }
                 </select>
             </label>
+            @if (view is not null)
+            {
+                <small id="compare-b-lap" class="hint" data-lap-id="@view.LapBId">@T.Format("ChartLabelLap", view.NumberB)</small>
+            }
             @if (_options.Count == 0 && _optionsLoaded)
             {
                 <span class="hint">@T["TelemetryNoReference"]</span>
@@ -126,7 +131,7 @@
         <div id="lap-charts" class="card glass charts-card">
             <h2>@T["ChartsTitle"] <small class="hint">@T["ChartsHint"]</small></h2>
             <LapCharts Comparison="view.Comparison" A="view.A" B="view.B" CursorDistance="_cursorDistance" CursorToken="_cursorToken"
-                       LabelA="@T.Format("ChartLabelLap", view.NumberA)" LabelB="@T.Format("ChartLabelLap", view.NumberB)" />
+                       LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))" LabelB="@("B · " + T.Format("ChartLabelLap", view.NumberB))" />
         </div>
 
         <div class="telemetry-grid">
@@ -171,7 +176,7 @@
                                     <td class="num">@Meters(row.BrakePointDiffMeters, culture)</td>
                                     <td class="num">@Meters(row.ThrottlePointDiffMeters, culture)</td>
                                     <td class="num">@Signed1(row.ApexSpeedDiffKmh, culture) km/h</td>
-                                    <td class="loss-comments">@Comments(row)</td>
+                                    <td class="loss-comments">@T.CornerComments(row)</td>
                                 </tr>
                             }
                         </tbody>
@@ -184,9 +189,17 @@
 
 @code {
     private const long RetryMs = 2000;
+    private const int OtherSessionLapCap = 20;
     private const string SessionBestValue = "session-best";
     private const string RecordValue = "record";
 
+    /// <summary>How often the page re-reads the store on its own (laps saved without a new summary, store errors, a game that was closed).</summary>
+    [Parameter] public TimeSpan RefreshInterval { get; set; } = TimeSpan.FromSeconds(5);
+
+    private readonly ConcurrentDictionary<long, CachedLaps> _lapCache = new();
+    private Timer? _timer;
+    private int _timerBusy;
+    private long? _comparingLapBId;
     private volatile bool _disposed;
     private int _refreshGeneration;
     private int _compareGeneration;
@@ -202,7 +215,8 @@
     private string? _bValue;
     private int _selectVersion;
     private bool _loaded;
-    private volatile bool _loadFailed;
+    private volatile bool _listFailed;
+    private bool _compareFailed;
     private bool _noData;
     private CompareView? _view;
     private double? _cursorDistance;
@@ -213,12 +227,14 @@
         _lastSummary = Telemetry.LastSummary;
         Telemetry.Changed += OnTelemetryChanged;
         State.Changed += OnStateChanged;
+        _timer = new Timer(_ => OnTimer(), null, RefreshInterval, RefreshInterval);
         _ = RefreshAsync();
     }
 
     public void Dispose()
     {
         _disposed = true;
+        _timer?.Dispose();
         Telemetry.Changed -= OnTelemetryChanged;
         State.Changed -= OnStateChanged;
     }
@@ -231,8 +247,31 @@
         if (_disposed) return;
         var summary = Telemetry.LastSummary;
         var changed = !ReferenceEquals(Interlocked.Exchange(ref _lastSummary, summary), summary);
-        var retry = _loadFailed && Environment.TickCount64 - Volatile.Read(ref _lastAttemptAt) > RetryMs;
+        var retry = _listFailed && Environment.TickCount64 - Volatile.Read(ref _lastAttemptAt) > RetryMs;
         if (changed || retry) _ = RefreshAsync();
+    }
+
+    /// <summary>Periodic refresh; skipped while the previous one is still running. Never throws.</summary>
+    private void OnTimer()
+    {
+        if (_disposed || Interlocked.Exchange(ref _timerBusy, 1) == 1) return;
+        _ = TimerRefreshAsync();
+    }
+
+    private async Task TimerRefreshAsync()
+    {
+        try
+        {
+            await RefreshAsync();
+        }
+        catch (Exception e)
+        {
+            if (!_disposed) Logger.LogWarning(e, "Periodic telemetry refresh failed");
+        }
+        finally
+        {
+            Volatile.Write(ref _timerBusy, 0);
+        }
     }
 
     private void OnStateChanged() => _ = PostAsync(() => { });
@@ -284,12 +323,12 @@
                 _sessions = sessions;
                 _laps = laps;
                 _loaded = true;
-                _loadFailed = false;
+                _listFailed = false;
                 if (options is not null && _lapA?.Id == lapA?.Id)
                 {
                     _options = options;
                     _optionsLoaded = true;
-                    if (_bValue is not null && options.All(o => o.Value != _bValue)) _bValue = null;
+                    ResyncReference();
                 }
             });
         }
@@ -300,7 +339,7 @@
             {
                 if (generation != _refreshGeneration) return;
                 _loaded = true;
-                _loadFailed = true;
+                _listFailed = true;
             });
         }
     }
@@ -309,8 +348,10 @@
         => [.. sessions.OrderByDescending(s => s.LastLapAt).ThenByDescending(s => s.Id)];
 
     /// <summary>
-    /// B candidates (spec §7): the best lap of A's session, the track/car record and every non-pit lap of the same
-    /// game, track and car from any session (retention keeps at most ~60 sessions).
+    /// B candidates (spec §7): the best lap of the session of A, the track/car record, all non-pit laps of that
+    /// session and the fastest valid laps (at most <see cref="OtherSessionLapCap"/> each) of every other session of the
+    /// same game, track and car. Retention limits the laps per session, not the number of sessions, hence the cap;
+    /// lap lists are cached per session until the session changes.
     /// </summary>
     private async Task<List<RefOption>> BuildOptionsAsync(StoredLap a, IReadOnlyList<StoredSession> sessions)
     {
@@ -326,12 +367,24 @@
 
         foreach (var session in sessions.Where(s => s.Game == own.Game && s.Track == own.Track && s.Car == own.Car))
         {
-            var laps = await Store.GetLapsAsync(session.Id, ct).ConfigureAwait(false);
-            foreach (var lap in laps.Where(l => !l.Pit && l.Id != a.Id).OrderBy(l => l.Number))
+            var laps = await LapsOfAsync(session, ct).ConfigureAwait(false);
+            IEnumerable<StoredLap> candidates = session.Id == a.SessionId
+                ? laps.Where(l => !l.Pit && l.Id != a.Id)
+                : laps.Where(l => !l.Pit && l.Valid).OrderBy(l => l.LapTimeSeconds).Take(OtherSessionLapCap);
+            foreach (var lap in candidates.OrderBy(l => l.Number))
                 options.Add(new RefOption("lap:" + lap.Id.ToString(CultureInfo.InvariantCulture), RefKind.Lap, lap, session));
         }
 
         return options;
+    }
+
+    private async Task<IReadOnlyList<StoredLap>> LapsOfAsync(StoredSession session, CancellationToken ct)
+    {
+        if (_lapCache.TryGetValue(session.Id, out var cached) && cached.LastLapAt == session.LastLapAt && cached.LapCount == session.LapCount)
+            return cached.Laps;
+        var laps = await Store.GetLapsAsync(session.Id, ct).ConfigureAwait(false);
+        _lapCache[session.Id] = new CachedLaps(session.LastLapAt, session.LapCount, laps);
+        return laps;
     }
 
     // ---------------------------------------------------------------- selection (UI context)
@@ -353,6 +406,7 @@
     {
         if (_lapA?.Id == lap.Id) return;
         _lapA = lap;
+        _compareFailed = false;
         _options = [];
         _optionsLoaded = false;
         _bValue = null;
@@ -371,7 +425,7 @@
         catch (Exception e)
         {
             Logger.LogWarning(e, "Could not read the reference laps for lap {Lap}", lap.Id);
-            _loadFailed = true;
+            _compareFailed = true;
             return;
         }
 
@@ -386,8 +440,30 @@
         await CompareAsync();
     }
 
+    /// <summary>
+    /// After a refresh: when the lap behind the chosen B changed (a faster session best was saved) the comparison is
+    /// redone; when the chosen B vanished (e.g. A became the session best) B falls back to the default.
+    /// </summary>
+    private void ResyncReference()
+    {
+        if (_lapA is null) return;
+        var current = _bValue is null ? null : _options.FirstOrDefault(o => o.Value == _bValue);
+        if (current is null)
+        {
+            if (_bValue is null && _view is not null) return;
+            _bValue = _options.FirstOrDefault()?.Value;
+            _selectVersion++; // recreate the select so it shows the effective B
+            _ = CompareAsync();
+        }
+        else if (_comparingLapBId != current.Lap.Id)
+        {
+            _ = CompareAsync();
+        }
+    }
+
     private void ClearComparison()
     {
+        _comparingLapBId = null;
         Interlocked.Increment(ref _compareGeneration);
         _view = null;
         _noData = false;
@@ -403,6 +479,7 @@
         if (a is null || option is null || session is null) return;
 
         var generation = _compareGeneration;
+        _comparingLapBId = option.Lap.Id;
         try
         {
             var result = await Task.Run(async () =>
@@ -413,17 +490,23 @@
                 if (pointsA.Count < 2 || pointsB.Count < 2) return null;
                 var (_, corners) = await Store.GetTrackAsync(session.Game, session.Track, session.Car, ct).ConfigureAwait(false);
                 var comparison = Analyzer.Compare(pointsA, pointsB, corners ?? []);
-                return CompareView.Create(comparison, pointsA, pointsB, a.Number, option.Lap.Number);
+                return CompareView.Create(comparison, pointsA, pointsB, a.Number, option.Lap.Number, option.Lap.Id);
             });
 
             if (generation != _compareGeneration || _disposed) return;
             _view = result;
             _noData = result is null;
+            _compareFailed = false;
         }
         catch (Exception e)
         {
             Logger.LogWarning(e, "Could not compare laps {A} and {B}", a.Id, option.Lap.Id);
-            if (generation == _compareGeneration) _loadFailed = true;
+            if (generation == _compareGeneration) _compareFailed = true;
+        }
+        finally
+        {
+            // Also reached from a refresh (not a UI event): render the outcome.
+            if (!_disposed) StateHasChanged();
         }
     }
 
@@ -475,14 +558,7 @@
         return sign + Math.Abs(rounded).ToString("0.0", culture);
     }
 
-    private string Comments(CornerComparison row)
-        => string.Join(", ", row.Comments.Select(c => c.Kind switch
-        {
-            CornerCommentKind.BrakesEarlier => T.Format("CornerBrakesEarlier", c.Amount),
-            CornerCommentKind.SlowerAtApex => T.Format("CornerSlowerAtApex", c.Amount),
-            CornerCommentKind.LaterOnThrottle => T.Format("CornerLaterOnThrottle", c.Amount),
-            _ => T["CornerLosesOnExit"],
-        }));
+    private sealed record CachedLaps(DateTimeOffset LastLapAt, int LapCount, IReadOnlyList<StoredLap> Laps);
 
     private enum RefKind { SessionBest, Record, Lap }
 
@@ -494,11 +570,12 @@
         IReadOnlyList<LapPoint> B,
         int NumberA,
         int NumberB,
+        long LapBId,
         IReadOnlyList<Corner> Corners,
         IReadOnlyList<double> LossPerPoint,
         bool HasMap)
     {
-        public static CompareView Create(LapComparison comparison, IReadOnlyList<LapPoint> a, IReadOnlyList<LapPoint> b, int numberA, int numberB)
+        public static CompareView Create(LapComparison comparison, IReadOnlyList<LapPoint> a, IReadOnlyList<LapPoint> b, int numberA, int numberB, long lapBId)
         {
             // Loss per point: how much the delta grew getting to it (the first point repeats the second).
             var delta = comparison.Delta;
@@ -507,7 +584,7 @@
             if (loss.Length > 1) loss[0] = loss[1];
 
             var hasMap = a.Count(p => float.IsFinite(p.X) && float.IsFinite(p.Z)) >= 2;
-            return new CompareView(comparison, a, b, numberA, numberB, [.. comparison.Corners.Select(c => c.Corner)], loss, hasMap);
+            return new CompareView(comparison, a, b, numberA, numberB, lapBId, [.. comparison.Corners.Select(c => c.Corner)], loss, hasMap);
         }
     }
 }

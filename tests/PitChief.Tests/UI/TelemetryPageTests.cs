@@ -34,6 +34,13 @@ public sealed class TelemetryPageTests : IDisposable
                 (float)(100 * Math.Cos(a)), (float)(100 * Math.Sin(a)));
         })];
 
+    /// <summary>A lap on the same circle whose time grows by the given loss across each corner window (distinct losses per corner).</summary>
+    private static IReadOnlyList<LapPoint> Ramped(params (int Entry, int Exit, float Loss)[] windows)
+        => [.. Points().Select((p, i) => p with
+        {
+            Time = p.Time + windows.Sum(w => w.Loss * Math.Clamp((i - w.Entry) / (float)(w.Exit - w.Entry), 0f, 1f)),
+        })];
+
     private static IReadOnlyList<Corner> Corners => [new Corner(1, 100, 80, 120), new Corner(2, 300, 280, 320), new Corner(3, 450, 430, 470)];
 
     /// <summary>Two sessions on the same track and car (1: older, 2: newer) and one on another track.</summary>
@@ -57,10 +64,25 @@ public sealed class TelemetryPageTests : IDisposable
         s.Track = (5000, Corners);
     }
 
-    private IRenderedComponent<TelemetryPage> RenderPage()
+    private IRenderedComponent<TelemetryPage> RenderPage(TimeSpan? refreshEvery = null)
     {
         _ctx.Activate();
-        return _ctx.RenderWithServices<TelemetryPage>();
+        return refreshEvery is { } interval
+            ? _ctx.RenderWithServices<TelemetryPage>(p => p.Add(c => c.RefreshInterval, interval))
+            : _ctx.RenderWithServices<TelemetryPage>();
+    }
+
+    private static string BLap(IRenderedComponent<TelemetryPage> cut) => cut.Find("#compare-b-lap").GetAttribute("data-lap-id") ?? "";
+
+    /// <summary>A faster lap saved in session 1 (the store changes; the service raises a new summary).</summary>
+    private void SaveLap(long id, int number, double time)
+    {
+        var s = _ctx.TelemetryStore;
+        s.Laps[id] = Lap(id, 1, number, time);
+        s.Points[id] = Points(0.0005f);
+        s.Sessions[0] = Session(1, "Le Mans", At.AddHours(1), number, time);
+        _ctx.Telemetry.LastSummary = new LapSummary(s.Laps[id], number, time, null, [], []);
+        _ctx.Telemetry.Raise();
     }
 
     private static void SelectSession(IRenderedComponent<TelemetryPage> cut, long id)
@@ -153,20 +175,30 @@ public sealed class TelemetryPageTests : IDisposable
         Assert.Contains(ids, id => id.EndsWith("-throttle"));
         Assert.Contains(ids, id => id.EndsWith("-brake"));
         Assert.All(ids, id => Assert.NotEmpty(cut.FindAll("#" + id)));
+
+        static int SeriesCount(object data) => ((Array)data.GetType().GetProperty("series")!.GetValue(data)!).Length;
+        var counts = calls.ToDictionary(c => ((string)c.Arguments[0]!).Split('-')[^1], c => SeriesCount(c.Arguments[1]!));
+        Assert.Equal(1, counts["delta"]);
+        Assert.Equal(2, counts["speed"]);
+        Assert.Equal(2, counts["throttle"]);
+        Assert.Equal(2, counts["brake"]);
     }
 
     [Fact]
     public void Corner_table_sorted_by_loss_and_click_moves_cursor()
     {
         Seed();
+        _ctx.TelemetryStore.Points[11] = Ramped((80, 120, 0.05f), (280, 320, 0.30f), (430, 470, 0.15f));
         var cut = CompareLaps();
 
         cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("#corner-table .corner-row").Count));
-        var numbers = cut.FindAll("#corner-table .corner-row").Select(r => r.GetAttribute("data-corner")).ToArray();
-        // The table follows the analyser's order (loss, descending).
-        var expected = new LapAnalyzer().Compare(Points(0.001f), Points(), Corners).Corners
-            .Select(c => c.Corner.Number.ToString()).ToArray();
-        Assert.Equal(expected, numbers);
+        var rows = cut.FindAll("#corner-table .corner-row");
+        var numbers = rows.Select(r => r.GetAttribute("data-corner") ?? "").ToArray();
+        Assert.Equal(["2", "3", "1"], numbers);
+        var losses = rows.Select(r => double.Parse(
+            r.QuerySelectorAll("td")[1].TextContent.Trim().TrimStart('+').Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        Assert.Equal(losses.OrderByDescending(l => l), losses);
+        Assert.Equal([0.30, 0.15, 0.05], losses.Select(l => Math.Round(l, 2)));
 
         var before = CursorCalls();
         cut.FindAll("#corner-table .corner-row")[0].Click();
@@ -213,6 +245,68 @@ public sealed class TelemetryPageTests : IDisposable
         var cut = RenderPage();
 
         cut.WaitForAssertion(() => Assert.Contains("Baza uszkodzona", cut.Find("#telemetry-error").TextContent));
+    }
+
+    [Fact]
+    public void Store_error_appearing_later_is_shown_by_the_timer_refresh()
+    {
+        Seed();
+        var cut = RenderPage(TimeSpan.FromMilliseconds(50));
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll(".session-item").Count));
+        Assert.Empty(cut.FindAll("#telemetry-error"));
+
+        _ctx.TelemetryStore.LastError = "Zapis nie powiódł się";
+
+        cut.WaitForAssertion(() => Assert.Contains("Zapis nie powiódł się", cut.Find("#telemetry-error").TextContent));
+    }
+
+    [Fact]
+    public void Timer_refresh_lists_sessions_saved_without_a_new_summary()
+    {
+        Seed();
+        var cut = RenderPage(TimeSpan.FromMilliseconds(50));
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll(".session-item").Count));
+
+        // E.g. an out-lap below the qualifying coverage opens a session; LastSummary stays as it was.
+        _ctx.TelemetryStore.Sessions.Add(Session(4, "Spa", At.AddHours(1), 1, 140.0));
+
+        cut.WaitForAssertion(() => Assert.Equal(4, cut.FindAll(".session-item").Count));
+    }
+
+    [Fact]
+    public void Session_best_B_retargets_when_a_faster_lap_is_saved()
+    {
+        Seed();
+        var cut = RenderPage();
+        SelectSession(cut, 1);
+        SelectLapA(cut, 10);
+        cut.WaitForAssertion(() => Assert.Equal("11", BLap(cut)));
+
+        SaveLap(13, 4, 80.0);
+
+        cut.WaitForAssertion(() => Assert.Equal("13", BLap(cut)));
+        Assert.True(cut.Find("#ref-b option[value='session-best']").HasAttribute("selected"));
+    }
+
+    [Fact]
+    public void B_falls_back_to_the_default_when_A_becomes_the_session_best()
+    {
+        Seed();
+        var cut = RenderPage();
+        SelectSession(cut, 1);
+        SelectLapA(cut, 10);
+        cut.WaitForAssertion(() => Assert.Equal("11", BLap(cut)));
+
+        // Lap 10 is re-evaluated as valid and fastest: the session-best option (A itself) disappears.
+        var s = _ctx.TelemetryStore;
+        s.Laps[10] = Lap(10, 1, 1, 70.0);
+        s.Sessions[0] = Session(1, "Le Mans", At.AddHours(1), 3, 70.0);
+        _ctx.Telemetry.LastSummary = new LapSummary(s.Laps[10], 1, 70.0, null, [], []);
+        _ctx.Telemetry.Raise();
+
+        cut.WaitForAssertion(() => Assert.Equal("20", BLap(cut)));
+        Assert.True(cut.Find("#ref-b option[value='record']").HasAttribute("selected"));
+        Assert.Empty(cut.FindAll("#ref-b option[value='session-best']"));
     }
 
     [Fact]

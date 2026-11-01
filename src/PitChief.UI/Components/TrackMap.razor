@@ -20,8 +20,7 @@
         @foreach (var corner in map.Corners)
         {
             <g class="corner-mark @(OnCornerClick.HasDelegate ? "clickable" : null)" data-corner="@corner.Number"
-               role="@(OnCornerClick.HasDelegate ? "button" : null)" tabindex="@(OnCornerClick.HasDelegate ? 0 : null)"
-               @onclick="() => ClickAsync(corner.Number)">
+               @attributes="Interaction(corner.Number)">
                 <circle cx="@F(corner.X)" cy="@F(corner.Y)" r="32" />
                 <text x="@F(corner.X)" y="@F(corner.Y)" dy="0.35em">@corner.Number</text>
             </g>
@@ -111,6 +110,20 @@
     private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
 
     private static string Pt((double X, double Y) p) => F(p.X) + "," + F(p.Y);
+
+    private static readonly Dictionary<string, object> NoInteraction = [];
+
+    /// <summary>Click and key handlers, role and tab stop exist only when someone listens: a plain map has no clickable marks.</summary>
+    private Dictionary<string, object> Interaction(int number)
+        => !OnCornerClick.HasDelegate
+            ? NoInteraction
+            : new Dictionary<string, object>
+            {
+                ["role"] = "button",
+                ["tabindex"] = 0,
+                ["onclick"] = EventCallback.Factory.Create<MouseEventArgs>(this, () => ClickAsync(number)),
+                ["onkeydown"] = EventCallback.Factory.Create<KeyboardEventArgs>(this, e => e.Key is "Enter" or " " ? ClickAsync(number) : Task.CompletedTask),
+            };
 
     private Task ClickAsync(int number)
     {
