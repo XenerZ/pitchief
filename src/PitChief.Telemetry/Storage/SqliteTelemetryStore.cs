@@ -29,6 +29,13 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     private readonly string _connectionString;
     private string? _recoveryError;
     private string? _writeError;
+    private string? _unavailableError;
+    // SQLite may discard a WAL/SHM it cannot use while opening a broken db; keep their bytes so recovery can still preserve them.
+    private Dictionary<string, byte[]> _sideFiles = new();
+    private const int SqliteCorrupt = 11;
+    private const int SqliteNotADatabase = 26;
+
+    private sealed class UnsupportedSchemaException(string message) : Exception(message);
 
     public SqliteTelemetryStore(string databasePath, IClock clock)
     {
@@ -44,7 +51,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         Initialize();
     }
 
-    public string? LastError => Volatile.Read(ref _writeError) ?? Volatile.Read(ref _recoveryError);
+    public string? LastError => Volatile.Read(ref _unavailableError) ?? Volatile.Read(ref _writeError) ?? Volatile.Read(ref _recoveryError);
 
     public ValueTask DisposeAsync()
     {
@@ -56,33 +63,84 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     private void Initialize()
     {
-        var dir = Path.GetDirectoryName(Path.GetFullPath(_path));
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-
         try
         {
+            var dir = Path.GetDirectoryName(Path.GetFullPath(_path));
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            _sideFiles = CaptureSideFiles();
             CreateOrValidateSchema();
         }
-        catch (Exception ex) when (ex is SqliteException or InvalidDataException)
+        catch (Exception ex) when (IsCorruption(ex))
         {
-            // Move the broken file (and its WAL side files) out of the way, then start fresh.
+            Recover(ex);
+        }
+        catch (UnsupportedSchemaException ex)
+        {
+            // Newer database opened by an older build: never touch the file.
+            _unavailableError = ex.Message;
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            // Busy/locked/read-only/cannot-open/IO/disk-full are not corruption: leave the file alone.
+            _unavailableError = $"Telemetry database is unavailable: {ex.Message}";
+        }
+    }
+
+    private static bool IsCorruption(Exception ex)
+        => ex is InvalidDataException
+           || ex is SqliteException { SqliteErrorCode: SqliteCorrupt or SqliteNotADatabase };
+
+    private void Recover(Exception cause)
+    {
+        try
+        {
             var stamp = _clock.UtcNow.ToString("yyyyMMdd-HHmmss");
             var broken = $"{_path}.broken-{stamp}";
             var n = 1;
             while (File.Exists(broken)) broken = $"{_path}.broken-{stamp}-{n++}";
             File.Move(_path, broken);
             foreach (var suffix in new[] { "-wal", "-shm" })
-                if (File.Exists(_path + suffix)) File.Delete(_path + suffix);
+            {
+                if (File.Exists(_path + suffix)) File.Move(_path + suffix, broken + suffix);
+                else if (_sideFiles.TryGetValue(suffix, out var bytes)) File.WriteAllBytes(broken + suffix, bytes);
+            }
 
-            _recoveryError = $"Telemetry database was unreadable ({ex.Message}); moved to {Path.GetFileName(broken)} and recreated.";
+            _recoveryError = $"Telemetry database was unreadable ({cause.Message}); moved to {Path.GetFileName(broken)} and recreated.";
             CreateOrValidateSchema();
         }
+        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException or UnsupportedSchemaException)
+        {
+            _unavailableError = $"Telemetry database recovery failed: {ex.Message}";
+        }
     }
+
+    private Dictionary<string, byte[]> CaptureSideFiles()
+    {
+        var result = new Dictionary<string, byte[]>();
+        foreach (var suffix in new[] { "-wal", "-shm" })
+        {
+            try { if (File.Exists(_path + suffix)) result[suffix] = File.ReadAllBytes(_path + suffix); }
+            catch (IOException) { }
+        }
+        return result;
+    }
+
+    private void EnsureAvailable()
+    {
+        if (Volatile.Read(ref _unavailableError) is { } e)
+            throw new InvalidOperationException($"Telemetry store is unavailable. {e}");
+    }
+
+    private static DateTimeOffset StartedAt(long unixSeconds, DateTimeOffset fallback)
+        => unixSeconds is > 0 and <= 253402300799
+            ? DateTimeOffset.FromUnixTimeSeconds(unixSeconds)
+            : fallback;
 
     private void CreateOrValidateSchema()
     {
         using var c = new SqliteConnection(_connectionString);
         c.Open();
+        Exec(c, "PRAGMA busy_timeout=5000");
         Exec(c, "PRAGMA journal_mode=WAL");
         Exec(c, """
             CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);
@@ -122,7 +180,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             }
             else if (Convert.ToInt32(version) != SchemaVersion)
             {
-                throw new InvalidDataException($"Unsupported schema version {version}.");
+                throw new UnsupportedSchemaException($"Telemetry database has unsupported schema version {version} (this build supports {SchemaVersion}); file left untouched.");
             }
         }
 
@@ -136,6 +194,9 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     public async Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct)
     {
+        EnsureAvailable();
+        if (!double.IsFinite(lap.LapTimeSeconds) || lap.LapTimeSeconds <= 0)
+            throw new ArgumentException($"Invalid lap time {lap.LapTimeSeconds}.", nameof(lap));
         var blob = LapPointsCodec.Encode(lap.Points);
         await _writeLock.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -228,7 +289,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         AddKey(ins, key.Game, key.Track, key.Car);
         ins.Parameters.AddWithValue("$type", marker ? UnknownSessionType : key.SessionType);
         ins.Parameters.AddWithValue("$d", key.Driver);
-        ins.Parameters.AddWithValue("$start", DateTimeOffset.FromUnixTimeSeconds(key.SessionStartUnix).ToUnixTimeMilliseconds());
+        ins.Parameters.AddWithValue("$start", StartedAt(key.SessionStartUnix, now).ToUnixTimeMilliseconds());
         ins.Parameters.AddWithValue("$at", now.ToUnixTimeMilliseconds());
         return (long)(await ins.ExecuteScalarAsync(ct).ConfigureAwait(false))!;
     }
@@ -300,6 +361,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     private async Task WriteAsync(string sql, Action<SqliteCommand> bind, CancellationToken ct)
     {
+        EnsureAvailable();
         await _writeLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
@@ -420,6 +482,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     private async Task<SqliteConnection> OpenAsync(CancellationToken ct)
     {
+        EnsureAvailable();
         var c = new SqliteConnection(_connectionString);
         try
         {

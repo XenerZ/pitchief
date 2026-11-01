@@ -260,6 +260,85 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Corrupt_recovery_moves_wal_and_shm_next_to_the_broken_file()
+    {
+        File.WriteAllText(DbPath, "garbage garbage garbage " + new string('x', 500));
+        File.WriteAllText(DbPath + "-wal", "wal-bytes");
+        File.WriteAllText(DbPath + "-shm", "shm-bytes");
+
+        await using var store = NewStore();
+
+        var moved = Assert.Single(Directory.GetFiles(_dir, "sessions.db.broken-*"), f => !f.EndsWith("-wal") && !f.EndsWith("-shm"));
+        Assert.Equal("wal-bytes", File.ReadAllText(moved + "-wal"));
+        Assert.Equal("shm-bytes", File.ReadAllText(moved + "-shm"));
+        await store.SaveLapAsync(Lap(), _ct);
+    }
+
+    [Fact]
+    public async Task Locked_database_is_not_moved_aside_and_store_is_unavailable()
+    {
+        await using (var seed = NewStore()) { await seed.SaveLapAsync(Lap(), _ct); }
+        SqliteConnection.ClearAllPools();
+        var before = File.ReadAllBytes(DbPath);
+        using (new FileStream(DbPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            await using var store = NewStore();
+            Assert.False(string.IsNullOrEmpty(store.LastError));
+            Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveLapAsync(Lap(), _ct));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => store.GetSessionsAsync(_ct));
+        }
+        Assert.Equal(before, File.ReadAllBytes(DbPath));
+        await using var again = NewStore();
+        Assert.Null(again.LastError);
+        Assert.Single(await again.GetSessionsAsync(_ct));
+    }
+
+    [Fact]
+    public async Task Higher_schema_version_is_left_untouched_and_store_is_unavailable()
+    {
+        await using (var seed = NewStore()) { await seed.SaveLapAsync(Lap(), _ct); }
+        using (var c = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "UPDATE schema_version SET version = 99";
+            cmd.ExecuteNonQuery();
+        }
+        var before = File.ReadAllBytes(DbPath);
+
+        await using var store = NewStore();
+
+        Assert.Contains("99", store.LastError);
+        Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveLapAsync(Lap(), _ct));
+        Assert.Equal(before, File.ReadAllBytes(DbPath));
+    }
+
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(-5L)]
+    [InlineData(long.MaxValue)]
+    public async Task Out_of_range_SessionStartUnix_is_stored_with_fallback_start(long start)
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(Key(start: start)), _ct);
+        Assert.Equal(_clock.UtcNow, Assert.Single(await store.GetSessionsAsync(_ct)).StartedAt);
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(0.0)]
+    [InlineData(-1.0)]
+    public async Task Invalid_lap_times_are_rejected(double time)
+    {
+        await using var store = NewStore();
+        await Assert.ThrowsAsync<ArgumentException>(() => store.SaveLapAsync(Lap(time: time), _ct));
+        Assert.Empty(await store.GetSessionsAsync(_ct));
+    }
+
+    [Fact]
     public async Task Write_failure_throws_and_sets_LastError()
     {
         await using (var seed = NewStore()) { await seed.SaveLapAsync(Lap(), _ct); }
