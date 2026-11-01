@@ -555,6 +555,7 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .compare-bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 12px 18px; border-radius: var(--r-xl); }
 
 .compare-bar .ref-picker select { max-width: 360px; }
+.live-ref-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 18px; border-radius: var(--r-xl); }
 
 .charts-card h2 small { font-weight: 400; color: var(--ink-3); }
 

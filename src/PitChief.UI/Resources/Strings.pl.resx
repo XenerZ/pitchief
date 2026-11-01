@@ -652,4 +652,16 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="ChartLapB" xml:space="preserve">
     <value>B</value>
   </data>
+  <data name="UseAsLiveReference" xml:space="preserve">
+    <value>Ustaw jako odniesienie na żywo</value>
+  </data>
+  <data name="UseAsLiveReferenceHint" xml:space="preserve">
+    <value>Dostępne podczas jazdy na tym torze tym autem.</value>
+  </data>
+  <data name="LiveReferenceSet" xml:space="preserve">
+    <value>Okrążenie {0} jest teraz odniesieniem na żywo.</value>
+  </data>
+  <data name="LiveReferenceFailed" xml:space="preserve">
+    <value>Nie udało się ustawić odniesienia na żywo. Szczegóły są w logu.</value>
+  </data>
 </root>

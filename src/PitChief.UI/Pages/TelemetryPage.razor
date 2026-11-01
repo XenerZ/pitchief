@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject ITelemetryStore Store
 @inject ITelemetryService Telemetry
+@inject IRaceStateStream Stream
 @inject ILapAnalyzer Analyzer
 @inject AppState State
 @inject Texts T
@@ -119,6 +120,24 @@
                 <span class="hint">@T["TelemetryNoReference"]</span>
             }
         </div>
+
+        @* Ruling R13: any lap of the history can become the live delta reference, only for the track/car being driven. *@
+        var liveB = _options.FirstOrDefault(o => o.Value == _bValue) is { Kind: RefKind.Lap } chosenB ? chosenB : null;
+        <div class="card glass-lite live-ref-bar">
+            <button id="live-ref-a" type="button" disabled="@(_settingLive || !IsLiveTrack(lapA))" title="@LiveRefTitle(lapA)"
+                    @onclick="() => UseAsLiveReferenceAsync(lapA)"><b>A</b> @T["UseAsLiveReference"]</button>
+            @if (liveB is not null)
+            {
+                <button id="live-ref-b" type="button" disabled="@(_settingLive || !IsLiveTrack(liveB.Lap))" title="@LiveRefTitle(liveB.Lap)"
+                        @onclick="() => UseAsLiveReferenceAsync(liveB.Lap)"><b>B</b> @T["UseAsLiveReference"]</button>
+            }
+            @if (_liveRefResult is { } result)
+            {
+                <span id="live-ref-message" class="@(result.Failed ? "error" : "hint")" role="status">
+                    @(result.Failed ? T["LiveReferenceFailed"] : T.Format("LiveReferenceSet", result.LapNumber))
+                </span>
+            }
+        </div>
     }
 
     @if (_noData)
@@ -221,6 +240,8 @@
     private CompareView? _view;
     private double? _cursorDistance;
     private int _cursorToken;
+    private bool _settingLive;
+    private LiveRefResult? _liveRefResult;
 
     protected override void OnInitialized()
     {
@@ -394,6 +415,7 @@
         if (_sessionId == id) return;
         _sessionId = id;
         _lapA = null;
+        _liveRefResult = null;
         _options = [];
         _optionsLoaded = false;
         _bValue = null;
@@ -406,6 +428,7 @@
     {
         if (_lapA?.Id == lap.Id) return;
         _lapA = lap;
+        _liveRefResult = null;
         _compareFailed = false;
         _options = [];
         _optionsLoaded = false;
@@ -510,6 +533,43 @@
         }
     }
 
+    // ---------------------------------------------------------------- live reference (ruling R13)
+
+    /// <summary>
+    /// The live session drives the lap's game, track and car. TelemetryService applies a lap reference to the track/car
+    /// it is analysing (and before any telemetry, to whichever loads first), so a lap of another track would compare
+    /// against the wrong circuit: the action is offered only while that track and car are being driven.
+    /// </summary>
+    private bool IsLiveTrack(StoredLap lap)
+        => _sessions.FirstOrDefault(s => s.Id == lap.SessionId) is { } session
+           && Stream.Current.Session is { } live
+           && live.Game == session.Game && live.Track == session.Track && live.Car == session.Car;
+
+    private string? LiveRefTitle(StoredLap lap) => IsLiveTrack(lap) ? null : T["UseAsLiveReferenceHint"];
+
+    /// <summary>UI event: makes <paramref name="lap"/> the live delta reference. Never throws.</summary>
+    private async Task UseAsLiveReferenceAsync(StoredLap lap)
+    {
+        // Re-checked here: the live session may have changed since the last render.
+        if (_settingLive || !IsLiveTrack(lap)) return;
+        _settingLive = true;
+        _liveRefResult = null;
+        try
+        {
+            await Telemetry.SetReferenceAsync(new ReferenceChoice(ReferenceKind.Lap, lap.Id), CancellationToken.None);
+            _liveRefResult = new LiveRefResult(false, lap.Number);
+        }
+        catch (Exception e)
+        {
+            Logger.LogError(e, "Could not make lap {Lap} the live reference", lap.Id);
+            _liveRefResult = new LiveRefResult(true, lap.Number);
+        }
+        finally
+        {
+            _settingLive = false;
+        }
+    }
+
     // ---------------------------------------------------------------- corner clicks
 
     private Task OnCornerClick(Corner corner)
@@ -557,6 +617,8 @@
         var sign = rounded < 0 ? LiveFormat.Minus : rounded > 0 ? "+" : "±";
         return sign + Math.Abs(rounded).ToString("0.0", culture);
     }
+
+    private sealed record LiveRefResult(bool Failed, int LapNumber);
 
     private sealed record CachedLaps(DateTimeOffset LastLapAt, int LapCount, IReadOnlyList<StoredLap> Laps);
 

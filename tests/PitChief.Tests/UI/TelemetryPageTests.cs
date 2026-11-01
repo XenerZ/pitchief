@@ -1,4 +1,6 @@
 using Bunit;
+using PitChief.Bridge.State;
+using PitChief.Bridge.Telemetry;
 using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
@@ -329,5 +331,86 @@ public sealed class TelemetryPageTests : IDisposable
         await _ctx.DisposeComponentsAsync();
 
         Assert.Equal(4, _ctx.JSInterop.Invocations["pitchiefCharts.destroy"].Count);
+    }
+
+    // ---------------------------------------------------------------- live reference from history (ruling R13)
+
+    /// <summary>The game currently drives Le Mans with the Porsche (the track/car of sessions 1 and 2).</summary>
+    private void DriveLeMans()
+        => _ctx.RaceStream.Current = RaceState.Empty with
+        {
+            Session = new SessionKey("Me", 5000, "LMU", "Le Mans", "Porsche 963", "Practice"),
+            InSession = true,
+        };
+
+    [Fact]
+    public void Lap_A_can_be_made_the_live_reference()
+    {
+        Seed();
+        DriveLeMans();
+        var cut = RenderPage();
+        SelectSession(cut, 1);
+        SelectLapA(cut, 11);
+
+        cut.WaitForElement("#live-ref-a").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("odniesieniem na żywo", cut.Find("#live-ref-message").TextContent));
+        lock (_ctx.Telemetry.Calls) Assert.Equal([new ReferenceChoice(ReferenceKind.Lap, 11)], _ctx.Telemetry.Calls);
+        Assert.False(cut.Find("#live-ref-message").ClassList.Contains("error"));
+    }
+
+    [Fact]
+    public void Concrete_lap_B_can_be_made_the_live_reference()
+    {
+        Seed();
+        DriveLeMans();
+        var cut = RenderPage();
+        SelectSession(cut, 1);
+        SelectLapA(cut, 11);
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#ref-b option")));
+        Assert.Empty(cut.FindAll("#live-ref-b")); // B is the session best (not a concrete lap choice)
+
+        cut.Find("#ref-b").Change("lap:21");
+        cut.WaitForElement("#live-ref-b").Click();
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#live-ref-message")));
+        lock (_ctx.Telemetry.Calls) Assert.Equal([new ReferenceChoice(ReferenceKind.Lap, 21)], _ctx.Telemetry.Calls);
+    }
+
+    [Fact]
+    public void Failed_live_reference_change_shows_a_localized_error()
+    {
+        Seed();
+        DriveLeMans();
+        _ctx.Telemetry.FailSetReference = new InvalidOperationException("queue closed");
+        var cut = RenderPage();
+        SelectSession(cut, 1);
+        SelectLapA(cut, 11);
+
+        cut.WaitForElement("#live-ref-a").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("Nie udało się ustawić odniesienia", cut.Find("#live-ref-message").TextContent));
+        Assert.True(cut.Find("#live-ref-message").ClassList.Contains("error"));
+        Assert.DoesNotContain("queue closed", cut.Markup);
+    }
+
+    [Fact]
+    public void Live_reference_action_is_disabled_for_another_track_or_without_a_live_session()
+    {
+        Seed();
+        var cut = RenderPage();
+        SelectSession(cut, 1);
+        SelectLapA(cut, 11);
+        Assert.True(cut.WaitForElement("#live-ref-a").HasAttribute("disabled"));
+
+        _ctx.RaceStream.Current = RaceState.Empty with
+        {
+            Session = new SessionKey("Me", 5000, "LMU", "Monza", "Porsche 963", "Practice"),
+            InSession = true,
+        };
+        cut.Render();
+        Assert.True(cut.Find("#live-ref-a").HasAttribute("disabled"));
+        cut.Find("#live-ref-a").Click();
+        lock (_ctx.Telemetry.Calls) Assert.Empty(_ctx.Telemetry.Calls);
     }
 }

@@ -652,4 +652,16 @@ No: leave it running and show its window.</value>
   <data name="ChartLapB" xml:space="preserve">
     <value>B</value>
   </data>
+  <data name="UseAsLiveReference" xml:space="preserve">
+    <value>Use as live reference</value>
+  </data>
+  <data name="UseAsLiveReferenceHint" xml:space="preserve">
+    <value>Available while you drive this track and car.</value>
+  </data>
+  <data name="LiveReferenceSet" xml:space="preserve">
+    <value>Lap {0} is now the live reference.</value>
+  </data>
+  <data name="LiveReferenceFailed" xml:space="preserve">
+    <value>Could not set the live reference. See the log for details.</value>
+  </data>
 </root>
