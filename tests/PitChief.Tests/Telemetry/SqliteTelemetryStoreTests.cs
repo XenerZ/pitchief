@@ -350,13 +350,76 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Constructing_touches_no_file_and_the_first_operation_opens_the_database()
+    {
+        var path = Path.Combine(_dir, "sub", "sessions.db");
+        await using var store = new SqliteTelemetryStore(path, _clock);
+
+        Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
+        Assert.Equal(TelemetryStoreProblem.None, store.Problem);
+
+        Assert.Empty(await store.GetSessionsAsync(_ct));
+        Assert.True(File.Exists(path));
+        Assert.Equal(TelemetryStoreProblem.None, store.Problem);
+    }
+
+    [Fact]
+    public async Task Initialization_runs_off_the_calling_thread()
+    {
+        var caller = Environment.CurrentManagedThreadId;
+        var initThread = 0;
+        await using var store = new SqliteTelemetryStore(DbPath, new ThreadRecordingClock(_clock, id => initThread = id));
+        File.WriteAllText(DbPath, "garbage garbage garbage " + new string('x', 500)); // recovery reads the clock
+
+        await store.InitializeAsync();
+
+        Assert.Equal(TelemetryStoreProblem.Recovered, store.Problem);
+        Assert.NotEqual(0, initThread);
+        Assert.NotEqual(caller, initThread);
+    }
+
+    [Fact]
+    public async Task Failed_initialization_reports_unavailable_for_every_operation()
+    {
+        Directory.CreateDirectory(DbPath); // a folder where the database file should be: it cannot be opened
+        await using var store = NewStore();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.GetSessionsAsync(_ct));
+        Assert.Equal(TelemetryStoreProblem.Unavailable, store.Problem);
+        Assert.False(string.IsNullOrEmpty(store.LastError));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveLapAsync(Lap(), _ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => store.SetReferenceAsync("AC", "Monza", "GT3", new ReferenceChoice(ReferenceKind.Record, null), _ct));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.GetLapAsync(1, _ct));
+        Assert.True(Directory.Exists(DbPath)); // left alone, not "recovered"
+        Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
+    }
+
+    /// <summary>Records the thread that first reads the time.</summary>
+    private sealed class ThreadRecordingClock(PitChief.Core.IClock inner, Action<int> onRead) : PitChief.Core.IClock
+    {
+        private int _seen;
+
+        public DateTimeOffset UtcNow
+        {
+            get
+            {
+                if (Interlocked.Exchange(ref _seen, 1) == 0) onRead(Environment.CurrentManagedThreadId);
+                return inner.UtcNow;
+            }
+        }
+    }
+
+    [Fact]
     public async Task Corrupt_database_is_moved_aside_and_recreated()
     {
         File.WriteAllText(DbPath, "this is definitely not a sqlite database, just garbage text " + new string('x', 500));
 
         await using var store = NewStore();
+        await store.InitializeAsync();
 
         Assert.False(string.IsNullOrEmpty(store.LastError));
+        Assert.Equal(TelemetryStoreProblem.Recovered, store.Problem);
         var moved = Assert.Single(Directory.GetFiles(_dir, "sessions.db.broken-*"));
         Assert.Matches(@"sessions\.db\.broken-\d{8}-\d{6}$", moved);
         Assert.StartsWith("this is definitely", File.ReadAllText(moved));
@@ -373,6 +436,7 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         File.WriteAllText(DbPath + "-shm", "shm-bytes");
 
         await using var store = NewStore();
+        await store.InitializeAsync();
 
         var moved = Assert.Single(Directory.GetFiles(_dir, "sessions.db.broken-*"), f => !f.EndsWith("-wal") && !f.EndsWith("-shm"));
         Assert.Equal("wal-bytes", File.ReadAllText(moved + "-wal"));
@@ -389,13 +453,16 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         using (new FileStream(DbPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
             await using var store = NewStore();
+            await store.InitializeAsync();
             Assert.False(string.IsNullOrEmpty(store.LastError));
+            Assert.Equal(TelemetryStoreProblem.Unavailable, store.Problem);
             Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
             await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveLapAsync(Lap(), _ct));
             await Assert.ThrowsAsync<InvalidOperationException>(() => store.GetSessionsAsync(_ct));
         }
         Assert.Equal(before, File.ReadAllBytes(DbPath));
         await using var again = NewStore();
+        await again.InitializeAsync();
         Assert.Null(again.LastError);
         Assert.Single(await again.GetSessionsAsync(_ct));
     }
@@ -414,6 +481,7 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         var before = File.ReadAllBytes(DbPath);
 
         await using var store = NewStore();
+        await store.InitializeAsync();
 
         Assert.Contains("99", store.LastError);
         Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
@@ -433,10 +501,12 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         using (new FileStream(DbPath + "-shm", FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
             store = NewStore();
+            await store.InitializeAsync();
         }
         await using (store)
         {
             Assert.False(string.IsNullOrEmpty(store.LastError));
+            Assert.Equal(TelemetryStoreProblem.Unavailable, store.Problem);
             Assert.Equal(garbage, File.ReadAllText(DbPath));
             Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
             Assert.Equal("wal-bytes", File.ReadAllText(DbPath + "-wal"));
@@ -458,6 +528,7 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         var before = File.ReadAllBytes(DbPath);
 
         await using var store = NewStore();
+        await store.InitializeAsync();
 
         Assert.Contains("7", store.LastError);
         Assert.Equal(before, File.ReadAllBytes(DbPath));
@@ -477,6 +548,7 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         }
         var before = File.ReadAllBytes(DbPath);
         await using var store = NewStore();
+        await store.InitializeAsync();
         Assert.False(string.IsNullOrEmpty(store.LastError));
         Assert.Equal(before, File.ReadAllBytes(DbPath));
         await Assert.ThrowsAsync<InvalidOperationException>(() => store.GetSessionsAsync(_ct));
@@ -525,6 +597,7 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
             Assert.Null(store.LastError);
             await Assert.ThrowsAsync<SqliteException>(() => store.SaveLapAsync(Lap(number: 2), _ct));
             Assert.False(string.IsNullOrEmpty(store.LastError));
+            Assert.Equal(TelemetryStoreProblem.WriteFailed, store.Problem);
         }
         finally
         {

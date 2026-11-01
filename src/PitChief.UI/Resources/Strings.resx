@@ -550,9 +550,6 @@ No: leave it running and show its window.</value>
   <data name="TelemetrySubtitle" xml:space="preserve">
     <value>Review laps of finished and running sessions and compare them.</value>
   </data>
-  <data name="TelemetryStoreError" xml:space="preserve">
-    <value>Telemetry storage problem:</value>
-  </data>
   <data name="TelemetryLoadFailed" xml:space="preserve">
     <value>Could not read the telemetry database. Retrying...</value>
   </data>
@@ -669,5 +666,20 @@ No: leave it running and show its window.</value>
   </data>
   <data name="LapPartialHint" xml:space="preserve">
     <value>First lap after recording started: its start was not recorded, so it is never a reference.</value>
+  </data>
+  <data name="TelemetryStoreRecovered" xml:space="preserve">
+    <value>The telemetry database was unreadable: it was set aside and a new one was started.</value>
+  </data>
+  <data name="TelemetryStoreWriteFailed" xml:space="preserve">
+    <value>Could not save to the telemetry database. Live analysis continues; see the log for details.</value>
+  </data>
+  <data name="TelemetryStoreUnavailable" xml:space="preserve">
+    <value>The telemetry database is unavailable: laps are not saved in this run. See the log for details.</value>
+  </data>
+  <data name="TelemetryStoreOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="DiagTelemetryStore" xml:space="preserve">
+    <value>Telemetry database</value>
   </data>
 </root>

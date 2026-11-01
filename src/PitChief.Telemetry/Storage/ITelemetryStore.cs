@@ -25,6 +25,9 @@ public interface ITelemetryStore
     Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct);
     Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct);
 
-    /// <summary>Last problem (corrupt-file recovery or failed write); null when healthy.</summary>
+    /// <summary>The store state the UI shows (localized); <see cref="TelemetryStoreProblem.None"/> when healthy.</summary>
+    TelemetryStoreProblem Problem { get; }
+
+    /// <summary>Raw detail of <see cref="Problem"/> for logs and diagnostics files, never for the UI; null when healthy.</summary>
     string? LastError { get; }
 }

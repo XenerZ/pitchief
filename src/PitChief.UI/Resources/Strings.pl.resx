@@ -550,9 +550,6 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="TelemetrySubtitle" xml:space="preserve">
     <value>Przeglądaj okrążenia zakończonych i trwających sesji i porównuj je.</value>
   </data>
-  <data name="TelemetryStoreError" xml:space="preserve">
-    <value>Problem z bazą telemetrii:</value>
-  </data>
   <data name="TelemetryLoadFailed" xml:space="preserve">
     <value>Nie można odczytać bazy telemetrii. Ponawiam...</value>
   </data>
@@ -669,5 +666,20 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   </data>
   <data name="LapPartialHint" xml:space="preserve">
     <value>Pierwsze okrążenie po starcie nagrywania: jego początek nie został zapisany, więc nigdy nie jest odniesieniem.</value>
+  </data>
+  <data name="TelemetryStoreRecovered" xml:space="preserve">
+    <value>Baza telemetrii była nieczytelna: odłożono ją na bok i założono nową.</value>
+  </data>
+  <data name="TelemetryStoreWriteFailed" xml:space="preserve">
+    <value>Nie udało się zapisać do bazy telemetrii. Analiza na żywo działa dalej; szczegóły są w logu.</value>
+  </data>
+  <data name="TelemetryStoreUnavailable" xml:space="preserve">
+    <value>Baza telemetrii jest niedostępna: okrążenia nie są zapisywane w tym uruchomieniu. Szczegóły są w logu.</value>
+  </data>
+  <data name="TelemetryStoreOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="DiagTelemetryStore" xml:space="preserve">
+    <value>Baza telemetrii</value>
   </data>
 </root>

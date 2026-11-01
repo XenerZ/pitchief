@@ -21,9 +21,10 @@
         <p class="sub">@T["TelemetrySubtitle"]</p>
     </header>
 
-    @if (Store.LastError is { } storeError)
+    @* Localized store state only: the raw store text (paths, SQLite messages) goes to the log. *@
+    @if (Store.Problem is not TelemetryStoreProblem.None and var problem)
     {
-        <p id="telemetry-error" class="notice warn" role="alert">@T["TelemetryStoreError"] @storeError</p>
+        <p id="telemetry-error" class="notice warn" role="alert" data-problem="@problem">@T.StoreProblem(problem)</p>
     }
     else if (_listFailed || _compareFailed)
     {

@@ -239,14 +239,31 @@ public sealed class TelemetryPageTests : IDisposable
         Assert.Contains("1:21.000", cut.Find(".session-item[data-session-id='2']").TextContent);
     }
 
-    [Fact]
-    public void Store_error_shows_message()
+    [Theory]
+    [InlineData(TelemetryStoreProblem.Recovered, "odłożono ją na bok")]
+    [InlineData(TelemetryStoreProblem.WriteFailed, "Nie udało się zapisać")]
+    [InlineData(TelemetryStoreProblem.Unavailable, "jest niedostępna")]
+    public void Store_problem_shows_a_localized_message_without_the_raw_text(TelemetryStoreProblem problem, string expected)
     {
         Seed();
-        _ctx.TelemetryStore.LastError = "Baza uszkodzona";
+        _ctx.TelemetryStore.Problem = problem;
+        _ctx.TelemetryStore.LastError = @"SQLite Error 13: 'database or disk is full' C:\Users\x\sessions.db";
         var cut = RenderPage();
 
-        cut.WaitForAssertion(() => Assert.Contains("Baza uszkodzona", cut.Find("#telemetry-error").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains(expected, cut.Find("#telemetry-error").TextContent));
+        Assert.DoesNotContain("SQLite", cut.Markup);
+        Assert.DoesNotContain("sessions.db", cut.Markup);
+    }
+
+    [Fact]
+    public void Store_problem_is_shown_in_english_too()
+    {
+        Seed();
+        _ctx.TelemetryStore.Problem = TelemetryStoreProblem.Unavailable;
+        _ctx.State.SetCulture(PitChief.UI.AppState.English);
+        var cut = RenderPage();
+
+        cut.WaitForAssertion(() => Assert.Contains("database is unavailable", cut.Find("#telemetry-error").TextContent));
     }
 
     [Fact]
@@ -257,9 +274,9 @@ public sealed class TelemetryPageTests : IDisposable
         cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll(".session-item").Count));
         Assert.Empty(cut.FindAll("#telemetry-error"));
 
-        _ctx.TelemetryStore.LastError = "Zapis nie powiódł się";
+        _ctx.TelemetryStore.Problem = TelemetryStoreProblem.WriteFailed;
 
-        cut.WaitForAssertion(() => Assert.Contains("Zapis nie powiódł się", cut.Find("#telemetry-error").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("Nie udało się zapisać", cut.Find("#telemetry-error").TextContent));
     }
 
     [Fact]

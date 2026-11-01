@@ -791,6 +791,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
     private sealed class FailingStore(Func<Exception> failure) : ITelemetryStore
     {
         public string? LastError => "failing";
+        public TelemetryStoreProblem Problem => TelemetryStoreProblem.Unavailable;
         public Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct) => throw failure();
         public Task<IReadOnlyList<StoredSession>> GetSessionsAsync(CancellationToken ct) => throw failure();
         public Task<IReadOnlyList<StoredLap>> GetLapsAsync(long sessionId, CancellationToken ct) => throw failure();
@@ -810,6 +811,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public ManualResetEventSlim SaveEntered { get; } = new(false);
         public int SaveThreadId { get; private set; }
         public string? LastError => inner.LastError;
+        public TelemetryStoreProblem Problem => inner.Problem;
 
         public Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct)
         {

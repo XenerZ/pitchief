@@ -89,7 +89,8 @@ public static class CompositionRoot
         // Telemetry: an unavailable database never stops the service (live delta works from laps kept in memory). App
         // starts the service after the bridge; it is created after the bridge, so the container disposes it first.
         services.AddSingleton<ITelemetryStore>(sp => new SqliteTelemetryStore(
-            Path.Combine(AppPaths.DataFolder, "sessions.db"), sp.GetRequiredService<IClock>()));
+            Path.Combine(AppPaths.DataFolder, "sessions.db"), sp.GetRequiredService<IClock>(),
+            sp.GetRequiredService<ILogger<SqliteTelemetryStore>>()));
         services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
         services.AddSingleton<ITelemetryService>(sp =>
         {

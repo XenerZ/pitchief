@@ -1,6 +1,7 @@
 using System.Data;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
 using PitChief.Telemetry.Analysis;
@@ -29,8 +30,10 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     private readonly string _path;
     private readonly IClock _clock;
+    private readonly ILogger? _logger;
     private readonly SemaphoreSlim _writeLock = new(1, 1);
     private readonly string _connectionString;
+    private readonly Lazy<Task> _init;
     private string? _recoveryError;
     private string? _writeError;
     private string? _unavailableError;
@@ -39,10 +42,12 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     private sealed class UnsupportedSchemaException(string message) : Exception(message);
 
-    public SqliteTelemetryStore(string databasePath, IClock clock)
+    /// <summary>Cheap: no file access. The database is opened, validated or recovered on a pool thread by the first operation (or <see cref="InitializeAsync"/>).</summary>
+    public SqliteTelemetryStore(string databasePath, IClock clock, ILogger<SqliteTelemetryStore>? logger = null)
     {
         _path = databasePath;
         _clock = clock;
+        _logger = logger;
         _connectionString = new SqliteConnectionStringBuilder
         {
             DataSource = databasePath,
@@ -50,10 +55,19 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             Pooling = false,
             ForeignKeys = true,
         }.ToString();
-        Initialize();
+        _init = new Lazy<Task>(() => Task.Run(Initialize), LazyThreadSafetyMode.ExecutionAndPublication);
     }
 
+    public TelemetryStoreProblem Problem
+        => Volatile.Read(ref _unavailableError) is not null ? TelemetryStoreProblem.Unavailable
+            : Volatile.Read(ref _writeError) is not null ? TelemetryStoreProblem.WriteFailed
+            : Volatile.Read(ref _recoveryError) is not null ? TelemetryStoreProblem.Recovered
+            : TelemetryStoreProblem.None;
+
     public string? LastError => Volatile.Read(ref _unavailableError) ?? Volatile.Read(ref _writeError) ?? Volatile.Read(ref _recoveryError);
+
+    /// <summary>Opens (creates, migrates or recovers) the database off the caller's thread. Idempotent; never throws.</summary>
+    public Task InitializeAsync() => _init.Value;
 
     public ValueTask DisposeAsync()
     {
@@ -63,7 +77,23 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     // ---------------------------------------------------------------- init / recovery
 
+    /// <summary>Runs once on a pool thread; every outcome ends in a status (<see cref="Problem"/>), nothing escapes.</summary>
     private void Initialize()
+    {
+        try
+        {
+            InitializeCore();
+        }
+        catch (Exception ex)
+        {
+            SetUnavailable($"Telemetry database is unavailable: {ex.Message}", ex);
+        }
+
+        if (Volatile.Read(ref _recoveryError) is { } recovered && Volatile.Read(ref _unavailableError) is null)
+            _logger?.LogWarning("{Problem}", recovered);
+    }
+
+    private void InitializeCore()
     {
         try
         {
@@ -79,17 +109,24 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         catch (UnsupportedSchemaException ex)
         {
             // Newer database opened by an older build: never touch the file.
-            _unavailableError = ex.Message;
+            SetUnavailable(ex.Message, null);
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
         {
             // Busy/locked/read-only/cannot-open/IO/disk-full are not corruption: leave the file alone.
-            _unavailableError = $"Telemetry database is unavailable: {ex.Message}";
+            SetUnavailable($"Telemetry database is unavailable: {ex.Message}", ex);
         }
         finally
         {
             DeleteSideFileCopies();
         }
+    }
+
+    /// <summary>The raw text goes to the log (and <see cref="LastError"/>); the UI shows only <see cref="Problem"/>.</summary>
+    private void SetUnavailable(string message, Exception? cause)
+    {
+        Volatile.Write(ref _unavailableError, message);
+        _logger?.LogError(cause, "{Problem}", message);
     }
 
     private static bool IsCorruption(Exception ex)
@@ -139,7 +176,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
                 try { File.Move(moved[i].To, moved[i].From); }
                 catch (Exception rollback) when (rollback is IOException or UnauthorizedAccessException) { }
             }
-            _unavailableError = $"Telemetry database recovery failed: {ex.Message}";
+            SetUnavailable($"Telemetry database recovery failed: {ex.Message}", ex);
         }
     }
 
@@ -165,8 +202,10 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         }
     }
 
-    private void EnsureAvailable()
+    /// <summary>Waits for the one-time initialization, then fails fast while the database is unavailable.</summary>
+    private async Task EnsureAvailableAsync(CancellationToken ct)
     {
+        await _init.Value.WaitAsync(ct).ConfigureAwait(false);
         if (Volatile.Read(ref _unavailableError) is { } e)
             throw new InvalidOperationException($"Telemetry store is unavailable. {e}");
     }
@@ -283,7 +322,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     public async Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct)
     {
-        EnsureAvailable();
+        await EnsureAvailableAsync(ct).ConfigureAwait(false);
         if (!double.IsFinite(lap.LapTimeSeconds) || lap.LapTimeSeconds <= 0 || lap.LapTimeSeconds > 86_400)
             throw new ArgumentException($"Invalid lap time {lap.LapTimeSeconds}.", nameof(lap));
         var blob = LapPointsCodec.Encode(lap.Points);
@@ -455,7 +494,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     private async Task WriteAsync(string sql, Action<SqliteCommand> bind, CancellationToken ct)
     {
-        EnsureAvailable();
+        await EnsureAvailableAsync(ct).ConfigureAwait(false);
         await _writeLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
@@ -583,7 +622,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     private async Task<SqliteConnection> OpenAsync(CancellationToken ct)
     {
-        EnsureAvailable();
+        await EnsureAvailableAsync(ct).ConfigureAwait(false);
         var c = new SqliteConnection(_connectionString);
         try
         {

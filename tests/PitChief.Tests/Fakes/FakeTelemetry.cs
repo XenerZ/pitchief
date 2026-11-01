@@ -132,6 +132,8 @@ public sealed class FakeTelemetryStore : ITelemetryStore
 
     public string? LastError { get; set; }
 
+    public TelemetryStoreProblem Problem { get; set; }
+
     public (double? Length, IReadOnlyList<Corner>? Corners) Track { get; set; } = (null, null);
 
     /// <summary>While true, <see cref="GetSessionsAsync"/> fails like an unavailable database.</summary>
