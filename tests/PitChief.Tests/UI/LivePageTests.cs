@@ -292,13 +292,17 @@ public sealed class LivePageTests : IDisposable
         _ctx.TelemetryStore.FailLapReads = true;
         _ctx.Telemetry.LastSummary = new LapSummary(Lap(11, 3, 84.0), 3, 84.0, null, [], []);
         var cut = RenderLive(Racing(Frame()));
-        cut.WaitForAssertion(() => Assert.True(_ctx.TelemetryStore.LapReads >= 1));
+        // A failed read causes no render, so WaitForAssertion would never re-check; wait on the counter itself.
+        Assert.True(SpinWait.SpinUntil(() => _ctx.TelemetryStore.LapReads >= 1, TimeSpan.FromSeconds(5)));
         Assert.Equal(2, cut.FindAll("#reference option").Count);
 
         _ctx.TelemetryStore.FailLapReads = false;
-        _ctx.Monitor.Poll(); // the 1 Hz tick
-
-        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("#reference option").Count));
+        // The 1 Hz tick; repeated because the failed read may still be unwinding when the first one lands.
+        cut.WaitForAssertion(() =>
+        {
+            _ctx.Monitor.Poll();
+            Assert.Equal(3, cut.FindAll("#reference option").Count);
+        }, TimeSpan.FromSeconds(5));
     }
 
     [Fact]
