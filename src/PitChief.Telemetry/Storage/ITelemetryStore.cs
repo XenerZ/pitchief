@@ -1,0 +1,27 @@
+using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Laps;
+using PitChief.Telemetry.Live;
+
+namespace PitChief.Telemetry.Storage;
+
+public interface ITelemetryStore
+{
+    Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct);
+    Task<IReadOnlyList<StoredSession>> GetSessionsAsync(CancellationToken ct);
+    Task<IReadOnlyList<StoredLap>> GetLapsAsync(long sessionId, CancellationToken ct);
+    Task<IReadOnlyList<LapPoint>> GetPointsAsync(long lapId, CancellationToken ct);
+
+    /// <summary>Fastest valid non-pit lap for the game/track/car; falls back to the fastest non-pit lap (Valid stays false).</summary>
+    Task<StoredLap?> GetRecordAsync(string game, string track, string car, CancellationToken ct);
+
+    /// <summary>Same selection rule as <see cref="GetRecordAsync"/>, limited to one session.</summary>
+    Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct);
+
+    Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(string game, string track, string car, CancellationToken ct);
+    Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct);
+    Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct);
+    Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct);
+
+    /// <summary>Last problem (corrupt-file recovery or failed write); null when healthy.</summary>
+    string? LastError { get; }
+}

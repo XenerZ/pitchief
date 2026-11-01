@@ -1,0 +1,298 @@
+using Microsoft.Data.Sqlite;
+using PitChief.Bridge.Telemetry;
+using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Laps;
+using PitChief.Telemetry.Live;
+using PitChief.Telemetry.Storage;
+using PitChief.Tests.Fakes;
+
+namespace PitChief.Tests.Telemetry;
+
+public sealed class SqliteTelemetryStoreTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "pitchief-store-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeClock _clock = new();
+    private readonly CancellationToken _ct = CancellationToken.None;
+
+    public SqliteTelemetryStoreTests() => Directory.CreateDirectory(_dir);
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        try { Directory.Delete(_dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+
+    private string DbPath => Path.Combine(_dir, "sessions.db");
+    private SqliteTelemetryStore NewStore() => new(DbPath, _clock);
+
+    private static SessionKey Key(string car = "GT3", string type = "Practice", long start = 1000, string driver = "Bart", string track = "Monza")
+        => new(driver, start, "AC", track, car, type);
+
+    private static RecordedLap Lap(SessionKey? key = null, int number = 1, double time = 90, bool valid = true, bool pit = false)
+    {
+        var pts = Enumerable.Range(0, 500)
+            .Select(i => new LapPoint(i, i * (float)time / 500f, 150, float.NaN, 0, 3, 0, i, i))
+            .ToList();
+        return new RecordedLap(key ?? Key(), number, time, valid, pit, 0.95, 5000, pts);
+    }
+
+    [Fact]
+    public async Task Saving_laps_creates_session_and_lists_them()
+    {
+        await using var store = NewStore();
+        var id1 = await store.SaveLapAsync(Lap(number: 1, time: 91), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(2));
+        var id2 = await store.SaveLapAsync(Lap(number: 2, time: 89.5, valid: false), _ct);
+
+        var sessions = await store.GetSessionsAsync(_ct);
+        var s = Assert.Single(sessions);
+        Assert.Equal(("AC", "Monza", "GT3", "Practice", "Bart"), (s.Game, s.Track, s.Car, s.SessionType, s.Driver));
+        Assert.Equal(2, s.LapCount);
+        Assert.Equal(91, s.BestLapSeconds);   // only valid lap
+        Assert.Equal(_clock.UtcNow, s.LastLapAt);
+        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1000), s.StartedAt);
+
+        var laps = await store.GetLapsAsync(s.Id, _ct);
+        Assert.Equal(new[] { 1, 2 }, laps.Select(l => l.Number));
+        Assert.Equal(id1, laps[0].Id);
+        Assert.Equal(id2, laps[1].Id);
+        Assert.Equal(89.5, laps[1].LapTimeSeconds);
+        Assert.False(laps[1].Valid);
+        Assert.Equal(0.95, laps[0].Coverage);
+
+        var pts = await store.GetPointsAsync(id1, _ct);
+        Assert.Equal(500, pts.Count);
+        Assert.True(float.IsNaN(pts[7].Throttle));
+        Assert.Equal(499f, pts[499].Distance);
+    }
+
+    [Fact]
+    public async Task New_key_within_5_minutes_continues_session()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(Key(start: 1000), 1), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(4));
+        // CrewChief restarted by the watchdog: new start time and driver, same game/track/car/type.
+        await store.SaveLapAsync(Lap(Key(start: 2000, driver: "Bart2"), 1), _ct);
+
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+        Assert.Equal(2, s.LapCount);
+    }
+
+    [Fact]
+    public async Task New_key_after_5_minutes_or_other_car_starts_new_session()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(Key(start: 1000), 1), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(5) + TimeSpan.FromSeconds(1));
+        await store.SaveLapAsync(Lap(Key(start: 2000), 1), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        await store.SaveLapAsync(Lap(Key(start: 2000, car: "Mini"), 1), _ct);
+        await store.SaveLapAsync(Lap(Key(start: 2000, type: "Race"), 1), _ct);
+
+        Assert.Equal(4, (await store.GetSessionsAsync(_ct)).Count);
+    }
+
+    [Fact]
+    public async Task NewSession_marker_key_never_creates_its_own_session()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(Key(type: "Qualify", start: 1000), 1), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        await store.SaveLapAsync(Lap(Key(type: SessionKey.NewSessionSegment, start: 1000), 2), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        await store.SaveLapAsync(Lap(Key(type: SessionKey.NewSessionSegment, start: 5555), 3), _ct);
+
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+        Assert.Equal("Qualify", s.SessionType);
+        Assert.Equal(3, s.LapCount);
+    }
+
+    [Fact]
+    public async Task NewSession_marker_without_typed_session_is_stored_as_Unknown_type()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(Key(type: SessionKey.NewSessionSegment), 1), _ct);
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+        Assert.Equal("Unknown", s.SessionType);
+    }
+
+    [Fact]
+    public async Task Record_is_fastest_valid_non_pit_lap_across_sessions()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(Key(start: 1), 1, 92), _ct);
+        _clock.Advance(TimeSpan.FromHours(1));
+        await store.SaveLapAsync(Lap(Key(start: 2), 1, 88, valid: false), _ct);       // invalid
+        await store.SaveLapAsync(Lap(Key(start: 2), 2, 87, pit: true), _ct);          // pit
+        var best = await store.SaveLapAsync(Lap(Key(start: 2), 3, 89), _ct);
+        await store.SaveLapAsync(Lap(Key(start: 2, car: "Mini"), 1, 80), _ct);        // other car
+
+        var rec = await store.GetRecordAsync("AC", "Monza", "GT3", _ct);
+        Assert.NotNull(rec);
+        Assert.Equal(best, rec!.Id);
+        Assert.Equal(89, rec.LapTimeSeconds);
+        Assert.Null(await store.GetRecordAsync("AC", "Spa", "GT3", _ct));
+    }
+
+    [Fact]
+    public async Task Record_falls_back_to_fastest_non_pit_lap_when_none_valid()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(number: 1, time: 85, pit: true), _ct);
+        await store.SaveLapAsync(Lap(number: 2, time: 90, valid: false), _ct);
+        var fastest = await store.SaveLapAsync(Lap(number: 3, time: 88, valid: false), _ct);
+
+        var rec = await store.GetRecordAsync("AC", "Monza", "GT3", _ct);
+        Assert.Equal(fastest, rec!.Id);
+        Assert.False(rec.Valid);
+
+        await store.SaveLapAsync(Lap(number: 4, time: 95), _ct);     // slower but valid wins
+        rec = await store.GetRecordAsync("AC", "Monza", "GT3", _ct);
+        Assert.Equal(95, rec!.LapTimeSeconds);
+        Assert.True(rec.Valid);
+    }
+
+    [Fact]
+    public async Task Session_best_falls_back_to_fastest_non_pit_lap_when_none_valid()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(number: 1, time: 80, pit: true), _ct);
+        await store.SaveLapAsync(Lap(number: 2, time: 90, valid: false), _ct);
+        var fastest = await store.SaveLapAsync(Lap(number: 3, time: 88, valid: false), _ct);
+        var sid = (await store.GetSessionsAsync(_ct)).Single().Id;
+
+        var best = await store.GetSessionBestAsync(sid, _ct);
+        Assert.Equal(fastest, best!.Id);
+        Assert.False(best.Valid);
+        Assert.Equal(88, (await store.GetSessionsAsync(_ct)).Single().BestLapSeconds);
+
+        var valid = await store.SaveLapAsync(Lap(number: 4, time: 99), _ct);
+        Assert.Equal(valid, (await store.GetSessionBestAsync(sid, _ct))!.Id);
+        Assert.Null(await store.GetSessionBestAsync(9999, _ct));
+    }
+
+    [Fact]
+    public async Task Retention_keeps_60_recent_plus_session_best_record_and_referenced()
+    {
+        await using var store = NewStore();
+        var ids = new List<long>();
+        for (var n = 1; n <= 70; n++)
+        {
+            // lap 3 is the fastest valid lap (best + record); lap 5 is referenced.
+            var time = n == 3 ? 80 : 100 + n;
+            ids.Add(await store.SaveLapAsync(Lap(number: n, time: time), _ct));
+            if (n == 5)
+                await store.SetReferenceAsync("AC", "Monza", "GT3", new ReferenceChoice(ReferenceKind.Lap, ids[4]), _ct);
+        }
+
+        var sid = (await store.GetSessionsAsync(_ct)).Single().Id;
+        var kept = (await store.GetLapsAsync(sid, _ct)).Select(l => l.Number).ToHashSet();
+
+        Assert.Equal(62, kept.Count);
+        Assert.Contains(3, kept);
+        Assert.Contains(5, kept);
+        for (var n = 11; n <= 70; n++) Assert.Contains(n, kept);
+        foreach (var n in new[] { 1, 2, 4, 6, 7, 8, 9, 10 }) Assert.DoesNotContain(n, kept);
+        Assert.Equal(ids[2], (await store.GetRecordAsync("AC", "Monza", "GT3", _ct))!.Id);
+    }
+
+    [Fact]
+    public async Task Retention_keeps_fallback_best_when_no_lap_is_valid()
+    {
+        await using var store = NewStore();
+        long fastest = 0;
+        for (var n = 1; n <= 65; n++)
+        {
+            var id = await store.SaveLapAsync(Lap(number: n, time: n == 1 ? 70 : 100, valid: false), _ct);
+            if (n == 1) fastest = id;
+        }
+        var sid = (await store.GetSessionsAsync(_ct)).Single().Id;
+        Assert.Equal(fastest, (await store.GetSessionBestAsync(sid, _ct))!.Id);
+        Assert.Equal(fastest, (await store.GetRecordAsync("AC", "Monza", "GT3", _ct))!.Id);
+        Assert.Equal(61, (await store.GetLapsAsync(sid, _ct)).Count);
+    }
+
+    [Fact]
+    public async Task Reference_choice_defaults_to_session_best_and_persists()
+    {
+        long lapId;
+        await using (var store = NewStore())
+        {
+            Assert.Equal(new ReferenceChoice(ReferenceKind.SessionBest, null), await store.GetReferenceAsync("AC", "Monza", "GT3", _ct));
+            lapId = await store.SaveLapAsync(Lap(), _ct);
+            await store.SetReferenceAsync("AC", "Monza", "GT3", new ReferenceChoice(ReferenceKind.Record, null), _ct);
+            await store.SetReferenceAsync("AC", "Monza", "GT3", new ReferenceChoice(ReferenceKind.Lap, lapId), _ct);
+        }
+        await using var again = NewStore();
+        Assert.Equal(new ReferenceChoice(ReferenceKind.Lap, lapId), await again.GetReferenceAsync("AC", "Monza", "GT3", _ct));
+        Assert.Equal(new ReferenceChoice(ReferenceKind.SessionBest, null), await again.GetReferenceAsync("AC", "Spa", "GT3", _ct));
+    }
+
+    [Fact]
+    public async Task Track_map_roundtrips_and_survives_new_laps()
+    {
+        await using var store = NewStore();
+        Assert.Null((await store.GetTrackAsync("AC", "Monza", "GT3", _ct)).Length);
+        var corners = new List<Corner> { new(1, 100, 80, 120), new(2, 490, 470, 10) };
+        await store.SaveTrackAsync("AC", "Monza", "GT3", 5793.5, corners, _ct);
+        await store.SaveLapAsync(Lap(), _ct);   // must not wipe the track row
+
+        var (len, back) = await store.GetTrackAsync("AC", "Monza", "GT3", _ct);
+        Assert.Equal(5793.5, len);
+        Assert.Equal(corners, back);
+    }
+
+    [Fact]
+    public async Task Corrupt_database_is_moved_aside_and_recreated()
+    {
+        File.WriteAllText(DbPath, "this is definitely not a sqlite database, just garbage text " + new string('x', 500));
+
+        await using var store = NewStore();
+
+        Assert.False(string.IsNullOrEmpty(store.LastError));
+        var moved = Assert.Single(Directory.GetFiles(_dir, "sessions.db.broken-*"));
+        Assert.Matches(@"sessions\.db\.broken-\d{8}-\d{6}$", moved);
+        Assert.StartsWith("this is definitely", File.ReadAllText(moved));
+
+        await store.SaveLapAsync(Lap(), _ct);
+        Assert.Single(await store.GetSessionsAsync(_ct));
+    }
+
+    [Fact]
+    public async Task Write_failure_throws_and_sets_LastError()
+    {
+        await using (var seed = NewStore()) { await seed.SaveLapAsync(Lap(), _ct); }
+        SqliteConnection.ClearAllPools();
+        foreach (var f in Directory.GetFiles(_dir)) File.SetAttributes(f, FileAttributes.ReadOnly);
+        try
+        {
+            await using var store = NewStore();
+            Assert.Null(store.LastError);
+            await Assert.ThrowsAsync<SqliteException>(() => store.SaveLapAsync(Lap(number: 2), _ct));
+            Assert.False(string.IsNullOrEmpty(store.LastError));
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            foreach (var f in Directory.GetFiles(_dir)) File.SetAttributes(f, FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
+    public async Task Concurrent_reads_while_writing_do_not_fail()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(), _ct);
+        var writer = Task.Run(async () =>
+        {
+            for (var n = 2; n < 40; n++) await store.SaveLapAsync(Lap(number: n, time: 90 + n), _ct);
+        });
+        var readers = Enumerable.Range(0, 4).Select(_ => Task.Run(async () =>
+        {
+            for (var i = 0; i < 40; i++) await store.GetSessionsAsync(_ct);
+        }));
+        await Task.WhenAll(readers.Append(writer));
+        Assert.Equal(39, (await store.GetSessionsAsync(_ct)).Single().LapCount);
+    }
+}

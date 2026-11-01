@@ -1,0 +1,472 @@
+using System.Data;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using PitChief.Bridge.Telemetry;
+using PitChief.Core;
+using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Laps;
+using PitChief.Telemetry.Live;
+
+namespace PitChief.Telemetry.Storage;
+
+/// <summary>
+/// SQLite telemetry store. Concurrency model: one short-lived connection per operation (Pooling=False, so the file is
+/// never held open between calls); WAL lets the UI read while the service writes; writes are serialised by a semaphore.
+/// </summary>
+public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
+{
+    public const int SchemaVersion = 1;
+    public const int RetainedLaps = 60;
+    private const string UnknownSessionType = "Unknown";
+
+    // Shared "best lap" rule (R4): a valid lap beats any invalid one, then fastest; pit laps are filtered by callers.
+    private const string BestOrder = "ORDER BY (valid = 1) DESC, time_ms ASC, id ASC LIMIT 1";
+    private const string LapColumns = "id, session_id, number, time_ms, valid, pit, coverage, recorded_at";
+
+    private readonly string _path;
+    private readonly IClock _clock;
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
+    private readonly string _connectionString;
+    private string? _recoveryError;
+    private string? _writeError;
+
+    public SqliteTelemetryStore(string databasePath, IClock clock)
+    {
+        _path = databasePath;
+        _clock = clock;
+        _connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Pooling = false,
+            ForeignKeys = true,
+        }.ToString();
+        Initialize();
+    }
+
+    public string? LastError => Volatile.Read(ref _writeError) ?? Volatile.Read(ref _recoveryError);
+
+    public ValueTask DisposeAsync()
+    {
+        _writeLock.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    // ---------------------------------------------------------------- init / recovery
+
+    private void Initialize()
+    {
+        var dir = Path.GetDirectoryName(Path.GetFullPath(_path));
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+        try
+        {
+            CreateOrValidateSchema();
+        }
+        catch (Exception ex) when (ex is SqliteException or InvalidDataException)
+        {
+            // Move the broken file (and its WAL side files) out of the way, then start fresh.
+            var stamp = _clock.UtcNow.ToString("yyyyMMdd-HHmmss");
+            var broken = $"{_path}.broken-{stamp}";
+            var n = 1;
+            while (File.Exists(broken)) broken = $"{_path}.broken-{stamp}-{n++}";
+            File.Move(_path, broken);
+            foreach (var suffix in new[] { "-wal", "-shm" })
+                if (File.Exists(_path + suffix)) File.Delete(_path + suffix);
+
+            _recoveryError = $"Telemetry database was unreadable ({ex.Message}); moved to {Path.GetFileName(broken)} and recreated.";
+            CreateOrValidateSchema();
+        }
+    }
+
+    private void CreateOrValidateSchema()
+    {
+        using var c = new SqliteConnection(_connectionString);
+        c.Open();
+        Exec(c, "PRAGMA journal_mode=WAL");
+        Exec(c, """
+            CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
+                session_type TEXT NOT NULL, driver TEXT NOT NULL,
+                started_at INTEGER NOT NULL, last_lap_at INTEGER NOT NULL);
+            CREATE INDEX IF NOT EXISTS ix_sessions_key ON sessions(game, track, car, last_lap_at);
+            CREATE TABLE IF NOT EXISTS laps (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                number INTEGER NOT NULL, time_ms INTEGER NOT NULL,
+                valid INTEGER NOT NULL, pit INTEGER NOT NULL, coverage REAL NOT NULL,
+                recorded_at INTEGER NOT NULL, points BLOB NOT NULL);
+            CREATE INDEX IF NOT EXISTS ix_laps_session ON laps(session_id, id);
+            CREATE TABLE IF NOT EXISTS track_cars (
+                game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
+                length_m REAL, corners TEXT, record_lap_id INTEGER,
+                PRIMARY KEY (game, track, car));
+            CREATE TABLE IF NOT EXISTS "references" (
+                game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
+                kind TEXT NOT NULL, lap_id INTEGER,
+                PRIMARY KEY (game, track, car));
+            """);
+
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT version FROM schema_version";
+            var version = cmd.ExecuteScalar();
+            if (version is null)
+            {
+                using var ins = c.CreateCommand();
+                ins.CommandText = "INSERT INTO schema_version(version) VALUES ($v)";
+                ins.Parameters.AddWithValue("$v", SchemaVersion);
+                ins.ExecuteNonQuery();
+            }
+            else if (Convert.ToInt32(version) != SchemaVersion)
+            {
+                throw new InvalidDataException($"Unsupported schema version {version}.");
+            }
+        }
+
+        using var check = c.CreateCommand();
+        check.CommandText = "PRAGMA quick_check";
+        if (!"ok".Equals(check.ExecuteScalar() as string, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Integrity check failed.");
+    }
+
+    // ---------------------------------------------------------------- writes
+
+    public async Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct)
+    {
+        var blob = LapPointsCodec.Encode(lap.Points);
+        await _writeLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            await using var c = await OpenAsync(ct).ConfigureAwait(false);
+            await using var tx = (SqliteTransaction)await c.BeginTransactionAsync(ct).ConfigureAwait(false);
+            var now = _clock.UtcNow;
+
+            var sessionId = await ResolveSessionAsync(c, tx, lap.Session, now, ct).ConfigureAwait(false);
+
+            long lapId;
+            await using (var ins = Cmd(c, tx, """
+                INSERT INTO laps(session_id, number, time_ms, valid, pit, coverage, recorded_at, points)
+                VALUES ($s, $n, $t, $v, $p, $cov, $at, $pts); SELECT last_insert_rowid();
+                """))
+            {
+                ins.Parameters.AddWithValue("$s", sessionId);
+                ins.Parameters.AddWithValue("$n", lap.Number);
+                ins.Parameters.AddWithValue("$t", (long)Math.Round(lap.LapTimeSeconds * 1000.0));
+                ins.Parameters.AddWithValue("$v", lap.Valid ? 1 : 0);
+                ins.Parameters.AddWithValue("$p", lap.Pit ? 1 : 0);
+                ins.Parameters.AddWithValue("$cov", lap.Coverage);
+                ins.Parameters.AddWithValue("$at", now.ToUnixTimeMilliseconds());
+                ins.Parameters.AddWithValue("$pts", blob);
+                lapId = (long)(await ins.ExecuteScalarAsync(ct).ConfigureAwait(false))!;
+            }
+
+            await using (var upd = Cmd(c, tx, "UPDATE sessions SET last_lap_at = $at WHERE id = $s"))
+            {
+                upd.Parameters.AddWithValue("$at", now.ToUnixTimeMilliseconds());
+                upd.Parameters.AddWithValue("$s", sessionId);
+                await upd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+            }
+
+            var s = lap.Session;
+            var recordId = await RecordIdAsync(c, tx, s.Game, s.Track, s.Car, ct).ConfigureAwait(false);
+            await using (var rec = Cmd(c, tx, """
+                INSERT INTO track_cars(game, track, car, record_lap_id) VALUES ($g, $t, $c, $r)
+                ON CONFLICT(game, track, car) DO UPDATE SET record_lap_id = $r
+                """))
+            {
+                AddKey(rec, s.Game, s.Track, s.Car);
+                rec.Parameters.AddWithValue("$r", (object?)recordId ?? DBNull.Value);
+                await rec.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+            }
+
+            await ApplyRetentionAsync(c, tx, sessionId, recordId, ct).ConfigureAwait(false);
+
+            await tx.CommitAsync(ct).ConfigureAwait(false);
+            Volatile.Write(ref _writeError, null);
+            return lapId;
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException)
+        {
+            Volatile.Write(ref _writeError, ex.Message);
+            throw;
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
+    }
+
+    private static async Task<long> ResolveSessionAsync(
+        SqliteConnection c, SqliteTransaction tx, SessionKey key, DateTimeOffset now, CancellationToken ct)
+    {
+        // The "NewSession" marker is never stored: it matches any typed session of the same game/track/car.
+        var marker = key.IsNewSessionMarker;
+        var typeFilter = marker ? "" : "AND session_type = $type";
+        StoredSession? last = null;
+        await using (var cmd = Cmd(c, tx, $"""
+            SELECT id, game, track, car, session_type, driver, started_at, last_lap_at, 0, NULL FROM sessions
+            WHERE game = $g AND track = $t AND car = $c {typeFilter}
+            ORDER BY last_lap_at DESC, id DESC LIMIT 1
+            """))
+        {
+            AddKey(cmd, key.Game, key.Track, key.Car);
+            if (!marker) cmd.Parameters.AddWithValue("$type", key.SessionType);
+            await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+            if (await r.ReadAsync(ct).ConfigureAwait(false)) last = ReadSession(r);
+        }
+
+        if (last is not null && SessionContinuity.Continues(last, key, now))
+            return last.Id;
+
+        await using var ins = Cmd(c, tx, """
+            INSERT INTO sessions(game, track, car, session_type, driver, started_at, last_lap_at)
+            VALUES ($g, $t, $c, $type, $d, $start, $at); SELECT last_insert_rowid();
+            """);
+        AddKey(ins, key.Game, key.Track, key.Car);
+        ins.Parameters.AddWithValue("$type", marker ? UnknownSessionType : key.SessionType);
+        ins.Parameters.AddWithValue("$d", key.Driver);
+        ins.Parameters.AddWithValue("$start", DateTimeOffset.FromUnixTimeSeconds(key.SessionStartUnix).ToUnixTimeMilliseconds());
+        ins.Parameters.AddWithValue("$at", now.ToUnixTimeMilliseconds());
+        return (long)(await ins.ExecuteScalarAsync(ct).ConfigureAwait(false))!;
+    }
+
+    private static async Task<long?> RecordIdAsync(
+        SqliteConnection c, SqliteTransaction? tx, string game, string track, string car, CancellationToken ct)
+    {
+        await using var cmd = Cmd(c, tx, """
+            SELECT l.id FROM laps l JOIN sessions s ON s.id = l.session_id
+            WHERE s.game = $g AND s.track = $t AND s.car = $c AND l.pit = 0
+            ORDER BY (l.valid = 1) DESC, l.time_ms ASC, l.id ASC LIMIT 1
+            """);
+        AddKey(cmd, game, track, car);
+        var v = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+        return v is null or DBNull ? null : (long)v;
+    }
+
+    private static async Task ApplyRetentionAsync(
+        SqliteConnection c, SqliteTransaction tx, long sessionId, long? recordId, CancellationToken ct)
+    {
+        long? sessionBest;
+        await using (var best = Cmd(c, tx, $"SELECT id FROM laps WHERE session_id = $s AND pit = 0 {BestOrder}"))
+        {
+            best.Parameters.AddWithValue("$s", sessionId);
+            var v = await best.ExecuteScalarAsync(ct).ConfigureAwait(false);
+            sessionBest = v is null or DBNull ? null : (long)v;
+        }
+
+        await using var del = Cmd(c, tx, """
+            DELETE FROM laps
+            WHERE session_id = $s
+              AND id NOT IN (SELECT id FROM laps WHERE session_id = $s ORDER BY id DESC LIMIT $keep)
+              AND id IS NOT $best AND id IS NOT $rec
+              AND id NOT IN (SELECT lap_id FROM "references" WHERE lap_id IS NOT NULL)
+            """);
+        del.Parameters.AddWithValue("$s", sessionId);
+        del.Parameters.AddWithValue("$keep", RetainedLaps);
+        del.Parameters.AddWithValue("$best", (object?)sessionBest ?? DBNull.Value);
+        del.Parameters.AddWithValue("$rec", (object?)recordId ?? DBNull.Value);
+        await del.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+    }
+
+    public Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct)
+        => WriteAsync("""
+            INSERT INTO track_cars(game, track, car, length_m, corners) VALUES ($g, $t, $c, $len, $json)
+            ON CONFLICT(game, track, car) DO UPDATE SET length_m = $len, corners = $json
+            """, cmd =>
+        {
+            AddKey(cmd, game, track, car);
+            cmd.Parameters.AddWithValue("$len", length);
+            cmd.Parameters.AddWithValue("$json", JsonSerializer.Serialize(corners));
+        }, ct);
+
+    public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct)
+        => WriteAsync("""
+            INSERT INTO "references"(game, track, car, kind, lap_id) VALUES ($g, $t, $c, $kind, $lap)
+            ON CONFLICT(game, track, car) DO UPDATE SET kind = $kind, lap_id = $lap
+            """, cmd =>
+        {
+            AddKey(cmd, game, track, car);
+            cmd.Parameters.AddWithValue("$kind", choice.Kind switch
+            {
+                ReferenceKind.SessionBest => "session_best",
+                ReferenceKind.Record => "record",
+                _ => "lap",
+            });
+            cmd.Parameters.AddWithValue("$lap", choice.Kind == ReferenceKind.Lap && choice.LapId is { } id ? id : DBNull.Value);
+        }, ct);
+
+    private async Task WriteAsync(string sql, Action<SqliteCommand> bind, CancellationToken ct)
+    {
+        await _writeLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            await using var c = await OpenAsync(ct).ConfigureAwait(false);
+            await using var cmd = Cmd(c, null, sql);
+            bind(cmd);
+            await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+            Volatile.Write(ref _writeError, null);
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException)
+        {
+            Volatile.Write(ref _writeError, ex.Message);
+            throw;
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
+    }
+
+    // ---------------------------------------------------------------- reads
+
+    public async Task<IReadOnlyList<StoredSession>> GetSessionsAsync(CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, """
+            SELECT s.id, s.game, s.track, s.car, s.session_type, s.driver, s.started_at, s.last_lap_at,
+                   (SELECT COUNT(*) FROM laps WHERE session_id = s.id),
+                   COALESCE((SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0 AND valid = 1),
+                            (SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0))
+            FROM sessions s ORDER BY s.last_lap_at DESC, s.id DESC
+            """);
+        var list = new List<StoredSession>();
+        await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        while (await r.ReadAsync(ct).ConfigureAwait(false)) list.Add(ReadSession(r));
+        return list;
+    }
+
+    public async Task<IReadOnlyList<StoredLap>> GetLapsAsync(long sessionId, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, $"SELECT {LapColumns} FROM laps WHERE session_id = $s ORDER BY id");
+        cmd.Parameters.AddWithValue("$s", sessionId);
+        var list = new List<StoredLap>();
+        await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        while (await r.ReadAsync(ct).ConfigureAwait(false)) list.Add(ReadLap(r));
+        return list;
+    }
+
+    public async Task<IReadOnlyList<LapPoint>> GetPointsAsync(long lapId, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, "SELECT points FROM laps WHERE id = $id");
+        cmd.Parameters.AddWithValue("$id", lapId);
+        var v = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+        return v is byte[] blob ? LapPointsCodec.Decode(blob) : [];
+    }
+
+    public async Task<StoredLap?> GetRecordAsync(string game, string track, string car, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        var id = await RecordIdAsync(c, null, game, track, car, ct).ConfigureAwait(false);
+        return id is null ? null : await GetLapByIdAsync(c, id.Value, ct).ConfigureAwait(false);
+    }
+
+    public async Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, $"SELECT {LapColumns} FROM laps WHERE session_id = $s AND pit = 0 {BestOrder}");
+        cmd.Parameters.AddWithValue("$s", sessionId);
+        await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        return await r.ReadAsync(ct).ConfigureAwait(false) ? ReadLap(r) : null;
+    }
+
+    private static async Task<StoredLap?> GetLapByIdAsync(SqliteConnection c, long id, CancellationToken ct)
+    {
+        await using var cmd = Cmd(c, null, $"SELECT {LapColumns} FROM laps WHERE id = $id");
+        cmd.Parameters.AddWithValue("$id", id);
+        await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        return await r.ReadAsync(ct).ConfigureAwait(false) ? ReadLap(r) : null;
+    }
+
+    public async Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(
+        string game, string track, string car, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, "SELECT length_m, corners FROM track_cars WHERE game = $g AND track = $t AND car = $c");
+        AddKey(cmd, game, track, car);
+        await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        if (!await r.ReadAsync(ct).ConfigureAwait(false)) return (null, null);
+        double? length = r.IsDBNull(0) ? null : r.GetDouble(0);
+        IReadOnlyList<Corner>? corners = null;
+        if (!r.IsDBNull(1))
+        {
+            try { corners = JsonSerializer.Deserialize<List<Corner>>(r.GetString(1)); }
+            catch (JsonException) { /* unreadable map: caller recomputes it */ }
+        }
+        return (length, corners);
+    }
+
+    public async Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, """SELECT kind, lap_id FROM "references" WHERE game = $g AND track = $t AND car = $c""");
+        AddKey(cmd, game, track, car);
+        await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        if (!await r.ReadAsync(ct).ConfigureAwait(false)) return new ReferenceChoice(ReferenceKind.SessionBest, null);
+        var lapId = r.IsDBNull(1) ? (long?)null : r.GetInt64(1);
+        return r.GetString(0) switch
+        {
+            "record" => new ReferenceChoice(ReferenceKind.Record, null),
+            "lap" when lapId is not null => new ReferenceChoice(ReferenceKind.Lap, lapId),
+            _ => new ReferenceChoice(ReferenceKind.SessionBest, null),
+        };
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private async Task<SqliteConnection> OpenAsync(CancellationToken ct)
+    {
+        var c = new SqliteConnection(_connectionString);
+        try
+        {
+            await c.OpenAsync(ct).ConfigureAwait(false);
+            await using var pragma = c.CreateCommand();
+            pragma.CommandText = "PRAGMA busy_timeout=5000";
+            await pragma.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+            return c;
+        }
+        catch
+        {
+            await c.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private static void Exec(SqliteConnection c, string sql)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.ExecuteNonQuery();
+    }
+
+    private static SqliteCommand Cmd(SqliteConnection c, SqliteTransaction? tx, string sql)
+    {
+        var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.Transaction = tx;
+        return cmd;
+    }
+
+    private static void AddKey(SqliteCommand cmd, string game, string track, string car)
+    {
+        cmd.Parameters.AddWithValue("$g", game);
+        cmd.Parameters.AddWithValue("$t", track);
+        cmd.Parameters.AddWithValue("$c", car);
+    }
+
+    private static StoredSession ReadSession(IDataRecord r) => new(
+        r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetString(5),
+        DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(6)),
+        DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(7)),
+        r.GetInt32(8),
+        r.IsDBNull(9) ? null : r.GetInt64(9) / 1000.0);
+
+    private static StoredLap ReadLap(IDataRecord r) => new(
+        r.GetInt64(0), r.GetInt64(1), r.GetInt32(2), r.GetInt64(3) / 1000.0,
+        r.GetInt64(4) != 0, r.GetInt64(5) != 0, r.GetDouble(6),
+        DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(7)));
+}

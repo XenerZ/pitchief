@@ -6,4 +6,7 @@
     <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
     <ProjectReference Include="..\PitChief.Bridge\PitChief.Bridge.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
+  </ItemGroup>
 </Project>
