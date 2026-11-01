@@ -15,6 +15,7 @@ using PitChief.Supervisor.Installation;
 using PitChief.Supervisor.Processes;
 using PitChief.Supervisor.Shortcuts;
 using PitChief.Supervisor.Updates;
+using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
 using PitChief.Tests.Fakes;
@@ -178,6 +179,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<IRaceStateStream>(RaceStream);
             Services.AddSingleton<ITelemetryService>(Telemetry);
             Services.AddSingleton<ITelemetryStore>(TelemetryStore);
+            Services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());
             Services.AddSingleton<AppState>();
             Services.AddSingleton<Texts>();

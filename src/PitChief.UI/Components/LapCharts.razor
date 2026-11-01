@@ -1,0 +1,132 @@
+@* The four telemetry charts of a lap comparison (delta, speed, throttle, brake) drawn by uPlot on one distance axis. The
+   data is handed to charts.js after the render; a missing channel (NaN) becomes a gap. *@
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IJSRuntime Js
+@inject Texts T
+@inject ILogger<LapCharts> Logger
+
+<div id="@_prefix" class="lap-charts">
+    @foreach (var chart in Charts)
+    {
+        <div id="@Id(chart)" class="chart" aria-label="@Title(chart)"></div>
+    }
+</div>
+
+@code {
+    private static readonly string[] Charts = ["delta", "speed", "throttle", "brake"];
+    private const string ColorA = "#5AC8FA";
+    private const string ColorB = "#FF9F0A";
+
+    private readonly string _prefix = "lapcharts-" + Guid.NewGuid().ToString("N")[..8];
+    private LapComparison? _rendered;
+    private IReadOnlyList<LapPoint>? _renderedA;
+    private IReadOnlyList<LapPoint>? _renderedB;
+    private int _appliedToken = -1;
+    private bool _disposed;
+
+    [Parameter, EditorRequired] public LapComparison Comparison { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<LapPoint> A { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<LapPoint> B { get; set; } = [];
+
+    /// <summary>Distance (m) to put the cursor on whenever <see cref="CursorToken"/> changes.</summary>
+    [Parameter] public double? CursorDistance { get; set; }
+
+    [Parameter] public int CursorToken { get; set; }
+
+    [Parameter] public string? LabelA { get; set; }
+
+    [Parameter] public string? LabelB { get; set; }
+
+    private string Id(string chart) => _prefix + "-" + chart;
+
+    private string Title(string chart) => chart switch
+    {
+        "delta" => T["ChartDelta"],
+        "speed" => T["ChartSpeed"],
+        "throttle" => T["ChartThrottle"],
+        _ => T["ChartBrake"],
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed) return;
+        try
+        {
+            var dataChanged = !ReferenceEquals(_rendered, Comparison) || !ReferenceEquals(_renderedA, A) || !ReferenceEquals(_renderedB, B);
+            if (dataChanged)
+            {
+                _rendered = Comparison;
+                _renderedA = A;
+                _renderedB = B;
+                await RenderAllAsync();
+            }
+
+            if (CursorDistance is { } distance && CursorToken != _appliedToken)
+            {
+                _appliedToken = CursorToken;
+                foreach (var chart in Charts)
+                    await Js.InvokeVoidAsync("pitchiefCharts.setCursor", Id(chart), distance);
+            }
+        }
+        catch (Exception e) when (e is JSDisconnectedException or ObjectDisposedException or TaskCanceledException or InvalidOperationException)
+        {
+            // The page or the web view went away while the charts were drawn.
+        }
+        catch (Exception e)
+        {
+            // A chart failure must not take the page down.
+            if (!_disposed) Logger.LogWarning(e, "Could not draw the telemetry charts");
+        }
+    }
+
+    private async Task RenderAllAsync()
+    {
+        var x = A.Select(p => (double?)Finite(p.Distance)).ToArray();
+        var labelA = LabelA ?? T["ChartLapA"];
+        var labelB = LabelB ?? T["ChartLapB"];
+        var n = x.Length;
+
+        double?[] Channel(IReadOnlyList<LapPoint> lap, Func<LapPoint, float> pick)
+            => [.. Enumerable.Range(0, n).Select(i => i < lap.Count ? Finite(pick(lap[i])) : null)];
+
+        var delta = Comparison.Delta;
+        var deltaSeries = new double?[n];
+        for (var i = 0; i < n; i++) deltaSeries[i] = i < delta.Count ? Finite(delta[i]) : null;
+
+        await Draw("delta", x, [deltaSeries], [new { label = T["ChartDelta"], color = "#F4F6FB", width = 1.8 }], null);
+        await Draw("speed", x, [Channel(A, p => p.SpeedKmh), Channel(B, p => p.SpeedKmh)],
+            [new { label = labelA, color = ColorA, width = 1.6 }, new { label = labelB, color = ColorB, width = 1.6 }], null);
+        await Draw("throttle", x, [Channel(A, p => p.Throttle), Channel(B, p => p.Throttle)],
+            [new { label = labelA, color = ColorA, width = 1.6 }, new { label = labelB, color = ColorB, width = 1.6 }], new[] { 0.0, 1.05 });
+        await Draw("brake", x, [Channel(A, p => p.Brake), Channel(B, p => p.Brake)],
+            [new { label = labelA, color = ColorA, width = 1.6 }, new { label = labelB, color = ColorB, width = 1.6 }], new[] { 0.0, 1.05 });
+    }
+
+    private ValueTask Draw(string chart, double?[] x, double?[][] series, object[] seriesOptions, double[]? range)
+        => Js.InvokeVoidAsync("pitchiefCharts.render", Id(chart), new { x, series },
+            new { title = Title(chart), xLabel = "m", height = chart == "delta" ? 150 : 170, range, series = seriesOptions });
+
+    private static double? Finite(double value) => double.IsFinite(value) ? value : null;
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _ = DestroyAsync();
+    }
+
+    private async Task DestroyAsync()
+    {
+        try
+        {
+            foreach (var chart in Charts) await Js.InvokeVoidAsync("pitchiefCharts.destroy", Id(chart));
+        }
+        catch (Exception)
+        {
+            // Teardown: the web view may be gone already; nothing to clean up then.
+        }
+    }
+}

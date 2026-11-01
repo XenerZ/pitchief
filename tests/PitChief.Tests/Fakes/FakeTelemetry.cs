@@ -130,12 +130,19 @@ public sealed class FakeTelemetryStore : ITelemetryStore
 
     public StoredLap? Record { get; set; }
 
-    public string? LastError => null;
+    public string? LastError { get; set; }
+
+    public (double? Length, IReadOnlyList<Corner>? Corners) Track { get; set; } = (null, null);
+
+    /// <summary>While true, <see cref="GetSessionsAsync"/> fails like an unavailable database.</summary>
+    public bool FailSessionReads { get; set; }
 
     public Task<long> SaveLapAsync(RecordedLap lap, CancellationToken ct) => throw new NotSupportedException();
 
     public Task<IReadOnlyList<StoredSession>> GetSessionsAsync(CancellationToken ct)
-        => Task.FromResult<IReadOnlyList<StoredSession>>([.. Sessions]);
+        => FailSessionReads
+            ? Task.FromException<IReadOnlyList<StoredSession>>(new InvalidOperationException("database unavailable"))
+            : Task.FromResult<IReadOnlyList<StoredSession>>([.. Sessions]);
 
     /// <summary>While true, <see cref="GetLapsAsync"/> fails like an unavailable database.</summary>
     public bool FailLapReads
@@ -175,7 +182,7 @@ public sealed class FakeTelemetryStore : ITelemetryStore
             .FirstOrDefault());
 
     public Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(string game, string track, string car, CancellationToken ct)
-        => Task.FromResult<(double?, IReadOnlyList<Corner>?)>((null, null));
+        => Task.FromResult(Track);
 
     public Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct)
         => Task.CompletedTask;

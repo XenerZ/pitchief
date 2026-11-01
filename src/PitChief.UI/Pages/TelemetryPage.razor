@@ -1,0 +1,513 @@
+@page "/telemetry"
+@implements IDisposable
+@inject ITelemetryStore Store
+@inject ITelemetryService Telemetry
+@inject ILapAnalyzer Analyzer
+@inject AppState State
+@inject Texts T
+@inject ILogger<TelemetryPage> Logger
+
+@{
+    var culture = State.Culture;
+    var view = _view;
+    var best = BestLap(_laps);
+}
+
+<section class="telemetry page">
+    <header class="page-head">
+        <h1>@T["NavTelemetry"]</h1>
+        <p class="sub">@T["TelemetrySubtitle"]</p>
+    </header>
+
+    @if (Store.LastError is { } storeError)
+    {
+        <p id="telemetry-error" class="notice warn" role="alert">@T["TelemetryStoreError"] @storeError</p>
+    }
+    else if (_loadFailed)
+    {
+        <p id="telemetry-error" class="notice warn" role="alert">@T["TelemetryLoadFailed"]</p>
+    }
+
+    <div class="telemetry-grid">
+        <div class="card glass sessions-card">
+            <h2>@T["TelemetrySessions"]</h2>
+            @if (_sessions.Count == 0)
+            {
+                <p class="hint">@(_loaded ? T["TelemetryNoSessions"] : T["TelemetryLoading"])</p>
+            }
+            else
+            {
+                <div id="session-list" class="session-list">
+                    @foreach (var session in _sessions)
+                    {
+                        var id = session.Id;
+                        <button type="button" class="session-item @(id == _sessionId ? "selected" : null)" data-session-id="@id"
+                                aria-pressed="@(id == _sessionId ? "true" : "false")" @onclick="() => SelectSessionAsync(id)">
+                            <span class="session-title">@session.Track <small>@session.Game · @session.Car</small></span>
+                            <span class="session-meta">
+                                <span class="session-date">@session.LastLapAt.ToLocalTime().ToString("g", culture)</span>
+                                <span class="session-laps">@T.Format("SessionLaps", session.LapCount)</span>
+                                <span class="session-best @(session.BestLapSeconds is null ? "dim" : "best")">@(session.BestLapSeconds is { } b ? LiveFormat.LapTime(b) : LiveFormat.Dash)</span>
+                            </span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="card glass laps-card">
+            <h2>@T["TelemetryLaps"]</h2>
+            @if (_sessionId is null)
+            {
+                <p class="hint">@T["TelemetryPickSession"]</p>
+            }
+            else if (_laps.Count == 0)
+            {
+                <p class="hint">@T["TelemetryNoLaps"]</p>
+            }
+            else
+            {
+                <div id="lap-list" class="lap-list">
+                    @foreach (var lap in _laps)
+                    {
+                        var current = lap;
+                        <button type="button" class="lap-row @(lap.Id == _lapA?.Id ? "selected-a" : null)" data-lap-id="@lap.Id"
+                                aria-pressed="@(lap.Id == _lapA?.Id ? "true" : "false")" @onclick="() => SelectLapAsync(current)">
+                            <span class="lap-no">@T.Format("LiveLapNumber", lap.Number)</span>
+                            <span class="lap-time">@LiveFormat.LapTime(lap.LapTimeSeconds)</span>
+                            <span class="lap-flags">
+                                @if (!lap.Valid)
+                                {
+                                    <span class="lap-flag lap-invalid">@T["RefInvalid"]</span>
+                                }
+                                @if (lap.Pit)
+                                {
+                                    <span class="lap-flag lap-pit">@T["LapPit"]</span>
+                                }
+                                @if (best is not null && lap.Id == best.Id)
+                                {
+                                    <span class="lap-flag lap-best">@T["LapBest"]</span>
+                                }
+                            </span>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (_lapA is { } lapA)
+    {
+        <div class="card glass-lite compare-bar">
+            <span class="compare-a"><b>A</b> @T.Format("RefLap", lapA.Number, LiveFormat.LapTime(lapA.LapTimeSeconds))</span>
+            <label class="ref-picker">
+                <span><b>B</b></span>
+                <select id="ref-b" @key="_selectVersion" @onchange="OnReferenceChangedAsync">
+                    @foreach (var option in _options)
+                    {
+                        <option value="@option.Value" selected="@(option.Value == _bValue)">@OptionLabel(option, culture)</option>
+                    }
+                </select>
+            </label>
+            @if (_options.Count == 0 && _optionsLoaded)
+            {
+                <span class="hint">@T["TelemetryNoReference"]</span>
+            }
+        </div>
+    }
+
+    @if (_noData)
+    {
+        <p id="telemetry-no-data" class="notice info" role="status">@T["TelemetryNoPoints"]</p>
+    }
+
+    @if (view is not null)
+    {
+        <div id="lap-charts" class="card glass charts-card">
+            <h2>@T["ChartsTitle"] <small class="hint">@T["ChartsHint"]</small></h2>
+            <LapCharts Comparison="view.Comparison" A="view.A" B="view.B" CursorDistance="_cursorDistance" CursorToken="_cursorToken"
+                       LabelA="@T.Format("ChartLabelLap", view.NumberA)" LabelB="@T.Format("ChartLabelLap", view.NumberB)" />
+        </div>
+
+        <div class="telemetry-grid">
+            @if (view.HasMap)
+            {
+                <div id="loss-map" class="card glass map-card">
+                    <h2>@T["LossMapTitle"]</h2>
+                    <TrackMap Outline="view.A" Highlight="view.Corners" LossPerPoint="view.LossPerPoint"
+                              OnCornerClick="OnCornerClick" AriaLabel="@T["LossMapTitle"]" />
+                    <p class="map-legend hint"><span class="swatch gain"></span>@T["LossMapGain"] <span class="swatch loss"></span>@T["LossMapLoss"]</p>
+                </div>
+            }
+
+            <div class="card glass corners-card">
+                <h2>@T["CornerTableTitle"]</h2>
+                @if (view.Comparison.Corners.Count == 0)
+                {
+                    <p class="hint">@T["CornerTableEmpty"]</p>
+                }
+                else
+                {
+                    <table id="corner-table" class="corner-table">
+                        <thead>
+                            <tr>
+                                <th>@T["CornerColumn"]</th>
+                                <th>@T["CornerColumnLoss"]</th>
+                                <th>@T["CornerColumnBrake"]</th>
+                                <th>@T["CornerColumnThrottle"]</th>
+                                <th>@T["CornerColumnApex"]</th>
+                                <th>@T["CornerColumnComments"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in view.Comparison.Corners)
+                            {
+                                var corner = row.Corner;
+                                <tr class="corner-row" data-corner="@corner.Number" tabindex="0"
+                                    @onclick="() => MoveCursorTo(view, corner)"
+                                    @onkeydown="e => OnCornerKey(e, view, corner)">
+                                    <td class="corner-no">@T.Format("CornerLabel", corner.Number)</td>
+                                    <td class="num @(row.TimeLossSeconds > 0 ? "loss" : row.TimeLossSeconds < 0 ? "gain" : null)">@LiveFormat.Signed(row.TimeLossSeconds, culture)</td>
+                                    <td class="num">@Meters(row.BrakePointDiffMeters, culture)</td>
+                                    <td class="num">@Meters(row.ThrottlePointDiffMeters, culture)</td>
+                                    <td class="num">@Signed1(row.ApexSpeedDiffKmh, culture) km/h</td>
+                                    <td class="loss-comments">@Comments(row)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private const long RetryMs = 2000;
+    private const string SessionBestValue = "session-best";
+    private const string RecordValue = "record";
+
+    private volatile bool _disposed;
+    private int _refreshGeneration;
+    private int _compareGeneration;
+    private LapSummary? _lastSummary;
+    private long _lastAttemptAt;
+
+    private IReadOnlyList<StoredSession> _sessions = [];
+    private IReadOnlyList<StoredLap> _laps = [];
+    private long? _sessionId;
+    private StoredLap? _lapA;
+    private IReadOnlyList<RefOption> _options = [];
+    private bool _optionsLoaded;
+    private string? _bValue;
+    private int _selectVersion;
+    private bool _loaded;
+    private volatile bool _loadFailed;
+    private bool _noData;
+    private CompareView? _view;
+    private double? _cursorDistance;
+    private int _cursorToken;
+
+    protected override void OnInitialized()
+    {
+        _lastSummary = Telemetry.LastSummary;
+        Telemetry.Changed += OnTelemetryChanged;
+        State.Changed += OnStateChanged;
+        _ = RefreshAsync();
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Telemetry.Changed -= OnTelemetryChanged;
+        State.Changed -= OnStateChanged;
+    }
+
+    // ---------------------------------------------------------------- events (any thread)
+
+    /// <summary>A new lap shows up as a new summary; a failed read is retried at a low rate (the event fires ~10 times a second).</summary>
+    private void OnTelemetryChanged()
+    {
+        if (_disposed) return;
+        var summary = Telemetry.LastSummary;
+        var changed = !ReferenceEquals(Interlocked.Exchange(ref _lastSummary, summary), summary);
+        var retry = _loadFailed && Environment.TickCount64 - Volatile.Read(ref _lastAttemptAt) > RetryMs;
+        if (changed || retry) _ = RefreshAsync();
+    }
+
+    private void OnStateChanged() => _ = PostAsync(() => { });
+
+    /// <summary>Fire-and-forget: runs <paramref name="apply"/> on the renderer's context, then re-renders; never throws.</summary>
+    private async Task PostAsync(Action apply)
+    {
+        try
+        {
+            if (_disposed) return;
+            await InvokeAsync(() =>
+            {
+                if (_disposed) return;
+                apply();
+                StateHasChanged();
+            });
+        }
+        catch (Exception e)
+        {
+            if (!_disposed && e is not ObjectDisposedException) Logger.LogWarning(e, "Telemetry view render failed");
+        }
+    }
+
+    // ---------------------------------------------------------------- loading
+
+    /// <summary>Re-reads the session list, the selected session's laps and the B options. Fire-and-forget: never throws.</summary>
+    private async Task RefreshAsync()
+    {
+        var generation = Interlocked.Increment(ref _refreshGeneration);
+        Volatile.Write(ref _lastAttemptAt, Environment.TickCount64);
+        try
+        {
+            var sessionId = _sessionId;
+            var lapA = _lapA;
+            var (sessions, laps, options) = await Task.Run(async () =>
+            {
+                var all = Sorted(await Store.GetSessionsAsync(CancellationToken.None).ConfigureAwait(false));
+                IReadOnlyList<StoredLap> sessionLaps = sessionId is { } id
+                    ? await Store.GetLapsAsync(id, CancellationToken.None).ConfigureAwait(false)
+                    : [];
+                var refs = lapA is null ? null : await BuildOptionsAsync(lapA, all).ConfigureAwait(false);
+                return (all, sessionLaps, refs);
+            }).ConfigureAwait(false);
+
+            await PostAsync(() =>
+            {
+                // A newer refresh, or a different session/lap picked meanwhile, owns the state.
+                if (generation != _refreshGeneration || sessionId != _sessionId) return;
+                _sessions = sessions;
+                _laps = laps;
+                _loaded = true;
+                _loadFailed = false;
+                if (options is not null && _lapA?.Id == lapA?.Id)
+                {
+                    _options = options;
+                    _optionsLoaded = true;
+                    if (_bValue is not null && options.All(o => o.Value != _bValue)) _bValue = null;
+                }
+            });
+        }
+        catch (Exception e)
+        {
+            if (!_disposed) Logger.LogWarning(e, "Could not read the telemetry sessions");
+            await PostAsync(() =>
+            {
+                if (generation != _refreshGeneration) return;
+                _loaded = true;
+                _loadFailed = true;
+            });
+        }
+    }
+
+    private static List<StoredSession> Sorted(IReadOnlyList<StoredSession> sessions)
+        => [.. sessions.OrderByDescending(s => s.LastLapAt).ThenByDescending(s => s.Id)];
+
+    /// <summary>
+    /// B candidates (spec §7): the best lap of A's session, the track/car record and every non-pit lap of the same
+    /// game, track and car from any session (retention keeps at most ~60 sessions).
+    /// </summary>
+    private async Task<List<RefOption>> BuildOptionsAsync(StoredLap a, IReadOnlyList<StoredSession> sessions)
+    {
+        var ct = CancellationToken.None;
+        var own = sessions.FirstOrDefault(s => s.Id == a.SessionId);
+        if (own is null) return [];
+
+        var options = new List<RefOption>();
+        if (await Store.GetSessionBestAsync(a.SessionId, ct).ConfigureAwait(false) is { } sessionBest && sessionBest.Id != a.Id)
+            options.Add(new RefOption(SessionBestValue, RefKind.SessionBest, sessionBest, own));
+        if (await Store.GetRecordAsync(own.Game, own.Track, own.Car, ct).ConfigureAwait(false) is { } record && record.Id != a.Id)
+            options.Add(new RefOption(RecordValue, RefKind.Record, record, null));
+
+        foreach (var session in sessions.Where(s => s.Game == own.Game && s.Track == own.Track && s.Car == own.Car))
+        {
+            var laps = await Store.GetLapsAsync(session.Id, ct).ConfigureAwait(false);
+            foreach (var lap in laps.Where(l => !l.Pit && l.Id != a.Id).OrderBy(l => l.Number))
+                options.Add(new RefOption("lap:" + lap.Id.ToString(CultureInfo.InvariantCulture), RefKind.Lap, lap, session));
+        }
+
+        return options;
+    }
+
+    // ---------------------------------------------------------------- selection (UI context)
+
+    private async Task SelectSessionAsync(long id)
+    {
+        if (_sessionId == id) return;
+        _sessionId = id;
+        _lapA = null;
+        _options = [];
+        _optionsLoaded = false;
+        _bValue = null;
+        _laps = [];
+        ClearComparison();
+        await RefreshAsync();
+    }
+
+    private async Task SelectLapAsync(StoredLap lap)
+    {
+        if (_lapA?.Id == lap.Id) return;
+        _lapA = lap;
+        _options = [];
+        _optionsLoaded = false;
+        _bValue = null;
+        ClearComparison();
+        var sessions = _sessions;
+        try
+        {
+            var options = await Task.Run(() => BuildOptionsAsync(lap, sessions));
+            if (_lapA?.Id != lap.Id || _disposed) return;
+            _options = options;
+            _optionsLoaded = true;
+            // The default B: the session's best lap, else the record, else any other lap.
+            _bValue = options.FirstOrDefault()?.Value;
+            _selectVersion++;
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "Could not read the reference laps for lap {Lap}", lap.Id);
+            _loadFailed = true;
+            return;
+        }
+
+        await CompareAsync();
+    }
+
+    private async Task OnReferenceChangedAsync(ChangeEventArgs e)
+    {
+        var value = e.Value as string;
+        if (value is null || value == _bValue || _options.All(o => o.Value != value)) return;
+        _bValue = value;
+        await CompareAsync();
+    }
+
+    private void ClearComparison()
+    {
+        Interlocked.Increment(ref _compareGeneration);
+        _view = null;
+        _noData = false;
+        _cursorDistance = null;
+    }
+
+    private async Task CompareAsync()
+    {
+        var a = _lapA;
+        var option = _options.FirstOrDefault(o => o.Value == _bValue);
+        var session = _sessions.FirstOrDefault(s => s.Id == a?.SessionId);
+        ClearComparison();
+        if (a is null || option is null || session is null) return;
+
+        var generation = _compareGeneration;
+        try
+        {
+            var result = await Task.Run(async () =>
+            {
+                var ct = CancellationToken.None;
+                var pointsA = await Store.GetPointsAsync(a.Id, ct).ConfigureAwait(false);
+                var pointsB = await Store.GetPointsAsync(option.Lap.Id, ct).ConfigureAwait(false);
+                if (pointsA.Count < 2 || pointsB.Count < 2) return null;
+                var (_, corners) = await Store.GetTrackAsync(session.Game, session.Track, session.Car, ct).ConfigureAwait(false);
+                var comparison = Analyzer.Compare(pointsA, pointsB, corners ?? []);
+                return CompareView.Create(comparison, pointsA, pointsB, a.Number, option.Lap.Number);
+            });
+
+            if (generation != _compareGeneration || _disposed) return;
+            _view = result;
+            _noData = result is null;
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "Could not compare laps {A} and {B}", a.Id, option.Lap.Id);
+            if (generation == _compareGeneration) _loadFailed = true;
+        }
+    }
+
+    // ---------------------------------------------------------------- corner clicks
+
+    private Task OnCornerClick(Corner corner)
+    {
+        if (_view is { } view) MoveCursorTo(view, corner);
+        return Task.CompletedTask;
+    }
+
+    private void OnCornerKey(KeyboardEventArgs e, CompareView view, Corner corner)
+    {
+        if (e.Key is "Enter" or " ") MoveCursorTo(view, corner);
+    }
+
+    private void MoveCursorTo(CompareView view, Corner corner)
+    {
+        var apex = Math.Clamp(corner.ApexIndex, 0, view.A.Count - 1);
+        _cursorDistance = view.A[apex].Distance;
+        _cursorToken++;
+    }
+
+    // ---------------------------------------------------------------- formatting
+
+    /// <summary>Same rule as the store: the fastest valid non-pit lap, else the fastest non-pit lap.</summary>
+    private static StoredLap? BestLap(IReadOnlyList<StoredLap> laps)
+        => laps.Where(l => !l.Pit).OrderByDescending(l => l.Valid).ThenBy(l => l.LapTimeSeconds).FirstOrDefault();
+
+    private string OptionLabel(RefOption option, CultureInfo culture)
+    {
+        var time = LiveFormat.LapTime(option.Lap.LapTimeSeconds);
+        return option.Kind switch
+        {
+            RefKind.SessionBest => T["RefSessionBest"] + " · " + time,
+            RefKind.Record => T["RefRecord"] + " · " + time,
+            _ => T.Format("TelemetryLapOption", option.Session?.LastLapAt.ToLocalTime().ToString("g", culture), option.Lap.Number, time)
+                 + (option.Lap.Valid ? string.Empty : " · " + T["RefInvalid"]),
+        };
+    }
+
+    private static string Meters(double? meters, CultureInfo culture)
+        => meters is { } m ? Signed1(m, culture) + " m" : LiveFormat.Dash;
+
+    private static string Signed1(double value, CultureInfo culture)
+    {
+        var rounded = Math.Round(value, 1, MidpointRounding.AwayFromZero);
+        var sign = rounded < 0 ? LiveFormat.Minus : rounded > 0 ? "+" : "±";
+        return sign + Math.Abs(rounded).ToString("0.0", culture);
+    }
+
+    private string Comments(CornerComparison row)
+        => string.Join(", ", row.Comments.Select(c => c.Kind switch
+        {
+            CornerCommentKind.BrakesEarlier => T.Format("CornerBrakesEarlier", c.Amount),
+            CornerCommentKind.SlowerAtApex => T.Format("CornerSlowerAtApex", c.Amount),
+            CornerCommentKind.LaterOnThrottle => T.Format("CornerLaterOnThrottle", c.Amount),
+            _ => T["CornerLosesOnExit"],
+        }));
+
+    private enum RefKind { SessionBest, Record, Lap }
+
+    private sealed record RefOption(string Value, RefKind Kind, StoredLap Lap, StoredSession? Session);
+
+    private sealed record CompareView(
+        LapComparison Comparison,
+        IReadOnlyList<LapPoint> A,
+        IReadOnlyList<LapPoint> B,
+        int NumberA,
+        int NumberB,
+        IReadOnlyList<Corner> Corners,
+        IReadOnlyList<double> LossPerPoint,
+        bool HasMap)
+    {
+        public static CompareView Create(LapComparison comparison, IReadOnlyList<LapPoint> a, IReadOnlyList<LapPoint> b, int numberA, int numberB)
+        {
+            // Loss per point: how much the delta grew getting to it (the first point repeats the second).
+            var delta = comparison.Delta;
+            var loss = new double[delta.Count];
+            for (var i = 1; i < delta.Count; i++) loss[i] = delta[i] - delta[i - 1];
+            if (loss.Length > 1) loss[0] = loss[1];
+
+            var hasMap = a.Count(p => float.IsFinite(p.X) && float.IsFinite(p.Z)) >= 2;
+            return new CompareView(comparison, a, b, numberA, numberB, [.. comparison.Corners.Select(c => c.Corner)], loss, hasMap);
+        }
+    }
+}

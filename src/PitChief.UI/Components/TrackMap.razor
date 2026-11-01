@@ -6,10 +6,22 @@
 {
     <svg class="track-map" viewBox="@map.ViewBox" preserveAspectRatio="xMidYMid meet" role="img" aria-label="@AriaLabel">
         <polyline class="outline-shadow" points="@map.Points" />
-        <polyline class="outline" points="@map.Points" />
+        @if (map.Segments is { Count: > 0 } segments)
+        {
+            @foreach (var seg in segments)
+            {
+                <line class="loss-seg" x1="@F(seg.X1)" y1="@F(seg.Y1)" x2="@F(seg.X2)" y2="@F(seg.Y2)" stroke="@seg.Color" />
+            }
+        }
+        else
+        {
+            <polyline class="outline" points="@map.Points" />
+        }
         @foreach (var corner in map.Corners)
         {
-            <g class="corner-mark">
+            <g class="corner-mark @(OnCornerClick.HasDelegate ? "clickable" : null)" data-corner="@corner.Number"
+               role="@(OnCornerClick.HasDelegate ? "button" : null)" tabindex="@(OnCornerClick.HasDelegate ? 0 : null)"
+               @onclick="() => ClickAsync(corner.Number)">
                 <circle cx="@F(corner.X)" cy="@F(corner.Y)" r="32" />
                 <text x="@F(corner.X)" y="@F(corner.Y)" dy="0.35em">@corner.Number</text>
             </g>
@@ -35,13 +47,28 @@
 
     [Parameter] public string? AriaLabel { get; set; }
 
+    /// <summary>Per-point time lost by the lap against its reference (negative = gained); colours the outline green to red.</summary>
+    [Parameter] public IReadOnlyList<double>? LossPerPoint { get; set; }
+
+    /// <summary>Raised with the corner when a highlighted corner is clicked.</summary>
+    [Parameter] public EventCallback<Corner> OnCornerClick { get; set; }
+
     private IReadOnlyList<LapPoint>? _laidOut;
     private Bounds? _bounds;
     private string _points = string.Empty;
+    private IReadOnlyList<double>? _lossLaidOut;
+    private List<Segment>? _segments;
 
     private MapLayout? Layout()
     {
-        if (!ReferenceEquals(_laidOut, Outline))
+        var outlineChanged = !ReferenceEquals(_laidOut, Outline);
+        if (outlineChanged || !ReferenceEquals(_lossLaidOut, LossPerPoint))
+        {
+            _lossLaidOut = LossPerPoint;
+            _segments = null;
+        }
+
+        if (outlineChanged)
         {
             // The outline changes rarely; the car moves every render: keep the polyline string.
             _laidOut = Outline;
@@ -60,6 +87,8 @@
 
         if (_bounds is not { } bounds) return null;
 
+        _segments ??= LossPerPoint is { Count: > 0 } loss ? Segments(Outline!, loss, bounds) : [];
+
         var corners = new List<(int Number, double X, double Y)>();
         foreach (var corner in Highlight ?? [])
         {
@@ -74,7 +103,7 @@
             ? bounds.Map(cx, cz)
             : null;
 
-        return new MapLayout(bounds.ViewBox, _points, corners, car);
+        return new MapLayout(bounds.ViewBox, _points, _segments, corners, car);
     }
 
     private static bool Finite(LapPoint p) => float.IsFinite(p.X) && float.IsFinite(p.Z);
@@ -83,7 +112,49 @@
 
     private static string Pt((double X, double Y) p) => F(p.X) + "," + F(p.Y);
 
-    private sealed record MapLayout(string ViewBox, string Points, List<(int Number, double X, double Y)> Corners, (double X, double Y)? Car);
+    private Task ClickAsync(int number)
+    {
+        var corner = Highlight?.FirstOrDefault(c => c.Number == number);
+        return corner is not null && OnCornerClick.HasDelegate ? OnCornerClick.InvokeAsync(corner) : Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// One coloured line per step between consecutive positions (the last one closes the loop). Colour from the loss of
+    /// the step's end point: green (gained) through yellow to red (lost); the scale is the 95th percentile of the
+    /// absolute loss so a single glitch does not wash everything out.
+    /// </summary>
+    private static List<Segment> Segments(IReadOnlyList<LapPoint> outline, IReadOnlyList<double> loss, Bounds bounds)
+    {
+        var n = outline.Count;
+        var finite = new List<int>(n);
+        for (var i = 0; i < n; i++)
+            if (Finite(outline[i])) finite.Add(i);
+        if (finite.Count < 2) return [];
+
+        var sorted = loss.Where(double.IsFinite).Select(Math.Abs).Order().ToArray();
+        var scale = sorted.Length == 0 ? 0 : sorted[(int)((sorted.Length - 1) * 0.95)];
+        if (!(scale > 1e-9)) scale = 1;
+
+        var segments = new List<Segment>(finite.Count);
+        for (var k = 0; k < finite.Count; k++)
+        {
+            var from = finite[k];
+            var to = finite[(k + 1) % finite.Count];
+            var l = to < loss.Count && double.IsFinite(loss[to]) ? loss[to] : 0;
+            var t = Math.Clamp(l / scale, -1, 1);
+            var hue = (int)Math.Round(120 * (1 - (t + 1) / 2));
+            var (x1, y1) = bounds.Map(outline[from].X, outline[from].Z);
+            var (x2, y2) = bounds.Map(outline[to].X, outline[to].Z);
+            segments.Add(new Segment(x1, y1, x2, y2, "hsl(" + hue.ToString(CultureInfo.InvariantCulture) + " 80% 52%)"));
+        }
+
+        return segments;
+    }
+
+    private sealed record Segment(double X1, double Y1, double X2, double Y2, string Color);
+
+    private sealed record MapLayout(
+        string ViewBox, string Points, List<Segment> Segments, List<(int Number, double X, double Y)> Corners, (double X, double Y)? Car);
 
     private sealed record Bounds(double MinX, double MinZ, double Scale, double Width, double Height)
     {

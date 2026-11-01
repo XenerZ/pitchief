@@ -514,3 +514,84 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 }
 
 #blazor-error-ui a { color: #1B1405; font-weight: 600; }
+
+/* ---- Telemetry analysis ---- */
+.telemetry-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+
+@media (max-width: 900px) { .telemetry-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.session-list, .lap-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+
+.session-item, .lap-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+    padding: 9px 12px; border-radius: var(--r-md, 12px); border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.04); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+
+.session-item:hover, .lap-row:hover { background: rgba(255, 255, 255, 0.09); }
+
+.session-item.selected, .lap-row.selected-a { border-color: rgba(90, 200, 250, 0.7); background: rgba(90, 200, 250, 0.12); }
+
+.session-title { display: flex; flex-direction: column; font-weight: 600; min-width: 0; }
+
+.session-title small { color: var(--ink-3); font-weight: 400; }
+
+.session-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.session-best.best, .lap-flag.lap-best { color: #C79BFF; }
+
+.lap-row .lap-no { min-width: 4.5em; color: var(--ink-2); }
+
+.lap-row .lap-time { font-variant-numeric: tabular-nums; font-weight: 600; flex: 1; }
+
+.lap-flags { display: flex; gap: 6px; }
+
+.lap-flag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+
+.lap-flag.lap-invalid { color: var(--red); }
+
+.lap-flag.lap-pit { color: var(--amber); }
+
+.compare-bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 12px 18px; border-radius: var(--r-xl); }
+
+.compare-bar .ref-picker select { max-width: 360px; }
+
+.charts-card h2 small { font-weight: 400; color: var(--ink-3); }
+
+.lap-charts { display: flex; flex-direction: column; gap: 6px; }
+
+.lap-charts .chart { width: 100%; min-width: 0; }
+
+.lap-charts .u-legend { font-size: 12px; color: var(--ink-2); }
+
+.lap-charts .u-title { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+
+.track-map .loss-seg { stroke-width: 11; stroke-linecap: round; fill: none; }
+
+.track-map .corner-mark.clickable { cursor: pointer; }
+
+.track-map .corner-mark.clickable:hover circle, .track-map .corner-mark.clickable:focus circle { stroke-width: 7; }
+
+.map-legend { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
+
+.map-legend .swatch { width: 28px; height: 8px; border-radius: 4px; display: inline-block; }
+
+.map-legend .swatch.gain { background: hsl(120 80% 52%); }
+
+.map-legend .swatch.loss { background: hsl(0 80% 52%); }
+
+.corner-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+.corner-table th { text-align: left; color: var(--ink-3); font-weight: 600; padding: 4px 8px 8px; }
+
+.corner-table td { padding: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+.corner-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.corner-table .num.loss { color: var(--red); }
+
+.corner-table .num.gain { color: var(--green); }
+
+.corner-row { cursor: pointer; }
+
+.corner-row:hover, .corner-row:focus { background: rgba(255, 255, 255, 0.07); outline: none; }

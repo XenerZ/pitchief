@@ -547,4 +547,109 @@ No: leave it running and show its window.</value>
   <data name="TrackMapTitle" xml:space="preserve">
     <value>Track map</value>
   </data>
+  <data name="TelemetrySubtitle" xml:space="preserve">
+    <value>Review laps of finished and running sessions and compare them.</value>
+  </data>
+  <data name="TelemetryStoreError" xml:space="preserve">
+    <value>Telemetry storage problem:</value>
+  </data>
+  <data name="TelemetryLoadFailed" xml:space="preserve">
+    <value>Could not read the telemetry database. Retrying...</value>
+  </data>
+  <data name="TelemetrySessions" xml:space="preserve">
+    <value>Sessions</value>
+  </data>
+  <data name="TelemetryNoSessions" xml:space="preserve">
+    <value>No recorded sessions yet. Drive a few laps with telemetry running.</value>
+  </data>
+  <data name="TelemetryLoading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="SessionLaps" xml:space="preserve">
+    <value>{0} laps</value>
+  </data>
+  <data name="TelemetryLaps" xml:space="preserve">
+    <value>Laps</value>
+  </data>
+  <data name="TelemetryPickSession" xml:space="preserve">
+    <value>Pick a session.</value>
+  </data>
+  <data name="TelemetryNoLaps" xml:space="preserve">
+    <value>This session has no stored laps.</value>
+  </data>
+  <data name="LapPit" xml:space="preserve">
+    <value>pit</value>
+  </data>
+  <data name="LapBest" xml:space="preserve">
+    <value>best</value>
+  </data>
+  <data name="TelemetryNoReference" xml:space="preserve">
+    <value>No other lap of this track and car to compare with.</value>
+  </data>
+  <data name="TelemetryNoPoints" xml:space="preserve">
+    <value>One of the laps has no point data, so it cannot be compared.</value>
+  </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>Lap comparison</value>
+  </data>
+  <data name="ChartsHint" xml:space="preserve">
+    <value>drag to zoom, double-click to reset</value>
+  </data>
+  <data name="ChartLabelLap" xml:space="preserve">
+    <value>Lap {0}</value>
+  </data>
+  <data name="LossMapTitle" xml:space="preserve">
+    <value>Where time is lost</value>
+  </data>
+  <data name="LossMapGain" xml:space="preserve">
+    <value>gain</value>
+  </data>
+  <data name="LossMapLoss" xml:space="preserve">
+    <value>loss</value>
+  </data>
+  <data name="CornerTableTitle" xml:space="preserve">
+    <value>Corners by time loss</value>
+  </data>
+  <data name="CornerTableEmpty" xml:space="preserve">
+    <value>No corner map for this track yet.</value>
+  </data>
+  <data name="CornerColumn" xml:space="preserve">
+    <value>Corner</value>
+  </data>
+  <data name="CornerColumnLoss" xml:space="preserve">
+    <value>Loss</value>
+  </data>
+  <data name="CornerColumnBrake" xml:space="preserve">
+    <value>Braking point</value>
+  </data>
+  <data name="CornerColumnThrottle" xml:space="preserve">
+    <value>Throttle point</value>
+  </data>
+  <data name="CornerColumnApex" xml:space="preserve">
+    <value>Apex speed</value>
+  </data>
+  <data name="CornerColumnComments" xml:space="preserve">
+    <value>Comments</value>
+  </data>
+  <data name="TelemetryLapOption" xml:space="preserve">
+    <value>{0} · lap {1} · {2}</value>
+  </data>
+  <data name="ChartDelta" xml:space="preserve">
+    <value>Delta (s)</value>
+  </data>
+  <data name="ChartSpeed" xml:space="preserve">
+    <value>Speed (km/h)</value>
+  </data>
+  <data name="ChartThrottle" xml:space="preserve">
+    <value>Throttle</value>
+  </data>
+  <data name="ChartBrake" xml:space="preserve">
+    <value>Brake</value>
+  </data>
+  <data name="ChartLapA" xml:space="preserve">
+    <value>A</value>
+  </data>
+  <data name="ChartLapB" xml:space="preserve">
+    <value>B</value>
+  </data>
 </root>

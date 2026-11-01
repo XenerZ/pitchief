@@ -20,6 +20,10 @@
         @LiveIcon
         <span>@T["NavLive"]</span>
     </NavLink>
+    <NavLink class="nav-link" href="telemetry" title="@T["NavTelemetry"]" aria-label="@T["NavTelemetry"]">
+        @TelemetryIcon
+        <span>@T["NavTelemetry"]</span>
+    </NavLink>
     @* Sections of later milestones: shown so the app's shape is visible, but not links yet. *@
     @foreach (var (key, milestone, icon) in Upcoming)
     {
@@ -47,7 +51,6 @@
 
     private static readonly (string Key, string Milestone, RenderFragment Icon)[] Upcoming =
     [
-        ("NavTelemetry", "M5", TelemetryIcon),
         ("NavSettings", "M3", SettingsIcon),
     ];
 

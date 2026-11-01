@@ -547,4 +547,109 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="TrackMapTitle" xml:space="preserve">
     <value>Mapa toru</value>
   </data>
+  <data name="TelemetrySubtitle" xml:space="preserve">
+    <value>Przeglądaj okrążenia zakończonych i trwających sesji i porównuj je.</value>
+  </data>
+  <data name="TelemetryStoreError" xml:space="preserve">
+    <value>Problem z bazą telemetrii:</value>
+  </data>
+  <data name="TelemetryLoadFailed" xml:space="preserve">
+    <value>Nie można odczytać bazy telemetrii. Ponawiam...</value>
+  </data>
+  <data name="TelemetrySessions" xml:space="preserve">
+    <value>Sesje</value>
+  </data>
+  <data name="TelemetryNoSessions" xml:space="preserve">
+    <value>Brak zapisanych sesji. Przejedź kilka okrążeń przy działającej telemetrii.</value>
+  </data>
+  <data name="TelemetryLoading" xml:space="preserve">
+    <value>Wczytywanie...</value>
+  </data>
+  <data name="SessionLaps" xml:space="preserve">
+    <value>{0} okr.</value>
+  </data>
+  <data name="TelemetryLaps" xml:space="preserve">
+    <value>Okrążenia</value>
+  </data>
+  <data name="TelemetryPickSession" xml:space="preserve">
+    <value>Wybierz sesję.</value>
+  </data>
+  <data name="TelemetryNoLaps" xml:space="preserve">
+    <value>Ta sesja nie ma zapisanych okrążeń.</value>
+  </data>
+  <data name="LapPit" xml:space="preserve">
+    <value>pit</value>
+  </data>
+  <data name="LapBest" xml:space="preserve">
+    <value>najlepsze</value>
+  </data>
+  <data name="TelemetryNoReference" xml:space="preserve">
+    <value>Brak innego okrążenia tego toru i auta do porównania.</value>
+  </data>
+  <data name="TelemetryNoPoints" xml:space="preserve">
+    <value>Jedno z okrążeń nie ma danych punktowych, więc nie można go porównać.</value>
+  </data>
+  <data name="ChartsTitle" xml:space="preserve">
+    <value>Porównanie okrążeń</value>
+  </data>
+  <data name="ChartsHint" xml:space="preserve">
+    <value>przeciągnij, aby powiększyć; dwuklik resetuje</value>
+  </data>
+  <data name="ChartLabelLap" xml:space="preserve">
+    <value>Okr. {0}</value>
+  </data>
+  <data name="LossMapTitle" xml:space="preserve">
+    <value>Gdzie ucieka czas</value>
+  </data>
+  <data name="LossMapGain" xml:space="preserve">
+    <value>zysk</value>
+  </data>
+  <data name="LossMapLoss" xml:space="preserve">
+    <value>strata</value>
+  </data>
+  <data name="CornerTableTitle" xml:space="preserve">
+    <value>Zakręty wg straty czasu</value>
+  </data>
+  <data name="CornerTableEmpty" xml:space="preserve">
+    <value>Brak mapy zakrętów dla tego toru.</value>
+  </data>
+  <data name="CornerColumn" xml:space="preserve">
+    <value>Zakręt</value>
+  </data>
+  <data name="CornerColumnLoss" xml:space="preserve">
+    <value>Strata</value>
+  </data>
+  <data name="CornerColumnBrake" xml:space="preserve">
+    <value>Punkt hamowania</value>
+  </data>
+  <data name="CornerColumnThrottle" xml:space="preserve">
+    <value>Punkt gazu</value>
+  </data>
+  <data name="CornerColumnApex" xml:space="preserve">
+    <value>Prędkość na szczycie</value>
+  </data>
+  <data name="CornerColumnComments" xml:space="preserve">
+    <value>Uwagi</value>
+  </data>
+  <data name="TelemetryLapOption" xml:space="preserve">
+    <value>{0} · okr. {1} · {2}</value>
+  </data>
+  <data name="ChartDelta" xml:space="preserve">
+    <value>Delta (s)</value>
+  </data>
+  <data name="ChartSpeed" xml:space="preserve">
+    <value>Prędkość (km/h)</value>
+  </data>
+  <data name="ChartThrottle" xml:space="preserve">
+    <value>Gaz</value>
+  </data>
+  <data name="ChartBrake" xml:space="preserve">
+    <value>Hamulec</value>
+  </data>
+  <data name="ChartLapA" xml:space="preserve">
+    <value>A</value>
+  </data>
+  <data name="ChartLapB" xml:space="preserve">
+    <value>B</value>
+  </data>
 </root>

@@ -116,8 +116,8 @@ public sealed class GlassLayoutTests : IDisposable
         var cut = _ctx.RenderWithServices<NavMenu>();
 
         var links = cut.FindAll("a.nav-link");
-        Assert.Equal(["Start", "Na żywo", "Diagnostyka"], links.Select(a => a.GetAttribute("aria-label")));
-        Assert.Equal(["Start", "Na żywo", "Diagnostyka"], links.Select(a => a.GetAttribute("title")));
+        Assert.Equal(["Start", "Na żywo", "Telemetria", "Diagnostyka"], links.Select(a => a.GetAttribute("aria-label")));
+        Assert.Equal(["Start", "Na żywo", "Telemetria", "Diagnostyka"], links.Select(a => a.GetAttribute("title")));
     }
 
     [Fact]
@@ -127,16 +127,15 @@ public sealed class GlassLayoutTests : IDisposable
         var cut = _ctx.RenderWithServices<NavMenu>();
 
         var soon = cut.FindAll(".nav-link.soon");
-        Assert.Equal(2, soon.Count);
+        Assert.Single(soon);
         Assert.All(soon, item =>
         {
             Assert.NotEqual("A", item.TagName);
             Assert.Equal("true", item.GetAttribute("aria-disabled"));
             Assert.Contains("wkrótce", item.TextContent);
         });
-        Assert.Contains("Telemetria", soon[0].TextContent);
-        Assert.Contains("Ustawienia", soon[1].TextContent);
-        Assert.Equal(["", "live", "diagnostics"], cut.FindAll("a").Select(a => a.GetAttribute("href")));
+        Assert.Contains("Ustawienia", soon[0].TextContent);
+        Assert.Equal(["", "live", "telemetry", "diagnostics"], cut.FindAll("a").Select(a => a.GetAttribute("href")));
     }
 
     [Fact]
