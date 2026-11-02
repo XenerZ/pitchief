@@ -271,6 +271,107 @@ public sealed class ApplyCoordinatorTests : IDisposable
     }
 
     [Fact]
+    public async Task Undo_queued_behind_an_apply_does_not_write_once_crewchief_turned_busy()
+    {
+        RunningLiga();
+        var draft = OpenWithChange();
+        await Coordinator.RequestApplyAsync();                 // 300 -> 400, undo available
+        draft.Set("spotter_clear_delay", JsonValue.Create(500));
+        var startGate = new TaskCompletionSource();
+        _crewChief.StartGate = startGate.Task;
+        var second = Coordinator.RequestApplyAsync();          // 400 -> 500, holds the gate in StartAsync
+
+        var undo = Coordinator.UndoLastAsync();                // CrewChief runs: passes the outer check, waits
+        _crewChief.State = CrewChiefRunState.Busy;             // the watchdog takes over
+        _crewChief.Running = null;
+        startGate.SetResult();
+        await Task.WhenAll(second, undo);
+
+        Assert.Equal("500", Saved("spotter_clear_delay"));
+        Assert.Equal(["stop:300", "start:400", "stop:400", "start:500"], _crewChief.Log);
+    }
+
+    [Fact]
+    public async Task CrewChief_still_running_after_stop_aborts_the_write()
+    {
+        RunningLiga();
+        _crewChief.ProcessSurvivesStop = true;
+        var draft = OpenWithChange();
+
+        await Coordinator.RequestApplyAsync();
+
+        Assert.Equal(ApplyState.Error, Coordinator.State);
+        Assert.Equal("300", Saved("spotter_clear_delay"));
+        Assert.Equal(1, draft.Count);
+        Assert.DoesNotContain(_crewChief.Log, l => l.StartsWith("start", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Foreign_crewchief_process_blocks_a_direct_write()
+    {
+        _crewChief.State = CrewChiefRunState.Stopped;
+        _crewChief.ProcessRunning = true; // started by hand, PitChief does not supervise it
+        OpenWithChange();
+
+        await Coordinator.RequestApplyAsync();
+
+        Assert.Equal("300", Saved("spotter_clear_delay"));
+        Assert.True(Coordinator.ApplyBlocked);
+    }
+
+    [Fact]
+    public async Task Edits_while_applying_are_refused_and_nothing_is_lost()
+    {
+        RunningLiga();
+        var stopGate = new TaskCompletionSource();
+        _crewChief.StopGate = stopGate.Task;
+        var draft = OpenWithChange();
+        var apply = Coordinator.RequestApplyAsync();
+
+        var result = draft.Set("enable_spotter", JsonValue.Create(false));
+        stopGate.SetResult();
+        await apply;
+
+        Assert.Equal((ValidationKind.Error, "SettingsLocked"), (result.Kind, result.MessageKey));
+        Assert.Equal(0, draft.Count);
+        Assert.Equal("true", Saved("enable_spotter"));
+        Assert.Equal(ValidationKind.Ok, draft.Set("enable_spotter", JsonValue.Create(false)).Kind);
+    }
+
+    [Fact]
+    public async Task Controller_data_failure_puts_the_profile_back()
+    {
+        RunningLiga();
+        var draft = OpenWithChange();
+        draft.SetBinding("toggle_mute", new ButtonPress("aaaaaaaa-0000-0000-0000-000000000001", "Box", 24, 5, false, 0));
+        File.SetAttributes(Path.Combine(ControllerFolder, "Liga.json"), FileAttributes.ReadOnly);
+
+        await Coordinator.RequestApplyAsync();
+
+        Assert.Equal(ApplyState.Error, Coordinator.State);
+        Assert.Equal("300", Saved("spotter_clear_delay"));
+        Assert.Equal(2, draft.Count);
+        Assert.Equal(["stop:300", "start:300"], _crewChief.Log);
+    }
+
+    [Fact]
+    public async Task Queued_ticks_after_a_failure_do_not_restart_crewchief_again()
+    {
+        RunningLiga();
+        OnTrack();
+        OpenWithChange();
+        await Coordinator.RequestApplyAsync();
+        Coordinator.ApplyInPit();
+        File.SetAttributes(ProfilePath("Liga"), FileAttributes.ReadOnly);
+        _driving.InPit = true;
+
+        await Task.WhenAll(Coordinator.TickAsync(), Coordinator.TickAsync(), Coordinator.TickAsync());
+
+        Assert.Equal(ApplyState.Error, Coordinator.State);
+        Assert.Equal(["stop:300", "start:300"], _crewChief.Log);
+    }
+
+    [Fact]
     public void Empty_draft_is_clean()
     {
         Open();
@@ -291,20 +392,35 @@ public sealed class ApplyCoordinatorTests : IDisposable
 
         public Action? OnStart { get; set; }
 
+        public Task? StopGate { get; set; }
+
+        public Task? StartGate { get; set; }
+
+        /// <summary>A CrewChief process exists (e.g. started by hand).</summary>
+        public bool ProcessRunning { get; set; }
+
+        /// <summary>StopAsync returns but the process keeps running.</summary>
+        public bool ProcessSurvivesStop { get; set; }
+
+        public bool IsProcessRunning => ProcessRunning || Running is not null;
+
         public event Action? Changed;
 
-        public Task StopAsync(CancellationToken ct)
+        public async Task StopAsync(CancellationToken ct)
         {
             OnStop?.Invoke();
+            if (StopGate is { } gate) await gate;
+            if (!ProcessSurvivesStop) Running = null;
+            else ProcessRunning = true;
             Changed?.Invoke();
-            return Task.CompletedTask;
         }
 
-        public Task StartAsync(LaunchRequest request, CancellationToken ct)
+        public async Task StartAsync(LaunchRequest request, CancellationToken ct)
         {
             Started.Add(request);
             OnStart?.Invoke();
-            return Task.CompletedTask;
+            if (StartGate is { } gate) await gate;
+            if (State != CrewChiefRunState.Busy) Running = request;
         }
     }
 

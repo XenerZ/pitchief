@@ -2,6 +2,7 @@ using PitChief.Bridge;
 using PitChief.Core;
 using PitChief.Settings.Apply;
 using PitChief.Supervisor;
+using PitChief.Supervisor.Processes;
 
 namespace PitChief.UI;
 
@@ -10,28 +11,33 @@ public sealed class SupervisorCrewChiefControl : ICrewChiefControl, IDisposable
 {
     private readonly AppState _state;
     private readonly AppController _controller;
+    private readonly IProcessHost _processes;
 
-    public SupervisorCrewChiefControl(AppState state, AppController controller)
+    public SupervisorCrewChiefControl(AppState state, AppController controller, IProcessHost processes)
     {
         _state = state;
         _controller = controller;
+        _processes = processes;
         _state.Changed += OnChanged;
     }
 
     public event Action? Changed;
 
     /// <summary>
-    /// Error counts as stopped (the watchdog gave up, nothing writes the profile); a foreign CrewChief, a start, a
-    /// restart or a hang as busy.
+    /// Only Stopped and Running are settled. Error is busy too: a failed stop can leave a live, tracked process
+    /// (the user clears it from the Start page), and so are a foreign CrewChief, a start, a restart and a hang.
     /// </summary>
     public CrewChiefRunState State => _state.Status.State switch
     {
         SupervisorState.Running => CrewChiefRunState.Running,
-        SupervisorState.Stopped or SupervisorState.Error => CrewChiefRunState.Stopped,
+        SupervisorState.Stopped => CrewChiefRunState.Stopped,
         _ => CrewChiefRunState.Busy,
     };
 
     public LaunchRequest? Running => _state.Status.State is SupervisorState.Running ? _state.Status.Request : null;
+
+    public bool IsProcessRunning
+        => _state.Install is { } install && _processes.FindRunning(install.Paths.ExePath) is { HasExited: false };
 
     public Task StopAsync(CancellationToken ct) => _state.Supervisor?.StopAsync(ct) ?? Task.CompletedTask;
 

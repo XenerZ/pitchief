@@ -5,6 +5,7 @@ using PitChief.Bridge.Telemetry;
 using PitChief.Core;
 using PitChief.Settings.Apply;
 using PitChief.Supervisor;
+using PitChief.Tests.Fakes;
 using PitChief.UI;
 using PitChief.UI.Components;
 using PitChief.UI.Layout;
@@ -63,6 +64,32 @@ public sealed class PendingChangesBarTests : IDisposable
 
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("#pending-changes")));
         Assert.Equal(3, Session.Coordinator.Draft!.Count);
+    }
+
+    [Theory]
+    [InlineData(SupervisorState.Stopped, CrewChiefRunState.Stopped)]
+    [InlineData(SupervisorState.Running, CrewChiefRunState.Running)]
+    [InlineData(SupervisorState.Error, CrewChiefRunState.Busy)]
+    [InlineData(SupervisorState.Hung, CrewChiefRunState.Busy)]
+    [InlineData(SupervisorState.Starting, CrewChiefRunState.Busy)]
+    [InlineData(SupervisorState.ForeignRunning, CrewChiefRunState.Busy)]
+    public void Supervisor_states_map_to_apply_states(SupervisorState state, CrewChiefRunState expected)
+    {
+        _ctx.Activate();
+        _ctx.Supervisor.Raise(new SupervisorStatus(state, new LaunchRequest("ASSETTO_64BIT", "PitChief-Spike"), null, []));
+        Assert.Equal(expected, Session.CrewChief.State);
+    }
+
+    [Fact]
+    public void A_crewchief_process_started_by_hand_blocks_applying()
+    {
+        _ctx.Activate();
+        Assert.False(Session.CrewChief.IsProcessRunning);
+
+        _ctx.ProcessHost.Running = new FakeRunningProcess();
+
+        Assert.True(Session.CrewChief.IsProcessRunning);
+        Assert.True(Session.Coordinator.ApplyBlocked);
     }
 
     [Fact]

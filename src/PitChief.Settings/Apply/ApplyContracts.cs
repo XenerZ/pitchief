@@ -20,6 +20,9 @@ public interface ICrewChiefControl
     /// <summary>The game and profile the running CrewChief uses, or null.</summary>
     LaunchRequest? Running { get; }
 
+    /// <summary>A CrewChief process exists, supervised or not (started by hand, failed to stop).</summary>
+    bool IsProcessRunning { get; }
+
     event Action? Changed;
 
     Task StopAsync(CancellationToken ct);

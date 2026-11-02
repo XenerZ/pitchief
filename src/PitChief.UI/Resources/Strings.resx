@@ -1006,4 +1006,7 @@ No: leave it running and show its window.</value>
   <data name="PcShortcutsFailed" xml:space="preserve">
     <value>The shortcuts could not be replaced.</value>
   </data>
+  <data name="SettingsLocked" xml:space="preserve">
+    <value>Changes are being applied; edit again in a moment.</value>
+  </data>
 </root>
