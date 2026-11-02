@@ -42,6 +42,18 @@ public sealed class SimHubRateDetectorTests
     }
 
     [Fact]
+    public void Long_gap_never_breaks_the_rate()
+    {
+        // Review C1: a pause (menu, SimHub closed) gave a 0.2 Hz median, rounded to 0.
+        var d = Feed([.. Enumerable.Repeat(100.0, 30), 5000]);
+        Assert.Equal(10, d.Hz);
+
+        var t = Start.AddMilliseconds(30 * 100 + 5000);
+        for (var i = 1; i <= 30; i++) d.Observe(t.AddMilliseconds(i * 100));
+        Assert.Equal(10, d.Hz);
+    }
+
+    [Fact]
     public void Rate_follows_a_change_within_two_seconds()
     {
         var d = Feed([.. Enumerable.Repeat(100.0, 30), .. Enumerable.Repeat(1000.0 / 60, 150)]);

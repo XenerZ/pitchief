@@ -20,6 +20,9 @@ public sealed class SimHubRateDetector
     public bool Observe(DateTimeOffset packetTime)
     {
         if (_last == packetTime) return false;
+
+        // A pause (menu, SimHub closed) is not a rate: start measuring again and keep the last rate meanwhile.
+        if (_last is { } previous && packetTime - previous > Window) _packets.Clear();
         _last = packetTime;
 
         _packets.Enqueue(packetTime);
@@ -40,6 +43,7 @@ public sealed class SimHubRateDetector
         if (median <= 0) return Hz;
 
         var hz = 1000 / median;
+        if (hz < 1) return Hz;
         var nearest = Common.MinBy(c => Math.Abs(hz - c));
         return Math.Abs(hz - nearest) / nearest <= 0.2 ? nearest : Math.Round(hz);
     }

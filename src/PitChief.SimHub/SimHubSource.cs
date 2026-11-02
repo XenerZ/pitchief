@@ -16,6 +16,8 @@ public sealed class SimHubSource : ISimDataSource
     public static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(2);
     public static readonly TimeSpan FormatChangedAfter = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan InitialInterval = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan MinInterval = TimeSpan.FromMilliseconds(5);
+    private static readonly TimeSpan MaxInterval = TimeSpan.FromMilliseconds(200);
 
     private readonly HttpClient _http;
     private readonly Func<Uri> _address;
@@ -80,7 +82,6 @@ public sealed class SimHubSource : ISimDataSource
             try
             {
                 await PollOnceAsync(ct).ConfigureAwait(false);
-                await _delay(NextDelay, ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -89,6 +90,16 @@ public sealed class SimHubSource : ISimDataSource
             catch (Exception e)
             {
                 _logger.LogWarning(e, "SimHub poll failed unexpectedly");
+                NextDelay = RetryInterval;
+            }
+
+            try
+            {
+                await _delay(NextDelay, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return;
             }
         }
     }
@@ -105,7 +116,9 @@ public sealed class SimHubSource : ISimDataSource
         }
 
         Interlocked.Exchange(ref _latencyTicks, Stopwatch.GetElapsedTime(started).Ticks);
-        NextDelay = _rate.Hz is { } hz ? TimeSpan.FromSeconds(1 / (1.5 * hz)) : InitialInterval;
+        NextDelay = _rate.Hz is { } hz and > 0
+            ? TimeSpan.FromTicks(Math.Clamp(TimeSpan.FromSeconds(1 / (1.5 * hz)).Ticks, MinInterval.Ticks, MaxInterval.Ticks))
+            : InitialInterval;
 
         var now = _clock.UtcNow;
         var result = SimHubParser.Parse(gameData, null, now);

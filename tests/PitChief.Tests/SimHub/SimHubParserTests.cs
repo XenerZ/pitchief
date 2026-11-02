@@ -138,6 +138,41 @@ public sealed class SimHubParserTests
         Assert.Equal(keys.Count, keys.Distinct().Count());
     }
 
+    [Theory]
+    [InlineData("null")]
+    [InlineData("[]")]
+    [InlineData("{\"Opponents\":null}")]
+    public void Leaderboard_without_a_field_keeps_the_player_and_marks_the_field_unknown(string field)
+    {
+        // Review I4: a non-object leaderboard root made the whole packet unrecognised.
+        var r = SimHubParser.Parse(Fixture("ac-track.gamedata.json"), field, At);
+
+        Assert.Equal(SimHubParseKind.Live, r.Kind);
+        Assert.NotNull(r.Snapshot!.Player);
+        Assert.False(r.Snapshot.FieldKnown);
+    }
+
+    [Fact]
+    public void Same_name_drivers_keep_their_keys_when_they_swap_places()
+    {
+        // Review I2: "~2" followed the standings order, so two "Player" cars swapped histories when they swapped places.
+        string Field(int posOf7, int posOf12)
+        {
+            var field = JsonNode.Parse(Fixture("ac-track.leaderboard.json"))!;
+            var o = field["Opponents"]!.AsArray();
+            var seven = o[0]!.AsObject();
+            var twelve = o[1]!.AsObject();
+            (seven["Id"], seven["Name"], seven["CarNumber"], seven["Position"]) = ("Player", "Player", "7", posOf7);
+            (twelve["Id"], twelve["Name"], twelve["CarNumber"], twelve["Position"]) = ("Player", "Player", "12", posOf12);
+            if (posOf7 > posOf12) (o[0], o[1]) = (twelve.DeepClone(), seven.DeepClone());
+            return field.ToJsonString();
+        }
+
+        string KeyOf7(string field) => SimHubParser.Parse(Fixture("ac-track.gamedata.json"), field, At).Snapshot!.Drivers.Single(d => d.Number == "7").Key;
+
+        Assert.Equal(KeyOf7(Field(1, 2)), KeyOf7(Field(2, 1)));
+    }
+
     [Fact]
     public void Player_found_by_name_when_flag_missing()
     {

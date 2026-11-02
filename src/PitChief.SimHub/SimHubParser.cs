@@ -82,7 +82,7 @@ public static class SimHubParser
             var session = Session(root, data, field?.RootElement);
             var drivers = Drivers(opponents, session.TrackLength, Str(data, "PlayerName"));
             var player = Player(data, session.TrackLength, drivers);
-            return new SimHubParseResult(SimHubParseKind.Live, new SimSnapshot(receivedAt, packet, session, player, drivers));
+            return new SimHubParseResult(SimHubParseKind.Live, new SimSnapshot(receivedAt, packet, session, player, drivers, FieldKnown: opponents is not null));
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
         {
@@ -109,7 +109,7 @@ public static class SimHubParser
             TimeLeft = Positive(Seconds(data, "SessionTimeLeft")),
             TotalLaps = Int(data, "TotalLaps") is > 0 and var laps ? laps : null,
             Flag = FlagOf(data),
-            SectorCount = (field is { } f ? Int(f, "SectorsCount") : null) ?? Int(data, "SectorsCount"),
+            SectorCount = (field is { ValueKind: JsonValueKind.Object } f ? Int(f, "SectorsCount") : null) ?? Int(data, "SectorsCount"),
             Restarted = Bool(data, "IsSessionRestart") == true,
             SourceSessionId = Str(root, "SessionId"),
         };
@@ -174,12 +174,16 @@ public static class SimHubParser
     {
         if (opponents is not { } list) return [];
 
+        var entries = list.EnumerateArray().Where(o => o.ValueKind == JsonValueKind.Object && Str(o, "Name") is not null).ToList();
+        var baseKeys = entries.Select(o => Str(o, "Id") ?? $"{Str(o, "Name")}#{Str(o, "CarNumber")}").ToList();
+
         var drivers = new List<DriverState>();
         var keys = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var o in list.EnumerateArray())
+        for (var n = 0; n < entries.Count; n++)
         {
-            if (o.ValueKind != JsonValueKind.Object || Str(o, "Name") is not { } name) continue;
-            var key = UniqueKey(Str(o, "Id") ?? $"{name}#{Str(o, "CarNumber")}", keys);
+            var o = entries[n];
+            var name = Str(o, "Name")!;
+            var key = UniqueKey(StableKey(baseKeys[n], n, entries, baseKeys), keys);
             var coordinates = Coordinates(o, "Coordinates");
             drivers.Add(new DriverState
             {
@@ -219,6 +223,22 @@ public static class SimHubParser
             drivers[i] = drivers[i] with { IsPlayer = true };
 
         return drivers;
+    }
+
+    // Two cars with the same key (same driver name online): tell them apart by car number, then by car, so the key
+    // stays with the car when they swap places; only identical cars fall back to list order (UniqueKey).
+    private static string StableKey(string key, int index, List<JsonElement> entries, List<string> keys)
+    {
+        var same = Enumerable.Range(0, entries.Count).Where(j => keys[j] == key).ToList();
+        if (same.Count < 2) return key;
+
+        foreach (var field in new[] { "CarNumber", "CarName" })
+        {
+            var values = same.Select(j => Str(entries[j], field)).ToList();
+            if (values.All(v => v is not null) && values.Distinct().Count() == values.Count) return $"{key}#{Str(entries[index], field)}";
+        }
+
+        return key;
     }
 
     private static string UniqueKey(string key, HashSet<string> taken)

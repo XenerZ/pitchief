@@ -114,6 +114,29 @@ public sealed class SimHubSourceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Pause_longer_than_two_seconds_keeps_snapshots_flowing()
+    {
+        await PollAsync(20, 100);
+        _packet = _packet.AddSeconds(5);
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        await PollAsync(20, 100);
+
+        Assert.Equal(40, _snapshots.Count);
+        Assert.Equal(10, _source.UpdateHz);
+        Assert.InRange(_source.NextDelay, TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(200));
+    }
+
+    [Fact]
+    public async Task Failed_field_fetch_marks_the_field_unknown()
+    {
+        _handler.Respond = path => path == "/api/GetGamedata" ? WithPacket(SimHubParserTests.Fixture("ac-track.gamedata.json")) : null;
+
+        await _source.PollOnceAsync(CancellationToken.None);
+
+        Assert.False(Assert.Single(_snapshots).FieldKnown);
+    }
+
+    [Fact]
     public async Task Missing_fields_for_5_s_is_format_changed()
     {
         await PollAsync();

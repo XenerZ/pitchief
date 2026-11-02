@@ -83,6 +83,17 @@ public sealed class RaceStateFromSimHubTests
     }
 
     [Fact]
+    public void Unknown_field_keeps_the_previous_drivers()
+    {
+        // Review I3: one failed leaderboard fetch read as "everyone left".
+        _builder.Apply(Snap(drivers: [Driver("A", 1), Driver("Bartek", 2)]));
+
+        var state = _builder.Apply(Snap() with { FieldKnown = false });
+
+        Assert.Equal(["A", "Bartek"], state.Drivers.Select(d => d.Name));
+    }
+
+    [Fact]
     public void Reset_forgets_the_session()
     {
         _builder.Apply(Snap());
