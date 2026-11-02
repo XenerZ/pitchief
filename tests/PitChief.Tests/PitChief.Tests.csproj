@@ -27,5 +27,6 @@
     <ProjectReference Include="..\..\src\PitChief.UI\PitChief.UI.csproj" />
     <ProjectReference Include="..\..\src\PitChief.Bridge\PitChief.Bridge.csproj" />
     <ProjectReference Include="..\..\src\PitChief.Telemetry\PitChief.Telemetry.csproj" />
+    <ProjectReference Include="..\..\src\PitChief.SimHub\PitChief.SimHub.csproj" />
   </ItemGroup>
 </Project>

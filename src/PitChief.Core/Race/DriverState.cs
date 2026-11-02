@@ -60,4 +60,7 @@ public sealed record DriverState
     public bool Connected { get; init; } = true;
 
     public bool Finished { get; init; }
+
+    /// <summary>Did not finish (retired).</summary>
+    public bool Retired { get; init; }
 }
