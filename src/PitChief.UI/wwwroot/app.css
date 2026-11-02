@@ -627,9 +627,9 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 .settings-toolbar .field.grow { flex: 1; min-width: 220px; }
 
-.settings-toolbar .toolbar-actions { display: flex; gap: 10px; }
+.settings-toolbar .toolbar-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.settings-grid { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: start; }
+.settings-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 18px; align-items: start; }
 
 .settings-groups { display: flex; flex-direction: column; gap: 4px; padding: 12px; position: sticky; top: 0; }
 
@@ -647,11 +647,16 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 .settings-body details.advanced > summary { cursor: pointer; color: var(--ink-3); font-size: 13px; padding: 6px 0; }
 
-.setting-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 340px); gap: 6px 18px; padding: 10px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+/* Flex, not a grid: the label keeps its width and the control drops below it when the row gets too narrow. */
+.setting-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 10px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+
+.setting-text { flex: 1 1 200px; min-width: 0; }
+
+.setting-row > p { flex-basis: 100%; margin: 0; }
 
 .setting-row.pending { background: linear-gradient(90deg, rgba(255, 200, 61, 0.08), transparent 60%); }
 
-.setting-label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.setting-label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; }
 
 .changed-badge { font-size: 10.5px; padding: 1px 7px; border-radius: 8px; border: 1px solid rgba(90, 200, 250, 0.45); color: var(--cyan); text-transform: uppercase; letter-spacing: 0.04em; }
 
@@ -659,9 +664,9 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 .setting-desc p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); max-width: 64ch; }
 
-.setting-key { display: block; font-size: 11px; color: var(--ink-3); opacity: 0.7; margin-top: 2px; }
+.setting-key { display: block; font-size: 11px; color: var(--ink-3); opacity: 0.7; margin-top: 2px; overflow-wrap: anywhere; }
 
-.setting-control { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.setting-control { flex: 1 1 200px; max-width: 340px; min-width: 0; display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
 
 .setting-control input[type="text"], .setting-control select { flex: 1; min-width: 0; }
 
@@ -673,7 +678,7 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 .reset-default { padding: 4px 10px; }
 
-.setting-error, .setting-warning { grid-column: 1 / -1; margin: 0; font-size: 12.5px; }
+.setting-error, .setting-warning { font-size: 12.5px; }
 
 .setting-error { color: #FF8A80; }
 
@@ -689,16 +694,28 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 .settings-groups-sep { height: 1px; margin: 6px 4px; background: rgba(255, 255, 255, 0.08); }
 
-.binding-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 260px) auto; align-items: center; gap: 10px 16px; padding: 8px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 13.5px; }
+.binding-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 13.5px; }
+
+.binding-label { flex: 1 1 200px; min-width: 0; }
+
+.binding-value { flex: 1 1 140px; max-width: 260px; min-width: 0; overflow-wrap: anywhere; }
 
 .binding-row.pending { background: linear-gradient(90deg, rgba(255, 200, 61, 0.08), transparent 60%); }
 
 .binding-value { color: var(--ink-2); font-size: 12.5px; }
 
-.binding-actions { display: flex; gap: 6px; }
+.binding-actions { display: flex; gap: 6px; margin-left: auto; }
 
 .binding-actions button { padding: 5px 12px; font-size: 12.5px; }
 
 details.unavailable { margin-top: 14px; }
 
 details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size: 13px; padding: 6px 0; }
+
+/* Narrow window: the group list goes above the settings as a wrapping row of pills. */
+@media (max-width: 900px) {
+    .settings-grid { grid-template-columns: minmax(0, 1fr); }
+    .settings-groups { position: static; flex-direction: row; flex-wrap: wrap; }
+    .settings-groups-sep { display: none; }
+    .settings-group { gap: 8px; }
+}
