@@ -1,0 +1,212 @@
+@* Button assignments of the profile (ControllerData), edited into the draft; "Assign" waits for a press on any device. *@
+@using PitChief.Core.Input
+@using PitChief.Settings
+@using PitChief.Settings.Controllers
+@using PitChief.Settings.Draft
+@implements IDisposable
+@inject SettingsSession Session
+@inject IButtonListener Listener
+@inject AppState State
+@inject Texts T
+@inject ILogger<BindingsSection> Logger
+
+@{
+    var culture = State.Culture;
+    var file = Effective();
+}
+<h2>@T["SettingsGroup_buttons"]</h2>
+@if (file is null)
+{
+    <p id="controllers-corrupt" class="notice warn" role="alert">@T["ButtonsCorrupt"]</p>
+}
+else
+{
+    <p class="hint">@T["ButtonsHint"]</p>
+    @foreach (var a in Ordered(file.Assignments.Where(a => a.Available)))
+    {
+        @Row(a, file)
+    }
+    var unavailable = Ordered(file.Assignments.Where(a => !a.Available)).ToList();
+    @if (unavailable.Count > 0)
+    {
+        <details class="unavailable">
+            <summary>@T.Format("ButtonsUnavailable", unavailable.Count)</summary>
+            @foreach (var a in unavailable)
+            {
+                @Row(a, file)
+            }
+        </details>
+    }
+}
+
+@if (_action is not null)
+{
+    <div class="modal-backdrop" @onkeydown="OnKeyDown">
+        <div id="button-capture" class="modal card glass" role="dialog" aria-modal="true" tabindex="0">
+            <h2>@Draft.Catalog.ActionLabel(_action).Get(culture)</h2>
+            @switch (_stage)
+            {
+                case Stage.Waiting:
+                    <p>@T.Format("ButtonsPress", (int)Timeout.TotalSeconds)</p>
+                    <div class="actions"><button id="capture-cancel" @onclick="CancelCapture">@T["PendingCancel"]</button></div>
+                    break;
+                case Stage.TimedOut:
+                    <p id="capture-timeout">@T["ButtonsTimeout"]</p>
+                    <div class="actions"><button id="capture-close" @onclick="CloseCapture">@T["ButtonsClose"]</button></div>
+                    break;
+                case Stage.Conflict:
+                    <p>@T.Format("ButtonsConflict", Draft.Catalog.ActionLabel(_conflict!).Get(culture))</p>
+                    <div class="actions">
+                        <button id="capture-move" class="primary" @onclick="Move">@T["ButtonsMove"]</button>
+                        <button id="capture-close" @onclick="CloseCapture">@T["PendingCancel"]</button>
+                    </div>
+                    break;
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+    private string? _action;
+    private Stage _stage;
+    private ButtonPress? _press;
+    private string? _conflict;
+    private CancellationTokenSource? _cts;
+
+    private enum Stage { Waiting, TimedOut, Conflict }
+
+    [Parameter, EditorRequired] public SettingsDraft Draft { get; set; } = default!;
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private RenderFragment Row(ButtonAssignment a, ControllerDataFile file) => __builder =>
+    {
+        <div class="binding-row @(Draft.BindingChanges.ContainsKey(a.Action) ? "pending" : null)" data-action="@a.Action">
+            <span class="binding-label">@Draft.Catalog.ActionLabel(a.Action).Get(State.Culture)</span>
+            <span class="binding-value">@Describe(a, file)</span>
+            <span class="binding-actions">
+                <button type="button" class="assign" @onclick="() => StartCaptureAsync(a.Action)">@T["ButtonsAssign"]</button>
+                <button type="button" class="clear ghost" disabled="@(!a.IsAssigned)" @onclick="() => Clear(a.Action)">@T["ButtonsClear"]</button>
+            </span>
+        </div>
+    };
+
+    private IEnumerable<ButtonAssignment> Ordered(IEnumerable<ButtonAssignment> list)
+        => list.OrderBy(a => Draft.Catalog.ActionLabel(a.Action).Get(State.Culture), StringComparer.Create(State.Culture, true));
+
+    private string Describe(ButtonAssignment a, ControllerDataFile file)
+    {
+        if (!a.IsAssigned) return T["ButtonsNone"];
+        var device = file.Devices.FirstOrDefault(d => string.Equals(d.Guid, a.DeviceGuid, StringComparison.OrdinalIgnoreCase));
+        var name = device?.DeviceType == 19 ? T["ButtonsKeyboard"] : device?.Name ?? T["ButtonsUnknownDevice"];
+        return a.UsePov
+            ? T.Format("ButtonsPov", name, a.ButtonIndex + 1, a.PovValue / 100)
+            : T.Format(device?.DeviceType == 19 ? "ButtonsKey" : "ButtonsButton", name, a.ButtonIndex);
+    }
+
+    /// <summary>The file on disk with the draft's button changes applied; null when the file is damaged.</summary>
+    private ControllerDataFile? Effective()
+    {
+        ControllerDataFile file;
+        try
+        {
+            file = Session.Controllers.Read(Draft.Profile);
+        }
+        catch (ProfileCorruptException e)
+        {
+            Logger.LogWarning(e, "Controller data of {Profile} could not be read", Draft.Profile);
+            return null;
+        }
+
+        foreach (var (action, press) in Draft.BindingChanges)
+            file = press is null ? ControllerBindings.Clear(file, action) : ControllerBindings.Assign(file, action, press, moveFromConflict: false);
+        return file;
+    }
+
+    private async Task StartCaptureAsync(string action)
+    {
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+        _action = action;
+        _stage = Stage.Waiting;
+        _press = null;
+        _conflict = null;
+        StateHasChanged();
+
+        ButtonPress? press;
+        try
+        {
+            press = await Listener.WaitForPressAsync(Timeout, token);
+        }
+        catch (OperationCanceledException)
+        {
+            if (!token.IsCancellationRequested || _action == action) CloseCapture();
+            return;
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "Waiting for a button failed");
+            press = null;
+        }
+
+        if (token.IsCancellationRequested || _action != action) return;
+        if (press is null)
+        {
+            _stage = Stage.TimedOut;
+            return;
+        }
+
+        _press = press;
+        _conflict = Effective() is { } file ? ControllerBindings.ConflictFor(file, press, action) : null;
+        if (_conflict is not null)
+        {
+            _stage = Stage.Conflict;
+            return;
+        }
+
+        await SetAsync(action, press);
+        CloseCapture();
+    }
+
+    private async Task Move()
+    {
+        if (_action is null || _press is null || _conflict is null) return;
+        Draft.SetBinding(_conflict, null);
+        await SetAsync(_action, _press);
+        CloseCapture();
+    }
+
+    private async Task SetAsync(string action, ButtonPress? press)
+    {
+        Draft.SetBinding(action, press);
+        await Changed.InvokeAsync();
+    }
+
+    private Task Clear(string action) => SetAsync(action, null);
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") CancelCapture();
+    }
+
+    private void CancelCapture()
+    {
+        _cts?.Cancel();
+        CloseCapture();
+    }
+
+    private void CloseCapture()
+    {
+        _action = null;
+        _press = null;
+        _conflict = null;
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

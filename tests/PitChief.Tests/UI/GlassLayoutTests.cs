@@ -116,26 +116,18 @@ public sealed class GlassLayoutTests : IDisposable
         var cut = _ctx.RenderWithServices<NavMenu>();
 
         var links = cut.FindAll("a.nav-link");
-        Assert.Equal(["Start", "Na żywo", "Telemetria", "Diagnostyka"], links.Select(a => a.GetAttribute("aria-label")));
-        Assert.Equal(["Start", "Na żywo", "Telemetria", "Diagnostyka"], links.Select(a => a.GetAttribute("title")));
+        Assert.Equal(["Start", "Na żywo", "Telemetria", "Ustawienia", "Diagnostyka"], links.Select(a => a.GetAttribute("aria-label")));
+        Assert.Equal(["Start", "Na żywo", "Telemetria", "Ustawienia", "Diagnostyka"], links.Select(a => a.GetAttribute("title")));
     }
 
     [Fact]
-    public void Sidebar_shows_upcoming_sections_as_disabled_items_not_links()
+    public void Sidebar_links_every_section_including_settings()
     {
         _ctx.Activate();
         var cut = _ctx.RenderWithServices<NavMenu>();
 
-        var soon = cut.FindAll(".nav-link.soon");
-        Assert.Single(soon);
-        Assert.All(soon, item =>
-        {
-            Assert.NotEqual("A", item.TagName);
-            Assert.Equal("true", item.GetAttribute("aria-disabled"));
-            Assert.Contains("wkrótce", item.TextContent);
-        });
-        Assert.Contains("Ustawienia", soon[0].TextContent);
-        Assert.Equal(["", "live", "telemetry", "diagnostics"], cut.FindAll("a").Select(a => a.GetAttribute("href")));
+        Assert.Empty(cut.FindAll(".nav-link.soon"));
+        Assert.Equal(["", "live", "telemetry", "settings", "diagnostics"], cut.FindAll("a").Select(a => a.GetAttribute("href")));
     }
 
     [Fact]

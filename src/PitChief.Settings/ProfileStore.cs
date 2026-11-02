@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -8,15 +7,13 @@ namespace PitChief.Settings;
 
 /// <summary>
 /// Reads CrewChief profile files (<c>{ "userSettings": { ... } }</c>), applies key overrides and keeps
-/// timestamped backups of whatever was on disk before each write.
+/// timestamped backups of whatever was on disk before each write, rename, restore or delete.
 /// </summary>
 public sealed class ProfileStore(string profilesFolder, string backupsFolder, IClock clock)
 {
-    public const int MaxBackupsPerProfile = 10;
+    public const int MaxBackupsPerProfile = BackupFiles.Keep;
 
     private const string UserSettingsKey = "userSettings";
-
-    private const string StampFormat = "yyyyMMdd-HHmmss-fff";
 
     private static readonly JsonSerializerOptions WriteOptions = new()
     {
@@ -70,11 +67,14 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
     }
 
     /// <summary>Backs up the current file (if any), then replaces it atomically.</summary>
-    public void Write(string name, JsonObject profile)
+    /// <returns>The backup of the previous file, or null when there was none.</returns>
+    public string? Write(string name, JsonObject profile)
     {
+        ArgumentNullException.ThrowIfNull(profile);
         var path = ProfilePath(name);
-        BackupCurrent(name, path);
+        var backup = Backup(name, path);
         AtomicFile.WriteAllText(path, profile.ToJsonString(WriteOptions));
+        return backup;
     }
 
     /// <summary>
@@ -83,7 +83,57 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
     /// </summary>
     /// <returns>True if the file was written.</returns>
     public bool ApplyOverrides(string name, IReadOnlyDictionary<string, JsonNode?> overrides)
+        => WriteOverrides(name, overrides, out _);
+
+    /// <summary>As <see cref="ApplyOverrides"/>.</summary>
+    /// <returns>The backup made before the write, or null when no value changed.</returns>
+    public string? WriteOverrides(string name, IReadOnlyDictionary<string, JsonNode?> overrides)
+        => WriteOverrides(name, overrides, out var backup) ? backup : null;
+
+    /// <summary>
+    /// Backs up the profile into <c>backups\deleted\profiles\&lt;name&gt;</c>, then deletes it. The deleted copy lives
+    /// apart from the regular backups, so a new profile of the same name cannot rotate it away.
+    /// </summary>
+    /// <exception cref="ProfileNotFoundException">There is no such profile file.</exception>
+    public void Delete(string name)
     {
+        var path = ExistingPath(name);
+        BackupFiles.Create(path, Path.Combine(backupsFolder, "deleted", "profiles", name), clock);
+        File.Delete(path);
+    }
+
+    /// <summary>Backs up the profile under its old name, then renames the file. A case-only rename is allowed.</summary>
+    /// <exception cref="ProfileNotFoundException">There is no such profile file.</exception>
+    /// <exception cref="IOException">A different profile named <paramref name="to"/> exists.</exception>
+    public void Rename(string from, string to)
+    {
+        var source = ExistingPath(from);
+        var target = ProfilePath(to);
+        var caseOnly = string.Equals(from, to, StringComparison.OrdinalIgnoreCase);
+        if (!caseOnly && File.Exists(target)) throw new IOException($"Profile '{to}' already exists.");
+
+        Backup(from, source);
+        File.Move(source, target, overwrite: false);
+    }
+
+    /// <summary>Backs up the current file, then puts the content of <paramref name="backupPath"/> back.</summary>
+    /// <returns>The backup of the file as it was before the restore, or null when there was no file.</returns>
+    public string? RestoreBackup(string name, string backupPath)
+    {
+        var path = ProfilePath(name);
+        var content = File.ReadAllText(backupPath);
+        var backup = Backup(name, path);
+        AtomicFile.WriteAllText(path, content);
+        return backup;
+    }
+
+    /// <summary>The newest backup of the profile, or null.</summary>
+    public string? LatestBackup(string name) => BackupFiles.Latest(BackupFolder(name));
+
+    private bool WriteOverrides(string name, IReadOnlyDictionary<string, JsonNode?> overrides, out string? backup)
+    {
+        ArgumentNullException.ThrowIfNull(overrides);
+        backup = null;
         var profile = Read(name);
 
         if (profile[UserSettingsKey] is not JsonObject userSettings)
@@ -104,8 +154,18 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
 
         if (!changed) return false;
 
-        Write(name, profile);
+        backup = Write(name, profile);
         return true;
+    }
+
+    private string? Backup(string name, string path) => BackupFiles.Create(path, BackupFolder(name), clock);
+
+    private string BackupFolder(string name) => Path.Combine(backupsFolder, "profiles", name);
+
+    private string ExistingPath(string name)
+    {
+        var path = ProfilePath(name);
+        return File.Exists(path) ? path : throw new ProfileNotFoundException(name, path);
     }
 
     private string ProfilePath(string name)
@@ -118,61 +178,5 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
         }
 
         return Path.Combine(profilesFolder, name + ".json");
-    }
-
-    private void BackupCurrent(string name, string path)
-    {
-        if (!File.Exists(path)) return;
-
-        var folder = Path.Combine(backupsFolder, "profiles", name);
-        Directory.CreateDirectory(folder);
-
-        var stamp = clock.UtcNow.UtcDateTime.ToString(StampFormat, CultureInfo.InvariantCulture);
-
-        // Byte-exact copy via a temp file in the same folder, so a backup is never half-written.
-        var temp = Path.Combine(folder, stamp + "." + Guid.NewGuid().ToString("N") + ".tmp");
-        File.Copy(path, temp);
-        try
-        {
-            // Two writes in one millisecond (both launch steps write the profile) get "<stamp>-1", "<stamp>-2", ...;
-            // an existing backup, e.g. the one of the file as it was before PitChief, is never overwritten.
-            for (var counter = 0; ; counter++)
-            {
-                var target = Path.Combine(folder, (counter == 0 ? stamp : $"{stamp}-{counter}") + ".json");
-                if (File.Exists(target)) continue;
-
-                try
-                {
-                    File.Move(temp, target, overwrite: false);
-                    break;
-                }
-                catch (IOException) when (File.Exists(target))
-                {
-                    // Taken between the check and the move; try the next name.
-                }
-            }
-        }
-        finally
-        {
-            if (File.Exists(temp)) File.Delete(temp);
-        }
-
-        var stale = Directory.EnumerateFiles(folder, "*.json")
-            .OrderBy(f => BackupSortKey(f).Stamp, StringComparer.Ordinal)
-            .ThenBy(f => BackupSortKey(f).Counter)
-            .SkipLast(MaxBackupsPerProfile)
-            .ToList();
-        foreach (var file in stale) File.Delete(file);
-    }
-
-    /// <summary>Oldest first: by time stamp, then by the same-millisecond counter ("<c>-N</c>" suffix, none = 0).</summary>
-    private static (string Stamp, int Counter) BackupSortKey(string file)
-    {
-        var name = Path.GetFileNameWithoutExtension(file);
-        return name.Length > StampFormat.Length
-               && name[StampFormat.Length] == '-'
-               && int.TryParse(name.AsSpan(StampFormat.Length + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var counter)
-            ? (name[..StampFormat.Length], counter)
-            : (name, 0);
     }
 }

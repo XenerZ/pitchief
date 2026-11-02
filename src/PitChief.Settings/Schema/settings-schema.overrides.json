@@ -1,0 +1,4236 @@
+{
+  "settings": {
+    "ADD_TRACK_LANDMARK_button_index": {
+      "group": "controls",
+      "labelEn": "Add track landmark: button number (legacy)",
+      "labelPl": "Add track landmark: numer przycisku (stare ustawienie)"
+    },
+    "ADD_TRACK_LANDMARK_device_guid": {
+      "group": "controls",
+      "labelEn": "Add track landmark: device id (legacy)",
+      "labelPl": "Add track landmark: identyfikator urządzenia (stare ustawienie)"
+    },
+    "ADD_TRACK_LANDMARK_device_type": {
+      "group": "controls",
+      "labelEn": "Add track landmark: device type (legacy)",
+      "labelPl": "Add track landmark: typ urządzenia (stare ustawienie)"
+    },
+    "CHANNEL_OPEN_FUNCTION_button_index": {
+      "group": "controls",
+      "labelEn": "Channel open function: button number (legacy)",
+      "labelPl": "Channel open function: numer przycisku (stare ustawienie)"
+    },
+    "CHANNEL_OPEN_FUNCTION_device_guid": {
+      "group": "controls",
+      "labelEn": "Channel open function: device id (legacy)",
+      "labelPl": "Channel open function: identyfikator urządzenia (stare ustawienie)"
+    },
+    "CHANNEL_OPEN_FUNCTION_device_type": {
+      "group": "controls",
+      "labelEn": "Channel open function: device type (legacy)",
+      "labelPl": "Channel open function: typ urządzenia (stare ustawienie)"
+    },
+    "CONTROLLER_DATA": {
+      "group": "advanced",
+      "labelEn": "Controller data (legacy)",
+      "labelPl": "Dane kontrolerów (stare ustawienie)"
+    },
+    "FIRST_RUN": {
+      "group": "advanced",
+      "labelEn": "First run",
+      "labelPl": "Pierwsze uruchomienie",
+      "descriptionPl": "Uruchamia w CrewChief proces dla nowego użytkownika."
+    },
+    "GET_CAR_STATUS_button_index": {
+      "group": "controls",
+      "labelEn": "Get car status: button number (legacy)",
+      "labelPl": "Get car status: numer przycisku (stare ustawienie)"
+    },
+    "GET_CAR_STATUS_device_guid": {
+      "group": "controls",
+      "labelEn": "Get car status: device id (legacy)",
+      "labelPl": "Get car status: identyfikator urządzenia (stare ustawienie)"
+    },
+    "GET_CAR_STATUS_device_type": {
+      "group": "controls",
+      "labelEn": "Get car status: device type (legacy)",
+      "labelPl": "Get car status: typ urządzenia (stare ustawienie)"
+    },
+    "GET_DAMAGE_REPORT_button_index": {
+      "group": "controls",
+      "labelEn": "Get damage report: button number (legacy)",
+      "labelPl": "Get damage report: numer przycisku (stare ustawienie)"
+    },
+    "GET_DAMAGE_REPORT_device_guid": {
+      "group": "controls",
+      "labelEn": "Get damage report: device id (legacy)",
+      "labelPl": "Get damage report: identyfikator urządzenia (stare ustawienie)"
+    },
+    "GET_DAMAGE_REPORT_device_type": {
+      "group": "controls",
+      "labelEn": "Get damage report: device type (legacy)",
+      "labelPl": "Get damage report: typ urządzenia (stare ustawienie)"
+    },
+    "GET_FUEL_STATUS_button_index": {
+      "group": "controls",
+      "labelEn": "Get fuel status: button number (legacy)",
+      "labelPl": "Get fuel status: numer przycisku (stare ustawienie)"
+    },
+    "GET_FUEL_STATUS_device_guid": {
+      "group": "controls",
+      "labelEn": "Get fuel status: device id (legacy)",
+      "labelPl": "Get fuel status: identyfikator urządzenia (stare ustawienie)"
+    },
+    "GET_FUEL_STATUS_device_type": {
+      "group": "controls",
+      "labelEn": "Get fuel status: device type (legacy)",
+      "labelPl": "Get fuel status: typ urządzenia (stare ustawienie)"
+    },
+    "GET_SESSION_STATUS_button_index": {
+      "group": "controls",
+      "labelEn": "Get session status: button number (legacy)",
+      "labelPl": "Get session status: numer przycisku (stare ustawienie)"
+    },
+    "GET_SESSION_STATUS_device_guid": {
+      "group": "controls",
+      "labelEn": "Get session status: device id (legacy)",
+      "labelPl": "Get session status: identyfikator urządzenia (stare ustawienie)"
+    },
+    "GET_SESSION_STATUS_device_type": {
+      "group": "controls",
+      "labelEn": "Get session status: device type (legacy)",
+      "labelPl": "Get session status: typ urządzenia (stare ustawienie)"
+    },
+    "GET_STATUS_button_index": {
+      "group": "controls",
+      "labelEn": "Get status: button number (legacy)",
+      "labelPl": "Get status: numer przycisku (stare ustawienie)"
+    },
+    "GET_STATUS_device_guid": {
+      "group": "controls",
+      "labelEn": "Get status: device id (legacy)",
+      "labelPl": "Get status: identyfikator urządzenia (stare ustawienie)"
+    },
+    "GET_STATUS_device_type": {
+      "group": "controls",
+      "labelEn": "Get status: device type (legacy)",
+      "labelPl": "Get status: typ urządzenia (stare ustawienie)"
+    },
+    "NAUDIO_DEVICE_GUID_BACKGROUND": {
+      "group": "audio",
+      "labelEn": "Background device id",
+      "labelPl": "Identyfikator urządzenia tła"
+    },
+    "NAUDIO_DEVICE_GUID_MESSAGES": {
+      "group": "audio",
+      "labelEn": "Messages device id",
+      "labelPl": "Identyfikator urządzenia komunikatów"
+    },
+    "NAUDIO_RECORDING_DEVICE_GUID": {
+      "group": "speech",
+      "labelEn": "Recording device id",
+      "labelPl": "Identyfikator urządzenia nagrywania"
+    },
+    "PERSONALISATION_NAME": {
+      "group": "general",
+      "level": "core",
+      "labelEn": "My name",
+      "labelPl": "Moje imię"
+    },
+    "PIT_PREDICTION_button_index": {
+      "group": "controls",
+      "labelEn": "Pit prediction: button number (legacy)",
+      "labelPl": "Pit prediction: numer przycisku (stare ustawienie)"
+    },
+    "PIT_PREDICTION_device_guid": {
+      "group": "controls",
+      "labelEn": "Pit prediction: device id (legacy)",
+      "labelPl": "Pit prediction: identyfikator urządzenia (stare ustawienie)"
+    },
+    "PIT_PREDICTION_device_type": {
+      "group": "controls",
+      "labelEn": "Pit prediction: device type (legacy)",
+      "labelPl": "Pit prediction: typ urządzenia (stare ustawienie)"
+    },
+    "PRINT_TRACK_DATA_button_index": {
+      "group": "controls",
+      "labelEn": "Print track data: button number (legacy)",
+      "labelPl": "Print track data: numer przycisku (stare ustawienie)"
+    },
+    "PRINT_TRACK_DATA_device_guid": {
+      "group": "controls",
+      "labelEn": "Print track data: device id (legacy)",
+      "labelPl": "Print track data: identyfikator urządzenia (stare ustawienie)"
+    },
+    "PRINT_TRACK_DATA_device_type": {
+      "group": "controls",
+      "labelEn": "Print track data: device type (legacy)",
+      "labelPl": "Print track data: typ urządzenia (stare ustawienie)"
+    },
+    "READ_CORNER_NAMES_FOR_LAP_button_index": {
+      "group": "controls",
+      "labelEn": "Read corner names for lap: button number (legacy)",
+      "labelPl": "Read corner names for lap: numer przycisku (stare ustawienie)"
+    },
+    "READ_CORNER_NAMES_FOR_LAP_device_guid": {
+      "group": "controls",
+      "labelEn": "Read corner names for lap: device id (legacy)",
+      "labelPl": "Read corner names for lap: identyfikator urządzenia (stare ustawienie)"
+    },
+    "READ_CORNER_NAMES_FOR_LAP_device_type": {
+      "group": "controls",
+      "labelEn": "Read corner names for lap: device type (legacy)",
+      "labelPl": "Read corner names for lap: typ urządzenia (stare ustawienie)"
+    },
+    "REPEAT_LAST_MESSAGE_BUTTON_button_index": {
+      "group": "controls",
+      "labelEn": "Repeat last message button: button number (legacy)",
+      "labelPl": "Repeat last message button: numer przycisku (stare ustawienie)"
+    },
+    "REPEAT_LAST_MESSAGE_BUTTON_device_guid": {
+      "group": "controls",
+      "labelEn": "Repeat last message button: device id (legacy)",
+      "labelPl": "Repeat last message button: identyfikator urządzenia (stare ustawienie)"
+    },
+    "REPEAT_LAST_MESSAGE_BUTTON_device_type": {
+      "group": "controls",
+      "labelEn": "Repeat last message button: device type (legacy)",
+      "labelPl": "Repeat last message button: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_BLOCK_MESSAGES_IN_HARD_PARTS_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle block messages in hard parts: button number (legacy)",
+      "labelPl": "Toggle block messages in hard parts: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_BLOCK_MESSAGES_IN_HARD_PARTS_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle block messages in hard parts: device id (legacy)",
+      "labelPl": "Toggle block messages in hard parts: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_BLOCK_MESSAGES_IN_HARD_PARTS_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle block messages in hard parts: device type (legacy)",
+      "labelPl": "Toggle block messages in hard parts: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_ENABLE_CUT_TRACK_WARNINGS_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle enable cut track warnings: button number (legacy)",
+      "labelPl": "Toggle enable cut track warnings: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_ENABLE_CUT_TRACK_WARNINGS_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle enable cut track warnings: device id (legacy)",
+      "labelPl": "Toggle enable cut track warnings: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_ENABLE_CUT_TRACK_WARNINGS_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle enable cut track warnings: device type (legacy)",
+      "labelPl": "Toggle enable cut track warnings: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_MANUAL_FORMATION_LAP_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle manual formation lap: button number (legacy)",
+      "labelPl": "Toggle manual formation lap: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_MANUAL_FORMATION_LAP_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle manual formation lap: device id (legacy)",
+      "labelPl": "Toggle manual formation lap: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_MANUAL_FORMATION_LAP_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle manual formation lap: device type (legacy)",
+      "labelPl": "Toggle manual formation lap: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_MUTE_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle mute: button number (legacy)",
+      "labelPl": "Toggle mute: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_MUTE_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle mute: device id (legacy)",
+      "labelPl": "Toggle mute: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_MUTE_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle mute: device type (legacy)",
+      "labelPl": "Toggle mute: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_PACE_NOTES_PLAYBACK_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle pace notes playback: button number (legacy)",
+      "labelPl": "Toggle pace notes playback: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_PACE_NOTES_PLAYBACK_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle pace notes playback: device id (legacy)",
+      "labelPl": "Toggle pace notes playback: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_PACE_NOTES_PLAYBACK_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle pace notes playback: device type (legacy)",
+      "labelPl": "Toggle pace notes playback: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_PACE_NOTES_RECORDING_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle pace notes recording: button number (legacy)",
+      "labelPl": "Toggle pace notes recording: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_PACE_NOTES_RECORDING_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle pace notes recording: device id (legacy)",
+      "labelPl": "Toggle pace notes recording: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_PACE_NOTES_RECORDING_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle pace notes recording: device type (legacy)",
+      "labelPl": "Toggle pace notes recording: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_RACE_UPDATES_FUNCTION_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle race updates function: button number (legacy)",
+      "labelPl": "Toggle race updates function: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_RACE_UPDATES_FUNCTION_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle race updates function: device id (legacy)",
+      "labelPl": "Toggle race updates function: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_RACE_UPDATES_FUNCTION_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle race updates function: device type (legacy)",
+      "labelPl": "Toggle race updates function: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_RALLY_RECCE_MODE_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle rally recce mode: button number (legacy)",
+      "labelPl": "Toggle rally recce mode: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_RALLY_RECCE_MODE_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle rally recce mode: device id (legacy)",
+      "labelPl": "Toggle rally recce mode: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_RALLY_RECCE_MODE_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle rally recce mode: device type (legacy)",
+      "labelPl": "Toggle rally recce mode: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_READ_OPPONENT_DELTAS_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle read opponent deltas: button number (legacy)",
+      "labelPl": "Toggle read opponent deltas: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_READ_OPPONENT_DELTAS_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle read opponent deltas: device id (legacy)",
+      "labelPl": "Toggle read opponent deltas: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_READ_OPPONENT_DELTAS_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle read opponent deltas: device type (legacy)",
+      "labelPl": "Toggle read opponent deltas: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_SPOTTER_FUNCTION_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle spotter function: button number (legacy)",
+      "labelPl": "Toggle spotter function: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_SPOTTER_FUNCTION_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle spotter function: device id (legacy)",
+      "labelPl": "Toggle spotter function: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_SPOTTER_FUNCTION_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle spotter function: device type (legacy)",
+      "labelPl": "Toggle spotter function: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_TRACK_LANDMARKS_RECORDING_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle track landmarks recording: button number (legacy)",
+      "labelPl": "Toggle track landmarks recording: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_TRACK_LANDMARKS_RECORDING_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle track landmarks recording: device id (legacy)",
+      "labelPl": "Toggle track landmarks recording: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_TRACK_LANDMARKS_RECORDING_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle track landmarks recording: device type (legacy)",
+      "labelPl": "Toggle track landmarks recording: typ urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_YELLOW_FLAG_MESSAGES_button_index": {
+      "group": "controls",
+      "labelEn": "Toggle yellow flag messages: button number (legacy)",
+      "labelPl": "Toggle yellow flag messages: numer przycisku (stare ustawienie)"
+    },
+    "TOGGLE_YELLOW_FLAG_MESSAGES_device_guid": {
+      "group": "controls",
+      "labelEn": "Toggle yellow flag messages: device id (legacy)",
+      "labelPl": "Toggle yellow flag messages: identyfikator urządzenia (stare ustawienie)"
+    },
+    "TOGGLE_YELLOW_FLAG_MESSAGES_device_type": {
+      "group": "controls",
+      "labelEn": "Toggle yellow flag messages: device type (legacy)",
+      "labelPl": "Toggle yellow flag messages: typ urządzenia (stare ustawienie)"
+    },
+    "UpdateSettings": {
+      "group": "advanced",
+      "labelEn": "Upgrade settings",
+      "labelPl": "Przenieś ustawienia po aktualizacji"
+    },
+    "VOICE_OPTION": {
+      "group": "speech",
+      "level": "core",
+      "labelEn": "Voice recognition mode",
+      "labelPl": "Tryb rozpoznawania mowy",
+      "type": "enum",
+      "options": [
+        {
+          "value": "DISABLED",
+          "en": "Disabled",
+          "pl": "Wyłączone"
+        },
+        {
+          "value": "HOLD",
+          "en": "Hold button",
+          "pl": "Przytrzymaj przycisk"
+        },
+        {
+          "value": "TOGGLE",
+          "en": "Toggle button",
+          "pl": "Przełącz przyciskiem"
+        },
+        {
+          "value": "ALWAYS_ON",
+          "en": "Always on",
+          "pl": "Zawsze włączone"
+        },
+        {
+          "value": "TRIGGER_WORD",
+          "en": "Trigger word",
+          "pl": "Słowo wywołujące"
+        }
+      ]
+    },
+    "VOLUME_DOWN_button_index": {
+      "group": "controls",
+      "labelEn": "Volume down: button number (legacy)",
+      "labelPl": "Volume down: numer przycisku (stare ustawienie)"
+    },
+    "VOLUME_DOWN_device_guid": {
+      "group": "controls",
+      "labelEn": "Volume down: device id (legacy)",
+      "labelPl": "Volume down: identyfikator urządzenia (stare ustawienie)"
+    },
+    "VOLUME_DOWN_device_type": {
+      "group": "controls",
+      "labelEn": "Volume down: device type (legacy)",
+      "labelPl": "Volume down: typ urządzenia (stare ustawienie)"
+    },
+    "VOLUME_UP_button_index": {
+      "group": "controls",
+      "labelEn": "Volume up: button number (legacy)",
+      "labelPl": "Volume up: numer przycisku (stare ustawienie)"
+    },
+    "VOLUME_UP_device_guid": {
+      "group": "controls",
+      "labelEn": "Volume up: device id (legacy)",
+      "labelPl": "Volume up: identyfikator urządzenia (stare ustawienie)"
+    },
+    "VOLUME_UP_device_type": {
+      "group": "controls",
+      "labelEn": "Volume up: device type (legacy)",
+      "labelPl": "Volume up: typ urządzenia (stare ustawienie)"
+    },
+    "acc_launch_exe": {
+      "group": "games",
+      "labelEn": "ACC launcher",
+      "labelPl": "Program uruchamiający ACC",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry ACC (bez cudzysłowów)."
+    },
+    "acc_launch_params": {
+      "group": "games",
+      "labelEn": "ACC launch parameters",
+      "labelPl": "Parametry uruchomienia ACC",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry ACC). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "acc_machine_ip": {
+      "group": "games",
+      "labelEn": "ACC machine IP",
+      "labelPl": "Adres IP komputera z ACC"
+    },
+    "acc_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (ACC)",
+      "labelPl": "Długość auta dla spottera (ACC)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "acc_udp_data_port": {
+      "group": "games",
+      "labelEn": "ACC UDP data port",
+      "labelPl": "Port UDP danych ACC",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym ACC wysyła dane (zwykle 9000)."
+    },
+    "ace_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "AC EVO install folder",
+      "labelPl": "Folder instalacji AC EVO",
+      "descriptionPl": "Folder instalacji AC EVO (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "ace_launch_exe": {
+      "group": "games",
+      "labelEn": "AC EVO launcher",
+      "labelPl": "Program uruchamiający AC EVO",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry AC EVO (bez cudzysłowów)."
+    },
+    "ace_launch_params": {
+      "group": "games",
+      "labelEn": "AC EVO launch parameters",
+      "labelPl": "Parametry uruchomienia AC EVO",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry AC EVO). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "ace_machine_ip": {
+      "group": "games",
+      "labelEn": "AC EVO machine IP",
+      "labelPl": "Adres IP komputera z AC EVO"
+    },
+    "ace_practice_time_minutes": {
+      "group": "games",
+      "labelEn": "AC EVO practice length",
+      "labelPl": "Długość treningu AC EVO"
+    },
+    "ace_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (AC EVO)",
+      "labelPl": "Długość auta dla spottera (AC EVO)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "ace_udp_data_port": {
+      "group": "games",
+      "labelEn": "AC EVO UDP data port",
+      "labelPl": "Port UDP danych AC EVO",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym AC EVO wysyła dane."
+    },
+    "acs_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "Assetto Corsa install folder",
+      "labelPl": "Folder instalacji Assetto Corsa",
+      "descriptionPl": "Folder instalacji Assetto Corsa (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "acs_launch_exe": {
+      "group": "games",
+      "labelEn": "Assetto Corsa launcher",
+      "labelPl": "Program uruchamiający Assetto Corsa",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Assetto Corsa (bez cudzysłowów)."
+    },
+    "acs_launch_params": {
+      "group": "games",
+      "labelEn": "Assetto Corsa launch parameters",
+      "labelPl": "Parametry uruchomienia Assetto Corsa",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Assetto Corsa). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "acs_practice_time_minuts": {
+      "group": "games",
+      "labelEn": "Assetto Corsa practice length",
+      "labelPl": "Długość treningu Assetto Corsa"
+    },
+    "acs_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (Assetto Corsa)",
+      "labelPl": "Długość auta dla spottera (Assetto Corsa)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "add_additional_fuel": {
+      "group": "fuel",
+      "labelEn": "Extra fuel (legacy)",
+      "labelPl": "Dodatkowe paliwo (stare liczenie)",
+      "descriptionPl": "Dodatkowe paliwo jako rezerwa (w okrążeniach albo ich części). Tylko dla starego algorytmu, zostanie usunięte.",
+      "min": 0,
+      "max": 10,
+      "step": 0.1
+    },
+    "alarm_clock_times": {
+      "group": "general",
+      "labelEn": "Alarm times",
+      "labelPl": "Godziny budzika",
+      "descriptionPl": "Godziny, o których ma zadzwonić budzik, np. 5:11PM, 5:11AM, 17:11. Kilka godzin oddziel średnikiem, np. 5:11PM;5:11AM."
+    },
+    "allow_composite_personalisations": {
+      "group": "messages",
+      "labelEn": "Composite names",
+      "labelPl": "Imiona złożone",
+      "descriptionPl": "Dodaje imiona złożone (z nazwisk rywali) do listy „Moje imię” na ekranie głównym."
+    },
+    "allow_first_names": {
+      "group": "messages",
+      "labelEn": "Allow first names",
+      "labelPl": "Pozwól na imiona",
+      "descriptionPl": "Pozwala używać imion rywali, gdy nie ma nagrania nazwiska. Słabo współpracuje z rozpoznawaniem mowy."
+    },
+    "allow_important_messages_even_when_silenced": {
+      "group": "messages",
+      "labelEn": "Important messages when silenced",
+      "labelPl": "Ważne komunikaty mimo wyciszenia",
+      "descriptionPl": "Szef podaje komunikaty o wysokim priorytecie, nawet gdy poprosisz o ciszę."
+    },
+    "always_report_time_in_hundredths": {
+      "group": "messages",
+      "labelEn": "Times in hundredths",
+      "labelPl": "Czasy z dokładnością do setnych",
+      "descriptionPl": "Zawsze podawaj czasy okrążeń i odstępy z dokładnością do setnych sekundy."
+    },
+    "ambient_temp_check_interval_seconds": {
+      "group": "messages",
+      "labelEn": "Air temperature check interval",
+      "labelPl": "Sprawdzanie temperatury powietrza",
+      "descriptionPl": "Jak często (w sekundach) sprawdzać zmiany temperatury powietrza."
+    },
+    "ams2_character_encoding": {
+      "group": "games",
+      "labelEn": "AMS 2 character encoding",
+      "labelPl": "Kodowanie znaków AMS 2",
+      "descriptionPl": "Zwykle UTF-8."
+    },
+    "ams2_launch_exe": {
+      "group": "games",
+      "labelEn": "AMS 2 launcher",
+      "labelPl": "Program uruchamiający AMS 2",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry AMS 2 (bez cudzysłowów)."
+    },
+    "ams2_launch_params": {
+      "group": "games",
+      "labelEn": "AMS 2 launch parameters",
+      "labelPl": "Parametry uruchomienia AMS 2",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry AMS 2). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "ams2_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (AMS 2)",
+      "labelPl": "Długość auta dla spottera (AMS 2)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "ams_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "Automobilista install folder",
+      "labelPl": "Folder instalacji Automobilista",
+      "descriptionPl": "Folder instalacji Automobilista (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "ams_launch_exe": {
+      "group": "games",
+      "labelEn": "Automobilista launcher",
+      "labelPl": "Program uruchamiający Automobilista",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Automobilista (bez cudzysłowów)."
+    },
+    "ams_launch_params": {
+      "group": "games",
+      "labelEn": "Automobilista launch parameters",
+      "labelPl": "Parametry uruchomienia Automobilista",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Automobilista). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "app_version": {
+      "group": "advanced",
+      "labelEn": "App version",
+      "labelPl": "Wersja aplikacji"
+    },
+    "asr_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "ASR install folder",
+      "labelPl": "Folder instalacji ASR",
+      "descriptionPl": "Folder instalacji ASR (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "asr_launch_exe": {
+      "group": "games",
+      "labelEn": "ASR launcher",
+      "labelPl": "Program uruchamiający ASR",
+      "descriptionPl": "Bezpośrednia ścieżka (bez cudzysłowów) do pliku gry ASR."
+    },
+    "attempt_pcars_opponent_pit_detection": {
+      "group": "games",
+      "labelEn": "Project CARS opponent pit detection",
+      "labelPl": "Wykrywanie zjazdów rywali w Project CARS",
+      "descriptionPl": "Śledź pozycje rywali i próbuj zgadnąć, kiedy wjeżdżają do alei i z niej wyjeżdżają."
+    },
+    "auto_enable_pacenotes_in_practice": {
+      "group": "games",
+      "labelEn": "Pace notes in practice",
+      "labelPl": "Notatki w treningu",
+      "descriptionPl": "W treningu zawsze zaczynaj z włączonym odtwarzaniem notatek, jeśli są dostępne."
+    },
+    "auto_is_oval": {
+      "group": "games",
+      "labelEn": "Auto oval detection",
+      "labelPl": "Automatyczne wykrywanie owali",
+      "descriptionPl": "Automatycznie dopisuj PRAWDOPODOBNY typ toru (owal / nie owal) do trackLandmarksData.json dla nieznanych torów. Wyłączone: okno z pytaniem."
+    },
+    "background_volume": {
+      "group": "audio",
+      "level": "core",
+      "labelEn": "Background volume",
+      "labelPl": "Głośność tła",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "block_male_sounds": {
+      "group": "audio",
+      "labelEn": "Block male-only phrases",
+      "labelPl": "Blokuj zwroty tylko męskie",
+      "descriptionPl": "Nie odtwarzaj dźwięków zakładających, że gracz i wszyscy rywale to mężczyźni (zwroty z „he”, „guy”, „man” itd.)."
+    },
+    "bring_game_window_to_front_for_macros": {
+      "group": "pit",
+      "labelEn": "Bring game to front for macros",
+      "labelPl": "Okno gry na wierzch dla makr",
+      "descriptionPl": "Przed wykonaniem makra przenieś okno gry na wierzch."
+    },
+    "cache_sounds": {
+      "group": "audio",
+      "labelEn": "Cache sounds",
+      "labelPl": "Trzymaj dźwięki w pamięci",
+      "descriptionPl": "Przechowuj dźwięki w pamięci."
+    },
+    "chief_name": {
+      "group": "general",
+      "level": "core",
+      "labelEn": "Crew chief voice",
+      "labelPl": "Głos szefa zespołu"
+    },
+    "codriver_chained_pacenote_threshold_distance": {
+      "group": "games",
+      "labelEn": "Chained call distance",
+      "labelPl": "Dystans łączenia notatek",
+      "descriptionPl": "Łącz zapowiedzi, które są bliżej siebie niż tyle metrów (tylko rajdy)."
+    },
+    "codriver_dynamic_lookahead": {
+      "group": "games",
+      "labelEn": "Dynamic look-ahead",
+      "labelPl": "Dynamiczne wyprzedzenie",
+      "descriptionPl": "Skracaj wyprzedzenie pilota przed wolnymi zakrętami."
+    },
+    "codriver_lookahead_seconds": {
+      "group": "games",
+      "labelEn": "Co-driver look-ahead",
+      "labelPl": "Wyprzedzenie pilota",
+      "descriptionPl": "Zapowiadaj zakręty itd., gdy jesteś tyle sekund od nich (tylko rajdy).",
+      "min": 0,
+      "max": 15,
+      "step": 0.5
+    },
+    "codriver_min_space_for_auto_distance_call": {
+      "group": "games",
+      "labelEn": "Auto distance call",
+      "labelPl": "Automatyczna zapowiedź dystansu",
+      "descriptionPl": "Wstaw automatyczną zapowiedź dystansu, gdy następna jest dalej niż tyle metrów."
+    },
+    "codriver_name": {
+      "group": "general",
+      "labelEn": "Co-driver voice",
+      "labelPl": "Głos pilota (rajdy)"
+    },
+    "codriver_rushed_lookahead_seconds": {
+      "group": "games",
+      "labelEn": "Rushed calls look-ahead",
+      "labelPl": "Pośpieszne zapowiedzi — czas",
+      "descriptionPl": "Używaj pośpiesznych zapowiedzi, gdy notatki do odczytania są tyle sekund przed tobą (tylko rajdy). 0: pośpiech tylko według prędkości. Im większa wartość, tym częściej pilot się śpieszy."
+    },
+    "codriver_rushed_speed": {
+      "group": "games",
+      "labelEn": "Rushed calls speed",
+      "labelPl": "Pośpieszne zapowiedzi — prędkość",
+      "descriptionPl": "Używaj pośpiesznych zapowiedzi powyżej tej prędkości (tylko rajdy). Ustaw nierealnie wysoko, np. 400 km/h, żeby nigdy nie śpieszyć się z powodu prędkości."
+    },
+    "codriver_style": {
+      "group": "games",
+      "labelEn": "Co-driver style",
+      "labelPl": "Styl pilota"
+    },
+    "colloquial_time": {
+      "group": "general",
+      "labelEn": "Colloquial time",
+      "labelPl": "Godzina potocznie",
+      "descriptionPl": "Np. „wpół do jedenastej” zamiast „10:31” (przez syntezę mowy, bo Jim nie ma tych nagrań)."
+    },
+    "confirm_recce_pace_notes": {
+      "group": "games",
+      "labelEn": "Confirm recce notes",
+      "labelPl": "Potwierdzaj notatki z rekonesansu",
+      "descriptionPl": "Odtwórz notatkę utworzoną z każdej komendy głosowej podczas rekonesansu."
+    },
+    "console_flush": {
+      "group": "advanced",
+      "labelEn": "Write console immediately",
+      "labelPl": "Zapisuj konsolę na bieżąco",
+      "descriptionPl": "Od razu zapisuj wszystko z konsoli do pliku console_flush.txt w DebugLogs. Przydatne do diagnozowania, ale spowalnia."
+    },
+    "console_font_size": {
+      "group": "advanced",
+      "labelEn": "Console font size",
+      "labelPl": "Rozmiar czcionki konsoli",
+      "descriptionPl": "Rozmiar czcionki okna konsoli. Domyślnie 8.",
+      "min": 6,
+      "max": 24,
+      "step": 1
+    },
+    "crewchief_record_trace_checkbox": {
+      "group": "advanced",
+      "labelEn": "Record debug trace",
+      "labelPl": "Nagrywaj ślad diagnostyczny",
+      "descriptionPl": "Pozwala nagrać ślad diagnostyczny dla twórców (do zgłaszania błędów i nowych funkcji)."
+    },
+    "cumulative_lap_lockup_warning_threshold": {
+      "group": "tyres",
+      "labelEn": "Lock-up warning threshold",
+      "labelPl": "Próg ostrzeżenia o blokowaniu",
+      "descriptionPl": "Ostrzeż, jeśli koła były zablokowane łącznie dłużej niż tyle sekund na okrążeniu.",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
+    },
+    "cumulative_lap_wheelspin_warning_threshold": {
+      "group": "tyres",
+      "labelEn": "Wheelspin warning threshold",
+      "labelPl": "Próg ostrzeżenia o buksowaniu",
+      "descriptionPl": "Ostrzeż, jeśli koła buksowały łącznie dłużej niż tyle sekund na okrążeniu.",
+      "min": 0,
+      "max": 20,
+      "step": 0.5
+    },
+    "current_settings_profile": {
+      "group": "advanced",
+      "labelEn": "Current profile",
+      "labelPl": "Bieżący profil"
+    },
+    "custom_device_guid": {
+      "group": "controls",
+      "labelEn": "Custom controller id",
+      "labelPl": "Własny identyfikator kontrolera",
+      "descriptionPl": "Ręcznie podaj GUID kontrolera, jeśli aplikacja nie pokazuje go na liście urządzeń."
+    },
+    "delete_iracing_telemetryfile": {
+      "group": "games",
+      "labelEn": "Delete iRacing telemetry file",
+      "labelPl": "Usuwaj plik telemetrii iRacing",
+      "descriptionPl": "Usuwa ostatni plik telemetrii iRacing po przetworzeniu, żeby oszczędzać miejsce na dysku."
+    },
+    "dirt2_launch_exe": {
+      "group": "games",
+      "labelEn": "DiRT Rally 2.0 launcher",
+      "labelPl": "Program uruchamiający DiRT Rally 2.0",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry DiRT Rally 2.0 (bez cudzysłowów)."
+    },
+    "dirt2_launch_params": {
+      "group": "games",
+      "labelEn": "DiRT Rally 2.0 launch parameters",
+      "labelPl": "Parametry uruchomienia DiRT Rally 2.0",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry DiRT Rally 2.0). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "dirt_launch_exe": {
+      "group": "games",
+      "labelEn": "DiRT Rally launcher",
+      "labelPl": "Program uruchamiający DiRT Rally",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry DiRT Rally (bez cudzysłowów)."
+    },
+    "dirt_launch_params": {
+      "group": "games",
+      "labelEn": "DiRT Rally launch parameters",
+      "labelPl": "Parametry uruchomienia DiRT Rally",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry DiRT Rally). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "dirt_rally_2_udp_data_port": {
+      "group": "games",
+      "labelEn": "DiRT Rally 2.0 UDP data port",
+      "labelPl": "Port UDP danych DiRT Rally 2.0",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym DiRT Rally 2.0 wysyła dane (zwykle 20777)."
+    },
+    "dirt_rally_udp_data_port": {
+      "group": "games",
+      "labelEn": "DiRT Rally UDP data port",
+      "labelPl": "Port UDP danych DiRT Rally",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym DiRT Rally wysyła dane (zwykle 20777)."
+    },
+    "disable_ace_yellow_flag_warnings": {
+      "group": "games",
+      "labelEn": "No AC EVO yellow flags",
+      "labelPl": "Bez żółtych flag w AC EVO",
+      "descriptionPl": "Zapobiega zalewowi komunikatów o żółtej fladze w chaotycznych wyścigach online."
+    },
+    "disable_acs_yellow_flag_warnings": {
+      "group": "games",
+      "labelEn": "No Assetto Corsa yellow flags",
+      "labelPl": "Bez żółtych flag w Assetto Corsa",
+      "descriptionPl": "Zapobiega zalewowi komunikatów o żółtej fladze w chaotycznych wyścigach online."
+    },
+    "disable_alternative_voice_commands": {
+      "group": "speech",
+      "labelEn": "First command variant only",
+      "labelPl": "Tylko pierwszy wariant komendy",
+      "descriptionPl": "CrewChief używa tylko pierwszego wariantu z każdego zestawu komend — może poprawić rozpoznawanie."
+    },
+    "disable_behavior_altering_voice_commands": {
+      "group": "speech",
+      "labelEn": "Disable behaviour commands",
+      "labelPl": "Wyłącz komendy zachowania",
+      "descriptionPl": "Wyłącza komendy głosowe zmieniające zachowanie CrewChief, np. „Spot”, „Don’t spot”, „Keep quiet”."
+    },
+    "disable_lmu_race_end_messages_on_abandoned_sessions": {
+      "group": "games",
+      "labelEn": "No LMU end messages on quit",
+      "labelPl": "Bez komunikatów końca po przerwaniu (LMU)",
+      "descriptionPl": "Włącz, żeby wyłączyć komunikaty końca wyścigu, gdy przerywasz wyścig jednoosobowy przed metą."
+    },
+    "disable_overlay_voice_commands": {
+      "group": "speech",
+      "labelEn": "Disable overlay commands",
+      "labelPl": "Wyłącz komendy nakładek",
+      "descriptionPl": "Wyłącza komendy głosowe nakładek CrewChief, np. „Show subtitles”, „Toggle VR overlays”."
+    },
+    "disable_pcars_prac_and_qual_pole_deltas": {
+      "group": "games",
+      "labelEn": "No Project CARS pole deltas",
+      "labelPl": "Bez różnic do pole w Project CARS",
+      "descriptionPl": "Wyłącz różnice do pole position w treningu i kwalifikacjach pCARS — są niewiarygodne."
+    },
+    "disable_rf2_race_end_messages_on_abandoned_sessions": {
+      "group": "games",
+      "labelEn": "No rFactor 2 end messages on quit",
+      "labelPl": "Bez komunikatów końca po przerwaniu (rF2)",
+      "descriptionPl": "Włącz, żeby wyłączyć komunikaty końca wyścigu, gdy przerywasz wyścig jednoosobowy przed metą."
+    },
+    "display_session_lap_times": {
+      "group": "messages",
+      "labelEn": "Session lap times in console",
+      "labelPl": "Czasy sesji w konsoli",
+      "descriptionPl": "Wypisz w konsoli wszystkie czasy okrążeń z ukończonej sesji (oddzielone ;)."
+    },
+    "enable_ace_log_sectors_for_unknown_tracks": {
+      "group": "games",
+      "labelEn": "AC EVO sectors to console",
+      "labelPl": "Sektory AC EVO w konsoli",
+      "descriptionPl": "Wypisuj sektory w oknie konsoli."
+    },
+    "enable_acs_log_sectors_for_unknown_tracks": {
+      "group": "games",
+      "labelEn": "Assetto Corsa sectors to console",
+      "labelPl": "Sektory Assetto Corsa w konsoli",
+      "descriptionPl": "Wypisuj sektory w oknie konsoli."
+    },
+    "enable_alarm_clock_voice_recognition": {
+      "group": "speech",
+      "labelEn": "Alarm clock voice commands",
+      "labelPl": "Komendy głosowe budzika",
+      "descriptionPl": "Włącz, jeśli chcesz używać budzika. Domyślnie wyłączone, żeby ograniczyć liczbę komend głosowych."
+    },
+    "enable_ams_blue_on_slower": {
+      "group": "games",
+      "labelEn": "Automobilista blue flags",
+      "labelPl": "Niebieskie flagi w Automobilista",
+      "descriptionPl": "Komunikaty o niebieskiej fladze, gdy auto z tyłu wydaje się szybsze. Przydatne w wyścigach wieloklasowych."
+    },
+    "enable_ams_pit_schedule_messages": {
+      "group": "games",
+      "labelEn": "Automobilista pit schedule",
+      "labelPl": "Plan pit-stopów w Automobilista",
+      "descriptionPl": "Komunikaty „box now” przy zaplanowanych pit-stopach offline."
+    },
+    "enable_ams_pit_state_during_fcy": {
+      "group": "games",
+      "labelEn": "Automobilista pit state under FCY",
+      "labelPl": "Stan boksu przy FCY w Automobilista",
+      "descriptionPl": "Informuj o stanie alei serwisowej podczas neutralizacji (safety car)."
+    },
+    "enable_audio_ducking": {
+      "group": "audio",
+      "labelEn": "Lower game volume while CrewChief talks",
+      "labelPl": "Ściszaj grę, gdy mówi CrewChief",
+      "descriptionPl": "Zmniejsza głośność gry, gdy CrewChief odtwarza dźwięki. Procent ściszenia ustawisz w pliku game_volumes.json (Plik / Otwórz folder plików danych)."
+    },
+    "enable_audio_ducking_while_talking_to_cc": {
+      "group": "audio",
+      "labelEn": "Lower game volume while you talk",
+      "labelPl": "Ściszaj grę, gdy mówisz do CrewChief",
+      "descriptionPl": "Zmniejsza głośność gry, gdy rozmawiasz z CrewChief. Procent ściszenia ustawisz w pliku game_volumes.json."
+    },
+    "enable_auto_detect": {
+      "group": "general",
+      "labelEn": "Auto-detect game",
+      "labelPl": "Wykrywaj grę automatycznie",
+      "descriptionPl": "Wykrywa uruchomioną grę i w razie potrzeby uruchamia albo restartuje CrewChief."
+    },
+    "enable_auto_detect_exit_cc": {
+      "group": "general",
+      "labelEn": "Exit with detected game",
+      "labelPl": "Zamykaj razem z wykrytą grą",
+      "descriptionPl": "Jeśli gra została wykryta automatycznie i się zamknie, zamknij też CrewChief."
+    },
+    "enable_automatic_disk_telemetry_recording": {
+      "group": "games",
+      "labelEn": "iRacing telemetry recording",
+      "labelPl": "Nagrywanie telemetrii iRacing",
+      "descriptionPl": "CrewChief sam włącza i wyłącza nagrywanie telemetrii iRacing."
+    },
+    "enable_automatic_plugin_update": {
+      "group": "general",
+      "labelEn": "Check game plugins",
+      "labelPl": "Sprawdzaj wtyczki gier",
+      "descriptionPl": "CrewChief sprawdza, czy zainstalowana jest najnowsza wtyczka gry, i proponuje instalację, gdy jej brak albo jest nieaktualna."
+    },
+    "enable_battery_messages": {
+      "group": "messages",
+      "labelEn": "Battery messages",
+      "labelPl": "Komunikaty o baterii"
+    },
+    "enable_blue_flag_messages": {
+      "group": "flags",
+      "level": "core",
+      "labelEn": "Blue flag messages",
+      "labelPl": "Komunikaty o niebieskiej fladze",
+      "descriptionPl": "Komunikaty o niebieskiej fladze."
+    },
+    "enable_brake_damage_messages": {
+      "group": "tyres",
+      "labelEn": "Brake damage messages",
+      "labelPl": "Uszkodzenia hamulców"
+    },
+    "enable_brake_lock_warnings": {
+      "group": "tyres",
+      "labelEn": "Lock-up warnings",
+      "labelPl": "Ostrzeżenia o blokowaniu kół"
+    },
+    "enable_brake_temp_warnings": {
+      "group": "tyres",
+      "level": "core",
+      "labelEn": "Brake temperature warnings",
+      "labelPl": "Ostrzeżenia o temperaturze hamulców"
+    },
+    "enable_breath_in": {
+      "group": "audio",
+      "labelEn": "Breathing pauses",
+      "labelPl": "Pauzy na oddech",
+      "descriptionPl": "Czasem rób pauzę na oddech przy czytaniu komunikatów."
+    },
+    "enable_chart_telemetry_in_race_session": {
+      "group": "overlay",
+      "labelEn": "Chart telemetry in races",
+      "labelPl": "Telemetria wykresów w wyścigu",
+      "descriptionPl": "Nagrywaj telemetrię wykresów w wyścigach."
+    },
+    "enable_command_macros": {
+      "group": "pit",
+      "level": "core",
+      "labelEn": "Command macros",
+      "labelPl": "Makra komend",
+      "descriptionPl": "Makra komend uruchamiane głosem, np. ustawienia pit-stopu."
+    },
+    "enable_console_autoscroll": {
+      "group": "advanced",
+      "labelEn": "Console auto-scroll",
+      "labelPl": "Przewijanie konsoli",
+      "descriptionPl": "Automatycznie przewijaj konsolę w trakcie działania. Może kosztować trochę wydajności, gdy okno nie jest zminimalizowane."
+    },
+    "enable_console_logging": {
+      "group": "advanced",
+      "labelEn": "Console logging",
+      "labelPl": "Komunikaty w konsoli",
+      "descriptionPl": "Wyłącz, żeby nie pokazywać komunikatów w oknie konsoli. Zmniejsza obciążenie procesora."
+    },
+    "enable_controller_pov_switches": {
+      "group": "controls",
+      "labelEn": "Allow POV switches",
+      "labelPl": "Pozwól na krzyżaki (POV)",
+      "descriptionPl": "Pozwala przypisywać akcje do krzyżaków (POV) kontrolera."
+    },
+    "enable_crash_messages": {
+      "group": "messages",
+      "labelEn": "Crash check messages",
+      "labelPl": "Pytanie po wypadku",
+      "descriptionPl": "Pytaj „wszystko OK?”, gdy mocno się rozbijesz."
+    },
+    "enable_damage_messages": {
+      "group": "tyres",
+      "level": "core",
+      "labelEn": "Damage messages",
+      "labelPl": "Komunikaty o uszkodzeniach"
+    },
+    "enable_dark_mode": {
+      "group": "general",
+      "labelEn": "Dark mode (CrewChief window)",
+      "labelPl": "Tryb ciemny (okno CrewChief)",
+      "descriptionPl": "Ciemny wygląd okna CrewChief — UWAGA: nie jest dopracowany i ma problemy, zwłaszcza w Windows 10."
+    },
+    "enable_delayed_messages_on_hardparts": {
+      "group": "messages",
+      "labelEn": "Delay messages before corners",
+      "labelPl": "Opóźniaj komunikaty przed zakrętami",
+      "descriptionPl": "Opóźnia mniej pilne komunikaty przy dojeździe do zakrętu (stan początkowy)."
+    },
+    "enable_delayed_responses": {
+      "group": "speech",
+      "labelEn": "Delayed responses",
+      "labelPl": "Odpowiedzi z opóźnieniem",
+      "descriptionPl": "Niektóre komendy głosowe dają odpowiedź „chwila”, a żądaną informację dopiero po czasie."
+    },
+    "enable_driver_names": {
+      "group": "messages",
+      "labelEn": "Use all driver names",
+      "labelPl": "Używaj wszystkich nazwisk",
+      "descriptionPl": "Szef używa wszystkich nazwisk, nie tylko spersonalizowanych."
+    },
+    "enable_drs_beeps": {
+      "group": "messages",
+      "labelEn": "DRS beeps",
+      "labelPl": "Sygnały DRS",
+      "descriptionPl": "Sygnał wykrycia DRS (tylko iRacing) i jego dostępności."
+    },
+    "enable_drs_messages": {
+      "group": "messages",
+      "labelEn": "DRS messages",
+      "labelPl": "Komunikaty DRS"
+    },
+    "enable_frozen_order_messages": {
+      "group": "messages",
+      "labelEn": "Frozen order messages",
+      "labelPl": "Komunikaty o zamrożonej kolejności",
+      "descriptionPl": "Komunikaty o kolejności na okrążeniu formującym i przy neutralizacji."
+    },
+    "enable_fuel_messages": {
+      "group": "fuel",
+      "level": "core",
+      "labelEn": "Fuel messages",
+      "labelPl": "Komunikaty o paliwie"
+    },
+    "enable_game_data_websocket": {
+      "group": "advanced",
+      "labelEn": "Game data websocket",
+      "labelPl": "Websocket danych gry",
+      "descriptionPl": "Wysyłaj dane pamięci współdzielonej do gniazda tak samo jak „dash.exe”."
+    },
+    "enable_gap_messages": {
+      "group": "messages",
+      "level": "core",
+      "labelEn": "Gap messages",
+      "labelPl": "Komunikaty o odstępach"
+    },
+    "enable_green_light_messages": {
+      "group": "messages",
+      "labelEn": "Green light message",
+      "labelPl": "Komunikat zielonego światła",
+      "descriptionPl": "Komunikat „Go! Go! Go!” na zielonym świetle."
+    },
+    "enable_gtr2_cut_track_heuristics": {
+      "group": "games",
+      "labelEn": "GTR 2 cut detection",
+      "labelPl": "Wykrywanie ścinania w GTR 2",
+      "descriptionPl": "CrewChief próbuje wykryć ścinanie (nie wszystkie 4 koła na torze). Wyłączone: tylko gdy gra unieważni okrążenie."
+    },
+    "enable_gtr2_pit_lane_approach_heuristics": {
+      "group": "games",
+      "labelEn": "GTR 2 pit entry reminder",
+      "labelPl": "Przypomnienie o wjeździe w GTR 2",
+      "descriptionPl": "CrewChief próbuje wykryć dojazd do wjazdu do alei i przypomina o limicie prędkości. Może nie działać na wszystkich torach."
+    },
+    "enable_gtr2_pit_stop_prediction": {
+      "group": "games",
+      "labelEn": "GTR 2 pit stop prediction",
+      "labelPl": "Przewidywanie pit-stopu w GTR 2",
+      "descriptionPl": "Komunikaty „box now” przy zaplanowanych pit-stopach offline."
+    },
+    "enable_iracing_pit_state_during_fcy": {
+      "group": "games",
+      "labelEn": "iRacing pit state under FCY",
+      "labelPl": "Stan boksu przy FCY w iRacing",
+      "descriptionPl": "Informuj o stanie alei serwisowej podczas neutralizacji (safety car)."
+    },
+    "enable_iracing_pit_stop_commands": {
+      "group": "games",
+      "labelEn": "iRacing pit stop commands",
+      "labelPl": "Komendy pit-stopu iRacing",
+      "descriptionPl": "Jeśli nie używasz komend pit-stopu iRacing, możesz to wyłączyć — CrewChief usunie je z zestawu komend, co może poprawić rozpoznawanie."
+    },
+    "enable_lmu_cut_track_heuristics": {
+      "group": "games",
+      "labelEn": "LMU cut detection",
+      "labelPl": "Wykrywanie ścinania w LMU",
+      "descriptionPl": "CrewChief próbuje wykryć ścinanie (nie wszystkie 4 koła na torze). Wyłączone: tylko gdy gra unieważni okrążenie."
+    },
+    "enable_lmu_frozen_order_messages": {
+      "group": "games",
+      "labelEn": "LMU frozen order",
+      "labelPl": "Zamrożona kolejność w LMU",
+      "descriptionPl": "Informuj o kolejności podczas neutralizacji, startu lotnego i okrążenia formującego."
+    },
+    "enable_lmu_pit_lane_approach_heuristics": {
+      "group": "games",
+      "labelEn": "LMU pit entry reminder",
+      "labelPl": "Przypomnienie o wjeździe w LMU",
+      "descriptionPl": "CrewChief próbuje wykryć dojazd do wjazdu do alei i przypomina o limicie prędkości. Może nie działać na wszystkich torach."
+    },
+    "enable_lmu_pit_state_during_fcy": {
+      "group": "games",
+      "labelEn": "LMU pit state under FCY",
+      "labelPl": "Stan boksu przy FCY w LMU",
+      "descriptionPl": "Informuj o stanie alei serwisowej podczas neutralizacji (safety car)."
+    },
+    "enable_lmu_pit_stop_prediction": {
+      "group": "games",
+      "labelEn": "LMU pit stop prediction",
+      "labelPl": "Przewidywanie pit-stopu w LMU",
+      "descriptionPl": "Komunikaty „box now” przy zaplanowanych pit-stopach offline."
+    },
+    "enable_lmu_rest_api": {
+      "group": "games",
+      "labelEn": "LMU REST API",
+      "labelPl": "REST API LMU",
+      "descriptionPl": "REST API LMU służy do odczytu paliwa, mnożnika paliwa i mnożnika uszkodzeń oraz do ustawiania menu pit-stopu. Na niektórych instalacjach LMU sprawia problemy, dlatego domyślnie jest wyłączone."
+    },
+    "enable_lmu_rf2_plugin_dll_check": {
+      "group": "games",
+      "labelEn": "LMU/rF2 plugin DLL check",
+      "labelPl": "Sprawdzanie bibliotek wtyczki LMU/rF2",
+      "descriptionPl": "Sprawdza, czy są biblioteki Windows wymagane przez wtyczkę LMU/rF2 (ADVAPI32.dll, MSVCR120.dll i KERNEL32.dll)."
+    },
+    "enable_lmu_wrong_way_message": {
+      "group": "games",
+      "labelEn": "LMU wrong way",
+      "labelPl": "Jazda pod prąd w LMU",
+      "descriptionPl": "Przekazuj komunikat „Wrong Way” z gry. Wymaga włączonego DMA we wtyczce."
+    },
+    "enable_mqtt_telemetry": {
+      "group": "advanced",
+      "labelEn": "MQTT telemetry",
+      "labelPl": "Telemetria MQTT",
+      "descriptionPl": "Wysyłaj telemetrię do brokera MQTT.",
+      "managed": true
+    },
+    "enable_multiclass_messages": {
+      "group": "messages",
+      "labelEn": "Multiclass warnings",
+      "labelPl": "Ostrzeżenia o innych klasach",
+      "descriptionPl": "Ostrzegaj, gdy zbliżają się auta wolniejszej albo szybszej klasy."
+    },
+    "enable_on_hold_close_channel_beep": {
+      "group": "speech",
+      "labelEn": "Close channel beep on release",
+      "labelPl": "Sygnał zamknięcia po puszczeniu",
+      "descriptionPl": "Dźwięk zamknięcia kanału po puszczeniu przycisku w trybie „Przytrzymaj przycisk”."
+    },
+    "enable_opponent_crash_messages": {
+      "group": "messages",
+      "labelEn": "Opponent crash names",
+      "labelPl": "Nazwiska rywali w wypadkach",
+      "descriptionPl": "Podawaj nazwiska rywali biorących udział w wypadkach, jeśli to możliwe."
+    },
+    "enable_opponent_pit_exit_estimates": {
+      "group": "pit",
+      "labelEn": "Opponent pit exit estimates",
+      "labelPl": "Pozycja rywali po pit-stopie",
+      "descriptionPl": "Podawaj szacowaną pozycję rywali po wyjeździe z boksu."
+    },
+    "enable_opponent_rating_info": {
+      "group": "messages",
+      "labelEn": "Opponent ratings",
+      "labelPl": "Rankingi rywali",
+      "descriptionPl": "Dodawaj do komunikatów o rywalach ich ranking z gry."
+    },
+    "enable_oval_spotter_enhancements": {
+      "group": "spotter",
+      "labelEn": "Oval spotter enhancements",
+      "labelPl": "Ulepszenia spottera na owalach",
+      "descriptionPl": "Pozwala na komunikaty radiowe między komunikatami spottera i wyłącza sygnały na owalach."
+    },
+    "enable_overlay_window": {
+      "group": "overlay",
+      "labelEn": "Overlay window",
+      "labelPl": "Okno nakładki",
+      "descriptionPl": "Przezroczyste okno z tekstem konsoli i/lub wykresami telemetrii."
+    },
+    "enable_pcars_pit_window_messages": {
+      "group": "games",
+      "labelEn": "Project CARS pit window",
+      "labelPl": "Okno pit-stopu w Project CARS",
+      "descriptionPl": "Komunikaty o oknie pit-stopu w pCARS. Nie używaj online — gra zawsze wysyła okrążenie obowiązkowego pit-stopu, nawet gdy gospodarz go nie włączył."
+    },
+    "enable_pearls_of_wisdom": {
+      "group": "messages",
+      "labelEn": "Driving comments",
+      "labelPl": "Komentarze do jazdy",
+      "descriptionPl": "„Pomocne” komentarze do twojej jazdy."
+    },
+    "enable_pit_exit_brake_temp_warning": {
+      "group": "tyres",
+      "labelEn": "Brake temperature at pit exit",
+      "labelPl": "Temperatura hamulców po wyjeździe z boksu"
+    },
+    "enable_pit_exit_position_estimates": {
+      "group": "pit",
+      "level": "core",
+      "labelEn": "Pit exit position estimates",
+      "labelPl": "Pozycja po wyjeździe z boksu",
+      "descriptionPl": "Podawaj szacowaną pozycję po wyjeździe z boksu."
+    },
+    "enable_pit_exit_tyre_temp_warning": {
+      "group": "tyres",
+      "labelEn": "Tyre temperature at pit exit",
+      "labelPl": "Temperatura opon po wyjeździe z boksu"
+    },
+    "enable_position_messages": {
+      "group": "messages",
+      "level": "core",
+      "labelEn": "Position messages",
+      "labelPl": "Komunikaty o pozycji"
+    },
+    "enable_push_to_pass_messages": {
+      "group": "messages",
+      "labelEn": "Push-to-pass messages",
+      "labelPl": "Komunikaty push-to-pass"
+    },
+    "enable_race_start_messages": {
+      "group": "messages",
+      "labelEn": "Race start messages",
+      "labelPl": "Komunikaty startu"
+    },
+    "enable_radio_beeps": {
+      "group": "audio",
+      "labelEn": "Radio beeps",
+      "labelPl": "Sygnał radia",
+      "descriptionPl": "Odtwarzaj sygnał, zanim szef zacznie mówić."
+    },
+    "enable_rants": {
+      "group": "general",
+      "labelEn": "Rants",
+      "labelPl": "Wybuchy złości",
+      "descriptionPl": "Pozwala szefowi czasem wyrazić rozczarowanie w barwnych i dosadnych słowach."
+    },
+    "enable_rf1_box_sharing_warnings": {
+      "group": "games",
+      "labelEn": "rFactor shared box warnings",
+      "labelPl": "Ostrzeżenia o zajętym boksie w rFactor",
+      "descriptionPl": "Na podstawie pozycji z pit-stopu treningowego ostrzegaj, że boks jest zajęty."
+    },
+    "enable_rf2_cut_track_heuristics": {
+      "group": "games",
+      "labelEn": "rFactor 2 cut detection",
+      "labelPl": "Wykrywanie ścinania w rFactor 2",
+      "descriptionPl": "CrewChief próbuje wykryć ścinanie (nie wszystkie 4 koła na torze). Wyłączone: tylko gdy gra unieważni okrążenie."
+    },
+    "enable_rf2_frozen_order_messages": {
+      "group": "games",
+      "labelEn": "rFactor 2 frozen order",
+      "labelPl": "Zamrożona kolejność w rFactor 2",
+      "descriptionPl": "Informuj o kolejności podczas neutralizacji, startu lotnego i okrążenia formującego."
+    },
+    "enable_rf2_pit_lane_approach_heuristics": {
+      "group": "games",
+      "labelEn": "rFactor 2 pit entry reminder",
+      "labelPl": "Przypomnienie o wjeździe w rFactor 2",
+      "descriptionPl": "CrewChief próbuje wykryć dojazd do wjazdu do alei i przypomina o limicie prędkości. Może nie działać na wszystkich torach."
+    },
+    "enable_rf2_pit_state_during_fcy": {
+      "group": "games",
+      "labelEn": "rFactor 2 pit state under FCY",
+      "labelPl": "Stan boksu przy FCY w rFactor 2",
+      "descriptionPl": "Informuj o stanie alei serwisowej podczas neutralizacji (safety car)."
+    },
+    "enable_rf2_pit_stop_prediction": {
+      "group": "games",
+      "labelEn": "rFactor 2 pit stop prediction",
+      "labelPl": "Przewidywanie pit-stopu w rFactor 2",
+      "descriptionPl": "Komunikaty „box now” przy zaplanowanych pit-stopach offline."
+    },
+    "enable_rf2_wrong_way_message": {
+      "group": "games",
+      "labelEn": "rFactor 2 wrong way",
+      "labelPl": "Jazda pod prąd w rFactor 2",
+      "descriptionPl": "Przekazuj komunikat „Wrong Way” z gry. Wymaga włączonego DMA we wtyczce."
+    },
+    "enable_running_dos_commands_from_command_macros": {
+      "group": "pit",
+      "labelEn": "Run programs from macros",
+      "labelPl": "Uruchamianie programów z makr",
+      "descriptionPl": "Uruchamiaj dowolny program przyciskiem albo komendą głosową. Przykład: administrator wyścigu w rF2 uruchamia program odwracający kolejność startu."
+    },
+    "enable_session_end_messages": {
+      "group": "messages",
+      "labelEn": "Session end messages",
+      "labelPl": "Komunikaty końca sesji"
+    },
+    "enable_shared_memory": {
+      "group": "advanced",
+      "labelEn": "Shared memory",
+      "labelPl": "Pamięć współdzielona",
+      "descriptionPl": "Pozwala innym aplikacjom odczytywać bieżącą pamięć współdzieloną CrewChief.",
+      "managed": true
+    },
+    "enable_simple_incident_detection_listprop": {
+      "group": "flags",
+      "labelEn": "Slow car incident detection",
+      "labelPl": "Wykrywanie wolnych aut",
+      "descriptionPl": "Wykrywaj bardzo wolne auta i zgłaszaj je jako incydenty (tylko iRacing, pCARS i AC).",
+      "type": "enum",
+      "options": [
+        {
+          "value": "RACE_ONLY",
+          "en": "Race only",
+          "pl": "Tylko wyścig"
+        },
+        {
+          "value": "ALL_SESSIONS",
+          "en": "All sessions",
+          "pl": "Wszystkie sesje"
+        }
+      ]
+    },
+    "enable_spotter": {
+      "group": "spotter",
+      "level": "core",
+      "labelEn": "Spotter on at start",
+      "labelPl": "Spotter włączony na start",
+      "descriptionPl": "Spotter można włączać i wyłączać przyciskiem. To ustawienie decyduje o stanie początkowym."
+    },
+    "enable_spotter_in_timetrial": {
+      "group": "spotter",
+      "labelEn": "Spotter in time trial",
+      "labelPl": "Spotter w trybie na czas"
+    },
+    "enable_subtitle_overlay": {
+      "group": "overlay",
+      "labelEn": "Subtitles overlay",
+      "labelPl": "Nakładka z napisami",
+      "descriptionPl": "Pokazuje okno nakładki z napisami."
+    },
+    "enable_suspension_damage_messages": {
+      "group": "tyres",
+      "labelEn": "Suspension damage messages",
+      "labelPl": "Uszkodzenia zawieszenia"
+    },
+    "enable_track_and_air_temp_reports": {
+      "group": "messages",
+      "labelEn": "Track and air temperature",
+      "labelPl": "Temperatura toru i powietrza"
+    },
+    "enable_tyre_dirt_pickup_warnings": {
+      "group": "tyres",
+      "labelEn": "Dirty tyres warnings",
+      "labelPl": "Ostrzeżenia o brudnych oponach",
+      "descriptionPl": "Ostrzega o wyjechaniu poza tor i zebraniu brudu na opony (tylko R3E i GTR2)."
+    },
+    "enable_tyre_temp_warnings": {
+      "group": "tyres",
+      "level": "core",
+      "labelEn": "Tyre temperature warnings",
+      "labelPl": "Ostrzeżenia o temperaturze opon"
+    },
+    "enable_tyre_wear_warnings": {
+      "group": "tyres",
+      "level": "core",
+      "labelEn": "Tyre wear warnings",
+      "labelPl": "Ostrzeżenia o zużyciu opon"
+    },
+    "enable_volume_control": {
+      "group": "audio",
+      "labelEn": "Volume voice commands",
+      "labelPl": "Głosowa regulacja głośności",
+      "descriptionPl": "Dodaje komendy zmiany głośności CrewChief, gry i czatu głosowego („crew chief”/„game”/„voip” „quieter”/„louder”). CrewChief zapamiętuje głośność. Nazwę procesu VOIP ustawisz w pliku game_volumes.json."
+    },
+    "enable_vr_overlay_windows": {
+      "group": "overlay",
+      "labelEn": "VR overlay windows",
+      "labelPl": "Okna nakładek VR",
+      "descriptionPl": "Włącza okna nakładek SteamVR."
+    },
+    "enable_watch_car_command": {
+      "group": "speech",
+      "labelEn": "Watch opponent commands",
+      "labelPl": "Komendy obserwowania rywali",
+      "descriptionPl": "Włącza komendy głosowe obserwowania rywali."
+    },
+    "enable_websocket": {
+      "group": "advanced",
+      "labelEn": "Websocket",
+      "labelPl": "Websocket",
+      "descriptionPl": "Wysyłaj część danych CrewChief przez Websocket."
+    },
+    "enable_wheel_spin_warnings": {
+      "group": "tyres",
+      "labelEn": "Wheelspin warnings",
+      "labelPl": "Ostrzeżenia o buksowaniu"
+    },
+    "enable_yellow_flag_messages": {
+      "group": "flags",
+      "level": "core",
+      "labelEn": "Yellow flag messages",
+      "labelPl": "Komunikaty o żółtej fladze",
+      "descriptionPl": "Komunikaty o żółtej fladze (w trakcie sesji można je przełączać komendą albo przyciskiem)."
+    },
+    "f1_2018_launch_exe": {
+      "group": "games",
+      "labelEn": "F1 2018 launcher",
+      "labelPl": "Program uruchamiający F1 2018",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry F1 2018 (bez cudzysłowów)."
+    },
+    "f1_2018_launch_params": {
+      "group": "games",
+      "labelEn": "F1 2018 launch parameters",
+      "labelPl": "Parametry uruchomienia F1 2018",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry F1 2018). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "f1_2018_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (F1 2018)",
+      "labelPl": "Długość auta dla spottera (F1 2018)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "f1_2018_udp_data_port": {
+      "group": "games",
+      "labelEn": "F1 2018 UDP data port",
+      "labelPl": "Port UDP danych F1 2018",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym F1 2018 wysyła dane (zwykle 20777)."
+    },
+    "f1_2019_launch_exe": {
+      "group": "games",
+      "labelEn": "F1 2019 launcher",
+      "labelPl": "Program uruchamiający F1 2019",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry F1 2019 (bez cudzysłowów)."
+    },
+    "f1_2019_launch_params": {
+      "group": "games",
+      "labelEn": "F1 2019 launch parameters",
+      "labelPl": "Parametry uruchomienia F1 2019",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry F1 2019). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "f1_2019_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (F1 2019)",
+      "labelPl": "Długość auta dla spottera (F1 2019)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "f1_2019_udp_data_port": {
+      "group": "games",
+      "labelEn": "F1 2019 UDP data port",
+      "labelPl": "Port UDP danych F1 2019",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym F1 2019 wysyła dane (zwykle 20777)."
+    },
+    "f1_2020_launch_exe": {
+      "group": "games",
+      "labelEn": "F1 2020 launcher",
+      "labelPl": "Program uruchamiający F1 2020",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry F1 2020 (bez cudzysłowów)."
+    },
+    "f1_2020_launch_params": {
+      "group": "games",
+      "labelEn": "F1 2020 launch parameters",
+      "labelPl": "Parametry uruchomienia F1 2020",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry F1 2020). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "f1_2020_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (F1 2020)",
+      "labelPl": "Długość auta dla spottera (F1 2020)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "f1_2020_udp_data_port": {
+      "group": "games",
+      "labelEn": "F1 2020 UDP data port",
+      "labelPl": "Port UDP danych F1 2020",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym F1 2020 wysyła dane (zwykle 20777)."
+    },
+    "f1_2021_launch_exe": {
+      "group": "games",
+      "labelEn": "F1 2021 launcher",
+      "labelPl": "Program uruchamiający F1 2021",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry F1 2021 (bez cudzysłowów)."
+    },
+    "f1_2021_launch_params": {
+      "group": "games",
+      "labelEn": "F1 2021 launch parameters",
+      "labelPl": "Parametry uruchomienia F1 2021",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry F1 2021). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "f1_2021_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (F1 2021)",
+      "labelPl": "Długość auta dla spottera (F1 2021)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "f1_2021_udp_data_port": {
+      "group": "games",
+      "labelEn": "F1 2021 UDP data port",
+      "labelPl": "Port UDP danych F1 2021",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym F1 2021 wysyła dane (zwykle 20777)."
+    },
+    "f1_2022_launch_exe": {
+      "group": "games",
+      "labelEn": "F1 22 launcher",
+      "labelPl": "Program uruchamiający F1 22",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry F1 22 (bez cudzysłowów)."
+    },
+    "f1_2022_launch_params": {
+      "group": "games",
+      "labelEn": "F1 22 launch parameters",
+      "labelPl": "Parametry uruchomienia F1 22",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry F1 22). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "f1_2022_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (F1 22)",
+      "labelPl": "Długość auta dla spottera (F1 22)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "f1_2022_udp_data_port": {
+      "group": "games",
+      "labelEn": "F1 22 UDP data port",
+      "labelPl": "Port UDP danych F1 22",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym F1 22 wysyła dane (zwykle 20777)."
+    },
+    "f1_2023_launch_exe": {
+      "group": "games",
+      "labelEn": "F1 23 launcher",
+      "labelPl": "Program uruchamiający F1 23",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry F1 23 (bez cudzysłowów)."
+    },
+    "f1_2023_launch_params": {
+      "group": "games",
+      "labelEn": "F1 23 launch parameters",
+      "labelPl": "Parametry uruchomienia F1 23",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry F1 23). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "f1_2023_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (F1 23)",
+      "labelPl": "Długość auta dla spottera (F1 23)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "f1_2023_udp_data_port": {
+      "group": "games",
+      "labelEn": "F1 23 UDP data port",
+      "labelPl": "Port UDP danych F1 23",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym F1 23 wysyła dane (zwykle 20777)."
+    },
+    "fcy_stop_spotter_immediately": {
+      "group": "spotter",
+      "labelEn": "Stop spotter at FCY",
+      "labelPl": "Wyłącz spottera przy FCY",
+      "descriptionPl": "Wyłącz spottera przy neutralizacji (FCY) od razu, bez czekania, aż zwolnisz albo zaczniesz nowe okrążenie."
+    },
+    "force_min_window_size": {
+      "group": "general",
+      "labelEn": "Minimum window size",
+      "labelPl": "Minimalny rozmiar okna",
+      "descriptionPl": "Nie pozwalaj zmniejszyć okna aplikacji poniżej minimalnego rozmiaru."
+    },
+    "force_resample": {
+      "group": "audio",
+      "labelEn": "Resample to",
+      "labelPl": "Przepróbkuj do",
+      "descriptionPl": "Zmienia częstotliwość próbkowania plików komunikatów przed odtworzeniem; 0 wyłącza przepróbkowanie (tylko nAudio)."
+    },
+    "force_seated_on_vr_view_reset": {
+      "group": "overlay",
+      "labelEn": "Seated VR view reset",
+      "labelPl": "Reset widoku VR na siedząco",
+      "descriptionPl": "Przy resecie widoku VR wymuś pozycję siedzącą. Wyłączone: zgodnie z bieżącym trybem śledzenia SteamVR."
+    },
+    "force_single_class": {
+      "group": "messages",
+      "labelEn": "Force single class",
+      "labelPl": "Wymuś jedną klasę",
+      "descriptionPl": "Nie grupuj uczestników według klas aut."
+    },
+    "force_stereo": {
+      "group": "audio",
+      "labelEn": "Force stereo",
+      "labelPl": "Wymuś stereo",
+      "descriptionPl": "Zamieniaj komunikaty na stereo przed odtworzeniem (tylko nAudio)."
+    },
+    "formation_doublefile_variation": {
+      "group": "messages",
+      "labelEn": "Vary formation calls",
+      "labelPl": "Różnicuj komunikaty formowania",
+      "descriptionPl": "Szef losowo pomija nazwy aut, numery albo informację o rzędzie."
+    },
+    "free_dictation_chat_keypress_delay_ms": {
+      "group": "speech",
+      "labelEn": "Chat key delay",
+      "labelPl": "Opóźnienie klawiszy czatu",
+      "descriptionPl": "Opóźnienie w ms między naciśnięciami klawiszy wysyłanymi do czatu w grze."
+    },
+    "free_dictation_chat_start_word": {
+      "group": "speech",
+      "labelEn": "Chat start word",
+      "labelPl": "Słowo rozpoczynające czat",
+      "descriptionPl": "Powiedz to słowo przed dyktowaniem wiadomości czatu."
+    },
+    "frequency_of_being_overtaken_messages": {
+      "group": "messages",
+      "labelEn": "Being overtaken comments",
+      "labelPl": "Komentarze po straceniu pozycji",
+      "descriptionPl": "Jak często besztać gracza, gdy zostanie wyprzedzony. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_gap_ahead_reports": {
+      "group": "messages",
+      "level": "core",
+      "labelEn": "Gap ahead reports",
+      "labelPl": "Raporty straty do auta z przodu",
+      "descriptionPl": "Jak często podawać odstęp do auta z przodu. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_gap_behind_on_track_reports": {
+      "group": "messages",
+      "labelEn": "Gap to faster car behind on track",
+      "labelPl": "Odstęp do szybszego auta z tyłu na torze",
+      "descriptionPl": "Jak często podawać odstęp do szybszego auta z tej samej klasy z tyłu, które nie jest na tym samym okrążeniu (dubluje nas albo się oddubla). 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_gap_behind_reports": {
+      "group": "messages",
+      "level": "core",
+      "labelEn": "Gap behind reports",
+      "labelPl": "Raporty przewagi nad autem z tyłu",
+      "descriptionPl": "Jak często podawać odstęp do auta z tyłu. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_opponent_practice_and_qual_lap_times": {
+      "group": "messages",
+      "labelEn": "Opponent practice and qualifying lap times",
+      "labelPl": "Czasy rywali w treningu i kwalifikacjach",
+      "descriptionPl": "Jak często podawać szybkie okrążenia lidera oraz aut przed i za tobą. 0 (nigdy) do 10 (jak najczęściej). Przy 1 tylko najlepsze w sesji; im wyżej, tym łagodniejsze kryterium. Wartość ujemna podaje tylko czasy pole position.",
+      "min": -1,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_opponent_race_lap_times": {
+      "group": "messages",
+      "labelEn": "Opponent race lap times",
+      "labelPl": "Czasy rywali w wyścigu",
+      "descriptionPl": "Jak często podawać szybkie okrążenia lidera oraz aut przed i za tobą. 0 (nigdy) do 10 (jak najczęściej). Przy 1 tylko najlepsze w sesji; im wyżej, tym łagodniejsze kryterium — przy 10 wystarczy kilka dziesiątych od najlepszego.",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_overtaking_messages": {
+      "group": "messages",
+      "labelEn": "Overtake congratulations",
+      "labelPl": "Gratulacje za wyprzedzenie",
+      "descriptionPl": "Jak często gratulować czystego wyprzedzenia. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_pearls_of_wisdom": {
+      "group": "messages",
+      "labelEn": "Encouragement messages",
+      "labelPl": "Komunikaty zachęty",
+      "descriptionPl": "Jak często odtwarzać ogólne zachęty. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_player_prac_and_qual_lap_time_reports": {
+      "group": "messages",
+      "level": "core",
+      "labelEn": "Practice and qualifying lap times",
+      "labelPl": "Czasy okrążeń w treningu i kwalifikacjach",
+      "descriptionPl": "Jak często podawać czasy twoich okrążeń w treningu i kwalifikacjach. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_player_race_lap_time_reports": {
+      "group": "messages",
+      "level": "core",
+      "labelEn": "Race lap time reports",
+      "labelPl": "Czasy okrążeń w wyścigu",
+      "descriptionPl": "Jak często podawać czasy twoich okrążeń w wyścigu. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_prac_and_qual_sector_delta_reports": {
+      "group": "messages",
+      "labelEn": "Practice and qualifying sector deltas",
+      "labelPl": "Różnice sektorów w treningu i kwalifikacjach",
+      "descriptionPl": "Jak często podawać różnice czasów sektorów w treningu i kwalifikacjach. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "frequency_of_race_sector_delta_reports": {
+      "group": "messages",
+      "labelEn": "Race sector deltas",
+      "labelPl": "Różnice sektorów w wyścigu",
+      "descriptionPl": "Jak często podawać różnice czasów sektorów w wyścigu. 0 (nigdy) do 10 (jak najczęściej).",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "ftruck_launch_exe": {
+      "group": "games",
+      "labelEn": "Formula Truck launcher",
+      "labelPl": "Program uruchamiający Formula Truck",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Formula Truck (bez cudzysłowów)."
+    },
+    "ftruck_launch_params": {
+      "group": "games",
+      "labelEn": "Formula Truck launch parameters",
+      "labelPl": "Parametry uruchomienia Formula Truck",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Formula Truck). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "fuel_experimental_lap_estimator_multiclass": {
+      "group": "fuel",
+      "labelEn": "Leader pit stop in lap estimate",
+      "labelPl": "Pit-stop lidera w szacunku okrążeń",
+      "descriptionPl": "Szacując pozostałe okrążenia, zakładaj, że pit-stop lidera trwa tyle co nasz. Wyłączone: lider nie zjeżdża, więc okrążeń może wyjść więcej (bezpieczniej)."
+    },
+    "fuel_extra_laps_endurance": {
+      "group": "fuel",
+      "labelEn": "Extra laps, endurance races",
+      "labelPl": "Dodatkowe okrążenia, wyścigi długodystansowe",
+      "descriptionPl": "Dodaj tyle okrążeń paliwa (poza rezerwą) w wyścigach długodystansowych (60+ minut, tory poniżej 10 km) na błędy w przewidywaniu długości wyścigu przez nieoczekiwane pit-stopy lidera i incydenty.",
+      "min": 0,
+      "max": 10,
+      "step": 0.1
+    },
+    "fuel_extra_laps_oval": {
+      "group": "fuel",
+      "labelEn": "Extra laps, ovals",
+      "labelPl": "Dodatkowe okrążenia, owale",
+      "descriptionPl": "Dodaj tyle okrążeń paliwa (poza rezerwą) na owalach, na wypadek green-white-checkered. Ustaw 0, jeśli lubisz ryzyko.",
+      "min": 0,
+      "max": 10,
+      "step": 0.1
+    },
+    "fuel_percentile": {
+      "group": "fuel",
+      "labelEn": "Fuel consumption percentile",
+      "labelPl": "Percentyl zużycia paliwa",
+      "descriptionPl": "50 to zawsze mediana zużycia na zielonej fladze, 100 to zawsze maksimum. Wartość pomiędzy daje margines bezpieczeństwa dopasowany do ciebie.",
+      "min": 50,
+      "max": 100,
+      "step": 1
+    },
+    "fuel_percentile_oval": {
+      "group": "fuel",
+      "labelEn": "Fuel consumption percentile, ovals",
+      "labelPl": "Percentyl zużycia paliwa, owale",
+      "descriptionPl": "Jak wyżej, dla owali: 50 to mediana, 100 to maksimum zużycia na zielonej fladze.",
+      "min": 50,
+      "max": 100,
+      "step": 1
+    },
+    "fuel_reserve_laps_long": {
+      "group": "fuel",
+      "level": "core",
+      "labelEn": "Fuel reserve, long tracks",
+      "labelPl": "Rezerwa paliwa, długie tory",
+      "descriptionPl": "Dodaj tyle okrążeń paliwa na długich torach (ponad 10 km).",
+      "min": 0,
+      "max": 10,
+      "step": 0.1
+    },
+    "fuel_reserve_laps_medium": {
+      "group": "fuel",
+      "level": "core",
+      "labelEn": "Fuel reserve, medium tracks",
+      "labelPl": "Rezerwa paliwa, średnie tory",
+      "descriptionPl": "Dodaj tyle okrążeń paliwa na średnich torach (2,4–10 km).",
+      "min": 0,
+      "max": 10,
+      "step": 0.1
+    },
+    "fuel_reserve_laps_short": {
+      "group": "fuel",
+      "level": "core",
+      "labelEn": "Fuel reserve, short tracks",
+      "labelPl": "Rezerwa paliwa, krótkie tory",
+      "descriptionPl": "Dodaj tyle okrążeń paliwa na krótkich torach (poniżej 2,4 km).",
+      "min": 0,
+      "max": 10,
+      "step": 0.1
+    },
+    "fuel_saving_percentage": {
+      "group": "fuel",
+      "labelEn": "Fuel you can save",
+      "labelPl": "Paliwo do zaoszczędzenia",
+      "descriptionPl": "Ile paliwa realnie umiesz zaoszczędzić (procent pozostałego paliwa, zależy od umiejętności). Gdy brak mieści się w tej wartości, szef powie, że może zabraknąć albo trzeba oszczędzać.",
+      "min": 0,
+      "max": 50,
+      "step": 0.5
+    },
+    "game_data_websocket_port": {
+      "group": "advanced",
+      "labelEn": "Game data websocket port",
+      "labelPl": "Port websocket danych gry",
+      "descriptionPl": "Port dla danych Websocket R3E WebHud.",
+      "min": 1024,
+      "max": 65535,
+      "step": 1
+    },
+    "gap_message_randomness": {
+      "group": "messages",
+      "labelEn": "Gap message randomness",
+      "labelPl": "Losowość raportów odstępu",
+      "descriptionPl": "1 to mniej losowo (bardziej przewidywalnie), 10 najbardziej losowo (możliwe długie przerwy). Dostrój razem z częstotliwością raportów odstępu.",
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "gsc_launch_exe": {
+      "group": "games",
+      "labelEn": "Stock Car Extreme launcher",
+      "labelPl": "Program uruchamiający Stock Car Extreme",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Stock Car Extreme (bez cudzysłowów)."
+    },
+    "gsc_launch_params": {
+      "group": "games",
+      "labelEn": "Stock Car Extreme launch parameters",
+      "labelPl": "Parametry uruchomienia Stock Car Extreme",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Stock Car Extreme). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "gtr2_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "GTR 2 install folder",
+      "labelPl": "Folder instalacji GTR 2",
+      "descriptionPl": "Folder instalacji GTR 2 (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "gtr2_launch_exe": {
+      "group": "games",
+      "labelEn": "GTR 2 launcher",
+      "labelPl": "Program uruchamiający GTR 2",
+      "descriptionPl": "Bezpośrednia ścieżka (bez cudzysłowów) do pliku gry GTR 2."
+    },
+    "gtr2_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (GTR 2)",
+      "labelPl": "Długość auta dla spottera (GTR 2)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "hold_button_poll_frequency": {
+      "group": "speech",
+      "labelEn": "Talk button poll interval",
+      "labelPl": "Sprawdzanie przycisku rozmowy",
+      "descriptionPl": "Czas między sprawdzeniami, czy przycisk „Rozmowa z szefem” jest wciśnięty. Im mniej, tym większe użycie procesora."
+    },
+    "include_start_pos_in_dirt_stage_names": {
+      "group": "games",
+      "labelEn": "Start position in stage names",
+      "labelPl": "Pozycja startu w nazwie odcinka",
+      "descriptionPl": "Dodawaj współrzędne X i Z do długości odcinka w nazwie folderu notatek."
+    },
+    "insert_beep_in_between_spotter_and_chief": {
+      "group": "audio",
+      "labelEn": "Beep in between spotter and chief",
+      "labelPl": "Sygnał otwarcia między spotterem a szefem",
+      "descriptionPl": "Jeśli spotter i szef to różne głosy (spotter inny niż Jim), wstaw dźwięk otwarcia kanału przy zmianie mówiącego."
+    },
+    "insert_beep_out_between_spotter_and_chief": {
+      "group": "audio",
+      "labelEn": "Beep out between spotter and chief",
+      "labelPl": "Sygnał zamknięcia między spotterem a szefem",
+      "descriptionPl": "Jeśli spotter i szef to różne głosy (spotter inny niż Jim), wstaw dźwięk zamknięcia kanału przy zmianie mówiącego."
+    },
+    "interrupt_setting_listprop": {
+      "group": "spotter",
+      "level": "core",
+      "labelEn": "Messages that can interrupt",
+      "labelPl": "Komunikaty przerywające",
+      "descriptionPl": "Które ważne komunikaty mogą przerywać zwykłe komunikaty.",
+      "type": "enum",
+      "options": [
+        {
+          "value": "SPOTTER_MESSAGES",
+          "en": "Spotter messages",
+          "pl": "Komunikaty spottera"
+        },
+        {
+          "value": "IMPORTANT_MESSAGES",
+          "en": "Important messages",
+          "pl": "Ważne komunikaty"
+        },
+        {
+          "value": "CRITICAL_MESSAGES",
+          "en": "Critical messages only",
+          "pl": "Tylko krytyczne komunikaty"
+        }
+      ]
+    },
+    "iracing_disable_luckydog": {
+      "group": "games",
+      "labelEn": "iRacing no lucky dog",
+      "labelPl": "Bez „lucky dog” w iRacing",
+      "descriptionPl": "Jeśli ani telemetria, ani reguły zastępcze nie działają, wyłącz je i użyj własnego spmsg.txt dla domyślnych komunikatów spottera."
+    },
+    "iracing_enable_auto_fuel_to_end_of_race": {
+      "group": "games",
+      "labelEn": "iRacing auto fuel",
+      "labelPl": "Automatyczne tankowanie w iRacing",
+      "descriptionPl": "Automatyczne tankowanie w iRacing według obliczeń paliwa aplikacji."
+    },
+    "iracing_enable_disk_based_telemetry": {
+      "group": "games",
+      "labelEn": "iRacing disk telemetry",
+      "labelPl": "Telemetria iRacing z dysku",
+      "descriptionPl": "Czytaj telemetrię iRacing z dysku dla wykresów nakładki."
+    },
+    "iracing_fast_parsing": {
+      "group": "games",
+      "labelEn": "iRacing fast parser",
+      "labelPl": "Szybki parser iRacing",
+      "descriptionPl": "Szybki parser informacji o sesji iRacing. Wyłącz tylko przy awariach (i daj znać twórcom)."
+    },
+    "iracing_fcy_formation_use_drivername": {
+      "group": "games",
+      "labelEn": "iRacing names under FCY",
+      "labelPl": "Nazwiska przy FCY w iRacing",
+      "descriptionPl": "Przy neutralizacji i okrążeniu formującym używaj nazwisk zamiast numerów aut, jeśli są dostępne."
+    },
+    "iracing_invalidate_cut_track_laps": {
+      "group": "games",
+      "labelEn": "iRacing invalidate cut laps",
+      "labelPl": "Unieważniaj okrążenia ze ścinaniem (iRacing)",
+      "descriptionPl": "Wyłącz, jeśli aplikacja nie ma unieważniać okrążeń, na których ścinasz."
+    },
+    "iracing_launch_exe": {
+      "group": "games",
+      "labelEn": "iRacing launcher",
+      "labelPl": "Program uruchamiający iRacing",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry iRacing (bez cudzysłowów)."
+    },
+    "iracing_launch_params": {
+      "group": "games",
+      "labelEn": "iRacing launch parameters",
+      "labelPl": "Parametry uruchomienia iRacing"
+    },
+    "iracing_override_luckydog": {
+      "group": "games",
+      "labelEn": "iRacing lucky dog by CrewChief",
+      "labelPl": "„Lucky dog” liczony przez CrewChief",
+      "descriptionPl": "Ignoruj telemetrię „lucky dog” iRacing przy neutralizacji i licz ją samodzielnie. Dopóki iRacing nie poprawi telemetrii, to jedyny sposób na te komunikaty, ale bywa zawodny (np. nie wyklucza uczestników incydentu)."
+    },
+    "iracing_overrides_units": {
+      "group": "games",
+      "labelEn": "iRacing chooses units",
+      "labelPl": "Jednostki z iRacing",
+      "descriptionPl": "Pozwól iRacing wybrać jednostki — nadpisuje „Jednostki metryczne”, Fahrenheita i amerykańskie określenia."
+    },
+    "iracing_pit_tyre_pressure_in_psi": {
+      "group": "games",
+      "labelEn": "iRacing pit pressure in PSI",
+      "labelPl": "Ciśnienie w PSI (iRacing)",
+      "descriptionPl": "Zakładaj, że komendy ciśnienia opon są w PSI (wyłączone: kPa)."
+    },
+    "iracing_reputations": {
+      "group": "games",
+      "labelEn": "iRacing reputations",
+      "labelPl": "Reputacje w iRacing",
+      "descriptionPl": "Komendy i komunikaty o złej reputacji kierowców (niezależnie od SR i iRating) według twoich reguł. Zobacz „Flag Reputations”, „Tenure Reputation”, „Rating Reputation” i plik iracing_reputations.json w folderze konfiguracji."
+    },
+    "iracing_reputations_division": {
+      "group": "games",
+      "labelEn": "iRacing reputation: division",
+      "labelPl": "Reputacja iRacing: dywizja",
+      "descriptionPl": "Kierowcy z dywizją wyższą niż ta wartość są oznaczani jako „podejrzani”. Łączy w sobie ranking i staż; zasady dywizji opisuje Sporting Code."
+    },
+    "iracing_reputations_flair_bad": {
+      "group": "games",
+      "labelEn": "iRacing reputation: bad flags",
+      "labelPl": "Reputacja iRacing: złe flagi",
+      "descriptionPl": "Przybliżenie złych opóźnień: kierowcy z tych flag (lista po przecinku) są oznaczani jako „źli”. Po średniku można dodać reguły dla owali (dopisywane do pierwszej listy)."
+    },
+    "iracing_reputations_flair_good": {
+      "group": "games",
+      "labelEn": "iRacing reputation: good flags",
+      "labelPl": "Reputacja iRacing: dobre flagi",
+      "descriptionPl": "Przybliżenie złych opóźnień: kierowcy spoza tych flag (lista po przecinku) są oznaczani jako „podejrzani”. Po średniku można dodać reguły dla torów drogowych. Pusta lista nie jest używana — działa tylko lista złych flag."
+    },
+    "iracing_reputations_ratings": {
+      "group": "games",
+      "labelEn": "iRacing reputation: iRating",
+      "labelPl": "Reputacja iRacing: iRating",
+      "descriptionPl": "Kierowcy z iRating niższym niż ta wartość są oznaczani jako „podejrzani”. Osobne wartości dla torów drogowych i owali oddziel przecinkiem."
+    },
+    "iracing_reputations_safety": {
+      "group": "games",
+      "labelEn": "iRacing reputation: safety rating",
+      "labelPl": "Reputacja iRacing: safety rating",
+      "descriptionPl": "Kierowcy z Safety Rating o tyle niższym od twojego są „źli”; 0 wyłącza. Każdy poziom licencji to 1,0, a każda pełna jednostka SR tylko 0,5 (system „bankowania” iRacing). Jeśli masz A3.5 i chcesz oznaczać C2.5 i niżej, ustaw 2,5."
+    },
+    "iracing_sof_playerclass": {
+      "group": "games",
+      "labelEn": "iRacing SoF of my class",
+      "labelPl": "SoF tylko mojej klasy (iRacing)",
+      "descriptionPl": "Pomijaj inne klasy przy liczeniu siły stawki (SoF)."
+    },
+    "just_the_facts": {
+      "group": "general",
+      "level": "core",
+      "labelEn": "Just the facts",
+      "labelPl": "Tylko fakty",
+      "descriptionPl": "Odtwarzaj tylko komunikaty z faktami — bez rad, zachęt i narzekań."
+    },
+    "last_game_definition": {
+      "group": "advanced",
+      "labelEn": "Last game",
+      "labelPl": "Ostatnia gra"
+    },
+    "last_trace_file_name": {
+      "group": "advanced",
+      "labelEn": "Last trace file",
+      "labelPl": "Ostatni plik śladu"
+    },
+    "launch_acc": {
+      "group": "games",
+      "labelEn": "Launch ACC with CrewChief",
+      "labelPl": "Uruchamiaj ACC razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić ACC."
+    },
+    "launch_ace": {
+      "group": "games",
+      "labelEn": "Launch AC EVO with CrewChief",
+      "labelPl": "Uruchamiaj AC EVO razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić AC EVO."
+    },
+    "launch_acs": {
+      "group": "games",
+      "labelEn": "Launch Assetto Corsa with CrewChief",
+      "labelPl": "Uruchamiaj Assetto Corsa razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Assetto Corsa."
+    },
+    "launch_ams": {
+      "group": "games",
+      "labelEn": "Launch Automobilista with CrewChief",
+      "labelPl": "Uruchamiaj Automobilista razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Automobilista."
+    },
+    "launch_ams2": {
+      "group": "games",
+      "labelEn": "Launch AMS 2 with CrewChief",
+      "labelPl": "Uruchamiaj AMS 2 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić AMS 2."
+    },
+    "launch_asr": {
+      "group": "games",
+      "labelEn": "Launch ASR with CrewChief",
+      "labelPl": "Uruchamiaj ASR razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić ASR."
+    },
+    "launch_dirt": {
+      "group": "games",
+      "labelEn": "Launch DiRT Rally with CrewChief",
+      "labelPl": "Uruchamiaj DiRT Rally razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić DiRT Rally."
+    },
+    "launch_dirt2": {
+      "group": "games",
+      "labelEn": "Launch DiRT Rally 2.0 with CrewChief",
+      "labelPl": "Uruchamiaj DiRT Rally 2.0 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić DiRT Rally 2.0."
+    },
+    "launch_f1_2018": {
+      "group": "games",
+      "labelEn": "Launch F1 2018 with CrewChief",
+      "labelPl": "Uruchamiaj F1 2018 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić F1 2018."
+    },
+    "launch_f1_2019": {
+      "group": "games",
+      "labelEn": "Launch F1 2019 with CrewChief",
+      "labelPl": "Uruchamiaj F1 2019 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić F1 2019."
+    },
+    "launch_f1_2020": {
+      "group": "games",
+      "labelEn": "Launch F1 2020 with CrewChief",
+      "labelPl": "Uruchamiaj F1 2020 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić F1 2020."
+    },
+    "launch_f1_2021": {
+      "group": "games",
+      "labelEn": "Launch F1 2021 with CrewChief",
+      "labelPl": "Uruchamiaj F1 2021 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić F1 2021."
+    },
+    "launch_f1_2022": {
+      "group": "games",
+      "labelEn": "Launch F1 22 with CrewChief",
+      "labelPl": "Uruchamiaj F1 22 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić F1 22."
+    },
+    "launch_f1_2023": {
+      "group": "games",
+      "labelEn": "Launch F1 23 with CrewChief",
+      "labelPl": "Uruchamiaj F1 23 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić F1 23."
+    },
+    "launch_ftruck": {
+      "group": "games",
+      "labelEn": "Launch Formula Truck with CrewChief",
+      "labelPl": "Uruchamiaj Formula Truck razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Formula Truck."
+    },
+    "launch_gsc": {
+      "group": "games",
+      "labelEn": "Launch Stock Car Extreme with CrewChief",
+      "labelPl": "Uruchamiaj Stock Car Extreme razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Stock Car Extreme."
+    },
+    "launch_gtr2": {
+      "group": "games",
+      "labelEn": "Launch GTR 2 with CrewChief",
+      "labelPl": "Uruchamiaj GTR 2 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić GTR 2."
+    },
+    "launch_iracing": {
+      "group": "games",
+      "labelEn": "Launch iRacing with CrewChief",
+      "labelPl": "Uruchamiaj iRacing razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić iRacing."
+    },
+    "launch_lmu": {
+      "group": "games",
+      "labelEn": "Launch Le Mans Ultimate with CrewChief",
+      "labelPl": "Uruchamiaj Le Mans Ultimate razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Le Mans Ultimate."
+    },
+    "launch_marcas": {
+      "group": "games",
+      "labelEn": "Launch Copa Petrobras de Marcas with CrewChief",
+      "labelPl": "Uruchamiaj Copa Petrobras de Marcas razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Copa Petrobras de Marcas."
+    },
+    "launch_pcars": {
+      "group": "games",
+      "labelEn": "Launch Project CARS with CrewChief",
+      "labelPl": "Uruchamiaj Project CARS razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Project CARS."
+    },
+    "launch_pcars2": {
+      "group": "games",
+      "labelEn": "Launch Project CARS 2 with CrewChief",
+      "labelPl": "Uruchamiaj Project CARS 2 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Project CARS 2."
+    },
+    "launch_pcars3": {
+      "group": "games",
+      "labelEn": "Launch Project CARS 3 with CrewChief",
+      "labelPl": "Uruchamiaj Project CARS 3 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Project CARS 3."
+    },
+    "launch_pmr": {
+      "group": "games",
+      "labelEn": "Launch Project Motor Racing with CrewChief",
+      "labelPl": "Uruchamiaj Project Motor Racing razem z CrewChief"
+    },
+    "launch_race_remaster": {
+      "group": "games",
+      "labelEn": "Launch Race Remaster with CrewChief",
+      "labelPl": "Uruchamiaj Race Remaster razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Race Remaster."
+    },
+    "launch_raceroom": {
+      "group": "games",
+      "labelEn": "Launch RaceRoom with CrewChief",
+      "labelPl": "Uruchamiaj RaceRoom razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić RaceRoom."
+    },
+    "launch_rbr": {
+      "group": "games",
+      "labelEn": "Launch Richard Burns Rally with CrewChief",
+      "labelPl": "Uruchamiaj Richard Burns Rally razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić Richard Burns Rally."
+    },
+    "launch_rfactor1": {
+      "group": "games",
+      "labelEn": "Launch rFactor with CrewChief",
+      "labelPl": "Uruchamiaj rFactor razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić rFactor."
+    },
+    "launch_rfactor2": {
+      "group": "games",
+      "labelEn": "Launch rFactor 2 with CrewChief",
+      "labelPl": "Uruchamiaj rFactor 2 razem z CrewChief",
+      "descriptionPl": "Gdy CrewChief startuje (przycisk Start albo „Uruchom od razu”), spróbuj też uruchomić rFactor 2."
+    },
+    "lazy_load_subtitles": {
+      "group": "overlay",
+      "labelEn": "Load subtitles on demand",
+      "labelPl": "Wczytuj napisy na żądanie",
+      "descriptionPl": "Wczytuj napisy tuż przed wyświetleniem (szybszy start aplikacji, większe obciążenie w trakcie)."
+    },
+    "legacy_fuel": {
+      "group": "fuel",
+      "labelEn": "Legacy fuel calculation",
+      "labelPl": "Stare liczenie paliwa",
+      "descriptionPl": "Używaj starego liczenia paliwa. Ta opcja zostanie usunięta."
+    },
+    "limit_available_games": {
+      "group": "general",
+      "labelEn": "Games in the list",
+      "labelPl": "Gry na liście",
+      "descriptionPl": "Lista gier oddzielonych przecinkami, które pokazuje lista gier (np. PCARS2, R3E)."
+    },
+    "lmu_enable_auto_fuel_to_end_of_race": {
+      "group": "games",
+      "labelEn": "LMU auto fuel",
+      "labelPl": "Automatyczne tankowanie w LMU",
+      "descriptionPl": "Automatyczne tankowanie w LMU według obliczeń paliwa aplikacji."
+    },
+    "lmu_enable_pit_manager": {
+      "group": "games",
+      "labelEn": "LMU pit menu commands",
+      "labelPl": "Komendy menu pit-stopu LMU",
+      "descriptionPl": "Włącza komendy głosowe sterujące menu pit-stopu LMU."
+    },
+    "lmu_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "Le Mans Ultimate install folder",
+      "labelPl": "Folder instalacji Le Mans Ultimate",
+      "descriptionPl": "Folder instalacji Le Mans Ultimate (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "lmu_launch_exe": {
+      "group": "games",
+      "labelEn": "Le Mans Ultimate launcher",
+      "labelPl": "Program uruchamiający Le Mans Ultimate",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Le Mans Ultimate (bez cudzysłowów)."
+    },
+    "lmu_launch_params": {
+      "group": "games",
+      "labelEn": "Le Mans Ultimate launch parameters",
+      "labelPl": "Parametry uruchomienia Le Mans Ultimate",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Le Mans Ultimate). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "lmu_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (Le Mans Ultimate)",
+      "labelPl": "Długość auta dla spottera (Le Mans Ultimate)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "load_sound_files_on_startup": {
+      "group": "audio",
+      "labelEn": "Load sounds at startup",
+      "labelPl": "Wczytuj dźwięki przy starcie",
+      "descriptionPl": "Wczytuje wszystkie dźwięki przy starcie aplikacji. Start może trwać dłużej, ale aplikacja nie musi nic wczytywać w trakcie wyścigu."
+    },
+    "log_type_brakes": {
+      "group": "advanced",
+      "labelEn": "Log brakes",
+      "labelPl": "Log: hamulce",
+      "descriptionPl": "Dodawaj do konsoli i logu komunikaty o hamulcach."
+    },
+    "log_type_debug": {
+      "group": "advanced",
+      "labelEn": "Log debug",
+      "labelPl": "Log: diagnostyka",
+      "descriptionPl": "Dodawaj do konsoli i logu komunikaty diagnostyczne."
+    },
+    "log_type_exception": {
+      "group": "advanced",
+      "labelEn": "Log exceptions",
+      "labelPl": "Log: wyjątki",
+      "descriptionPl": "Dodawaj do konsoli i logu komunikaty o wyjątkach."
+    },
+    "log_type_fuel": {
+      "group": "advanced",
+      "labelEn": "Log fuel",
+      "labelPl": "Log: paliwo",
+      "descriptionPl": "Dodawaj do konsoli i logu komunikaty o paliwie."
+    },
+    "log_type_sound": {
+      "group": "advanced",
+      "labelEn": "Log sound",
+      "labelPl": "Log: dźwięk",
+      "descriptionPl": "Dodawaj do konsoli i logu komunikaty o dźwięku."
+    },
+    "log_type_soundDebug": {
+      "group": "advanced",
+      "labelEn": "Log sound debug",
+      "labelPl": "Log: diagnostyka dźwięku",
+      "descriptionPl": "Dodawaj do konsoli i logu szczegóły diagnostyczne dźwięku."
+    },
+    "log_type_spotter": {
+      "group": "advanced",
+      "labelEn": "Log spotter",
+      "labelPl": "Log: spotter",
+      "descriptionPl": "Dodawaj do konsoli i logu komunikaty spottera."
+    },
+    "log_type_tyres": {
+      "group": "advanced",
+      "labelEn": "Log tyres",
+      "labelPl": "Log: opony",
+      "descriptionPl": "Dodawaj do konsoli i logu komunikaty o oponach."
+    },
+    "log_type_verbose": {
+      "group": "advanced",
+      "labelEn": "Log verbose",
+      "labelPl": "Log: szczegółowy",
+      "descriptionPl": "Dodawaj do konsoli i logu szczegółowe komunikaty diagnostyczne."
+    },
+    "log_tyre_stats": {
+      "group": "advanced",
+      "labelEn": "Log tyre stats",
+      "labelPl": "Zapisuj dane opon",
+      "descriptionPl": "Pokazuj temperatury i zużycie opon na początku każdego sektora."
+    },
+    "main_window_position": {
+      "group": "advanced",
+      "labelEn": "Main window position",
+      "labelPl": "Pozycja okna głównego"
+    },
+    "main_window_size": {
+      "group": "advanced",
+      "labelEn": "Main window size",
+      "labelPl": "Rozmiar okna głównego"
+    },
+    "make_overlay_app_window": {
+      "group": "overlay",
+      "labelEn": "Overlay on taskbar",
+      "labelPl": "Nakładka na pasku zadań",
+      "descriptionPl": "Okno nakładki pojawia się na pasku zadań jak okno aplikacji."
+    },
+    "manual_formation_double_file": {
+      "group": "messages",
+      "labelEn": "Manual formation in two lines",
+      "labelPl": "Ręczne formowanie w dwóch rzędach",
+      "descriptionPl": "Zakładaj, że ręczne okrążenie formujące jedzie w dwóch rzędach."
+    },
+    "manual_formation_go_with_leader": {
+      "group": "messages",
+      "labelEn": "Go with the leader",
+      "labelPl": "Start razem z liderem",
+      "descriptionPl": "Na ręcznym okrążeniu formującym wolno wyprzedzać, gdy tylko lider minie linię."
+    },
+    "manual_formation_split_classes": {
+      "group": "messages",
+      "labelEn": "Gap between classes at rolling start",
+      "labelPl": "Odstęp klas przy lotnym starcie",
+      "descriptionPl": "Zakładaj odstęp między klasami przy lotnym starcie."
+    },
+    "marcas_launch_exe": {
+      "group": "games",
+      "labelEn": "Copa Petrobras de Marcas launcher",
+      "labelPl": "Program uruchamiający Copa Petrobras de Marcas",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Copa Petrobras de Marcas (bez cudzysłowów)."
+    },
+    "marcas_launch_params": {
+      "group": "games",
+      "labelEn": "Copa Petrobras de Marcas launch parameters",
+      "labelPl": "Parametry uruchomienia Copa Petrobras de Marcas",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Copa Petrobras de Marcas). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "max_closing_speed_for_spotter": {
+      "group": "spotter",
+      "labelEn": "Max closing speed",
+      "labelPl": "Maksymalna prędkość zbliżania",
+      "descriptionPl": "Nie mów „hold your line”, gdy prędkość zbliżania z drugim autem jest większa niż ta wartość."
+    },
+    "max_complaints_per_session": {
+      "group": "messages",
+      "labelEn": "Max complaints per session",
+      "labelPl": "Maks. narzekań na sesję",
+      "descriptionPl": "Ogranicza narzekanie w długich sesjach; 0 wyłącza negatywne komunikaty."
+    },
+    "max_distance_moved_for_yellow_announcement": {
+      "group": "flags",
+      "labelEn": "Crashed car distance",
+      "labelPl": "Dystans rozbitego auta",
+      "descriptionPl": "Auta, które w 3 sekundy przejechały mniej niż tyle metrów, mogą być zgłoszone jako rozbite."
+    },
+    "max_unknown_car_classes_for_assetto": {
+      "group": "games",
+      "labelEn": "Assetto Corsa unknown car classes",
+      "labelPl": "Nieznane klasy aut w Assetto Corsa",
+      "descriptionPl": "Zakładaj wyścig jednej klasy, jeśli w Assetto Corsa jest więcej nieznanych modeli aut niż ta liczba."
+    },
+    "messages_volume": {
+      "group": "audio",
+      "level": "core",
+      "labelEn": "Messages volume",
+      "labelPl": "Głośność komunikatów"
+    },
+    "min_secs_for_debris_flag": {
+      "group": "flags",
+      "labelEn": "Debris flag interval",
+      "labelPl": "Odstęp flagi o odłamkach",
+      "descriptionPl": "Sekundy między komunikatami o odłamkach na torze; -1 wyłącza."
+    },
+    "min_speed_for_spotter": {
+      "group": "spotter",
+      "labelEn": "Minimum speed for spotter",
+      "labelPl": "Minimalna prędkość dla spottera",
+      "descriptionPl": "Nie używaj spottera, gdy jedziesz wolniej niż ta wartość."
+    },
+    "min_time_between_personalised_messages": {
+      "group": "messages",
+      "labelEn": "Time between personal messages",
+      "labelPl": "Odstęp między komunikatami z imieniem",
+      "descriptionPl": "Sekundy między zwróceniami się do ciebie po imieniu."
+    },
+    "minimize_on_startup": {
+      "group": "general",
+      "labelEn": "Start minimized",
+      "labelPl": "Uruchamiaj zminimalizowany",
+      "descriptionPl": "Uruchamia CrewChief zminimalizowany do paska zadań albo zasobnika.",
+      "managed": true
+    },
+    "minimize_to_tray": {
+      "group": "general",
+      "labelEn": "Minimize to tray",
+      "labelPl": "Minimalizuj do zasobnika",
+      "descriptionPl": "Minimalizuje CrewChief do obszaru powiadomień zamiast na pasek zadań.",
+      "managed": true
+    },
+    "minimum_name_voice_recognition_confidence": {
+      "group": "speech",
+      "labelEn": "Driver name confidence",
+      "labelPl": "Pewność nazwisk",
+      "descriptionPl": "Przy pytaniach o rywali rozpoznanie musi być co najmniej tak pewne, zanim aplikacja odpowie (0,0–1,0).",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "minimum_name_voice_recognition_confidence_system_sre": {
+      "group": "speech",
+      "labelEn": "Driver name confidence (Windows)",
+      "labelPl": "Pewność nazwisk (Windows)",
+      "descriptionPl": "Jak wyżej, dla rozpoznawania mowy Windows (0,0–1,0).",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "minimum_rally_voice_recognition_confidence_microsoft_sre": {
+      "group": "speech",
+      "labelEn": "Rally command confidence",
+      "labelPl": "Pewność komend rajdowych",
+      "descriptionPl": "W trybie rajdowym rozpoznanie musi być co najmniej tak pewne, zanim aplikacja odpowie (0,0–1,0).",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "minimum_rally_voice_recognition_confidence_system_sre": {
+      "group": "speech",
+      "labelEn": "Rally command confidence (Windows)",
+      "labelPl": "Pewność komend rajdowych (Windows)",
+      "descriptionPl": "Jak wyżej, dla rozpoznawania mowy Windows (0,0–1,0).",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "minimum_time_between_pearls_of_wisdom": {
+      "group": "messages",
+      "labelEn": "Time between driving comments",
+      "labelPl": "Odstęp między komentarzami",
+      "descriptionPl": "Sekundy między komentarzami CrewChief do twoich wyników."
+    },
+    "minimum_voice_recognition_confidence": {
+      "group": "speech",
+      "labelEn": "Command confidence",
+      "labelPl": "Pewność komend",
+      "descriptionPl": "Jak pewne musi być rozpoznanie komendy, zanim aplikacja odpowie (0,0–1,0).",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "minimum_voice_recognition_confidence_system_sre": {
+      "group": "speech",
+      "labelEn": "Command confidence (Windows)",
+      "labelPl": "Pewność komend (Windows)",
+      "descriptionPl": "Jak wyżej, dla rozpoznawania mowy Windows (0,0–1,0).",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "minutes_to_announce_same_next_car": {
+      "group": "messages",
+      "labelEn": "Wait before same car again",
+      "labelPl": "Czas do ponownej zapowiedzi rywala",
+      "descriptionPl": "Ile minut czekać, zanim ponownie zapowie rywala, z którym niedawno walczyłeś (np. gdy zyskał i stracił pozycję). Złote rybki wolą 0."
+    },
+    "mqtt_topic_drivername": {
+      "group": "advanced",
+      "labelEn": "MQTT driver name",
+      "labelPl": "Nazwa kierowcy w MQTT",
+      "descriptionPl": "Unikalna nazwa kierowcy wstawiana do tematu MQTT.",
+      "managed": true
+    },
+    "multi_lap_pace_notes": {
+      "group": "games",
+      "labelEn": "Multi-lap pace notes",
+      "labelPl": "Notatki z kilku okrążeń",
+      "descriptionPl": "Nagrywaj notatki przez więcej niż jedno okrążenie."
+    },
+    "naudio_output_interface_listprop": {
+      "group": "audio",
+      "labelEn": "nAudio output",
+      "labelPl": "Wyjście nAudio",
+      "descriptionPl": "Rodzaj wyjścia nAudio. WaveOut jest bardziej zgodny, WASAPI szybciej i bezpośrednio odtwarza.",
+      "type": "enum",
+      "options": [
+        {
+          "value": "WAVEOUT",
+          "en": "WaveOut",
+          "pl": "WaveOut"
+        },
+        {
+          "value": "WASAPI",
+          "en": "WASAPI",
+          "pl": "WASAPI"
+        }
+      ]
+    },
+    "naudio_wasapi_latency": {
+      "group": "audio",
+      "labelEn": "WASAPI latency",
+      "labelPl": "Opóźnienie WASAPI",
+      "descriptionPl": "Opóźnienie wyjścia WASAPI w milisekundach. Mniejsza wartość zmniejsza opóźnienie, ale zwiększa użycie procesora.",
+      "min": 1,
+      "max": 500,
+      "step": 1
+    },
+    "naudio_wave_in_channel_count": {
+      "group": "speech",
+      "labelEn": "Recording channels",
+      "labelPl": "Kanały nagrywania",
+      "descriptionPl": "Liczba kanałów (1: mono, 2: stereo) urządzenia nagrywania (tylko nAudio).",
+      "min": 1,
+      "max": 2,
+      "step": 1
+    },
+    "naudio_wave_in_sample_depth": {
+      "group": "speech",
+      "labelEn": "Recording bit depth",
+      "labelPl": "Głębia bitowa nagrywania",
+      "descriptionPl": "Głębia próbki urządzenia nagrywania: 8 albo 16 bitów (tylko nAudio).",
+      "min": 8,
+      "max": 16,
+      "step": 8
+    },
+    "naudio_wave_in_sample_rate": {
+      "group": "speech",
+      "labelEn": "Recording sample rate",
+      "labelPl": "Częstotliwość próbkowania nagrywania",
+      "descriptionPl": "Częstotliwość próbkowania urządzenia nagrywania głosu (Hz, tylko nAudio)."
+    },
+    "no_minutes_in_lap_times": {
+      "group": "messages",
+      "labelEn": "Lap times without minutes",
+      "labelPl": "Czasy bez minut",
+      "descriptionPl": "Samo „26 i pół” zamiast „1 minuta 26 i pół”."
+    },
+    "opponents_number_after_name": {
+      "group": "messages",
+      "labelEn": "Car number after name",
+      "labelPl": "Numer auta po nazwisku",
+      "descriptionPl": "Gdy nazwisko rywala jest znane, Jim czasem dodaje numer auta — łatwiej rozpoznać rywala, gdy malowanie nic nie mówi."
+    },
+    "override_default_sound_pack_location": {
+      "group": "audio",
+      "labelEn": "Sound pack folder",
+      "labelPl": "Folder pakietu dźwięków",
+      "descriptionPl": "Używaj innego folderu z pakietem dźwięków.",
+      "type": "path"
+    },
+    "pace_notes_mute_all_messages": {
+      "group": "games",
+      "labelEn": "Mute messages during pace notes",
+      "labelPl": "Wycisz komunikaty przy notatkach",
+      "descriptionPl": "Wycisz inne komunikaty podczas odtwarzania notatek."
+    },
+    "pause_between_message_fragments": {
+      "group": "audio",
+      "labelEn": "Pause between fragments",
+      "labelPl": "Pauza między fragmentami",
+      "descriptionPl": "Pauza między fragmentami (dźwiękami) jednego komunikatu w milisekundach."
+    },
+    "pause_between_messages": {
+      "group": "audio",
+      "labelEn": "Pause between messages",
+      "labelPl": "Pauza między komunikatami",
+      "descriptionPl": "Pauza (w sekundach) między komunikatami czytanymi razem w jednej grupie.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "pcars2_launch_exe": {
+      "group": "games",
+      "labelEn": "Project CARS 2 launcher",
+      "labelPl": "Program uruchamiający Project CARS 2",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Project CARS 2 (bez cudzysłowów)."
+    },
+    "pcars2_launch_params": {
+      "group": "games",
+      "labelEn": "Project CARS 2 launch parameters",
+      "labelPl": "Parametry uruchomienia Project CARS 2",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Project CARS 2). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "pcars2_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (Project CARS 2)",
+      "labelPl": "Długość auta dla spottera (Project CARS 2)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "pcars32_launch_exe": {
+      "group": "games",
+      "labelEn": "Project CARS (32-bit) launcher",
+      "labelPl": "Program uruchamiający Project CARS (32-bit)",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Project CARS (32-bit) (bez cudzysłowów)."
+    },
+    "pcars32_launch_params": {
+      "group": "games",
+      "labelEn": "Project CARS (32-bit) launch parameters",
+      "labelPl": "Parametry uruchomienia Project CARS (32-bit)",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Project CARS (32-bit)). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "pcars3_launch_exe": {
+      "group": "games",
+      "labelEn": "Project CARS 3 launcher",
+      "labelPl": "Program uruchamiający Project CARS 3",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Project CARS 3 (bez cudzysłowów)."
+    },
+    "pcars3_launch_params": {
+      "group": "games",
+      "labelEn": "Project CARS 3 launch parameters",
+      "labelPl": "Parametry uruchomienia Project CARS 3",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Project CARS 3). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "pcars64_launch_exe": {
+      "group": "games",
+      "labelEn": "Project CARS (64-bit) launcher",
+      "labelPl": "Program uruchamiający Project CARS (64-bit)",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Project CARS (64-bit) (bez cudzysłowów)."
+    },
+    "pcars64_launch_params": {
+      "group": "games",
+      "labelEn": "Project CARS (64-bit) launch parameters",
+      "labelPl": "Parametry uruchomienia Project CARS (64-bit)",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry Project CARS (64-bit)). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "pcars_character_encoding": {
+      "group": "games",
+      "labelEn": "Project CARS character encoding",
+      "labelPl": "Kodowanie znaków Project CARS",
+      "descriptionPl": "Na PS4 zawsze UTF-8. Na PC i Xbox zwykle windows-1252 (zachodnioeuropejskie)."
+    },
+    "pcars_enable_rain_prediction": {
+      "group": "games",
+      "labelEn": "Project CARS rain prediction",
+      "labelPl": "Przewidywanie deszczu w Project CARS",
+      "descriptionPl": "Zgaduj deszcz po jasności chmur — bywa bardzo niedokładne."
+    },
+    "pcars_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (Project CARS)",
+      "labelPl": "Długość auta dla spottera (Project CARS)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "pcars_steam_id": {
+      "group": "games",
+      "labelEn": "Project CARS Steam ID",
+      "labelPl": "Steam ID w Project CARS",
+      "descriptionPl": "pCARS czasem wysyła dane uczestników w złej kolejności. Z tą wartością aplikacja próbuje to obejść, żeby nie „widzieć” cudzych danych jako twoich."
+    },
+    "persist_pitstop_benchmark_times": {
+      "group": "pit",
+      "labelEn": "Save pit stop benchmark times",
+      "labelPl": "Zapisuj wzorcowe czasy pit-stopów",
+      "descriptionPl": "Zapisuj wzorcowe czasy w folderze Dokumenty."
+    },
+    "pit_box_position_countdown": {
+      "group": "pit",
+      "labelEn": "Distance to pit box countdown",
+      "labelPl": "Odliczanie dystansu do boksu",
+      "descriptionPl": "Odliczaj dystans w metrach do stanowiska (tylko R3E, rF2, LMU, iRacing i GTR 2). W rF2 wyłączone na owalach; może nie działać na niektórych torach."
+    },
+    "pit_box_position_countdown_in_feet": {
+      "group": "pit",
+      "labelEn": "Pit countdown in feet",
+      "labelPl": "Odliczanie w stopach",
+      "descriptionPl": "Odliczaj dystans do boksu w stopach."
+    },
+    "pit_box_time_countdown": {
+      "group": "pit",
+      "level": "core",
+      "labelEn": "Time to pit box countdown",
+      "labelPl": "Odliczanie czasu do boksu",
+      "descriptionPl": "Odliczaj czas do stanowiska przy dojeździe (tylko R3E, rF2, LMU, iRacing i GTR 2). W rF2 wyłączone na owalach; może nie działać na niektórych torach."
+    },
+    "pit_box_time_countdown_end_position": {
+      "group": "pit",
+      "labelEn": "Pit countdown end",
+      "labelPl": "Koniec odliczania do boksu",
+      "descriptionPl": "Kończ odliczanie czasu tyle metrów przed stanowiskiem."
+    },
+    "play_cut_track_warnings": {
+      "group": "flags",
+      "level": "core",
+      "labelEn": "Track limits warnings",
+      "labelPl": "Ostrzeżenia o ścinaniu"
+    },
+    "play_pit_speed_limit_warnings": {
+      "group": "pit",
+      "level": "core",
+      "labelEn": "Pit speed limit warnings",
+      "labelPl": "Ostrzeżenia o limicie w alei",
+      "descriptionPl": "Przypominaj o limicie prędkości przy wyjeździe z garażu i wjeździe do alei serwisowej."
+    },
+    "play_pre_lights_messages_until_cancelled": {
+      "group": "messages",
+      "labelEn": "Pre-race info until input",
+      "labelPl": "Informacje przed startem do reakcji",
+      "descriptionPl": "Odtwarzaj informacje przed wyścigiem, dopóki nie wykryje ruchu sterowania."
+    },
+    "pmr_launch_exe": {
+      "group": "games",
+      "labelEn": "Project Motor Racing launcher",
+      "labelPl": "Program uruchamiający Project Motor Racing",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry Project Motor Racing (bez cudzysłowów)."
+    },
+    "pmr_launch_params": {
+      "group": "games",
+      "labelEn": "Project Motor Racing launch parameters",
+      "labelPl": "Parametry uruchomienia Project Motor Racing"
+    },
+    "pmr_udp_port": {
+      "group": "games",
+      "labelEn": "Project Motor Racing UDP data port",
+      "labelPl": "Port UDP danych Project Motor Racing",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym Project Motor Racing wysyła dane (zwykle 7576)."
+    },
+    "practice_and_qual_sector_reports_at_each_sector": {
+      "group": "messages",
+      "labelEn": "Practice sector reports each sector",
+      "labelPl": "Raport sektora po każdym sektorze (trening)",
+      "descriptionPl": "W treningu i kwalifikacjach podawaj różnicę po każdym ukończonym sektorze."
+    },
+    "practice_and_qual_sector_reports_at_lap_end": {
+      "group": "messages",
+      "labelEn": "Practice sector reports at lap end",
+      "labelPl": "Raport sektorów na koniec okrążenia (trening)",
+      "descriptionPl": "W treningu i kwalifikacjach podawaj różnice wszystkich sektorów po ukończeniu okrążenia."
+    },
+    "prefer_alternative_download_site": {
+      "group": "general",
+      "labelEn": "Alternative download site",
+      "labelPl": "Alternatywny serwer pobierania",
+      "descriptionPl": "Pobieraj aktualizacje z zapasowego serwera."
+    },
+    "prefer_first_names": {
+      "group": "messages",
+      "labelEn": "Prefer first names",
+      "labelPl": "Wolę imiona",
+      "descriptionPl": "Używaj imion rywali (gdy są dostępne) przed nazwiskami. Słabo współpracuje z rozpoznawaniem mowy, które oczekuje tej samej nazwy, której używa Jim."
+    },
+    "prefer_max_consumption_in_fuel_calculations": {
+      "group": "fuel",
+      "labelEn": "Max consumption (legacy)",
+      "labelPl": "Maksymalne zużycie (stare liczenie)",
+      "descriptionPl": "Używaj maksymalnego zużycia na okrążenie na wszystkich torach. Tylko dla starego algorytmu, zostanie usunięte."
+    },
+    "prefer_system_sre": {
+      "group": "speech",
+      "level": "core",
+      "labelEn": "Windows speech recognition",
+      "labelPl": "Rozpoznawanie mowy Windows",
+      "descriptionPl": "Używaj wbudowanego rozpoznawania mowy Windows. Wymaga lepszej jakości sygnału z mikrofonu, ale można je wytrenować na twój głos."
+    },
+    "priortise_messages_depending_on_situation": {
+      "group": "messages",
+      "labelEn": "Prioritise by situation",
+      "labelPl": "Priorytety zależne od sytuacji",
+      "descriptionPl": "Wyłącza mniej ważne komunikaty pod presją, na okrążeniu kwalifikacyjnym itd."
+    },
+    "r3e_blue_flag_detection_distance": {
+      "group": "games",
+      "labelEn": "RaceRoom blue flag distance",
+      "labelPl": "Dystans niebieskiej flagi w RaceRoom",
+      "descriptionPl": "Maksymalny dystans (metry) wywołania niebieskiej flagi w R3E."
+    },
+    "r3e_launch_exe": {
+      "group": "games",
+      "labelEn": "RaceRoom launcher",
+      "labelPl": "Program uruchamiający RaceRoom",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry RaceRoom (bez cudzysłowów)."
+    },
+    "r3e_launch_params": {
+      "group": "games",
+      "labelEn": "RaceRoom launch parameters",
+      "labelPl": "Parametry uruchomienia RaceRoom",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry RaceRoom). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "r3e_ratings_url": {
+      "group": "games",
+      "labelEn": "RaceRoom ratings URL",
+      "labelPl": "Adres rankingów RaceRoom",
+      "descriptionPl": "Adres, z którego pobierane są rankingi R3E."
+    },
+    "r3e_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (RaceRoom)",
+      "labelPl": "Długość auta dla spottera (RaceRoom)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "race_sector_reports_at_each_sector": {
+      "group": "messages",
+      "labelEn": "Race sector reports each sector",
+      "labelPl": "Raport sektora po każdym sektorze (wyścig)",
+      "descriptionPl": "W wyścigu podawaj różnicę po każdym ukończonym sektorze."
+    },
+    "race_sector_reports_at_lap_end": {
+      "group": "messages",
+      "labelEn": "Race sector reports at lap end",
+      "labelPl": "Raport sektorów na koniec okrążenia (wyścig)",
+      "descriptionPl": "Podawaj różnice wszystkich sektorów po ukończeniu okrążenia."
+    },
+    "rbr_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "Richard Burns Rally install folder",
+      "labelPl": "Folder instalacji Richard Burns Rally",
+      "descriptionPl": "Folder instalacji Richard Burns Rally (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "rbr_launch_exe": {
+      "group": "games",
+      "labelEn": "Richard Burns Rally launcher",
+      "labelPl": "Program uruchamiający Richard Burns Rally",
+      "descriptionPl": "Bezpośrednia ścieżka (bez cudzysłowów) do pliku gry Richard Burns Rally."
+    },
+    "realistic_mode": {
+      "group": "general",
+      "labelEn": "Realistic mode",
+      "labelPl": "Tryb realistyczny",
+      "descriptionPl": "Ogranicza rodzaje komunikatów zależnie od auta i toru. Między innymi spotter działa wtedy tylko na owalach."
+    },
+    "record_sound_variety_data": {
+      "group": "advanced",
+      "labelEn": "Record sound variety data",
+      "labelPl": "Zapisuj statystyki dźwięków",
+      "descriptionPl": "Zapisuje, ile razy odtworzono każdy dźwięk i ile jest jego wersji. Dla twórców pakietów dźwięków."
+    },
+    "reject_message_when_talking": {
+      "group": "speech",
+      "labelEn": "Silence while talking",
+      "labelPl": "Cisza, gdy mówisz",
+      "descriptionPl": "Nie odtwarzaj komunikatów, gdy masz otwarty kanał „Rozmowa z szefem”."
+    },
+    "report_all_laps_in_hotlap_mode": {
+      "group": "messages",
+      "labelEn": "All laps in hotlap mode",
+      "labelPl": "Wszystkie okrążenia w trybie hotlap",
+      "descriptionPl": "Podawaj wszystkie czasy okrążeń w trybie hotlap / samotnego treningu albo gdy w sesji nie ma rywali."
+    },
+    "report_allowed_overtakes_under_yellow": {
+      "group": "flags",
+      "labelEn": "Overtakes under yellow",
+      "labelPl": "Wyprzedzanie pod żółtą",
+      "descriptionPl": "Informuj, czy pod żółtą flagą wolno wyprzedzać (tylko R3E)."
+    },
+    "report_ambient_temp_changes_greater_than": {
+      "group": "messages",
+      "labelEn": "Air temperature change to report",
+      "labelPl": "Zmiana temperatury powietrza do raportu",
+      "descriptionPl": "Podawaj temperaturę powietrza, gdy zmieni się o więcej niż ta wartość (°C)."
+    },
+    "report_fuel_laps_left_in_timed_races": {
+      "group": "fuel",
+      "labelEn": "Fuel in laps in timed races",
+      "labelPl": "Paliwo w okrążeniach (wyścigi na czas)",
+      "descriptionPl": "W wyścigach na czas podawaj, na ile okrążeń starczy paliwa, zamiast na jak długo. Pod koniec stintu paliwo i tak jest podawane w okrążeniach."
+    },
+    "report_track_temp_changes_greater_than": {
+      "group": "messages",
+      "labelEn": "Track temperature change to report",
+      "labelPl": "Zmiana temperatury toru do raportu",
+      "descriptionPl": "Podawaj temperaturę toru, gdy zmieni się o więcej niż ta wartość (°C)."
+    },
+    "report_yellows_in_all_sectors": {
+      "group": "flags",
+      "labelEn": "Yellows in all sectors",
+      "labelPl": "Żółte we wszystkich sektorach",
+      "descriptionPl": "Wyłączone: żółte flagi tylko w bieżącym i następnym sektorze."
+    },
+    "revert_to_legacy_version_of_refactored_code": {
+      "group": "advanced",
+      "labelEn": "Use legacy code paths",
+      "labelPl": "Używaj starych wersji modułów",
+      "descriptionPl": "Niektóre moduły mają nowsze wersje; jeśli zgłaszane są problemy, użyj oryginalnych."
+    },
+    "rf1_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "rFactor install folder",
+      "labelPl": "Folder instalacji rFactor",
+      "descriptionPl": "Folder instalacji rFactor (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "rf1_launch_exe": {
+      "group": "games",
+      "labelEn": "rFactor launcher",
+      "labelPl": "Program uruchamiający rFactor",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry rFactor (bez cudzysłowów)."
+    },
+    "rf1_launch_params": {
+      "group": "games",
+      "labelEn": "rFactor launch parameters",
+      "labelPl": "Parametry uruchomienia rFactor",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry rFactor). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "rf1_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (rFactor)",
+      "labelPl": "Długość auta dla spottera (rFactor)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "rf2_enable_auto_clear_tyre_change": {
+      "group": "games",
+      "labelEn": "rFactor 2 clear tyre change",
+      "labelPl": "Czyść zmianę opon w rFactor 2",
+      "descriptionPl": "Czyści zmianę opon w menu pit-stopu rF2 na starcie wyścigu."
+    },
+    "rf2_enable_auto_fuel_to_end_of_race": {
+      "group": "games",
+      "labelEn": "rFactor 2 auto fuel",
+      "labelPl": "Automatyczne tankowanie w rFactor 2",
+      "descriptionPl": "Automatyczne tankowanie w rFactor 2 według obliczeń paliwa aplikacji."
+    },
+    "rf2_enable_pit_manager": {
+      "group": "games",
+      "labelEn": "rFactor 2 pit menu commands",
+      "labelPl": "Komendy menu pit-stopu rFactor 2",
+      "descriptionPl": "Włącza komendy głosowe sterujące menu pit-stopu rF2."
+    },
+    "rf2_install_path": {
+      "group": "games",
+      "level": "core",
+      "labelEn": "rFactor 2 install folder",
+      "labelPl": "Folder instalacji rFactor 2",
+      "descriptionPl": "Folder instalacji rFactor 2 (bez cudzysłowów), potrzebny do instalowania i aktualizacji wtyczki CrewChief."
+    },
+    "rf2_launch_exe": {
+      "group": "games",
+      "labelEn": "rFactor 2 launcher",
+      "labelPl": "Program uruchamiający rFactor 2",
+      "descriptionPl": "Ścieżka do Steam.exe albo bezpośrednio do pliku gry rFactor 2 (bez cudzysłowów)."
+    },
+    "rf2_launch_params": {
+      "group": "games",
+      "labelEn": "rFactor 2 launch parameters",
+      "labelPl": "Parametry uruchomienia rFactor 2",
+      "descriptionPl": "Mówi Steamowi, którą grę uruchomić (identyfikator aplikacji Steam gry rFactor 2). Jeśli podałeś bezpośrednią ścieżkę do pliku gry, zostaw puste."
+    },
+    "rf2_spotter_car_length": {
+      "group": "spotter",
+      "labelEn": "Spotter car length (rFactor 2)",
+      "labelPl": "Długość auta dla spottera (rFactor 2)",
+      "min": 1,
+      "max": 20,
+      "step": 0.1
+    },
+    "run_immediately": {
+      "group": "general",
+      "labelEn": "Run immediately",
+      "labelPl": "Uruchom od razu",
+      "descriptionPl": "Aplikacja zaczyna działać od razu po starcie, z ostatnio ustawionymi opcjami.",
+      "managed": true
+    },
+    "save_all_fuel_data": {
+      "group": "fuel",
+      "labelEn": "Save all fuel data",
+      "labelPl": "Zapisuj wszystkie dane paliwa",
+      "descriptionPl": "Zapisuj wszystkie dane paliwa do fuel_data.json, nawet gdy mnożnik paliwa pochodzi z niepewnego źródła (od ciebie)."
+    },
+    "save_console_after_each_run": {
+      "group": "advanced",
+      "labelEn": "Save console after each run",
+      "labelPl": "Zapisuj konsolę po każdym biegu",
+      "descriptionPl": "Zapisuj log konsoli po każdym zatrzymaniu, a nie tylko przy zamknięciu CrewChief."
+    },
+    "save_list_of_unvocalized_names": {
+      "group": "advanced",
+      "labelEn": "Save unvoiced names",
+      "labelPl": "Zapisuj nazwiska bez nagrań",
+      "descriptionPl": "Zapisuje do pliku nazwiska kierowców, których nie umie wypowiedzieć."
+    },
+    "save_sre_debug_data": {
+      "group": "advanced",
+      "labelEn": "Save speech debug data",
+      "labelPl": "Zapisuj dane diagnostyczne mowy",
+      "descriptionPl": "Zapisuj nagrania i rozpoznany tekst w folderze voiceRecognitionDebug."
+    },
+    "scroll_bars_on_main_window": {
+      "group": "general",
+      "labelEn": "Main window scroll bars",
+      "labelPl": "Paski przewijania okna głównego",
+      "descriptionPl": "Paski przewijania, gdy okno główne jest większe niż ekran."
+    },
+    "seconds_to_announce_next_car": {
+      "group": "messages",
+      "labelEn": "Wait before new car ahead",
+      "labelPl": "Czas do zapowiedzi auta z przodu",
+      "descriptionPl": "Ile sekund czekać przed zapowiedzią nowego auta przed tobą."
+    },
+    "show_splash_screen": {
+      "group": "general",
+      "labelEn": "Splash screen",
+      "labelPl": "Ekran powitalny",
+      "descriptionPl": "Pokazuj ekran powitalny podczas uruchamiania aplikacji."
+    },
+    "show_vr_settings_as_overlay": {
+      "group": "overlay",
+      "labelEn": "VR settings as overlay",
+      "labelPl": "Ustawienia VR jako nakładka",
+      "descriptionPl": "Okno ustawień SteamVR zawsze jako nakładka. Wyłącz, jeśli przeszkadza innym oknom."
+    },
+    "simple_incident_detection_report_delay": {
+      "group": "flags",
+      "labelEn": "Slow car report delay",
+      "labelPl": "Opóźnienie zgłoszenia wolnego auta",
+      "descriptionPl": "Opóźnienie zgłoszeń wolnych aut (ms); zbyt mała wartość może dawać fałszywe zgłoszenia."
+    },
+    "slow_class_car_warnings_in_race_only": {
+      "group": "messages",
+      "labelEn": "Slower class warnings in race only",
+      "labelPl": "Wolniejsza klasa tylko w wyścigu",
+      "descriptionPl": "Ostrzegaj o wolniejszych autach innej klasy tylko w wyścigu."
+    },
+    "speak_only_when_spoken_to": {
+      "group": "general",
+      "level": "core",
+      "labelEn": "Speak only when spoken to",
+      "labelPl": "Mów tylko zapytany",
+      "descriptionPl": "Odtwarzaj dźwięk tylko w odpowiedzi na komendy i pytania (komunikaty spottera mogą nadal grać)."
+    },
+    "speech_recognition_country": {
+      "group": "speech",
+      "labelEn": "Speech recognition country",
+      "labelPl": "Kraj rozpoznawania mowy",
+      "descriptionPl": "Opcjonalne — kraj lokalizacji rozpoznawania mowy. Puste: zainstalowany pakiet angielski (pierwszy znaleziony, jeśli jest ich kilka). Wartość to kod kraju, np. GB, US, IT, DA, LT."
+    },
+    "spotter_clear_delay": {
+      "group": "spotter",
+      "level": "core",
+      "labelEn": "Clear delay",
+      "labelPl": "Opóźnienie „clear”",
+      "descriptionPl": "Ile milisekund musisz być wolny, zanim spotter powie „clear”.",
+      "min": 0,
+      "max": 2000,
+      "step": 10
+    },
+    "spotter_enable_three_wide_left_and_right": {
+      "group": "spotter",
+      "labelEn": "Three wide left/right calls",
+      "labelPl": "Komunikaty „trzy w rzędzie”",
+      "descriptionPl": "Używaj komunikatów „three wide, you’re on the left / right” (mogą mylić)."
+    },
+    "spotter_gap_for_clear": {
+      "group": "spotter",
+      "level": "core",
+      "labelEn": "Gap for clear",
+      "labelPl": "Odstęp do „clear”",
+      "descriptionPl": "Odstęp między autami (metry), przy którym spotter mówi „clear”.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "spotter_hold_repeat_frequency": {
+      "group": "spotter",
+      "labelEn": "Hold your line repeat",
+      "labelPl": "Powtarzanie „hold your line”",
+      "descriptionPl": "Czas, po którym spotter powtarza „hold your line”, gdy jesteś obok auta."
+    },
+    "spotter_hold_repeat_frequency_ovals": {
+      "group": "spotter",
+      "labelEn": "Hold your line repeat on ovals",
+      "labelPl": "Powtarzanie „hold your line” na owalach",
+      "descriptionPl": "Czas, po którym spotter powtarza „hold your line”, gdy jesteś obok auta na owalu."
+    },
+    "spotter_name": {
+      "group": "spotter",
+      "level": "core",
+      "labelEn": "Spotter voice",
+      "labelPl": "Głos spottera"
+    },
+    "spotter_off_during_qualifying": {
+      "group": "spotter",
+      "labelEn": "Spotter off in qualifying",
+      "labelPl": "Spotter wyłączony w kwalifikacjach",
+      "descriptionPl": "Wyłącza spottera w kwalifikacjach — dla gier z prywatnymi kwalifikacjami, w których na torze są niewidoczne auta."
+    },
+    "spotter_oval_clear_delay": {
+      "group": "spotter",
+      "labelEn": "Clear delay on ovals",
+      "labelPl": "Opóźnienie „clear” na owalach",
+      "descriptionPl": "Ile milisekund musisz być wolny, zanim spotter powie „clear” na owalu.",
+      "min": 0,
+      "max": 2000,
+      "step": 10
+    },
+    "spotter_overlap_delay": {
+      "group": "spotter",
+      "level": "core",
+      "labelEn": "Overlap delay",
+      "labelPl": "Opóźnienie zakładki",
+      "descriptionPl": "Ile milisekund musisz zachodzić na inne auto, zanim spotter powie „hold your line”.",
+      "min": 0,
+      "max": 1000,
+      "step": 10
+    },
+    "spotter_update_interval": {
+      "group": "spotter",
+      "labelEn": "Spotter update interval",
+      "labelPl": "Interwał spottera",
+      "descriptionPl": "Milisekundy między aktualizacjami spottera."
+    },
+    "spotter_volume_boost": {
+      "group": "audio",
+      "labelEn": "Spotter volume boost",
+      "labelPl": "Wzmocnienie głośności spottera",
+      "descriptionPl": "Mnoży głośność spottera przez tę wartość (tylko nAudio).",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "sre_button_release_delay": {
+      "group": "speech",
+      "labelEn": "Button release delay",
+      "labelPl": "Opóźnienie po puszczeniu przycisku",
+      "descriptionPl": "Ile czekać po puszczeniu przycisku radia, zanim ruszy rozpoznawanie mowy."
+    },
+    "sre_enable_threshold_tuning": {
+      "group": "speech",
+      "labelEn": "Auto-tune confidence",
+      "labelPl": "Automatyczne progi pewności",
+      "descriptionPl": "Dostosowuj progi pewności rozpoznawania automatycznie."
+    },
+    "sre_respond_while_channel_still_open": {
+      "group": "speech",
+      "labelEn": "Respond with channel open",
+      "labelPl": "Odpowiadaj przy otwartym kanale",
+      "descriptionPl": "Nie czekaj na zamknięcie kanału radiowego z odpowiedzią na komendę (tryb „Przytrzymaj przycisk”)."
+    },
+    "sre_wait_time": {
+      "group": "speech",
+      "labelEn": "Recognition wait time",
+      "labelPl": "Czas oczekiwania na rozpoznanie",
+      "descriptionPl": "Ile milisekund czekać na rozpoznanie zdania, zanim padnie „nie zrozumiałem”."
+    },
+    "start_steam_vr_if_detected": {
+      "group": "overlay",
+      "labelEn": "Start SteamVR",
+      "labelPl": "Uruchamiaj SteamVR",
+      "descriptionPl": "Uruchamia SteamVR, jeśli jest w systemie (potrzebne do nakładek VR)."
+    },
+    "target_warning_time_for_faster_class_car": {
+      "group": "messages",
+      "labelEn": "Faster class warning time",
+      "labelPl": "Czas ostrzeżenia o szybszej klasie",
+      "descriptionPl": "Ile sekund wcześniej ostrzegać, gdy wyprzedzają cię auta szybszej klasy."
+    },
+    "target_warning_time_for_slower_class_car": {
+      "group": "messages",
+      "labelEn": "Slower class warning time",
+      "labelPl": "Czas ostrzeżenia o wolniejszej klasie",
+      "descriptionPl": "Ile sekund wcześniej ostrzegać, gdy wyprzedzasz auta wolniejszej klasy."
+    },
+    "time_after_race_start_for_spotter": {
+      "group": "spotter",
+      "labelEn": "Spotter delay after race start",
+      "labelPl": "Spotter po starcie wyścigu",
+      "descriptionPl": "Ile sekund po starcie wyścigu czekać z włączeniem spottera."
+    },
+    "time_between_caution_period_status_reminders": {
+      "group": "flags",
+      "labelEn": "Caution status reminders",
+      "labelPl": "Przypomnienia w czasie neutralizacji",
+      "descriptionPl": "Czas między przypomnieniami o stanie neutralizacji (sekundy)."
+    },
+    "trace_race_sessions_only": {
+      "group": "advanced",
+      "labelEn": "Trace races only",
+      "labelPl": "Ślad tylko w wyścigach",
+      "descriptionPl": "Nagrywaj ślad diagnostyczny tylko w wyścigach (tam dzieje się najwięcej)."
+    },
+    "track_temp_check_interval_seconds": {
+      "group": "messages",
+      "labelEn": "Track temperature check interval",
+      "labelPl": "Sprawdzanie temperatury toru",
+      "descriptionPl": "Jak często (w sekundach) sprawdzać zmiany temperatury toru."
+    },
+    "trainee_chief_path": {
+      "group": "audio",
+      "labelEn": "Trainee chief voice",
+      "labelPl": "Głos szefa-praktykanta",
+      "descriptionPl": "Nazwa albo ścieżka plików głosu szefa-praktykanta. Praktykant mówi zamiast głównego szefa tylko wtedy, gdy potrafi wypowiedzieć całe zdanie — ułatwia to stopniowe tworzenie pakietów dźwięków. Bez pełnej ścieżki CrewChief szuka w podfolderze alt pakietu dźwięków; „Jim” oznacza główny folder pakietu. Przy tej opcji warto wyłączyć nazwiska rywali i syntezę mowy."
+    },
+    "trigger_word_for_always_on_sre": {
+      "group": "speech",
+      "level": "core",
+      "labelEn": "Trigger word",
+      "labelPl": "Słowo wywołujące",
+      "descriptionPl": "W trybie „Słowo wywołujące” aplikacja czeka na to słowo przed każdą komendą."
+    },
+    "trigger_word_listen_timeout": {
+      "group": "speech",
+      "labelEn": "Trigger word timeout",
+      "labelPl": "Czas na komendę po słowie",
+      "descriptionPl": "Ile milisekund czekać na komendę po usłyszeniu słowa wywołującego."
+    },
+    "trigger_word_sre_min_confidence": {
+      "group": "speech",
+      "labelEn": "Trigger word confidence",
+      "labelPl": "Pewność słowa wywołującego",
+      "descriptionPl": "Jak pewne musi być rozpoznanie słowa wywołującego, zanim ruszy rozpoznawanie komendy (0,0–1,0).",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "trigger_word_sre_min_confidence_system_sre": {
+      "group": "speech",
+      "labelEn": "Trigger word confidence (Windows)",
+      "labelPl": "Pewność słowa wywołującego (Windows)",
+      "descriptionPl": "Jak wyżej, dla rozpoznawania mowy Windows (0,0–1,0).",
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+    },
+    "tts_setting_listprop": {
+      "group": "audio",
+      "level": "core",
+      "labelEn": "Text-to-speech for names",
+      "labelPl": "Synteza mowy dla nazwisk",
+      "descriptionPl": "Jak często aplikacja czyta nazwiska kierowców syntezą mowy.",
+      "type": "enum",
+      "options": [
+        {
+          "value": "NEVER",
+          "en": "Never",
+          "pl": "Nigdy"
+        },
+        {
+          "value": "ONLY_WHEN_NECESSARY",
+          "en": "Only when necessary",
+          "pl": "Tylko gdy to konieczne"
+        },
+        {
+          "value": "ANY_TIME",
+          "en": "Any time",
+          "pl": "Zawsze"
+        }
+      ]
+    },
+    "tts_trim_end_milliseconds": {
+      "group": "audio",
+      "labelEn": "Trim text-to-speech end",
+      "labelPl": "Przytnij koniec syntezy mowy",
+      "descriptionPl": "Odcina tyle milisekund z końca dźwięków syntezy mowy, żeby usunąć pauzę po nich."
+    },
+    "tts_trim_start_milliseconds": {
+      "group": "audio",
+      "labelEn": "Trim text-to-speech start",
+      "labelPl": "Przytnij początek syntezy mowy",
+      "descriptionPl": "Odcina tyle milisekund z początku dźwięków syntezy mowy, żeby usunąć pauzę przed nimi."
+    },
+    "tts_volume_boost": {
+      "group": "audio",
+      "labelEn": "Text-to-speech volume boost",
+      "labelPl": "Wzmocnienie głośności syntezy mowy",
+      "descriptionPl": "Mnoży głośność syntezy mowy przez tę wartość.",
+      "min": 0,
+      "max": 5,
+      "step": 0.1
+    },
+    "udp_data_port": {
+      "group": "games",
+      "labelEn": "Project CARS UDP data port",
+      "labelPl": "Port UDP danych Project CARS",
+      "min": 1024,
+      "max": 65535,
+      "step": 1,
+      "descriptionPl": "Port UDP, na którym Project CARS wysyła dane (zwykle 5606)."
+    },
+    "ui_language": {
+      "group": "general",
+      "labelEn": "CrewChief window language",
+      "labelPl": "Język okna CrewChief",
+      "descriptionPl": "Opcjonalne — język interfejsu okna CrewChief. Puste: język systemu. Wartość to kod ISO 639-1 z myślnikiem i dwuliterowym kodem regionu, np. en-GB. Bez pliku tłumaczenia CrewChief wraca do angielskiego."
+    },
+    "update_interval": {
+      "group": "advanced",
+      "labelEn": "Update interval",
+      "labelPl": "Interwał aktualizacji",
+      "descriptionPl": "Czas (ms) między kolejnymi aktualizacjami aplikacji.",
+      "managed": true
+    },
+    "update_interval_when_collecting_telemetry": {
+      "group": "advanced",
+      "labelEn": "Update interval while recording charts",
+      "labelPl": "Interwał przy nagrywaniu wykresów",
+      "descriptionPl": "Interwał aktualizacji przy zbieraniu danych do wykresów (ms)."
+    },
+    "update_notify_attempted": {
+      "group": "advanced",
+      "labelEn": "Update notice shown",
+      "labelPl": "Powiadomienie o aktualizacji pokazane"
+    },
+    "use_alternate_beeps": {
+      "group": "audio",
+      "labelEn": "Alternative radio sound",
+      "labelPl": "Inny dźwięk radia",
+      "descriptionPl": "Używaj innego dźwięku radia (samo kliknięcie)."
+    },
+    "use_american_terms": {
+      "group": "general",
+      "labelEn": "American terms",
+      "labelPl": "Amerykańskie określenia",
+      "descriptionPl": "Dla nieznanych aut używaj amerykańskich określeń („pace car”, „white flag” na ostatnie okrążenie itd.)."
+    },
+    "use_dictation_grammar_for_rally": {
+      "group": "speech",
+      "labelEn": "Dictation for pace notes",
+      "labelPl": "Dyktowanie notatek rajdowych",
+      "descriptionPl": "Nagrywaj notatki rajdowe swobodnym dyktowaniem (tylko rozpoznawanie mowy Windows)."
+    },
+    "use_fahrenheit": {
+      "group": "general",
+      "labelEn": "Fahrenheit",
+      "labelPl": "Stopnie Fahrenheita",
+      "descriptionPl": "Wyłączone: stopnie Celsjusza."
+    },
+    "use_free_dictation_for_chat": {
+      "group": "speech",
+      "labelEn": "Dictation for chat",
+      "labelPl": "Dyktowanie czatu",
+      "descriptionPl": "Używaj swobodnego dyktowania wiadomości czatu (tylko rozpoznawanie mowy Windows)."
+    },
+    "use_fuzzy_driver_name_matching": {
+      "group": "messages",
+      "labelEn": "Fuzzy name matching",
+      "labelPl": "Dopasowanie podobnych nazwisk",
+      "descriptionPl": "Pozwala dopasować nazwiska rywali do podobnie brzmiących nagrań."
+    },
+    "use_legacy_plugin_installer": {
+      "group": "advanced",
+      "labelEn": "Legacy plugin installer",
+      "labelPl": "Stary instalator wtyczek",
+      "descriptionPl": "Instaluj wtyczki starym instalatorem."
+    },
+    "use_legacy_rf2_shared_memory_filenames": {
+      "group": "games",
+      "labelEn": "Legacy rFactor 2 shared memory",
+      "labelPl": "Stara pamięć współdzielona rFactor 2",
+      "descriptionPl": "Czytaj ze starych nazw plików pamięci współdzielonej (rFactor2SharedMemoryMapPlugin64.dll) zamiast nowych (RF2.3.8.SharedMemoryMapPlugin.dll)."
+    },
+    "use_listen_beep": {
+      "group": "speech",
+      "labelEn": "Listen beep",
+      "labelPl": "Sygnał nasłuchu",
+      "descriptionPl": "Sygnał po wciśnięciu przycisku „Rozmowa z szefem”."
+    },
+    "use_listen_end_beep": {
+      "group": "speech",
+      "labelEn": "No reply beep",
+      "labelPl": "Sygnał braku odpowiedzi",
+      "descriptionPl": "Sygnał, gdy przycisk „Rozmowa z szefem” nie dał odpowiedzi."
+    },
+    "use_lmu_wheel_size_for_locking_and_spinning": {
+      "group": "games",
+      "labelEn": "LMU wheel size for lock-ups",
+      "labelPl": "Rozmiar kół z LMU",
+      "descriptionPl": "Do komunikatów o blokowaniu i buksowaniu używaj rozmiaru kół z LMU zamiast danych klasy auta."
+    },
+    "use_metric": {
+      "group": "general",
+      "level": "core",
+      "labelEn": "Metric units",
+      "labelPl": "Jednostki metryczne",
+      "descriptionPl": "Używaj jednostek metrycznych (km/h, litry itd.). Wyłączone: mph, galony itd."
+    },
+    "use_naudio": {
+      "group": "audio",
+      "level": "core",
+      "labelEn": "Use nAudio",
+      "labelPl": "Używaj nAudio",
+      "descriptionPl": "Biblioteka nAudio pozwala wybrać urządzenie odtwarzania i ustawić większą głośność."
+    },
+    "use_naudio_for_speech_recognition": {
+      "group": "speech",
+      "labelEn": "nAudio for speech recognition",
+      "labelPl": "nAudio do rozpoznawania mowy",
+      "descriptionPl": "nAudio pozwala wybrać urządzenie do rozpoznawania mowy."
+    },
+    "use_rf2_wheel_size_for_locking_and_spinning": {
+      "group": "games",
+      "labelEn": "rFactor 2 wheel size for lock-ups",
+      "labelPl": "Rozmiar kół z rFactor 2",
+      "descriptionPl": "Do komunikatów o blokowaniu i buksowaniu używaj rozmiaru kół z rF2 zamiast danych klasy auta."
+    },
+    "use_sweary_messages": {
+      "group": "general",
+      "labelEn": "Swearing",
+      "labelPl": "Przekleństwa",
+      "descriptionPl": "Kilka komunikatów zawiera przekleństwa — to ustawienie je włącza albo wyłącza."
+    },
+    "use_toast_notifications": {
+      "group": "general",
+      "labelEn": "Toast notifications",
+      "labelPl": "Wyskakujące powiadomienia",
+      "descriptionPl": "Pokazuj błędy i ostrzeżenia jako znikające powiadomienia."
+    },
+    "use_verbose_responses": {
+      "group": "speech",
+      "labelEn": "Verbose responses",
+      "labelPl": "Rozbudowane odpowiedzi",
+      "descriptionPl": "Automatycznie proś o więcej informacji do poprzedniej komendy głosowej albo przycisku."
+    },
+    "vr_overlays_enabled_on_startup": {
+      "group": "overlay",
+      "labelEn": "VR overlays at startup",
+      "labelPl": "Nakładki VR przy starcie",
+      "descriptionPl": "Rysuj wcześniej włączone nakładki SteamVR przy starcie CrewChief."
+    },
+    "watched_opponent_names": {
+      "group": "messages",
+      "labelEn": "Watched opponents",
+      "labelPl": "Obserwowani rywale",
+      "descriptionPl": "Lista nazwisk rywali oddzielonych przecinkami, o których CrewChief ma informować."
+    },
+    "websocket_port": {
+      "group": "advanced",
+      "labelEn": "Websocket port",
+      "labelPl": "Port Websocket",
+      "descriptionPl": "Port dla danych Websocket CrewChief (obecnie tylko flaga radia dla R3E WebHud).",
+      "min": 1024,
+      "max": 65535,
+      "step": 1
+    }
+  },
+  "actions": {
+    "talk_to_crew_chief": {
+      "en": "Talk to the crew chief",
+      "pl": "Rozmowa z szefem"
+    },
+    "toggle_spotter_on/off": {
+      "en": "Spotter on/off",
+      "pl": "Spotter wł./wył."
+    },
+    "toggle_race_updates_on/off": {
+      "en": "Race updates on/off",
+      "pl": "Komunikaty wyścigu wł./wył."
+    },
+    "toggle_opponent_deltas_on/off_for_each_lap": {
+      "en": "Opponent deltas each lap on/off",
+      "pl": "Różnice do rywali co okrążenie wł./wył."
+    },
+    "toggle_mute": {
+      "en": "Mute",
+      "pl": "Wycisz"
+    },
+    "toggle_yellow_flag_messages": {
+      "en": "Yellow flag messages on/off",
+      "pl": "Komunikaty żółtej flagi wł./wył."
+    },
+    "toggle_enable_cut_track_warnings": {
+      "en": "Track limits warnings on/off",
+      "pl": "Ostrzeżenia o ścinaniu wł./wył."
+    },
+    "toggle_delay_messages_in_hard_parts": {
+      "en": "Delay messages in corners on/off",
+      "pl": "Opóźnianie komunikatów w zakrętach wł./wył."
+    },
+    "toggle_manual_formation_lap": {
+      "en": "Manual formation lap on/off",
+      "pl": "Ręczne okrążenie formujące wł./wył."
+    },
+    "toggle_pace_notes_playback": {
+      "en": "Pace notes playback on/off",
+      "pl": "Odtwarzanie notatek wł./wył."
+    },
+    "toggle_pace_notes_recording": {
+      "en": "Pace notes recording on/off",
+      "pl": "Nagrywanie notatek wł./wył."
+    },
+    "toggle_rally_recce_mode": {
+      "en": "Rally recce mode on/off",
+      "pl": "Tryb rekonesansu wł./wył."
+    },
+    "toggle_track_landmarks_recording": {
+      "en": "Track landmarks recording on/off",
+      "pl": "Nagrywanie punktów toru wł./wył."
+    },
+    "add_track_landmark": {
+      "en": "Add track landmark",
+      "pl": "Dodaj punkt toru"
+    },
+    "print_track_data": {
+      "en": "Print track data",
+      "pl": "Wypisz dane toru"
+    },
+    "read_corner_names_for_lap": {
+      "en": "Read corner names for a lap",
+      "pl": "Czytaj nazwy zakrętów przez okrążenie"
+    },
+    "press_to_replay_the_last_message": {
+      "en": "Repeat last message",
+      "pl": "Powtórz ostatni komunikat"
+    },
+    "volume_up": {
+      "en": "Volume up",
+      "pl": "Głośniej"
+    },
+    "volume_down": {
+      "en": "Volume down",
+      "pl": "Ciszej"
+    },
+    "get_status": {
+      "en": "Status report",
+      "pl": "Raport stanu"
+    },
+    "get_session_status": {
+      "en": "Session status",
+      "pl": "Stan sesji"
+    },
+    "get_car_status": {
+      "en": "Car status",
+      "pl": "Stan auta"
+    },
+    "get_damage_report": {
+      "en": "Damage report",
+      "pl": "Raport uszkodzeń"
+    },
+    "get_fuel_status": {
+      "en": "Fuel status",
+      "pl": "Stan paliwa"
+    },
+    "activate_pit_prediction": {
+      "en": "Pit stop prediction",
+      "pl": "Przewidywanie pit-stopu"
+    },
+    "reset_vr_view": {
+      "en": "Reset VR view",
+      "pl": "Resetuj widok VR"
+    },
+    "monitor the car ahead": {
+      "en": "Watch the car ahead",
+      "pl": "Obserwuj auto z przodu"
+    },
+    "monitor the car behind": {
+      "en": "Watch the car behind",
+      "pl": "Obserwuj auto z tyłu"
+    },
+    "STOP_WATCHING_ALL": {
+      "en": "Stop watching all",
+      "pl": "Przestań obserwować wszystkich"
+    },
+    "what's the car ahead's last lap time": {
+      "en": "Car ahead's last lap",
+      "pl": "Ostatnie okrążenie auta z przodu"
+    },
+    "what's the car ahead's rank": {
+      "en": "Car ahead's rank",
+      "pl": "Ranga auta z przodu"
+    },
+    "what's the car ahead's rating": {
+      "en": "Car ahead's rating",
+      "pl": "Ranking auta z przodu"
+    },
+    "what's the car ahead's reputation": {
+      "en": "Car ahead's reputation",
+      "pl": "Reputacja auta z przodu"
+    },
+    "what's the car behind's last lap time": {
+      "en": "Car behind's last lap",
+      "pl": "Ostatnie okrążenie auta z tyłu"
+    },
+    "what's the car behind's rank": {
+      "en": "Car behind's rank",
+      "pl": "Ranga auta z tyłu"
+    },
+    "what's the car behind's rating": {
+      "en": "Car behind's rating",
+      "pl": "Ranking auta z tyłu"
+    },
+    "what's the car behind's reputation": {
+      "en": "Car behind's reputation",
+      "pl": "Reputacja auta z tyłu"
+    },
+    "CLEAR_CHART": {
+      "en": "Clear chart",
+      "pl": "Wyczyść wykres"
+    },
+    "CLEAR_DATA": {
+      "en": "Clear data",
+      "pl": "Wyczyść dane"
+    },
+    "HIDE_CHART": {
+      "en": "Hide chart",
+      "pl": "Ukryj wykres"
+    },
+    "SHOW_CHART": {
+      "en": "Show chart",
+      "pl": "Pokaż wykres"
+    },
+    "REFRESH_CHART": {
+      "en": "Refresh chart",
+      "pl": "Odśwież wykres"
+    },
+    "SHOW_SINGLE_CHART": {
+      "en": "Show single chart",
+      "pl": "Pokaż jeden wykres"
+    },
+    "SHOW_STACKED_CHARTS": {
+      "en": "Show stacked charts",
+      "pl": "Pokaż wykresy jeden pod drugim"
+    },
+    "SHOW_DISTANCE": {
+      "en": "Chart by distance",
+      "pl": "Wykres według dystansu"
+    },
+    "SHOW_TIME": {
+      "en": "Chart by time",
+      "pl": "Wykres według czasu"
+    },
+    "HIDE_CONSOLE": {
+      "en": "Hide console",
+      "pl": "Ukryj konsolę"
+    },
+    "SHOW_CONSOLE": {
+      "en": "Show console",
+      "pl": "Pokaż konsolę"
+    },
+    "HIDE_OVERLAY": {
+      "en": "Hide overlay",
+      "pl": "Ukryj nakładkę"
+    },
+    "SHOW_OVERLAY": {
+      "en": "Show overlay",
+      "pl": "Pokaż nakładkę"
+    },
+    "SHOW_All_OVERLAYS": {
+      "en": "Show all overlays",
+      "pl": "Pokaż wszystkie nakładki"
+    },
+    "HIDE_SUBTITLES": {
+      "en": "Hide subtitles",
+      "pl": "Ukryj napisy"
+    },
+    "SHOW_SUBTITLES": {
+      "en": "Show subtitles",
+      "pl": "Pokaż napisy"
+    },
+    "HIDE_VR_SETTING": {
+      "en": "Hide VR settings",
+      "pl": "Ukryj ustawienia VR"
+    },
+    "SHOW_VR_SETTING": {
+      "en": "Show VR settings",
+      "pl": "Pokaż ustawienia VR"
+    },
+    "TOGGLE_VR_OVERLAYS": {
+      "en": "VR overlays on/off",
+      "pl": "Nakładki VR wł./wył."
+    },
+    "DO_I_HAVE_A_MANDATORY_PIT_STOP": {
+      "en": "Do I have a mandatory stop?",
+      "pl": "Czy mam obowiązkowy pit-stop?"
+    },
+    "DO_I_HAVE_A_PENALTY": {
+      "en": "Do I have a penalty?",
+      "pl": "Czy mam karę?"
+    },
+    "DO_I_STILL_HAVE_A_PENALTY": {
+      "en": "Do I still have a penalty?",
+      "pl": "Czy nadal mam karę?"
+    },
+    "HAVE_I_SERVED_MY_PENALTY": {
+      "en": "Have I served my penalty?",
+      "pl": "Czy odbyłem karę?"
+    },
+    "HOWS_MY_AERO": {
+      "en": "How's my aero?",
+      "pl": "Jak aerodynamika?"
+    },
+    "HOWS_MY_BATTERY": {
+      "en": "How's my battery?",
+      "pl": "Jak bateria?"
+    },
+    "HOWS_MY_BRAKES": {
+      "en": "How are my brakes?",
+      "pl": "Jak hamulce?"
+    },
+    "HOWS_MY_ENGINE": {
+      "en": "How's my engine?",
+      "pl": "Jak silnik?"
+    },
+    "HOWS_MY_FUEL": {
+      "en": "How's my fuel?",
+      "pl": "Jak paliwo?"
+    },
+    "HOWS_MY_PACE": {
+      "en": "How's my pace?",
+      "pl": "Jakie mam tempo?"
+    },
+    "HOWS_MY_SELF_PACE": {
+      "en": "How's my pace vs my best?",
+      "pl": "Tempo względem mojego najlepszego?"
+    },
+    "HOWS_MY_SUSPENSION": {
+      "en": "How's my suspension?",
+      "pl": "Jak zawieszenie?"
+    },
+    "HOWS_MY_TRANSMISSION": {
+      "en": "How's my transmission?",
+      "pl": "Jak skrzynia biegów?"
+    },
+    "HOWS_MY_TYRE_WEAR": {
+      "en": "How's my tyre wear?",
+      "pl": "Jak zużycie opon?"
+    },
+    "HOWS_MY_FRONT_CAMBER": {
+      "en": "Front camber",
+      "pl": "Pochylenie kół przednich"
+    },
+    "HOWS_MY_FRONT_CAMBER_RIGHT_NOW": {
+      "en": "Front camber right now",
+      "pl": "Pochylenie kół przednich teraz"
+    },
+    "HOWS_MY_REAR_CAMBER": {
+      "en": "Rear camber",
+      "pl": "Pochylenie kół tylnych"
+    },
+    "HOWS_MY_REAR_CAMBER_RIGHT_NOW": {
+      "en": "Rear camber right now",
+      "pl": "Pochylenie kół tylnych teraz"
+    },
+    "HOWS_MY_LEFT_FRONT_CAMBER": {
+      "en": "Left front camber",
+      "pl": "Pochylenie lewego przedniego"
+    },
+    "HOWS_MY_LEFT_FRONT_CAMBER_RIGHT_NOW": {
+      "en": "Left front camber right now",
+      "pl": "Pochylenie lewego przedniego teraz"
+    },
+    "HOWS_MY_RIGHT_FRONT_CAMBER": {
+      "en": "Right front camber",
+      "pl": "Pochylenie prawego przedniego"
+    },
+    "HOWS_MY_RIGHT_FRONT_CAMBER_RIGHT_NOW": {
+      "en": "Right front camber right now",
+      "pl": "Pochylenie prawego przedniego teraz"
+    },
+    "HOWS_MY_LEFT_REAR_CAMBER": {
+      "en": "Left rear camber",
+      "pl": "Pochylenie lewego tylnego"
+    },
+    "HOWS_MY_LEFT_REAR_CAMBER_RIGHT_NOW": {
+      "en": "Left rear camber right now",
+      "pl": "Pochylenie lewego tylnego teraz"
+    },
+    "HOWS_MY_RIGHT_REAR_CAMBER": {
+      "en": "Right rear camber",
+      "pl": "Pochylenie prawego tylnego"
+    },
+    "HOWS_MY_RIGHT_REAR_CAMBER_RIGHT_NOW": {
+      "en": "Right rear camber right now",
+      "pl": "Pochylenie prawego tylnego teraz"
+    },
+    "HOW_ARE_MY_BRAKE_TEMPS": {
+      "en": "Brake temperatures",
+      "pl": "Temperatury hamulców"
+    },
+    "WHAT_ARE_MY_BRAKE_TEMPS": {
+      "en": "Brake temperatures (values)",
+      "pl": "Temperatury hamulców (wartości)"
+    },
+    "HOW_ARE_MY_ENGINE_TEMPS": {
+      "en": "Engine temperatures",
+      "pl": "Temperatury silnika"
+    },
+    "HOW_ARE_MY_TYRE_TEMPS": {
+      "en": "Tyre temperatures",
+      "pl": "Temperatury opon"
+    },
+    "WHAT_ARE_MY_TYRE_TEMPS": {
+      "en": "Tyre temperatures (values)",
+      "pl": "Temperatury opon (wartości)"
+    },
+    "HOW_ARE_MY_TYRE_PRESSURES": {
+      "en": "Tyre pressures",
+      "pl": "Ciśnienia opon"
+    },
+    "HOW_ARE_MY_TYRE_PRESSURES_RIGHT_NOW": {
+      "en": "Tyre pressures right now",
+      "pl": "Ciśnienia opon teraz"
+    },
+    "HOW_ARE_MY_FRONT_TYRE_PRESSURES": {
+      "en": "Front tyre pressures",
+      "pl": "Ciśnienia opon przednich"
+    },
+    "HOW_ARE_MY_FRONT_TYRE_PRESSURES_RIGHT_NOW": {
+      "en": "Front tyre pressures right now",
+      "pl": "Ciśnienia opon przednich teraz"
+    },
+    "HOW_ARE_MY_REAR_TYRE_PRESSURES": {
+      "en": "Rear tyre pressures",
+      "pl": "Ciśnienia opon tylnych"
+    },
+    "HOW_ARE_MY_REAR_TYRE_PRESSURES_RIGHT_NOW": {
+      "en": "Rear tyre pressures right now",
+      "pl": "Ciśnienia opon tylnych teraz"
+    },
+    "HOW_LONGS_LEFT": {
+      "en": "How long's left?",
+      "pl": "Ile zostało?"
+    },
+    "HOW_LONG_WILL_THESE_TYRES_LAST": {
+      "en": "How long will these tyres last?",
+      "pl": "Na ile starczą te opony?"
+    },
+    "HOW_MANY_DRS_ACTIVATIONS_LEFT": {
+      "en": "DRS activations left",
+      "pl": "Ile aktywacji DRS zostało?"
+    },
+    "HOW_MANY_INCIDENT_POINTS": {
+      "en": "Incident points",
+      "pl": "Ile mam punktów incydentów?"
+    },
+    "HOW_MUCH_FUEL_TO_END_OF_RACE": {
+      "en": "Fuel to the end",
+      "pl": "Ile paliwa do mety?"
+    },
+    "IS_CAR_AHEAD_MY_CLASS": {
+      "en": "Is the car ahead my class?",
+      "pl": "Czy auto z przodu jest z mojej klasy?"
+    },
+    "IS_CAR_BEHIND_MY_CLASS": {
+      "en": "Is the car behind my class?",
+      "pl": "Czy auto z tyłu jest z mojej klasy?"
+    },
+    "WHAT_CLASS_IS_CAR_AHEAD": {
+      "en": "Class of the car ahead",
+      "pl": "Klasa auta z przodu"
+    },
+    "WHAT_CLASS_IS_CAR_BEHIND": {
+      "en": "Class of the car behind",
+      "pl": "Klasa auta z tyłu"
+    },
+    "IS_MY_PIT_BOX_OCCUPIED": {
+      "en": "Is my pit box occupied?",
+      "pl": "Czy mój boks jest zajęty?"
+    },
+    "PIT_STOP_CHANGE_ALL_TYRES": {
+      "en": "Pit: change all tyres",
+      "pl": "Pit: zmień wszystkie opony"
+    },
+    "PIT_STOP_CHANGE_FRONT_LEFT_TYRE": {
+      "en": "Pit: change front left tyre",
+      "pl": "Pit: zmień lewą przednią"
+    },
+    "PIT_STOP_CHANGE_FRONT_RIGHT_TYRE": {
+      "en": "Pit: change front right tyre",
+      "pl": "Pit: zmień prawą przednią"
+    },
+    "PIT_STOP_CHANGE_REAR_LEFT_TYRE": {
+      "en": "Pit: change rear left tyre",
+      "pl": "Pit: zmień lewą tylną"
+    },
+    "PIT_STOP_CHANGE_REAR_RIGHT_TYRE": {
+      "en": "Pit: change rear right tyre",
+      "pl": "Pit: zmień prawą tylną"
+    },
+    "PIT_STOP_CHANGE_LEFT_SIDE_TYRES": {
+      "en": "Pit: change left side tyres",
+      "pl": "Pit: zmień opony z lewej"
+    },
+    "PIT_STOP_CHANGE_RIGHT_SIDE_TYRES": {
+      "en": "Pit: change right side tyres",
+      "pl": "Pit: zmień opony z prawej"
+    },
+    "PIT_STOP_CLEAR_ALL": {
+      "en": "Pit: clear all",
+      "pl": "Pit: wyczyść wszystko"
+    },
+    "PIT_STOP_CLEAR_FAST_REPAIR": {
+      "en": "Pit: no fast repair",
+      "pl": "Pit: bez szybkiej naprawy"
+    },
+    "PIT_STOP_CLEAR_FUEL": {
+      "en": "Pit: no fuel",
+      "pl": "Pit: bez tankowania"
+    },
+    "PIT_STOP_CLEAR_TYRES": {
+      "en": "Pit: no tyres",
+      "pl": "Pit: bez opon"
+    },
+    "PIT_STOP_CLEAR_WIND_SCREEN": {
+      "en": "Pit: no windscreen",
+      "pl": "Pit: bez czyszczenia szyby"
+    },
+    "PIT_STOP_FAST_REPAIR": {
+      "en": "Pit: fast repair",
+      "pl": "Pit: szybka naprawa"
+    },
+    "PIT_STOP_FUEL_RATIO": {
+      "en": "Pit: fuel ratio",
+      "pl": "Pit: proporcja paliwa"
+    },
+    "PIT_STOP_FUEL_TO_THE_END": {
+      "en": "Pit: fuel to the end",
+      "pl": "Pit: paliwo do mety"
+    },
+    "PIT_STOP_HARD_TYRES": {
+      "en": "Pit: hard tyres",
+      "pl": "Pit: opony twarde"
+    },
+    "PIT_STOP_MEDIUM_TYRES": {
+      "en": "Pit: medium tyres",
+      "pl": "Pit: opony pośrednie"
+    },
+    "PIT_STOP_SOFT_TYRES": {
+      "en": "Pit: soft tyres",
+      "pl": "Pit: opony miękkie"
+    },
+    "PIT_STOP_WET_TYRES": {
+      "en": "Pit: wet tyres",
+      "pl": "Pit: opony deszczowe"
+    },
+    "PIT_STOP_NEXT_TYRE_COMPOUND": {
+      "en": "Pit: next tyre compound",
+      "pl": "Pit: następna mieszanka"
+    },
+    "PIT_STOP_TEAROFF": {
+      "en": "Pit: tear-off",
+      "pl": "Pit: zrywka z szyby"
+    },
+    "PIT_STOP_VIRTUAL_ENERGY": {
+      "en": "Pit: virtual energy",
+      "pl": "Pit: energia wirtualna"
+    },
+    "PLAY_POST_PIT_POSITION_ESTIMATE": {
+      "en": "Position after pit stop",
+      "pl": "Pozycja po pit-stopie"
+    },
+    "PRACTICE_PIT_STOP": {
+      "en": "Practice pit stop",
+      "pl": "Pit-stop treningowy"
+    },
+    "RADIO_CHECK": {
+      "en": "Radio check",
+      "pl": "Test radia"
+    },
+    "SET_FUEL_STRATEGY_CAUTIOUS": {
+      "en": "Fuel strategy: cautious",
+      "pl": "Strategia paliwa: ostrożna"
+    },
+    "SET_FUEL_STRATEGY_RISKY": {
+      "en": "Fuel strategy: risky",
+      "pl": "Strategia paliwa: ryzykowna"
+    },
+    "SET_FUEL_STRATEGY_RESET": {
+      "en": "Fuel strategy: reset",
+      "pl": "Strategia paliwa: domyślna"
+    },
+    "WHATS_MY_BEST_LAP_TIME": {
+      "en": "My best lap",
+      "pl": "Moje najlepsze okrążenie"
+    },
+    "WHATS_MY_BRAKE_BIAS": {
+      "en": "My brake bias",
+      "pl": "Mój balans hamulców"
+    },
+    "WHATS_MY_FUEL_LEVEL": {
+      "en": "My fuel level",
+      "pl": "Mój poziom paliwa"
+    },
+    "WHATS_MY_FUEL_USAGE": {
+      "en": "My fuel usage",
+      "pl": "Moje zużycie paliwa"
+    },
+    "WHATS_MY_GAP_BEHIND": {
+      "en": "Gap behind",
+      "pl": "Odstęp do tyłu"
+    },
+    "WHATS_MY_GAP_IN_FRONT": {
+      "en": "Gap in front",
+      "pl": "Odstęp do przodu"
+    },
+    "WHATS_MY_IRATING": {
+      "en": "My iRating",
+      "pl": "Mój iRating"
+    },
+    "WHATS_MY_LAST_SECTOR_TIME": {
+      "en": "My last sector",
+      "pl": "Mój ostatni sektor"
+    },
+    "WHATS_MY_LICENSE_CLASS": {
+      "en": "My license class",
+      "pl": "Moja klasa licencji"
+    },
+    "WHATS_MY_POSITION": {
+      "en": "My position",
+      "pl": "Moja pozycja"
+    },
+    "WHATS_MY_RANK": {
+      "en": "My rank",
+      "pl": "Moja ranga"
+    },
+    "WHATS_MY_RATING": {
+      "en": "My rating",
+      "pl": "Mój ranking"
+    },
+    "WHATS_MY_REPUTATION": {
+      "en": "My reputation",
+      "pl": "Moja reputacja"
+    },
+    "WHATS_PITLANE_SPEED_LIMIT": {
+      "en": "Pit lane speed limit",
+      "pl": "Limit prędkości w alei"
+    },
+    "WHATS_THE_AIR_TEMP": {
+      "en": "Air temperature",
+      "pl": "Temperatura powietrza"
+    },
+    "WHATS_THE_TRACK_TEMP": {
+      "en": "Track temperature",
+      "pl": "Temperatura toru"
+    },
+    "WHATS_THE_FASTEST_LAP_TIME": {
+      "en": "Fastest lap",
+      "pl": "Najszybsze okrążenie"
+    },
+    "WHATS_THE_INCIDENT_LIMIT": {
+      "en": "Incident limit",
+      "pl": "Limit incydentów"
+    },
+    "WHATS_THE_SOF": {
+      "en": "Strength of field",
+      "pl": "Siła stawki (SoF)"
+    },
+    "WHATS_THE_TIME": {
+      "en": "Time of day",
+      "pl": "Która godzina?"
+    },
+    "WHAT_ARE_MY_SECTOR_TIMES": {
+      "en": "My sector times",
+      "pl": "Moje czasy sektorów"
+    },
+    "WHAT_ARE_THE_RELATIVE_TYRE_PERFORMANCES": {
+      "en": "Relative tyre performance",
+      "pl": "Porównanie mieszanek opon"
+    },
+    "WHAT_TYRES_AM_I_ON": {
+      "en": "What tyres am I on?",
+      "pl": "Na jakich jestem oponach?"
+    },
+    "WHAT_WAS_MY_LAST_LAP_TIME": {
+      "en": "My last lap",
+      "pl": "Moje ostatnie okrążenie"
+    },
+    "WHERE_AM_I_FASTER": {
+      "en": "Where am I faster?",
+      "pl": "Gdzie jestem szybszy?"
+    },
+    "WHERE_AM_I_SLOWER": {
+      "en": "Where am I slower?",
+      "pl": "Gdzie jestem wolniejszy?"
+    },
+    "WHOS_BEHIND_IN_THE_RACE": {
+      "en": "Who's behind in the race?",
+      "pl": "Kto jest za mną w wyścigu?"
+    },
+    "WHOS_BEHIND_ON_TRACK": {
+      "en": "Who's behind on track?",
+      "pl": "Kto jest za mną na torze?"
+    },
+    "WHOS_IN_FRONT_IN_THE_RACE": {
+      "en": "Who's in front in the race?",
+      "pl": "Kto jest przede mną w wyścigu?"
+    },
+    "WHOS_IN_FRONT_ON_TRACK": {
+      "en": "Who's in front on track?",
+      "pl": "Kto jest przede mną na torze?"
+    },
+    "WHOS_LEADING": {
+      "en": "Who's leading?",
+      "pl": "Kto prowadzi?"
+    }
+  }
+}

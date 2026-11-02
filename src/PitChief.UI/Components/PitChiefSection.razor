@@ -1,0 +1,128 @@
+@* PitChief's own settings: saved at once, no draft and no CrewChief restart. *@
+@using System.Globalization
+@inject AppSettingsStore Settings
+@inject AppController Controller
+@inject AppState State
+@inject IFolderPicker FolderPicker
+@inject Texts T
+@inject ILogger<PitChiefSection> Logger
+
+@{ var settings = Settings.Load(); }
+<h2>@T["SettingsGroup_pitchief"]</h2>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["LanguageLabel"]</div></div>
+    <div class="setting-control seg">
+        <button id="pc-language-pl" class="lang @(State.Culture.TwoLetterISOLanguageName == "pl" ? "active" : null)" @onclick='() => Controller.SetLanguage("pl")'>Polski</button>
+        <button id="pc-language-en" class="lang @(State.Culture.TwoLetterISOLanguageName == "en" ? "active" : null)" @onclick='() => Controller.SetLanguage("en")'>English</button>
+    </div>
+</div>
+
+<div class="setting-row">
+    <div class="setting-text">
+        <div class="setting-label">@T["PcFolder"]</div>
+        <code class="setting-key">@(settings.CrewChiefFolder ?? State.Install?.Paths.InstallFolder ?? T["PcFolderAuto"])</code>
+    </div>
+    <div class="setting-control"><button id="pc-folder" @onclick="ChooseFolder">@T["PcFolderChange"]</button></div>
+    @if (_folderError)
+    {
+        <p id="pc-folder-error" class="setting-error" role="alert">@T["PcFolderInvalid"]</p>
+    }
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["PcPort"]</div></div>
+    <div class="setting-control">
+        <input id="pc-port" type="text" class="number" inputmode="numeric" value="@(_portText ?? settings.BrokerPort.ToString(CultureInfo.InvariantCulture))" @onchange="OnPortChanged" />
+    </div>
+    @if (_portError)
+    {
+        <p id="pc-port-error" class="setting-error" role="alert">@T["PcPortInvalid"]</p>
+    }
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["PcDriver"]</div></div>
+    <div class="setting-control">
+        <input id="pc-driver" type="text" value="@settings.DriverTopicName" @onchange="OnDriverChanged" />
+    </div>
+</div>
+
+@if (_restartNeeded)
+{
+    <p id="pc-restart-note" class="notice info">@T["PcRestartNote"]</p>
+}
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["PcShortcuts"]</div><p class="hint">@T["PcShortcutsHint"]</p></div>
+    <div class="setting-control"><button id="pc-shortcuts" disabled="@_replacing" @onclick="ReplaceShortcutsAsync">@T["PcShortcutsButton"]</button></div>
+    @if (_shortcutsResult is { } ok)
+    {
+        <p class="@(ok ? "hint" : "setting-error")">@(ok ? T["PcShortcutsDone"] : T["PcShortcutsFailed"])</p>
+    }
+</div>
+
+@code {
+    public const int MinPort = 1024;
+    public const int MaxPort = 65535;
+
+    private string? _portText;
+    private bool _portError;
+    private bool _folderError;
+    private bool _restartNeeded;
+    private bool _replacing;
+    private bool? _shortcutsResult;
+
+    private void OnPortChanged(ChangeEventArgs e)
+    {
+        _portText = e.Value?.ToString() ?? "";
+        _portError = !int.TryParse(_portText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var port) || port is < MinPort or > MaxPort;
+        if (_portError) return;
+
+        Save(Settings.Load() with { BrokerPort = port });
+        _portText = null;
+    }
+
+    private void OnDriverChanged(ChangeEventArgs e)
+    {
+        var name = (e.Value?.ToString() ?? "").Trim();
+        if (name.Length > 0) Save(Settings.Load() with { DriverTopicName = name });
+    }
+
+    private void ChooseFolder()
+    {
+        var current = Settings.Load().CrewChiefFolder ?? State.Install?.Paths.InstallFolder;
+        if (FolderPicker.PickFolder(current) is not { } folder) return;
+
+        _folderError = !File.Exists(Path.Combine(folder, "CrewChiefV4.exe"));
+        if (!_folderError) Save(Settings.Load() with { CrewChiefFolder = folder });
+    }
+
+    private async Task ReplaceShortcutsAsync()
+    {
+        _replacing = true;
+        try
+        {
+            _shortcutsResult = await Controller.Shortcuts.ReplaceAsync(); // never throws
+            Save(Settings.Load() with { ShortcutsAsked = true, ReplaceShortcuts = _shortcutsResult == true }, needsRestart: false);
+        }
+        finally
+        {
+            _replacing = false;
+        }
+    }
+
+    // Folder, port and driver name are read when PitChief starts (broker, install lookup).
+    private void Save(AppSettings settings, bool needsRestart = true)
+    {
+        try
+        {
+            Settings.Save(settings);
+            _restartNeeded |= needsRestart;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "Could not save PitChief settings");
+        }
+    }
+}

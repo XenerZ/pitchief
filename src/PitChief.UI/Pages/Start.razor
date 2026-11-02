@@ -291,7 +291,18 @@ else
         }
     }
 
-    private void OnGameChanged(ChangeEventArgs e) => _gameId = NullIfEmpty(e.Value as string);
+    private void OnGameChanged(ChangeEventArgs e)
+    {
+        _gameId = NullIfEmpty(e.Value as string);
+
+        // The profile set as this game's default on the settings page, when it still exists.
+        if (_gameId is not null && Settings.Load().DefaultProfiles.TryGetValue(_gameId, out var preferred)
+            && _profiles.FirstOrDefault(p => string.Equals(p, preferred, StringComparison.OrdinalIgnoreCase)) is { } profile)
+        {
+            _profile = profile;
+            _profileMissing = null;
+        }
+    }
 
     private void OnProfileChanged(ChangeEventArgs e)
     {

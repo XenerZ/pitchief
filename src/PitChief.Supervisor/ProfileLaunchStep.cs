@@ -22,6 +22,9 @@ public sealed class ProfileLaunchStep(ProfileStore store) : IPreLaunchStep
         ["minimize_to_tray"] = JsonValue.Create(false),
     };
 
+    /// <summary>Profile keys this step overwrites on every start; the settings screen shows them read-only.</summary>
+    public static IReadOnlyCollection<string> ManagedKeys => [.. LaunchKeys.Keys];
+
     public int Order => 0;
 
     public Task RunAsync(LaunchRequest request, CancellationToken ct)

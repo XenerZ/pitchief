@@ -685,4 +685,334 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="TelemetrySessionsCapped" xml:space="preserve">
     <value>Pokazano {0} najnowszych sesji; starsze zostają w bazie.</value>
   </data>
+  <data name="PendingChanges" xml:space="preserve">
+    <value>Oczekujące zmiany: {0}</value>
+  </data>
+  <data name="PendingChangesHint" xml:space="preserve">
+    <value>zastosuję po wjeździe do boksu</value>
+  </data>
+  <data name="PendingApplyNow" xml:space="preserve">
+    <value>Zastosuj teraz</value>
+  </data>
+  <data name="PendingCancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="ApplyFailed" xml:space="preserve">
+    <value>Nie udało się zastosować zmian: {0}</value>
+  </data>
+  <data name="ApplyRetry" xml:space="preserve">
+    <value>Spróbuj ponownie</value>
+  </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>Wszystkie ustawienia CrewChief. Zmiany stosuję z bezpiecznym restartem CrewChief.</value>
+  </data>
+  <data name="SettingsGame" xml:space="preserve">
+    <value>Gra</value>
+  </data>
+  <data name="SettingsAllGames" xml:space="preserve">
+    <value>Wszystkie gry</value>
+  </data>
+  <data name="SettingsProfile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="SettingsSearch" xml:space="preserve">
+    <value>Szukaj</value>
+  </data>
+  <data name="SettingsSearchPlaceholder" xml:space="preserve">
+    <value>nazwa, opis albo klucz</value>
+  </data>
+  <data name="SettingsDiscard" xml:space="preserve">
+    <value>Odrzuć</value>
+  </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>Zastosuj ({0})</value>
+  </data>
+  <data name="SettingsApplyBlocked" xml:space="preserve">
+    <value>CrewChief się uruchamia albo restartuje; zastosuj, gdy zacznie działać.</value>
+  </data>
+  <data name="SettingsNoDefaults" xml:space="preserve">
+    <value>Nie udało się odczytać domyślnych wartości CrewChief (sprawdź folder CrewChief w sekcji PitChief); pokazuję wbudowane wartości domyślne PitChief.</value>
+  </data>
+  <data name="SettingsProfileCorrupt" xml:space="preserve">
+    <value>Profil „{0}” jest uszkodzony i nie da się go odczytać. PitChief go nie zmieniał.</value>
+  </data>
+  <data name="SettingsRestoreBackup" xml:space="preserve">
+    <value>Przywróć ostatnią kopię</value>
+  </data>
+  <data name="SettingsNoBackup" xml:space="preserve">
+    <value>Nie ma kopii zapasowej tego profilu.</value>
+  </data>
+  <data name="SettingsGroups" xml:space="preserve">
+    <value>Grupy</value>
+  </data>
+  <data name="SettingsNoResults" xml:space="preserve">
+    <value>Nic nie znaleziono.</value>
+  </data>
+  <data name="SettingsAdvanced" xml:space="preserve">
+    <value>Zaawansowane ({0})</value>
+  </data>
+  <data name="SettingsDiscardConfirm" xml:space="preserve">
+    <value>Odrzucić niezastosowane zmiany ({0})?</value>
+  </data>
+  <data name="SettingsDiscardYes" xml:space="preserve">
+    <value>Odrzuć</value>
+  </data>
+  <data name="SettingsChanged" xml:space="preserve">
+    <value>zmienione</value>
+  </data>
+  <data name="SettingsChangedTooltip" xml:space="preserve">
+    <value>Inne niż wartość domyślna</value>
+  </data>
+  <data name="SettingsMore" xml:space="preserve">
+    <value>Opis</value>
+  </data>
+  <data name="SettingsBrowse" xml:space="preserve">
+    <value>Przeglądaj…</value>
+  </data>
+  <data name="SettingsProgramFiles" xml:space="preserve">
+    <value>Programy</value>
+  </data>
+  <data name="SettingsManagedNote" xml:space="preserve">
+    <value>ustawiane przez PitChief</value>
+  </data>
+  <data name="SettingsResetDefault" xml:space="preserve">
+    <value>Przywróć domyślne</value>
+  </data>
+  <data name="SettingsManaged" xml:space="preserve">
+    <value>Tę wartość PitChief ustawia przy każdym starcie CrewChief.</value>
+  </data>
+  <data name="SettingsUnknown" xml:space="preserve">
+    <value>Nieznane ustawienie.</value>
+  </data>
+  <data name="SettingsInvalidValue" xml:space="preserve">
+    <value>Nieprawidłowa wartość.</value>
+  </data>
+  <data name="SettingsInvalidNumber" xml:space="preserve">
+    <value>Wpisz liczbę.</value>
+  </data>
+  <data name="SettingsOutOfRange" xml:space="preserve">
+    <value>Wartość poza zakresem.</value>
+  </data>
+  <data name="SettingsInvalidOption" xml:space="preserve">
+    <value>Wybierz wartość z listy.</value>
+  </data>
+  <data name="SettingsPathMissing" xml:space="preserve">
+    <value>Ta ścieżka nie istnieje (zapiszę ją mimo to).</value>
+  </data>
+  <data name="ApplyWhenTitle" xml:space="preserve">
+    <value>Jesteś na torze</value>
+  </data>
+  <data name="ApplyWhenText" xml:space="preserve">
+    <value>Zastosowanie restartuje CrewChief: przez kilka sekund nie będzie spottera.</value>
+  </data>
+  <data name="ApplyWhenInPit" xml:space="preserve">
+    <value>W boksie</value>
+  </data>
+  <data name="ApplyWhenNow" xml:space="preserve">
+    <value>Teraz</value>
+  </data>
+  <data name="SettingsGroup_general" xml:space="preserve">
+    <value>Ogólne</value>
+  </data>
+  <data name="SettingsGroup_audio" xml:space="preserve">
+    <value>Dźwięk i urządzenia</value>
+  </data>
+  <data name="SettingsGroup_spotter" xml:space="preserve">
+    <value>Spotter</value>
+  </data>
+  <data name="SettingsGroup_messages" xml:space="preserve">
+    <value>Komunikaty</value>
+  </data>
+  <data name="SettingsGroup_fuel" xml:space="preserve">
+    <value>Paliwo i strategia</value>
+  </data>
+  <data name="SettingsGroup_tyres" xml:space="preserve">
+    <value>Opony, hamulce, uszkodzenia</value>
+  </data>
+  <data name="SettingsGroup_flags" xml:space="preserve">
+    <value>Flagi i kary</value>
+  </data>
+  <data name="SettingsGroup_pit" xml:space="preserve">
+    <value>Pit-stop i makra</value>
+  </data>
+  <data name="SettingsGroup_speech" xml:space="preserve">
+    <value>Rozpoznawanie mowy</value>
+  </data>
+  <data name="SettingsGroup_controls" xml:space="preserve">
+    <value>Sterowanie</value>
+  </data>
+  <data name="SettingsGroup_games" xml:space="preserve">
+    <value>Ustawienia gier</value>
+  </data>
+  <data name="SettingsGroup_overlay" xml:space="preserve">
+    <value>Overlay / VR</value>
+  </data>
+  <data name="SettingsGroup_advanced" xml:space="preserve">
+    <value>Zaawansowane</value>
+  </data>
+  <data name="SettingsGroup_new" xml:space="preserve">
+    <value>Nowe / nieskategoryzowane</value>
+  </data>
+  <data name="SettingsGroup_buttons" xml:space="preserve">
+    <value>Przyciski</value>
+  </data>
+  <data name="SettingsGroup_pitchief" xml:space="preserve">
+    <value>PitChief</value>
+  </data>
+  <data name="ProfileNew" xml:space="preserve">
+    <value>Nowy</value>
+  </data>
+  <data name="ProfileDuplicate" xml:space="preserve">
+    <value>Duplikuj</value>
+  </data>
+  <data name="ProfileRename" xml:space="preserve">
+    <value>Zmień nazwę</value>
+  </data>
+  <data name="ProfileDelete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="ProfileSetDefault" xml:space="preserve">
+    <value>Domyślny dla tej gry</value>
+  </data>
+  <data name="ProfileIsDefault" xml:space="preserve">
+    <value>Domyślny dla tej gry ✓</value>
+  </data>
+  <data name="ProfileDefaultNeedsGame" xml:space="preserve">
+    <value>Najpierw wybierz grę</value>
+  </data>
+  <data name="ProfileLockedTooltip" xml:space="preserve">
+    <value>CrewChief używa tego profilu albo to domyślny profil CrewChief.</value>
+  </data>
+  <data name="Profile_new" xml:space="preserve">
+    <value>Nowy profil</value>
+  </data>
+  <data name="Profile_duplicate" xml:space="preserve">
+    <value>Duplikuj profil</value>
+  </data>
+  <data name="Profile_rename" xml:space="preserve">
+    <value>Zmień nazwę profilu</value>
+  </data>
+  <data name="ProfileName" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="ProfileOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ProfileCopyName" xml:space="preserve">
+    <value>{0} kopia</value>
+  </data>
+  <data name="ProfileDeleteConfirm" xml:space="preserve">
+    <value>Usunąć profil „{0}”? Kopia zapasowa zostanie zachowana.</value>
+  </data>
+  <data name="ProfileOperationFailed" xml:space="preserve">
+    <value>Nie udało się zmienić profilu (szczegóły w logu).</value>
+  </data>
+  <data name="ProfileName_Empty" xml:space="preserve">
+    <value>Wpisz nazwę.</value>
+  </data>
+  <data name="ProfileName_InvalidCharacters" xml:space="preserve">
+    <value>Nazwa zawiera znaki niedozwolone w nazwie pliku.</value>
+  </data>
+  <data name="ProfileName_Reserved" xml:space="preserve">
+    <value>Ta nazwa jest zarezerwowana.</value>
+  </data>
+  <data name="ProfileName_Duplicate" xml:space="preserve">
+    <value>Profil o tej nazwie już istnieje.</value>
+  </data>
+  <data name="ButtonsHint" xml:space="preserve">
+    <value>Przypisz przycisk kierownicy, skrzynki z przyciskami albo klawiatury do akcji CrewChief.</value>
+  </data>
+  <data name="ButtonsCorrupt" xml:space="preserve">
+    <value>Przypisania przycisków tego profilu są uszkodzone; PitChief ich nie zmieniał.</value>
+  </data>
+  <data name="ButtonsUnavailable" xml:space="preserve">
+    <value>Niedostępne w tej konfiguracji ({0})</value>
+  </data>
+  <data name="ButtonsPress" xml:space="preserve">
+    <value>Naciśnij przycisk na kierownicy, skrzynce albo klawiaturze ({0} s). Esc anuluje.</value>
+  </data>
+  <data name="ButtonsTimeout" xml:space="preserve">
+    <value>Nie naciśnięto żadnego przycisku.</value>
+  </data>
+  <data name="ButtonsClose" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="ButtonsConflict" xml:space="preserve">
+    <value>Ten przycisk jest już przypisany do „{0}”. Przenieść go tutaj?</value>
+  </data>
+  <data name="ButtonsMove" xml:space="preserve">
+    <value>Przenieś</value>
+  </data>
+  <data name="ButtonsAssign" xml:space="preserve">
+    <value>Przypisz</value>
+  </data>
+  <data name="ButtonsClear" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="ButtonsNone" xml:space="preserve">
+    <value>nieprzypisane</value>
+  </data>
+  <data name="ButtonsKeyboard" xml:space="preserve">
+    <value>Klawiatura</value>
+  </data>
+  <data name="ButtonsUnknownDevice" xml:space="preserve">
+    <value>nieznane urządzenie</value>
+  </data>
+  <data name="ButtonsButton" xml:space="preserve">
+    <value>{0}, przycisk {1}</value>
+  </data>
+  <data name="ButtonsKey" xml:space="preserve">
+    <value>{0}, klawisz {1}</value>
+  </data>
+  <data name="ButtonsPov" xml:space="preserve">
+    <value>{0}, krzyżak {1} na {2}°</value>
+  </data>
+  <data name="PcFolder" xml:space="preserve">
+    <value>Folder CrewChief</value>
+  </data>
+  <data name="PcFolderAuto" xml:space="preserve">
+    <value>znaleziony automatycznie</value>
+  </data>
+  <data name="PcFolderChange" xml:space="preserve">
+    <value>Zmień…</value>
+  </data>
+  <data name="PcFolderInvalid" xml:space="preserve">
+    <value>W tym folderze nie ma CrewChiefV4.exe.</value>
+  </data>
+  <data name="PcPort" xml:space="preserve">
+    <value>Port MQTT</value>
+  </data>
+  <data name="PcPortInvalid" xml:space="preserve">
+    <value>Wpisz port od 1024 do 65535.</value>
+  </data>
+  <data name="PcDriver" xml:space="preserve">
+    <value>Nazwa kierowcy w MQTT</value>
+  </data>
+  <data name="PcRestartNote" xml:space="preserve">
+    <value>Zapisane. Zadziała po ponownym uruchomieniu PitChief.</value>
+  </data>
+  <data name="PcShortcuts" xml:space="preserve">
+    <value>Skróty CrewChief</value>
+  </data>
+  <data name="PcShortcutsHint" xml:space="preserve">
+    <value>Zastąp skróty CrewChief na pulpicie i w menu Start skrótami PitChief (pyta o uprawnienia administratora).</value>
+  </data>
+  <data name="PcShortcutsButton" xml:space="preserve">
+    <value>Podmień skróty</value>
+  </data>
+  <data name="PcShortcutsDone" xml:space="preserve">
+    <value>Skróty podmienione.</value>
+  </data>
+  <data name="PcShortcutsFailed" xml:space="preserve">
+    <value>Nie udało się podmienić skrótów.</value>
+  </data>
+  <data name="SettingsLocked" xml:space="preserve">
+    <value>Trwa stosowanie zmian; edytuj za chwilę.</value>
+  </data>
+  <data name="SettingsUndo" xml:space="preserve">
+    <value>Cofnij ostatnie zastosowanie</value>
+  </data>
+  <data name="SettingsUndoTooltip" xml:space="preserve">
+    <value>Przywraca profil i przyciski sprzed ostatniego zastosowania (restartuje CrewChief, jeśli używa tego profilu).</value>
+  </data>
 </root>
