@@ -372,6 +372,23 @@ public sealed class ApplyCoordinatorTests : IDisposable
     }
 
     [Fact]
+    public async Task Emptying_the_draft_while_pending_cancels_the_restart()
+    {
+        RunningLiga();
+        OnTrack();
+        var draft = OpenWithChange();
+        await Coordinator.RequestApplyAsync();
+        Coordinator.ApplyInPit();
+
+        draft.Discard();
+        _driving.InPit = true;
+        await Coordinator.TickAsync();
+
+        Assert.Equal(ApplyState.Clean, Coordinator.State);
+        Assert.Empty(_crewChief.Log);
+    }
+
+    [Fact]
     public void Empty_draft_is_clean()
     {
         Open();
@@ -403,6 +420,8 @@ public sealed class ApplyCoordinatorTests : IDisposable
         public bool ProcessSurvivesStop { get; set; }
 
         public bool IsProcessRunning => ProcessRunning || Running is not null;
+
+        public string? ProfileInUse => Running?.ProfileName;
 
         public event Action? Changed;
 

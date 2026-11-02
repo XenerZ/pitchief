@@ -39,7 +39,7 @@ public sealed class SettingsSession : IDisposable
         CrewChief = crewChief;
         _logger = loggers.CreateLogger<SettingsSession>();
         Coordinator = new ApplyCoordinator(profiles, controllers, crewChief, driving, clock, loggers.CreateLogger<ApplyCoordinator>());
-        Profiles = new ProfileManager(profiles, controllers, settings, () => crewChief.Running?.ProfileName);
+        Profiles = new ProfileManager(profiles, controllers, settings, () => crewChief.ProfileInUse);
         Coordinator.Changed += () => Changed?.Invoke();
         crewChief.Changed += Tick;
         driving.Changed += Tick;

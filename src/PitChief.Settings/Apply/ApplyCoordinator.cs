@@ -146,6 +146,13 @@ public sealed class ApplyCoordinator(
 
     private async Task ApplyAsync(SettingsDraft draft)
     {
+        if (draft.Count == 0)
+        {
+            // Everything was undone while waiting: nothing to write, so no restart either.
+            SetState(null);
+            return;
+        }
+
         var changes = draft.Changes.ToDictionary(c => c.Key, c => c.Value?.DeepClone());
         var bindings = draft.BindingChanges.ToDictionary(b => b.Key, b => b.Value);
         string? profileBackup = null;
@@ -258,8 +265,16 @@ public sealed class ApplyCoordinator(
     private void OnDraftChanged()
     {
         // An edit after a failed apply starts a fresh attempt; AskWhen/Pending keep waiting with the larger draft.
-        if (_state?.Value == ApplyState.Error) SetState(null);
-        else Changed?.Invoke();
+        // An emptied draft (discarded, or every edit put back) no longer waits for the pits.
+        if (_state?.Value == ApplyState.Error
+            || (_state?.Value is ApplyState.Pending or ApplyState.AskWhen && Draft is { Count: 0 }))
+        {
+            SetState(null);
+        }
+        else
+        {
+            Changed?.Invoke();
+        }
     }
 
     private void SetState(ApplyState? state)

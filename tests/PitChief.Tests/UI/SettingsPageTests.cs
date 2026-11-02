@@ -164,6 +164,51 @@ public sealed class SettingsPageTests : IDisposable
     }
 
     [Fact]
+    public void Undo_button_puts_back_the_last_applied_profile()
+    {
+        File.WriteAllText(ProfilePath, """{ "userSettings": { "enable_spotter": true } }""");
+        var cut = Render();
+        Assert.True(cut.Find("#settings-undo").HasAttribute("disabled"));
+        OpenGroup(cut, "spotter");
+        Row(cut, "enable_spotter").QuerySelector("input[type=checkbox]")!.Change(false);
+        cut.Find("#settings-apply").Click();
+        cut.WaitForAssertion(() => Assert.False(cut.Find("#settings-undo").HasAttribute("disabled")));
+        _ctx.Clock.Advance(TimeSpan.FromSeconds(1));
+
+        cut.Find("#settings-undo").Click();
+
+        cut.WaitForAssertion(() => Assert.True((bool)JsonNode.Parse(File.ReadAllText(ProfilePath))!["userSettings"]!["enable_spotter"]!));
+        cut.WaitForAssertion(() => Assert.True(cut.Find("#settings-undo").HasAttribute("disabled")));
+    }
+
+    [Theory]
+    [InlineData(SupervisorState.Hung)]
+    [InlineData(SupervisorState.Starting)]
+    [InlineData(SupervisorState.Error)]
+    public void Profile_crewchief_uses_cannot_be_renamed_or_deleted_in_any_state(SupervisorState state)
+    {
+        var cut = Render();
+        _ctx.Supervisor.Raise(new SupervisorStatus(state, new LaunchRequest("ASSETTO_64BIT", Profile), null, []));
+
+        cut.WaitForAssertion(() => Assert.True(cut.Find("#profile-rename").HasAttribute("disabled")));
+        Assert.True(cut.Find("#profile-delete").HasAttribute("disabled"));
+        Assert.Throws<PitChief.Settings.Profiles.ProfileInUseException>(() => Session.Profiles.Rename(Profile, "Inna"));
+    }
+
+    [Fact]
+    public void Corrupt_profile_cannot_be_restored_while_crewchief_uses_it()
+    {
+        var backups = Path.Combine(_ctx.Root, "backups", "profiles", Profile);
+        Directory.CreateDirectory(backups);
+        File.WriteAllText(Path.Combine(backups, "20260101-000000-000.json"), """{ "userSettings": {} }""");
+        File.WriteAllText(ProfilePath, "{ broken");
+        var cut = Render();
+        _ctx.Supervisor.Raise(new SupervisorStatus(SupervisorState.Running, new LaunchRequest("ASSETTO_64BIT", Profile), null, []));
+
+        cut.WaitForAssertion(() => Assert.True(cut.Find("#profile-restore").HasAttribute("disabled")));
+    }
+
+    [Fact]
     public void Unknown_keys_appear_in_new_group()
     {
         File.WriteAllText(ProfilePath, """{ "userSettings": { "brand_new_key": true, "#brand_new_key": "Something new" } }""");

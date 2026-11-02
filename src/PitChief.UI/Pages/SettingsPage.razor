@@ -44,12 +44,14 @@
                 }
             </select>
         </label>
-        <ProfileMenu Profile="@_profile" GameId="@_gameId" RunningProfile="@Session.CrewChief.Running?.ProfileName" Disabled="@(applying || draft is { Count: > 0 })" Changed="OnProfilesChanged" />
+        <ProfileMenu Profile="@_profile" GameId="@_gameId" RunningProfile="@Session.CrewChief.ProfileInUse" Disabled="@(applying || draft is { Count: > 0 })" Changed="OnProfilesChanged" />
         <label class="field grow">
             <span>@T["SettingsSearch"]</span>
             <input id="settings-search" type="text" value="@_search" placeholder="@T["SettingsSearchPlaceholder"]" @oninput="OnSearch" />
         </label>
         <div class="toolbar-actions">
+            <button id="settings-undo" class="ghost" disabled="@(!coordinator.CanUndo || coordinator.ApplyBlocked || applying)"
+                    title="@T["SettingsUndoTooltip"]" @onclick="UndoAsync">@T["SettingsUndo"]</button>
             <button id="settings-discard" disabled="@(draft is not { Count: > 0 } || applying)" @onclick="Discard">@T["SettingsDiscard"]</button>
             <button id="settings-apply" class="primary" disabled="@(draft is not { Count: > 0 } || applying || coordinator.ApplyBlocked)"
                     title="@(coordinator.ApplyBlocked ? T["SettingsApplyBlocked"] : null)" @onclick="ApplyAsync">@T.Format("SettingsApply", draft?.Count ?? 0)</button>
@@ -67,7 +69,9 @@
             <span>@T.Format("SettingsProfileCorrupt", _profile ?? "")</span>
             @if (_profile is not null && Store.LatestBackup(_profile) is not null)
             {
-                <button id="profile-restore" class="primary" @onclick="RestoreLatestAsync">@T["SettingsRestoreBackup"]</button>
+                var inUse = string.Equals(Session.CrewChief.ProfileInUse, _profile, StringComparison.OrdinalIgnoreCase);
+                <button id="profile-restore" class="primary" disabled="@inUse" title="@(inUse ? T["ProfileLockedTooltip"] : null)"
+                        @onclick="RestoreLatestAsync">@T["SettingsRestoreBackup"]</button>
             }
             else
             {
@@ -326,8 +330,22 @@
         }
     }
 
+    private async Task UndoAsync()
+    {
+        try
+        {
+            await Session.Coordinator.UndoLastAsync();
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "Undoing the last apply failed");
+        }
+    }
+
     private Task RestoreLatestAsync()
     {
+        // CrewChief rewrites the profile it uses on exit (M0/E7): never restore behind its back.
+        if (string.Equals(Session.CrewChief.ProfileInUse, _profile, StringComparison.OrdinalIgnoreCase)) return Task.CompletedTask;
         if (_profile is not null && Store.LatestBackup(_profile) is { } backup)
         {
             try

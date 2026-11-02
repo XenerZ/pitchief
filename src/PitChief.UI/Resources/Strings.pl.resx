@@ -1009,4 +1009,10 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="SettingsLocked" xml:space="preserve">
     <value>Trwa stosowanie zmian; edytuj za chwilę.</value>
   </data>
+  <data name="SettingsUndo" xml:space="preserve">
+    <value>Cofnij ostatnie zastosowanie</value>
+  </data>
+  <data name="SettingsUndoTooltip" xml:space="preserve">
+    <value>Przywraca profil i przyciski sprzed ostatniego zastosowania (restartuje CrewChief, jeśli używa tego profilu).</value>
+  </data>
 </root>

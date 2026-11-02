@@ -36,6 +36,8 @@ public sealed class SupervisorCrewChiefControl : ICrewChiefControl, IDisposable
 
     public LaunchRequest? Running => _state.Status.State is SupervisorState.Running ? _state.Status.Request : null;
 
+    public string? ProfileInUse => _state.Status.State is SupervisorState.Stopped ? null : _state.Status.Request?.ProfileName;
+
     public bool IsProcessRunning
         => _state.Install is { } install && _processes.FindRunning(install.Paths.ExePath) is { HasExited: false };
 

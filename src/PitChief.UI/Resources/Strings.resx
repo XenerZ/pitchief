@@ -1009,4 +1009,10 @@ No: leave it running and show its window.</value>
   <data name="SettingsLocked" xml:space="preserve">
     <value>Changes are being applied; edit again in a moment.</value>
   </data>
+  <data name="SettingsUndo" xml:space="preserve">
+    <value>Undo last apply</value>
+  </data>
+  <data name="SettingsUndoTooltip" xml:space="preserve">
+    <value>Puts back the profile and buttons as they were before the last apply (restarts CrewChief if it uses the profile).</value>
+  </data>
 </root>

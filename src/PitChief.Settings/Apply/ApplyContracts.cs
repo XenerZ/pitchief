@@ -20,6 +20,12 @@ public interface ICrewChiefControl
     /// <summary>The game and profile the running CrewChief uses, or null.</summary>
     LaunchRequest? Running { get; }
 
+    /// <summary>
+    /// The profile of the CrewChief PitChief supervises in any state but Stopped (starting, hung, restarting, in
+    /// error): it must not be renamed, deleted or restored behind CrewChief's back.
+    /// </summary>
+    string? ProfileInUse { get; }
+
     /// <summary>A CrewChief process exists, supervised or not (started by hand, failed to stop).</summary>
     bool IsProcessRunning { get; }
 
