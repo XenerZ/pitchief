@@ -685,4 +685,22 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="TelemetrySessionsCapped" xml:space="preserve">
     <value>Pokazano {0} najnowszych sesji; starsze zostają w bazie.</value>
   </data>
+  <data name="PendingChanges" xml:space="preserve">
+    <value>Oczekujące zmiany: {0}</value>
+  </data>
+  <data name="PendingChangesHint" xml:space="preserve">
+    <value>zastosuję po wjeździe do boksu</value>
+  </data>
+  <data name="PendingApplyNow" xml:space="preserve">
+    <value>Zastosuj teraz</value>
+  </data>
+  <data name="PendingCancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="ApplyFailed" xml:space="preserve">
+    <value>Nie udało się zastosować zmian: {0}</value>
+  </data>
+  <data name="ApplyRetry" xml:space="preserve">
+    <value>Spróbuj ponownie</value>
+  </data>
 </root>

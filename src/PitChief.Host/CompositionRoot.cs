@@ -11,6 +11,7 @@ using PitChief.Core.Input;
 using PitChief.Core.Logging;
 using PitChief.Host.Input;
 using PitChief.Settings;
+using PitChief.Settings.Controllers;
 using PitChief.Supervisor;
 using PitChief.Supervisor.Installation;
 using PitChief.Supervisor.Processes;
@@ -68,6 +69,11 @@ public static class CompositionRoot
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
         services.AddSingleton<IButtonListener, DirectInputButtonListener>();
+        services.AddSingleton(sp => new ControllerDataStore(
+            new CrewChiefPaths(string.Empty, documentsFolder).ControllerDataFolder, AppPaths.BackupsFolder, sp.GetRequiredService<IClock>()));
+        services.AddSingleton<SupervisorCrewChiefControl>();
+        services.AddSingleton<RaceDrivingStatus>();
+        services.AddSingleton<SettingsSession>();
         services.AddSingleton(DiagnosticsFolders.Default);
         services.AddSingleton<IProcessHost, WindowsProcessHost>();
 

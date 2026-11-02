@@ -685,4 +685,22 @@ No: leave it running and show its window.</value>
   <data name="TelemetrySessionsCapped" xml:space="preserve">
     <value>Showing the {0} most recent sessions; older ones are kept in the database.</value>
   </data>
+  <data name="PendingChanges" xml:space="preserve">
+    <value>Pending changes: {0}</value>
+  </data>
+  <data name="PendingChangesHint" xml:space="preserve">
+    <value>applied when you enter the pits</value>
+  </data>
+  <data name="PendingApplyNow" xml:space="preserve">
+    <value>Apply now</value>
+  </data>
+  <data name="PendingCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ApplyFailed" xml:space="preserve">
+    <value>Could not apply the changes: {0}</value>
+  </data>
+  <data name="ApplyRetry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
 </root>
