@@ -2516,7 +2516,11 @@
       "group": "audio",
       "level": "core",
       "labelEn": "Messages volume",
-      "labelPl": "Głośność komunikatów"
+      "labelPl": "Głośność komunikatów",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
     },
     "min_secs_for_debris_flag": {
       "group": "flags",

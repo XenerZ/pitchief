@@ -58,6 +58,18 @@ public sealed class SchemaContentTests
     public void Core_level_is_a_small_curated_set()
         => Assert.InRange(Catalog.Definitions.Count(d => d.Level == SettingLevel.Core), 40, 150);
 
+    // CrewChief's default "1" made the generator call it an int: no slider, only 0 or 1 accepted.
+    [Theory]
+    [InlineData("messages_volume")]
+    [InlineData("background_volume")]
+    public void Volumes_are_fractions_with_a_slider(string key)
+    {
+        var d = Catalog.Find(key)!;
+        Assert.Equal(SettingType.Float, d.Type);
+        Assert.Equal(0, d.Min);
+        Assert.Equal(1, d.Max);
+    }
+
     [Fact]
     public void Ranges_contain_the_default()
         => Assert.All(Catalog.Definitions.Where(d => d.Min is not null && d.Max is not null && d.Default is JsonValue), d =>
