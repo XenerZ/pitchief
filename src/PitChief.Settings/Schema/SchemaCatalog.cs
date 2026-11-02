@@ -80,8 +80,8 @@ public sealed class SchemaCatalog
     {
         var type = ParseType((string?)extra?["type"] ?? (string?)generated["type"]);
         var defaultValue = generated["default"]?.DeepClone();
-        if (type == SettingType.Float && defaultValue?.GetValueKind() == System.Text.Json.JsonValueKind.Number)
-            defaultValue = SettingValues.Float(defaultValue.GetValue<double>());
+        if (type == SettingType.Float && SettingValues.ToDouble(defaultValue) is { } number)
+            defaultValue = SettingValues.Float(number);
 
         var options = (extra?["options"] as JsonArray ?? [])
             .OfType<JsonObject>()

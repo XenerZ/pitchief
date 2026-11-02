@@ -42,7 +42,7 @@ public static class SettingValues
         {
             SettingType.Bool => bool.TryParse(raw, out var b) ? JsonValue.Create(b) : null,
             SettingType.Int => long.TryParse(raw, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var i)
-                ? JsonValue.Create(i)
+                ? Integer(i)
                 : null,
             SettingType.Float => double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var d)
                 ? Float(d)
@@ -58,6 +58,16 @@ public static class SettingValues
         if (!text.Contains('.', StringComparison.Ordinal) && !text.Contains('E', StringComparison.Ordinal)) text += ".0";
         return JsonNode.Parse(text)!;
     }
+
+    /// <summary>A JSON integer readable as any .NET number type (a <c>JsonValue.Create(long)</c> is only readable as long).</summary>
+    public static JsonNode Integer(long value) => JsonNode.Parse(value.ToString(CultureInfo.InvariantCulture))!;
+
+    /// <summary>The number in a JSON number node, whatever .NET type backs it; null for anything else.</summary>
+    public static double? ToDouble(JsonNode? node)
+        => node?.GetValueKind() == JsonValueKind.Number
+           && double.TryParse(node.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var d)
+            ? d
+            : null;
 
     /// <summary>Type of a value found in a profile but not in the schema.</summary>
     public static SettingType TypeOfJson(string key, JsonNode? value)
