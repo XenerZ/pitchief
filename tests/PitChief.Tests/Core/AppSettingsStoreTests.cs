@@ -41,10 +41,12 @@ public sealed class AppSettingsStoreTests : IDisposable
             BrokerPort = 1884,
             LastLaunchedPid = 4242,
             LastLaunchedAt = new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero),
+            DefaultProfiles = new Dictionary<string, string> { ["ASSETTO_64BIT"] = "Wyścig liga", ["LMU"] = "LMU" },
         };
 
         store.Save(saved);
 
         Assert.Equal(saved, store.Load());
+        Assert.NotEqual(saved, saved with { DefaultProfiles = new Dictionary<string, string> { ["LMU"] = "LMU" } });
     }
 }
