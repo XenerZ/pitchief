@@ -149,6 +149,22 @@ public sealed class SimHubParserTests
         Assert.Equal("Bartłomiej Dąbrowski", Assert.Single(drivers, d => d.IsPlayer).Name);
     }
 
+    [Theory]
+    [InlineData("ac", "track")]
+    [InlineData("lmu", "track")]
+    [InlineData("lmu", "pits")]
+    public void Pruned_fixtures_parse_the_same(string game, string state)
+    {
+        var data = Fixture($"{game}-{state}.gamedata.json");
+        var field = Fixture($"{game}-{state}.leaderboard.json");
+
+        var full = SimHubParser.Parse(data, field, At).Snapshot!;
+        var pruned = SimHubParser.Parse(SimHubPrune.GameData(data), SimHubPrune.Leaderboard(field), At).Snapshot!;
+
+        Assert.True(SimHubPrune.GameData(data).Length < data.Length / 3);
+        Assert.Equal(System.Text.Json.JsonSerializer.Serialize(full), System.Text.Json.JsonSerializer.Serialize(pruned));
+    }
+
     private static SectorTimes Round(SectorTimes s)
         => new(R(s.S1), R(s.S2), R(s.S3));
 

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using PitChief.Bridge;
 using PitChief.Bridge.State;
 using PitChief.Bridge.Telemetry;
+using PitChief.Core.Race;
 using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
@@ -124,28 +125,26 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
 
     private static readonly Profile Base = new();
 
-    private TelemetryFrame Frame(int lap, double d, double t, Profile p, bool valid) => new()
+    private PlayerTelemetry Frame(int lap, double d, double t, Profile p, bool valid) => new()
     {
         CurrentLap = lap,
-        DistanceRoundTrack = d,
+        LapDistance = d,
         CurrentLapTime = t,
         SpeedMs = p.SpeedKmh(d) / 3.6,
         Brake = p.Pedals(d).Brake,
         Throttle = p.Pedals(d).Throttle,
         Gear = 3,
-        SteeringAngle = 0,
-        WorldPosition_x = d,
-        WorldPosition_z = 0,
-        LapTimePrevious = _prevLapTime,
-        CurrentLapIsValid = valid,
-        PreviousLapWasValid = true,
-        InPitlane = false,
+        X = d,
+        Z = 0,
+        LastLapTime = _prevLapTime,
+        LapValid = valid,
+        InPitLane = false,
     };
 
-    private void Push(TelemetryFrame frame, int stepMs = 48)
+    private void Push(PlayerTelemetry frame, int stepMs = 48)
     {
         _clock.Advance(TimeSpan.FromMilliseconds(stepMs));
-        _stream.Push(new RaceState(_key, frame, FuelEstimate.None, _clock.UtcNow, null, true));
+        _stream.Push(new RaceState(_key, null, FuelEstimate.None, _clock.UtcNow, null, true) { Player = frame });
     }
 
     /// <summary>Drives one full lap (its first frame completes the previous lap).</summary>

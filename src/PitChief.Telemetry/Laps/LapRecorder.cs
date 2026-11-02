@@ -1,4 +1,5 @@
 using PitChief.Bridge.Telemetry;
+using PitChief.Core.Race;
 
 namespace PitChief.Telemetry.Laps;
 
@@ -13,6 +14,9 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
     private const double MinCoverage = 0.5;
     private const double WrapZone = 0.10;
 
+    /// <summary>A repeated LastLapTime this close to the lap clock is the finished lap's own time (2.5 samples at 10 Hz).</summary>
+    private const double FreshLapTimeTolerance = 0.25;
+
     private readonly List<LapSample> _samples = [];
     private SessionKey? _session;
     private int? _lap;
@@ -21,6 +25,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
     private double _lastLapTime;
     private double? _lastLength;
     private bool? _lastValid;
+    private double? _reportedDuringLap;   // LastLapTime as seen during the lap in progress (the previous lap's time)
 
     /// <summary>Forgets the lap in progress; the next lap seen is treated as a partial first lap.</summary>
     public void Reset()
@@ -33,9 +38,10 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
         _lastLapTime = 0;
         _lastLength = null;
         _lastValid = null;
+        _reportedDuringLap = null;
     }
 
-    public RecordedLap? OnFrame(SessionKey session, TelemetryFrame frame)
+    public RecordedLap? OnSample(SessionKey session, PlayerTelemetry frame)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(frame);
@@ -104,11 +110,12 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
         _lastValid = null;
     }
 
-    private void AddSample(TelemetryFrame frame)
+    private void AddSample(PlayerTelemetry frame)
     {
-        if (frame.InPitlane == true) _pit = true;
-        if (frame.CurrentLapIsValid is { } isValid) _lastValid = isValid;
-        if (frame.DistanceRoundTrack is not { } distance || frame.CurrentLapTime is not { } time) return;
+        _reportedDuringLap = frame.LastLapTime;
+        if (frame.InPitLane == true) _pit = true;
+        if (frame.LapValid is { } isValid) _lastValid = isValid;
+        if (frame.LapDistance is not { } distance || frame.CurrentLapTime is not { } time) return;
 
         // Game reset the lap time/lap number before the distance wrapped: a sample right after the change with a
         // distance near the end of the track is still the previous lap.
@@ -116,15 +123,20 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
 
         _lastLapTime = time;
         _samples.Add(new LapSample(
-            distance, time, frame.SpeedMs, frame.Throttle, frame.Brake, frame.Gear, frame.SteeringAngle,
-            frame.WorldPosition_x, frame.WorldPosition_z, frame.InPitlane == true));
+            distance, time, frame.SpeedMs, frame.Throttle, frame.Brake, frame.Gear, null,
+            frame.X, frame.Z, frame.InPitLane == true));
     }
 
-    private RecordedLap? Finish(SessionKey session, TelemetryFrame next, out List<LapSample> carried)
+    private RecordedLap? Finish(SessionKey session, PlayerTelemetry next, out List<LapSample> carried)
     {
         carried = [];
         var number = _lap!.Value;
-        var lapTime = next.LapTimePrevious is > 0 ? next.LapTimePrevious.Value : _lastLapTime;
+        // SimHub may switch CurrentLap a packet before LastLapTime: a value already seen during the lap is the lap
+        // before, so the lap clock is used instead - unless it matches the lap clock anyway (two equal lap times).
+        var lapTime = next.LastLapTime is double reported && reported > 0
+                      && (reported != _reportedDuringLap || Math.Abs(reported - _lastLapTime) <= FreshLapTimeTolerance)
+            ? reported
+            : _lastLapTime;
         var samples = _samples.ToList();
         var known = knownTrackLength();
 
@@ -160,7 +172,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
 
         // The partial first lap is flagged as such, not as a pit lap: pit only from real pit-lane data.
         var pit = _pit || samples.Any(s => s.InPit);
-        var valid = (_lastValid ?? next.PreviousLapWasValid ?? true) && !_first;
+        var valid = (_lastValid ?? true) && !_first;
         return new RecordedLap(session, number, lapTime, valid, pit, coverage, length.Value, points, Partial: _first);
     }
 

@@ -32,6 +32,35 @@ public static class SimHubParser
 {
     private static readonly string[] Corners = ["FrontLeft", "FrontRight", "RearLeft", "RearRight"];
 
+    /// <summary>
+    /// The fields this parser reads: <c>Root</c> and <c>NewData</c> of GetGamedata, <c>Leaderboard</c> root and
+    /// <c>Opponent</c> entries of GetLeaderboarddata (objects inside an opponent field are read whole). Used by
+    /// <c>tools/SimHubCapture prune</c> to cut recordings down to test fixtures; a test checks the list is complete.
+    /// </summary>
+    public static (IReadOnlySet<string> Root, IReadOnlySet<string> NewData, IReadOnlySet<string> Leaderboard, IReadOnlySet<string> Opponent) UsedFields { get; } =
+    (
+        new HashSet<string> { "NewData", "GameName", "GameRunning", "SessionId" },
+        new HashSet<string>(
+        [
+            "BestLapTime", "Brake", "CarClass", "CarCoordinates", "CarModel", "Clutch", "CompletedLaps", "CurrentLap",
+            "CurrentLapTime", "Fuel", "IsInPitLane", "IsLapValid", "IsSessionRestart", "LastLapTime", "MaxFuel", "PacketTime",
+            "PlayerName", "Position", "Rpms", "Sector1Time", "Sector2Time", "SectorsCount", "SessionTimeLeft",
+            "SessionTypeName", "SpeedKmh", "Throttle", "TotalLaps", "TrackId", "TrackIdWithConfig", "TrackLength",
+            "TrackName", "TrackPositionMeters", "TrackPositionPercent", "Gear",
+            "Sector1LastLapTime", "Sector2LastLapTime", "Sector3LastLapTime", "Sector1BestLapTime", "Sector2BestLapTime", "Sector3BestLapTime",
+            "Flag_Checkered", "Flag_Black", "Flag_Blue", "Flag_Yellow", "Flag_White", "Flag_Orange", "Flag_Green",
+            .. Corners.SelectMany(c => new[] { "TyreTemperature" + c, "TyrePressure" + c, "TyreWear" + c }),
+        ]),
+        new HashSet<string> { "SectorsCount", "Opponents" },
+        new HashSet<string>
+        {
+            "BestLapTime", "BestSectorSplits", "CarClass", "CarModelExtraInfo", "CarName", "CarNumber", "Coordinates",
+            "CurrentLap", "CurrentLapSectorTimes", "DidNotFinish", "FrontTyreCompound", "GaptoLeader", "GaptoPlayer", "Id",
+            "IsCarInPit", "IsCarInPitLane", "IsConnected", "IsPlayer", "LapsToLeader", "LastLapSectorTimes", "LastLapTime",
+            "Name", "PitCount", "Position", "PositionInClass", "Speed", "StartPosition", "TrackPositionPercent",
+        }
+    );
+
     public static SimHubParseResult Parse(string gameData, string? leaderboard, DateTimeOffset receivedAt)
     {
         JsonDocument? game = null;

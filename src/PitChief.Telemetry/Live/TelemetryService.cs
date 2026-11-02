@@ -6,6 +6,7 @@ using PitChief.Bridge;
 using PitChief.Bridge.State;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
+using PitChief.Core.Race;
 using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Storage;
@@ -45,7 +46,7 @@ public sealed class TelemetryService(
     private readonly Lock _gate = new();
 
     // Stream callback thread / lifecycle.
-    private TelemetryFrame? _lastFrame;
+    private PlayerTelemetry? _lastFrame;
     private IDisposable? _subscription;
     private Task? _consumer;
     private int _disposed;
@@ -65,6 +66,7 @@ public sealed class TelemetryService(
     private string? _sessionType;
     private bool _replaying;
     private double? _trackLength;
+    private double? _sourceTrackLength;   // as the game reports it (SimHub), preferred over the length learned from laps
     private RefLap? _sessionBest;
     private RefLap? _record;
     private RefLap? _reference;
@@ -140,12 +142,12 @@ public sealed class TelemetryService(
 
     private void OnState(RaceState state)
     {
-        if (state.Session is not { } key || state.Frame is not { } frame) return;
+        if (state.Session is not { } key || state.Player is not { } frame) return;
 
-        // Snapshot-only or InSession-only updates repeat the same frame instance: the recorder must see each frame once.
+        // Snapshot-only or InSession-only updates repeat the same sample instance: the recorder must see each one once.
         if (ReferenceEquals(frame, _lastFrame)) return;
         _lastFrame = frame;
-        _queue.Writer.TryWrite(new FrameItem(key, frame, isReplaying()));
+        _queue.Writer.TryWrite(new FrameItem(key, frame, state.Info?.TrackLength, isReplaying()));
     }
 
     // ---------------------------------------------------------------- consumer
@@ -219,7 +221,8 @@ public sealed class TelemetryService(
             _sessionType = key.SessionType;
         }
 
-        var lap = _recorder!.OnFrame(key, item.Frame);
+        _sourceTrackLength = item.TrackLength;
+        var lap = _recorder!.OnSample(key, item.Frame);
         if (lap is not null) await OnLapAsync(lap, item.Replaying, ct).ConfigureAwait(false);
 
         UpdateDelta(item.Frame);
@@ -228,7 +231,7 @@ public sealed class TelemetryService(
     private async Task LoadTrackAsync((string Game, string Track, string Car) track, SessionKey key, CancellationToken ct)
     {
         _track = track;
-        _recorder = new LapRecorder(() => _trackLength, OnLapDiscarded);
+        _recorder = new LapRecorder(() => _sourceTrackLength ?? _trackLength, OnLapDiscarded);
         logger.LogInformation("Telemetry analysis for {Game} / {Track} / {Car}", track.Game, track.Track, track.Car);
         _sessionType = null;
         _trackLength = null;
@@ -574,11 +577,11 @@ public sealed class TelemetryService(
 
     // ---------------------------------------------------------------- delta
 
-    private void UpdateDelta(TelemetryFrame frame)
+    private void UpdateDelta(PlayerTelemetry frame)
     {
         var choice = _choice;
         if (_reference is not { } reference
-            || frame.DistanceRoundTrack is not { } distance
+            || frame.LapDistance is not { } distance
             || frame.CurrentLapTime is not { } time
             || ReferenceTimeAt(reference, distance, time) is not { } referenceTime)
         {
@@ -666,7 +669,7 @@ public sealed class TelemetryService(
 
     private abstract record Item;
 
-    private sealed record FrameItem(SessionKey Session, TelemetryFrame Frame, bool Replaying) : Item;
+    private sealed record FrameItem(SessionKey Session, PlayerTelemetry Frame, double? TrackLength, bool Replaying) : Item;
 
     private sealed record ReferenceItem(ReferenceChoice Choice, TaskCompletionSource Done) : Item;
 }

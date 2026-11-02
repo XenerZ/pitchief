@@ -7,28 +7,92 @@ using PitChief.Bridge.Recording;
 // Step 0 of the SimHub plan: records SimHub's web API to a .pcrec file (one RecordedEvent per line, Kind "simhub").
 //   SimHubCapture capture  --url http://127.0.0.1:8888 --seconds 360 --out simhub-ac.pcrec
 //   SimHubCapture snapshot --url http://127.0.0.1:8888 --out ac-track.json
+//   SimHubCapture prune --in simhub-lmu.pcrec.gz [--field lb.jsonl.gz --field-offset-ms -66404] [--from-s A --to-s B] --out f.pcrec
+//     keeps only the fields PitChief reads; --field merges a leaderboard recorded by a separate process (its clock
+//     offset: field time - game data time) as "simhub-lb" events after each game-data event.
 
 var options = ParseOptions(args.Skip(1));
 var baseUrl = new Uri(options.GetValueOrDefault("url", "http://127.0.0.1:8888").TrimEnd('/') + "/");
 using var http = new HttpClient { BaseAddress = baseUrl, Timeout = TimeSpan.FromSeconds(2) };
+var invariant = System.Globalization.CultureInfo.InvariantCulture;
 
 switch (args.FirstOrDefault())
 {
     case "capture":
-        return await CaptureAsync(http, Required(options, "out"), double.Parse(options.GetValueOrDefault("seconds", "360"), System.Globalization.CultureInfo.InvariantCulture));
+        return await CaptureAsync(http, Required(options, "out"), double.Parse(options.GetValueOrDefault("seconds", "360"), invariant));
     case "snapshot":
         return await SnapshotAsync(http, Required(options, "out"));
+    case "prune":
+        return await PruneAsync(Required(options, "in"), options.GetValueOrDefault("field"),
+            long.Parse(options.GetValueOrDefault("field-offset-ms", "0"), invariant),
+            double.Parse(options.GetValueOrDefault("from-s", "0"), invariant),
+            double.Parse(options.GetValueOrDefault("to-s", "1e9"), invariant),
+            options.ContainsKey("player-only"),
+            Required(options, "out"));
     default:
-        Console.Error.WriteLine("Usage: SimHubCapture capture|snapshot --url <simhub> --out <file> [--seconds N]");
+        Console.Error.WriteLine("Usage: SimHubCapture capture|snapshot|prune ... (see Program.cs)");
         return 2;
+}
+
+static async Task<int> PruneAsync(string inPath, string? fieldPath, long fieldOffsetMs, double fromS, double toS, bool playerOnly, string outPath)
+{
+    var json = new JsonSerializerOptions(JsonSerializerDefaults.General);
+    var events = ReadEvents(inPath, json);
+    var field = fieldPath is null ? [] : ReadEvents(fieldPath, json);
+    var fieldIndex = 0;
+    var start = (long)(fromS * 1000);
+    var end = (long)(toS * 1000);
+
+    // .pcrec is always gzip (SessionRecorder/SessionReplayer).
+    Stream file = new GZipStream(File.Create(outPath), CompressionLevel.SmallestSize);
+    await using var writer = new StreamWriter(file);
+    var written = 0;
+    foreach (var e in events.Where(e => e.TimeMs >= start && e.TimeMs <= end))
+    {
+        var t = e.TimeMs - start;
+        if (e.Kind == RecordedEvent.SimHubKind)
+        {
+            await writer.WriteLineAsync(JsonSerializer.Serialize(new RecordedEvent(t, e.Kind, null, PitChief.SimHub.SimHubPrune.GameData(e.Payload)), json));
+            written++;
+
+            // The field event recorded closest before this packet (same clock after the offset).
+            while (fieldIndex + 1 < field.Count && field[fieldIndex + 1].TimeMs <= e.TimeMs + fieldOffsetMs) fieldIndex++;
+            if (field.Count > 0 && field[fieldIndex].TimeMs <= e.TimeMs + fieldOffsetMs)
+                await writer.WriteLineAsync(JsonSerializer.Serialize(new RecordedEvent(t, RecordedEvent.SimHubLeaderboardKind, null, Field(field[fieldIndex].Payload, playerOnly)), json));
+        }
+        else if (e.Kind == RecordedEvent.SimHubLeaderboardKind)
+        {
+            await writer.WriteLineAsync(JsonSerializer.Serialize(new RecordedEvent(t, e.Kind, null, Field(e.Payload, playerOnly)), json));
+        }
+    }
+
+    Console.WriteLine($"Wrote {written} game-data events to {outPath}");
+    return 0;
+}
+
+// --player-only keeps just the player's entry of the field (enough for lap fixtures, much smaller).
+static string Field(string json, bool playerOnly)
+{
+    var pruned = PitChief.SimHub.SimHubPrune.Leaderboard(json);
+    if (!playerOnly || JsonNode.Parse(pruned) is not JsonObject root || root["Opponents"] is not JsonArray opponents) return pruned;
+    foreach (var o in opponents.Where(o => o?["IsPlayer"]?.GetValue<bool>() != true).ToList()) opponents.Remove(o);
+    return root.ToJsonString();
+}
+
+static List<RecordedEvent> ReadEvents(string path, JsonSerializerOptions json)
+{
+    using var input = new StreamReader(new GZipStream(File.OpenRead(path), CompressionMode.Decompress));
+    var list = new List<RecordedEvent>();
+    while (input.ReadLine() is { } line)
+        if (JsonSerializer.Deserialize<RecordedEvent>(line, json) is { } e) list.Add(e);
+    return list;
 }
 
 static async Task<int> CaptureAsync(HttpClient http, string outPath, double seconds)
 {
     var json = new JsonSerializerOptions(JsonSerializerDefaults.General);
-    // Only responses with a new PacketTime are kept (the rest are repeats), gzipped when the name ends with .gz.
-    Stream file = File.Create(outPath);
-    if (outPath.EndsWith(".gz", StringComparison.OrdinalIgnoreCase)) file = new GZipStream(file, CompressionLevel.Optimal);
+    // Only responses with a new PacketTime are kept (the rest are repeats); .pcrec is always gzip.
+    Stream file = new GZipStream(File.Create(outPath), CompressionLevel.Optimal);
     await using var writer = new StreamWriter(file);
     long written = 0;
     var started = Stopwatch.StartNew();
@@ -167,7 +231,7 @@ static Dictionary<string, string> ParseOptions(IEnumerable<string> args)
     string? key = null;
     foreach (var a in args)
     {
-        if (a.StartsWith("--", StringComparison.Ordinal)) key = a[2..];
+        if (a.StartsWith("--", StringComparison.Ordinal)) { key = a[2..]; result[key] = ""; }
         else if (key is not null) { result[key] = a; key = null; }
     }
 
