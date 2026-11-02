@@ -972,7 +972,6 @@
       "type": "int",
       "default": 20777,
       "games": [
-        "DIRT",
         "DIRT_2"
       ],
       "descriptionEn": "Dirt Rally 2 network data UDP port (should usually be 20777)."
@@ -981,8 +980,7 @@
       "type": "int",
       "default": 20777,
       "games": [
-        "DIRT",
-        "DIRT_2"
+        "DIRT"
       ],
       "descriptionEn": "Dirt Rally network data UDP port (should usually be 20777)."
     },
@@ -2863,13 +2861,17 @@
     "pcars32_launch_exe": {
       "type": "path",
       "default": "%PROGRAMFILES(X86)%/steam/steamapps/common/pCars/pCARS.exe",
-      "games": [],
+      "games": [
+        "PCARS_32BIT"
+      ],
       "descriptionEn": "This is the location of Steam.exe or the direct path (without quotes) to pcars32.exe."
     },
     "pcars32_launch_params": {
       "type": "string",
       "default": "-x86",
-      "games": [],
+      "games": [
+        "PCARS_32BIT"
+      ],
       "descriptionEn": "This is used to tell Steam what app to run - pCARS' Steam app ID is 234630. If you specified a path pcars32.exe you can leave this blank."
     },
     "pcars3_launch_exe": {
@@ -2887,13 +2889,17 @@
     "pcars64_launch_exe": {
       "type": "path",
       "default": "%PROGRAMFILES(X86)%/steam/steamapps/common/pCars/pCARS.exe",
-      "games": [],
+      "games": [
+        "PCARS_64BIT"
+      ],
       "descriptionEn": "This is the location of Steam.exe or the direct path (without quotes) to pcars64.exe."
     },
     "pcars64_launch_params": {
       "type": "string",
       "default": "",
-      "games": [],
+      "games": [
+        "PCARS_64BIT"
+      ],
       "descriptionEn": "This is used to tell Steam what app to run - pCARS' Steam app ID is 234630. If you specified a path pcars64.exe you can leave this blank."
     },
     "pcars_character_encoding": {

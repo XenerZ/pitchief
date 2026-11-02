@@ -13,6 +13,8 @@ public static class GameKeyPrefixes
     private static readonly (string Token, string[] Games)[] Tokens =
     [
         ("race_remaster", ["RACE_REMASTER"]),
+        ("dirt_rally_2", ["DIRT_2"]),
+        ("dirt_rally", ["DIRT"]),
         ("f1_2018", ["F1_2018"]),
         ("f1_2019", ["F1_2019"]),
         ("f1_2020", ["F1_2020"]),
@@ -25,6 +27,8 @@ public static class GameKeyPrefixes
         ("iracing", ["IRACING"]),
         ("pcars2", ["PCARS2", "PCARS2_NETWORK"]),
         ("pcars3", []),
+        ("pcars32", ["PCARS_32BIT"]),
+        ("pcars64", ["PCARS_64BIT"]),
         ("ftruck", ["FTRUCK"]),
         ("marcas", ["MARCAS"]),
         ("pcars", ["PCARS_64BIT", "PCARS_32BIT", "PCARS_NETWORK"]),

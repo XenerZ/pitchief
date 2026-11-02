@@ -21,6 +21,10 @@ public sealed class BridgeLaunchStep(
 {
     public const int UpdateIntervalMs = 40;
 
+    /// <summary>Profile keys this step overwrites on every start; the settings screen shows them read-only.</summary>
+    public static IReadOnlyCollection<string> ManagedKeys { get; } =
+        ["enable_mqtt_telemetry", "enable_shared_memory", "mqtt_topic_drivername", "update_interval"];
+
     public int Order => 10;
 
     public Task RunAsync(LaunchRequest request, CancellationToken ct)
