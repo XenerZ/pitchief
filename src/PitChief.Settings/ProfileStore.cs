@@ -90,12 +90,15 @@ public sealed class ProfileStore(string profilesFolder, string backupsFolder, IC
     public string? WriteOverrides(string name, IReadOnlyDictionary<string, JsonNode?> overrides)
         => WriteOverrides(name, overrides, out var backup) ? backup : null;
 
-    /// <summary>Backs up the profile, then deletes it.</summary>
+    /// <summary>
+    /// Backs up the profile into <c>backups\deleted\profiles\&lt;name&gt;</c>, then deletes it. The deleted copy lives
+    /// apart from the regular backups, so a new profile of the same name cannot rotate it away.
+    /// </summary>
     /// <exception cref="ProfileNotFoundException">There is no such profile file.</exception>
     public void Delete(string name)
     {
         var path = ExistingPath(name);
-        Backup(name, path);
+        BackupFiles.Create(path, Path.Combine(backupsFolder, "deleted", "profiles", name), clock);
         File.Delete(path);
     }
 

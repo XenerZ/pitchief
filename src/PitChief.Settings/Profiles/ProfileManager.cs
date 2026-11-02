@@ -23,7 +23,9 @@ public sealed class ProfileManager(
     public void Create(string name, string? copyFrom)
     {
         CheckNewName(name, renaming: null);
-        profiles.Write(name, profiles.Read(copyFrom ?? DefaultSettings));
+        var profile = profiles.Read(copyFrom ?? DefaultSettings);
+        DiscardLeftoverControllerData(name);
+        profiles.Write(name, profile);
         if (copyFrom is not null) controllers.Copy(copyFrom, name);
     }
 
@@ -34,6 +36,7 @@ public sealed class ProfileManager(
         CheckEditable(name);
         CheckNewName(newName, renaming: name);
 
+        if (!Same(name, newName)) DiscardLeftoverControllerData(newName);
         profiles.Rename(name, newName);
         controllers.Rename(name, newName);
 
@@ -74,6 +77,13 @@ public sealed class ProfileManager(
     public string? DefaultFor(string gameId)
         => settings.Load().DefaultProfiles.TryGetValue(gameId, out var name) && profiles.Exists(name) ? name : null;
 
+    // Controller data whose profile file was deleted outside PitChief: kept as a deleted backup, so it neither blocks
+    // the new profile's files nor leaks foreign buttons into it.
+    private void DiscardLeftoverControllerData(string name)
+    {
+        if (controllers.Exists(name)) controllers.Delete(name);
+    }
+
     private void CheckEditable(string name)
     {
         if (Same(name, DefaultSettings)) throw new ProfileNameException(name, ProfileNameProblem.Reserved);
@@ -85,9 +95,18 @@ public sealed class ProfileManager(
         if (string.IsNullOrWhiteSpace(name)) throw new ProfileNameException(name, ProfileNameProblem.Empty);
         if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.EndsWith('.') || name != name.Trim())
             throw new ProfileNameException(name, ProfileNameProblem.InvalidCharacters);
-        if (Same(name, DefaultSettings)) throw new ProfileNameException(name, ProfileNameProblem.Reserved);
+        if (Same(name, DefaultSettings) || IsDeviceName(name)) throw new ProfileNameException(name, ProfileNameProblem.Reserved);
         if (List().Any(p => Same(p, name) && !Same(p, renaming)))
             throw new ProfileNameException(name, ProfileNameProblem.Duplicate);
+    }
+
+    // CON, PRN, AUX, NUL, COM1-9, LPT1-9 (also before an extension, "aux.liga"): Windows devices, not files.
+    private static bool IsDeviceName(string name)
+    {
+        var stem = name.Split('.')[0].Trim().ToUpperInvariant();
+        return stem is "CON" or "PRN" or "AUX" or "NUL"
+               || (stem.Length == 4 && (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal))
+                   && stem[3] is >= '1' and <= '9');
     }
 
     private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);

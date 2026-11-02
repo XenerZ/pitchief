@@ -81,8 +81,8 @@ public sealed class ProfileManagerTests : IDisposable
 
         Assert.False(Profiles.Exists("Liga"));
         Assert.False(Controllers.Exists("Liga"));
-        Assert.Single(Directory.GetFiles(Path.Combine(Backups, "profiles", "Liga"), "*.json"));
-        Assert.Single(Directory.GetFiles(Path.Combine(Backups, "controllerdata", "Liga"), "*.json"));
+        Assert.Single(Directory.GetFiles(Path.Combine(Backups, "deleted", "profiles", "Liga"), "*.json"));
+        Assert.Single(Directory.GetFiles(Path.Combine(Backups, "deleted", "controllerdata", "Liga"), "*.json"));
         var s = Settings.Load();
         Assert.Null(s.LastProfile);
         Assert.False(s.DefaultProfiles.ContainsKey("ACC"));
@@ -199,4 +199,56 @@ public sealed class ProfileManagerTests : IDisposable
 
     [Fact]
     public void LatestBackup_is_null_without_backups() => Assert.Null(Profiles.LatestBackup("Liga"));
+
+    [Fact]
+    public void Leftover_controller_data_of_the_new_name_is_backed_up_and_replaced_on_rename()
+    {
+        Seed("Liga");
+        SeedControllerData("Liga");
+        File.WriteAllText(Path.Combine(ControllerFolder, "Liga 2026.json"), """{ "devices": [], "buttonAssignments": [] }""");
+        Settings.Save(new AppSettings { LastProfile = "Liga" });
+
+        Manager.Rename("Liga", "Liga 2026");
+
+        Assert.NotEmpty(Controllers.Read("Liga 2026").Devices); // the real buttons moved with the profile
+        Assert.Equal("Liga 2026", Settings.Load().LastProfile);
+        Assert.Single(Directory.GetFiles(Path.Combine(Backups, "deleted", "controllerdata", "Liga 2026"), "*.json"));
+    }
+
+    [Fact]
+    public void New_profile_does_not_pick_up_leftover_controller_data()
+    {
+        File.WriteAllText(Path.Combine(ControllerFolder, "Nowy.json"), """{ "devices": [ { "guid": "x" } ], "buttonAssignments": [] }""");
+
+        Manager.Create("Nowy", null);
+
+        Assert.False(Controllers.Exists("Nowy"));
+        Assert.Single(Directory.GetFiles(Path.Combine(Backups, "deleted", "controllerdata", "Nowy"), "*.json"));
+    }
+
+    [Theory]
+    [InlineData("CON")]
+    [InlineData("nul")]
+    [InlineData("Com1")]
+    [InlineData("LPT9")]
+    [InlineData("aux.liga")]
+    public void Windows_device_names_are_reserved(string name)
+        => Assert.Equal(ProfileNameProblem.Reserved, Assert.Throws<ProfileNameException>(() => Manager.Create(name, null)).Problem);
+
+    [Fact]
+    public void Backup_of_a_deleted_profile_survives_reusing_its_name()
+    {
+        Seed("Liga", """{ "userSettings": { "x": "stara" } }""");
+        Manager.Delete("Liga");
+
+        Manager.Create("Liga", null);
+        for (var i = 0; i < 12; i++)
+        {
+            _clock.Advance(TimeSpan.FromSeconds(1));
+            Profiles.WriteOverrides("Liga", new Dictionary<string, JsonNode?> { ["x"] = JsonValue.Create(i) });
+        }
+
+        var deleted = Assert.Single(Directory.GetFiles(Path.Combine(Backups, "deleted", "profiles", "Liga"), "*.json"));
+        Assert.Equal("stara", (string)JsonNode.Parse(File.ReadAllText(deleted))!["userSettings"]!["x"]!);
+    }
 }
