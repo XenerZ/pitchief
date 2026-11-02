@@ -6,15 +6,13 @@ using PitChief.Core.Race;
 namespace PitChief.Bridge.State;
 
 /// <summary>
-/// Folds SimHub snapshots (and, until MQTT is removed, CrewChief telemetry messages) and CrewChief snapshots into the
-/// single <see cref="RaceState"/>.
+/// Folds SimHub snapshots and CrewChief shared-memory snapshots into the single <see cref="RaceState"/>.
 /// </summary>
 /// <remarks>
-/// Not thread-safe by design: the consumer (Task 16) serialises all input on one loop. <see cref="Current"/> is
-/// re-evaluated against the clock on every read, so <see cref="RaceState.InSession"/> turns false once telemetry
-/// is older than <see cref="InSessionWindow"/> even when no message arrives. A new session (different
-/// <see cref="SessionKey.SessionStartUnix"/>) resets the fuel strategy; the <c>NewSession</c> marker message and the
-/// messages that follow share the start time, so the pair resets once.
+/// Not thread-safe by design: the bridge's consumer serialises all input on one loop. <see cref="Current"/> is
+/// re-evaluated against the clock on every read, so <see cref="RaceState.InSession"/> turns false once the data is
+/// older than <see cref="InSessionWindow"/> even when nothing arrives. A new session (different
+/// <see cref="SessionKey.SessionStartUnix"/>, from <see cref="SessionTracker"/>) resets the fuel strategy.
 /// </remarks>
 public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel, SessionTracker? sessions = null)
 {
@@ -34,26 +32,6 @@ public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel, SessionTra
         fuel.Reset();
         _sessions.Reset();
         _state = RaceState.Empty;
-        return Current;
-    }
-
-    public RaceState Apply(TelemetryMessage message)
-    {
-        ArgumentNullException.ThrowIfNull(message);
-
-        if (_state.Session is null || _state.Session.SessionStartUnix != message.Session.SessionStartUnix)
-            fuel.Reset();
-
-        var frame = TelemetryFrame.From(message);
-        fuel.OnFrame(frame);
-
-        _state = _state with
-        {
-            Session = message.Session,
-            Frame = frame,
-            Fuel = fuel.Estimate(frame),
-            LastTelemetryAt = clock.UtcNow,
-        };
         return Current;
     }
 

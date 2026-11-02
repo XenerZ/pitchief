@@ -29,7 +29,7 @@ public sealed class PendingChangesBarTests : IDisposable
     {
         _ctx.Activate();
         _ctx.Supervisor.Raise(new SupervisorStatus(SupervisorState.Running, new LaunchRequest("ASSETTO_64BIT", "PitChief-Spike"), null, []));
-        _ctx.RaceStream.Publish(new RaceState(null, new TelemetryFrame { InPitlane = false }, FuelEstimate.None, _ctx.Clock.UtcNow, null, true));
+        _ctx.RaceStream.Publish(new RaceState(null, FuelEstimate.None, _ctx.Clock.UtcNow, null, true) { Player = new PitChief.Core.Race.PlayerTelemetry { InPitLane = false } });
 
         var draft = Session.OpenProfile("PitChief-Spike");
         draft.SetText("spotter_clear_delay", "300", AppState.Polish);

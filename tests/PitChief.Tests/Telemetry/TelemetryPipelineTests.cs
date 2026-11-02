@@ -1,7 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
 using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
@@ -46,8 +45,8 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
         var (recorded, _) = await SimHubRecording.ReplayAsync(SimHubRecording.Ac);
 
         await using var bridge = new BridgeService(
-            new MqttBrokerHost(clock), new NullSharedMemory(), new RaceStateBuilder(clock, new FuelStrategy()), new RadioLog(), clock);
-        await bridge.StartAsync(0, CancellationToken.None);
+            new NullSharedMemory(), new RaceStateBuilder(clock, new FuelStrategy()), new RadioLog(), clock);
+        await bridge.StartAsync(CancellationToken.None);
 
         var store = new SqliteTelemetryStore(Path.Combine(_dir, "sessions.db"), clock);
         try
@@ -156,7 +155,6 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
     {
         public Dictionary<int, double> PreviousLapTimes { get; } = [];
 
-        public void OnMqtt(MqttInbound inbound) => inner.OnMqtt(inbound);
 
         public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
         {

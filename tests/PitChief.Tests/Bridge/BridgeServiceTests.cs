@@ -1,10 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using MQTTnet;
-using MQTTnet.Formatter;
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
@@ -14,7 +11,6 @@ namespace PitChief.Tests.Bridge;
 
 public sealed class BridgeServiceTests
 {
-    private const string Topic = "crewchief/pitchief/1000/Le Mans Ultimate/Le Mans/Porsche 963/Race";
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
     private sealed class FakeSharedMemory : ISharedMemorySource
@@ -28,24 +24,18 @@ public sealed class BridgeServiceTests
         public Rig(IClock? clock = null)
         {
             Clock = clock ?? new FakeClock();
-            Broker = new MqttBrokerHost(Clock);
             Radio = new RadioLog();
-            Service = new BridgeService(Broker, Shm, new RaceStateBuilder(Clock, new FuelStrategy()), Radio, Clock);
+            Service = new BridgeService(Shm, new RaceStateBuilder(Clock, new FuelStrategy()), Radio, Clock, Source);
         }
 
         public IClock Clock { get; }
         public FakeClock Fake => (FakeClock)Clock;
-        public MqttBrokerHost Broker { get; }
+        public FakeSimDataSource Source { get; } = new();
         public FakeSharedMemory Shm { get; } = new();
         public RadioLog Radio { get; }
         public BridgeService Service { get; }
     }
 
-    private static byte[] Payload(int lap) =>
-        Encoding.UTF8.GetBytes(
-            "{\"time\":1761825600000,\"telemetry\":{\"CurrentLap\":" + lap + ",\"FuelLeft\":30.0}}");
-
-    private static MqttInbound Message(int lap, DateTimeOffset at) => new(Topic, Payload(lap), at);
 
     private static CrewChiefSharedSnapshot Snapshot(int status = 2, long ticks = 10, params SharedPhrase[] phrases) =>
         new(status, 40, ticks, 0, phrases, false);
@@ -55,12 +45,12 @@ public sealed class BridgeServiceTests
     {
         var rig = new Rig();
         var deliveries = new List<(DateTimeOffset At, int? Lap)>();
-        using var _ = rig.Service.Subscribe(s => deliveries.Add((rig.Clock.UtcNow, s.Frame?.CurrentLap)), 10);
+        using var _ = rig.Service.Subscribe(s => deliveries.Add((rig.Clock.UtcNow, s.Player?.CurrentLap)), 10);
 
         var step = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60);
         for (var lap = 1; lap <= 60; lap++)
         {
-            rig.Service.OnMqtt(Message(lap, rig.Clock.UtcNow));
+            rig.Service.OnSimHub(SimHubJson.Game(lap), null, rig.Clock.UtcNow);
             rig.Service.ProcessPending();
             rig.Fake.Advance(step);
         }
@@ -81,10 +71,10 @@ public sealed class BridgeServiceTests
     {
         var rig = new Rig();
         var laps = new List<int?>();
-        using var _ = rig.Service.Subscribe(s => laps.Add(s.Frame?.CurrentLap), 0);
+        using var _ = rig.Service.Subscribe(s => laps.Add(s.Player?.CurrentLap), 0);
 
         for (var lap = 1; lap <= 60; lap++)
-            rig.Service.OnMqtt(Message(lap, rig.Clock.UtcNow));
+            rig.Service.OnSimHub(SimHubJson.Game(lap), null, rig.Clock.UtcNow);
         rig.Service.ProcessPending();
 
         Assert.Equal(Enumerable.Range(1, 60).Select(i => (int?)i), laps);
@@ -97,8 +87,8 @@ public sealed class BridgeServiceTests
         var count = 0;
         using var _ = rig.Service.Subscribe(_ => count++, -5);
 
-        rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
-        rig.Service.OnMqtt(Message(2, rig.Clock.UtcNow));
+        rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
+        rig.Service.OnSimHub(SimHubJson.Game(2), null, rig.Clock.UtcNow);
         rig.Service.ProcessPending();
 
         Assert.Equal(2, count);
@@ -109,11 +99,11 @@ public sealed class BridgeServiceTests
     {
         var rig = new Rig();
         var laps = new List<int?>();
-        using var _ = rig.Service.Subscribe(s => laps.Add(s.Frame?.CurrentLap), 10);
+        using var _ = rig.Service.Subscribe(s => laps.Add(s.Player?.CurrentLap), 10);
 
-        rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
-        rig.Service.OnMqtt(Message(2, rig.Clock.UtcNow));
-        rig.Service.OnMqtt(Message(3, rig.Clock.UtcNow));
+        rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
+        rig.Service.OnSimHub(SimHubJson.Game(2), null, rig.Clock.UtcNow);
+        rig.Service.OnSimHub(SimHubJson.Game(3), null, rig.Clock.UtcNow);
         rig.Service.ProcessPending();
         Assert.Equal([1], laps);
 
@@ -137,11 +127,11 @@ public sealed class BridgeServiceTests
         var count = 0;
         var subscription = rig.Service.Subscribe(_ => count++, 0);
 
-        rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
+        rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
         rig.Service.ProcessPending();
         subscription.Dispose();
         subscription.Dispose();
-        rig.Service.OnMqtt(Message(2, rig.Clock.UtcNow));
+        rig.Service.OnSimHub(SimHubJson.Game(2), null, rig.Clock.UtcNow);
         rig.Service.ProcessPending();
 
         Assert.Equal(1, count);
@@ -154,8 +144,8 @@ public sealed class BridgeServiceTests
         var count = 0;
         var subscription = rig.Service.Subscribe(_ => count++, 10);
 
-        rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
-        rig.Service.OnMqtt(Message(2, rig.Clock.UtcNow));
+        rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
+        rig.Service.OnSimHub(SimHubJson.Game(2), null, rig.Clock.UtcNow);
         rig.Service.ProcessPending();
         subscription.Dispose();
         rig.Fake.Advance(TimeSpan.FromSeconds(1));
@@ -172,36 +162,36 @@ public sealed class BridgeServiceTests
         using var bad = rig.Service.Subscribe(_ => throw new InvalidOperationException("boom"), 0);
         using var ok = rig.Service.Subscribe(_ => good++, 0);
 
-        rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
-        rig.Service.OnMqtt(Message(2, rig.Clock.UtcNow));
+        rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
+        rig.Service.OnSimHub(SimHubJson.Game(2), null, rig.Clock.UtcNow);
         rig.Service.ProcessPending();
 
         Assert.Equal(2, good);
     }
 
     [Fact]
-    public void Invalid_mqtt_messages_increment_parse_errors_without_throwing()
+    public void Unrecognised_simhub_responses_count_failures_without_throwing()
     {
         var rig = new Rig();
         var delivered = 0;
         using var _ = rig.Service.Subscribe(_ => delivered++, 0);
         var now = rig.Clock.UtcNow;
 
-        rig.Service.OnMqtt(new MqttInbound("not/a/crewchief/topic", Encoding.UTF8.GetBytes("{}"), now));
-        rig.Service.OnMqtt(new MqttInbound(Topic, Encoding.UTF8.GetBytes("{not json"), now));
-        rig.Service.OnMqtt(new MqttInbound(Topic, Encoding.UTF8.GetBytes("{\"time\":1,\"telemetry\":5}"), now));
+        rig.Service.OnSimHub("{}", null, now);
+        rig.Service.OnSimHub("{not json", null, now);
+        rig.Service.OnSimHub("{\"NewData\":5}", null, now);
         rig.Service.ProcessPending();
 
-        Assert.Equal(3, rig.Service.Stats.ParseErrors);
-        Assert.Equal(3, rig.Service.Stats.MqttMessagesTotal);
+        Assert.Equal(3, rig.Service.Stats.ParseFailures);
+        Assert.Equal(3, rig.Service.Stats.SnapshotsTotal);
         Assert.Equal(0, delivered);
         Assert.Same(RaceState.Empty, rig.Service.Current);
 
-        rig.Service.OnMqtt(Message(1, now));
+        rig.Service.OnSimHub(SimHubJson.Game(1), null, now);
         rig.Service.ProcessPending();
 
-        Assert.Equal(3, rig.Service.Stats.ParseErrors);
-        Assert.Equal(4, rig.Service.Stats.MqttMessagesTotal);
+        Assert.Equal(3, rig.Service.Stats.ParseFailures);
+        Assert.Equal(4, rig.Service.Stats.SnapshotsTotal);
         Assert.Equal(1, delivered);
     }
 
@@ -226,23 +216,23 @@ public sealed class BridgeServiceTests
     }
 
     [Fact]
-    public void Mqtt_telemetry_updates_state_and_stats()
+    public void Simhub_data_updates_state_and_stats()
     {
         var rig = new Rig();
         var start = rig.Clock.UtcNow;
 
-        rig.Service.OnMqtt(Message(4, start));
+        rig.Service.OnSimHub(SimHubJson.Game(4), null, start);
         rig.Service.ProcessPending();
 
         var state = rig.Service.Current;
-        Assert.Equal(4, state.Frame!.CurrentLap);
+        Assert.Equal(4, state.Player!.CurrentLap);
         Assert.True(state.InSession);
-        Assert.Equal(start, rig.Service.Stats.LastMqttAt);
-        Assert.Equal(1, rig.Service.Stats.MqttMessagesTotal);
+        Assert.Equal(start, rig.Service.Stats.LastSnapshotAt);
+        Assert.Equal(1, rig.Service.Stats.SnapshotsTotal);
 
         rig.Fake.Advance(TimeSpan.FromSeconds(3));
         Assert.False(rig.Service.Current.InSession);
-        Assert.Equal(4, rig.Service.Current.Frame!.CurrentLap);
+        Assert.Equal(4, rig.Service.Current.Player!.CurrentLap);
     }
 
     [Fact]
@@ -252,7 +242,7 @@ public sealed class BridgeServiceTests
         var states = new List<RaceState>();
         using var _ = rig.Service.Subscribe(states.Add, 0);
 
-        rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
+        rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
         rig.Service.ProcessPending();
         Assert.True(Assert.Single(states).InSession);
 
@@ -269,22 +259,22 @@ public sealed class BridgeServiceTests
     }
 
     [Fact]
-    public void Mqtt_rate_is_measured_over_a_sliding_one_second_window()
+    public void Simhub_rate_is_measured_over_a_sliding_one_second_window()
     {
         var rig = new Rig();
-        Assert.Equal(0, rig.Service.Stats.MqttMessagesPerSecond);
+        Assert.Equal(0, rig.Service.Stats.SnapshotsPerSecond);
 
-        for (var i = 0; i < 5; i++) rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
+        for (var i = 0; i < 5; i++) rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
         rig.Fake.Advance(TimeSpan.FromMilliseconds(500));
-        for (var i = 0; i < 5; i++) rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
-        Assert.Equal(10, rig.Service.Stats.MqttMessagesPerSecond);
+        for (var i = 0; i < 5; i++) rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
+        Assert.Equal(10, rig.Service.Stats.SnapshotsPerSecond);
 
         rig.Fake.Advance(TimeSpan.FromMilliseconds(600));
-        Assert.Equal(5, rig.Service.Stats.MqttMessagesPerSecond);
+        Assert.Equal(5, rig.Service.Stats.SnapshotsPerSecond);
 
         rig.Fake.Advance(TimeSpan.FromSeconds(1));
-        Assert.Equal(0, rig.Service.Stats.MqttMessagesPerSecond);
-        Assert.Equal(10, rig.Service.Stats.MqttMessagesTotal);
+        Assert.Equal(0, rig.Service.Stats.SnapshotsPerSecond);
+        Assert.Equal(10, rig.Service.Stats.SnapshotsTotal);
     }
 
     [Fact]
@@ -301,7 +291,7 @@ public sealed class BridgeServiceTests
         await rig.Service.DisposeAsync();
         await rig.Service.DisposeAsync();
 
-        rig.Service.OnMqtt(Message(1, rig.Clock.UtcNow));
+        rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
         rig.Service.OnSharedMemory(Snapshot());
         rig.Service.ProcessPending();
 
@@ -309,7 +299,7 @@ public sealed class BridgeServiceTests
     }
 
     [Fact]
-    public async Task Start_receives_real_mqtt_through_the_broker_and_delivers_on_the_consumer_loop()
+    public async Task Start_takes_source_responses_and_delivers_on_the_consumer_loop()
     {
         var rig = new Rig(new SystemClock());
         await using var service = rig.Service;
@@ -318,37 +308,20 @@ public sealed class BridgeServiceTests
         // 5 Hz: lap 2 arrives inside the rate-limit window and must still be delivered by the trailing wake-up.
         using var _ = service.Subscribe(s =>
         {
-            if (s.Frame?.CurrentLap == 1) first.TrySetResult(s);
-            if (s.Frame?.CurrentLap == 2) last.TrySetResult(s);
+            if (s.Player?.CurrentLap == 1) first.TrySetResult(s);
+            if (s.Player?.CurrentLap == 2) last.TrySetResult(s);
         }, 5);
 
-        await service.StartAsync(0, CancellationToken.None);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(0, CancellationToken.None));
+        await service.StartAsync(CancellationToken.None);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(CancellationToken.None));
 
-        var client = new MqttClientFactory().CreateMqttClient();
-        try
-        {
-            using var cts = new CancellationTokenSource(Timeout);
-            await client.ConnectAsync(new MqttClientOptionsBuilder()
-                .WithTcpServer("127.0.0.1", rig.Broker.Port)
-                .WithClientId("test-" + Guid.NewGuid().ToString("N"))
-                .WithProtocolVersion(MqttProtocolVersion.V311)
-                .Build(), cts.Token);
-            foreach (var lap in new[] { 1, 2 })
-                await client.PublishAsync(new MqttApplicationMessageBuilder()
-                    .WithTopic(Topic)
-                    .WithPayload(Payload(lap))
-                    .Build(), cts.Token);
+        foreach (var lap in new[] { 1, 2 })
+            rig.Source.Raise(SimHubJson.Game(lap), null, DateTimeOffset.UtcNow);
 
-            Assert.Equal(1, (await first.Task.WaitAsync(Timeout)).Frame!.CurrentLap);
-            Assert.Equal(2, (await last.Task.WaitAsync(Timeout)).Frame!.CurrentLap);
-            Assert.Equal(2, service.Stats.MqttMessagesTotal);
-            Assert.NotNull(service.Stats.LastMqttAt);
-        }
-        finally
-        {
-            client.Dispose();
-        }
+        Assert.Equal(1, (await first.Task.WaitAsync(Timeout)).Player!.CurrentLap);
+        Assert.Equal(2, (await last.Task.WaitAsync(Timeout)).Player!.CurrentLap);
+        Assert.Equal(2, service.Stats.SnapshotsTotal);
+        Assert.NotNull(service.Stats.LastSnapshotAt);
     }
 
     [Fact]
@@ -361,7 +334,7 @@ public sealed class BridgeServiceTests
         var seen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var _ = service.Subscribe(s => { if (s.CrewChief is not null) seen.TrySetResult(); }, 0);
 
-        await service.StartAsync(0, CancellationToken.None);
+        await service.StartAsync(CancellationToken.None);
         await seen.Task.WaitAsync(Timeout);
 
         Assert.Equal(123, service.TickCount);
@@ -377,25 +350,25 @@ public sealed class BridgeServiceTests
 
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.StartAsync(0, cancelled.Token));
-        Assert.False(rig.Broker.IsRunning);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.StartAsync(cancelled.Token));
+        Assert.False(rig.Source.Started);
 
-        await service.StartAsync(0, CancellationToken.None);
-        Assert.True(rig.Broker.IsRunning);
+        await service.StartAsync(CancellationToken.None);
+        Assert.True(rig.Source.Started);
     }
 
     [Fact]
-    public async Task Failed_broker_start_is_rolled_back_so_start_can_be_attempted_again()
+    public async Task Failed_source_start_is_rolled_back_so_start_can_be_attempted_again()
     {
         var rig = new Rig();
         await using var service = rig.Service;
-        await rig.Broker.StartAsync(0, CancellationToken.None);
+        rig.Source.StartFailure = new InvalidOperationException("source down");
 
-        // The broker refuses a second start; the service must not report "already started" afterwards.
-        var first = await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(0, CancellationToken.None));
-        var second = await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(0, CancellationToken.None));
+        // The service must not report "already started" after a failed start.
+        var first = await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(CancellationToken.None));
+        var second = await Assert.ThrowsAsync<InvalidOperationException>(() => service.StartAsync(CancellationToken.None));
 
-        Assert.Contains("broker", first.Message);
-        Assert.Contains("broker", second.Message);
+        Assert.Equal("source down", first.Message);
+        Assert.Equal("source down", second.Message);
     }
 }

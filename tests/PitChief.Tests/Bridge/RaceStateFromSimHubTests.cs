@@ -94,6 +94,27 @@ public sealed class RaceStateFromSimHubTests
     }
 
     [Fact]
+    public void Crewchief_snapshot_keeps_the_simhub_state()
+    {
+        _builder.Apply(Snap());
+        var shm = new PitChief.Bridge.Spotter.CrewChiefSharedSnapshot(1, 100, 42, 0, [], false);
+
+        var state = _builder.Apply(shm);
+
+        Assert.Same(shm, state.CrewChief);
+        Assert.Equal(1, state.Player!.CurrentLap);
+    }
+
+    [Fact]
+    public void Crewchief_snapshot_alone_is_not_a_session()
+    {
+        var state = _builder.Apply(new PitChief.Bridge.Spotter.CrewChiefSharedSnapshot(1, 100, 42, 0, [], false));
+
+        Assert.False(state.InSession);
+        Assert.Null(state.LastTelemetryAt);
+    }
+
+    [Fact]
     public void Reset_forgets_the_session()
     {
         _builder.Apply(Snap());

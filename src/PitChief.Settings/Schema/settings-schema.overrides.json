@@ -2624,8 +2624,7 @@
       "group": "advanced",
       "labelEn": "MQTT driver name",
       "labelPl": "Nazwa kierowcy w MQTT",
-      "descriptionPl": "Unikalna nazwa kierowcy wstawiana do tematu MQTT.",
-      "managed": true
+      "descriptionPl": "Unikalna nazwa kierowcy wstawiana do tematu MQTT."
     },
     "multi_lap_pace_notes": {
       "group": "games",
@@ -3441,8 +3440,7 @@
       "group": "advanced",
       "labelEn": "Update interval",
       "labelPl": "Interwał aktualizacji",
-      "descriptionPl": "Czas (ms) między kolejnymi aktualizacjami aplikacji.",
-      "managed": true
+      "descriptionPl": "Czas (ms) między kolejnymi aktualizacjami aplikacji."
     },
     "update_interval_when_collecting_telemetry": {
       "group": "advanced",

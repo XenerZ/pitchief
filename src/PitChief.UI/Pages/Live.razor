@@ -11,7 +11,8 @@
 
 @{
     var race = Stream.Current;
-    var frame = race.Frame;
+    var frame = race.Player;
+    var info = race.Info;
     var culture = State.Culture;
     var summary = Telemetry.LastSummary;
     var view = _view;
@@ -35,7 +36,7 @@
 
     @if (frame is not null)
     {
-        <DeltaBar Delta="Telemetry.Delta" InPit="@(frame.InPitlane == true)">
+        <DeltaBar Delta="Telemetry.Delta" InPit="@(frame.InPitLane == true)">
             <label class="ref-picker">
                 <span>@T["LiveReference"]</span>
                 @* @key: after a failed change the element is recreated, so it shows the effective reference again. *@
@@ -66,14 +67,14 @@
                 <strong id="live-position" class="stat-value">@(frame.Position is { } position ? "P" + position.ToString(CultureInfo.InvariantCulture) : LiveFormat.Dash)</strong>
             </div>
 
-            @if (frame.SessionNumberOfLaps is int total and > 0)
+            @if (info?.TotalLaps is int total and > 0)
             {
                 <div class="stat glass-lite">
                     <span class="stat-label">@T["LiveLap"]</span>
                     <strong id="live-lap" class="stat-value">@(frame.CurrentLap?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash) / @total.ToString(CultureInfo.InvariantCulture)</strong>
                 </div>
             }
-            else if (frame.SessionTimeRemaining is double remaining and > 0)
+            else if (info?.TimeLeft is double remaining and > 0)
             {
                 <div class="stat glass-lite">
                     <span class="stat-label">@T["LiveTimeLeft"]</span>
@@ -94,12 +95,12 @@
 
             <div class="stat glass-lite">
                 <span class="stat-label">@T["LiveLastLap"]</span>
-                <strong id="live-last" class="stat-value @(Improved(frame) ? "improved" : null)">@LapTimeOrDash(frame.LapTimePrevious)</strong>
+                <strong id="live-last" class="stat-value @(Improved(frame) ? "improved" : null)">@LapTimeOrDash(frame.LastLapTime)</strong>
             </div>
 
             <div class="stat glass-lite">
                 <span class="stat-label">@T["LiveBestLap"]</span>
-                <strong id="live-best" class="stat-value @(frame.LapTimeBest is > 0 ? "best" : null)">@LapTimeOrDash(frame.LapTimeBest)</strong>
+                <strong id="live-best" class="stat-value @(frame.BestLapTime is > 0 ? "best" : null)">@LapTimeOrDash(frame.BestLapTime)</strong>
             </div>
 
             <div class="stat glass-lite">
@@ -114,13 +115,13 @@
 
             <div class="stat glass-lite">
                 <span class="stat-label">@T["LiveFlag"]</span>
-                @{ var flag = frame.Flag is { } f ? LiveFormat.FlagName(f) : null; }
-                <strong id="live-flag" class="stat-value flag @(frame.Flag is null ? null : "flag-" + (flag ?? "other"))">
-                    @if (frame.Flag is not null)
+                @{ var flag = LiveFormat.FlagName(info?.Flag ?? RaceFlag.None); }
+                <strong id="live-flag" class="stat-value flag @(flag is null ? null : "flag-" + flag)">
+                    @if (flag is not null)
                     {
                         <span class="flag-swatch" aria-hidden="true"></span>
                     }
-                    @FlagText(frame.Flag)
+                    @FlagText(info?.Flag ?? RaceFlag.None)
                 </strong>
             </div>
         </div>
@@ -184,7 +185,7 @@
                                  && LiveFormat.PitWindowLap(lapNow, fuelLeft, average) is { } pitLap)
                             {
                                 <dt>@T["PitWindowLabel"]</dt>
-                                @if (NoStopNeeded(fuel, frame, pitLap))
+                                @if (NoStopNeeded(fuel, info, pitLap))
                                 {
                                     <dd id="pit-window" class="ok">@T["PitNotNeeded"]</dd>
                                 }
@@ -203,7 +204,7 @@
                 {
                     <div id="track-map" class="card glass map-card">
                         <h2>@T["TrackMapTitle"]</h2>
-                        <TrackMap Outline="outline" CarX="frame.WorldPosition_x" CarZ="frame.WorldPosition_z"
+                        <TrackMap Outline="outline" CarX="frame.X" CarZ="frame.Z"
                                   Highlight="Highlight(summary)" AriaLabel="@T["TrackMapTitle"]" />
                     </div>
                 }
@@ -449,8 +450,8 @@
     }
 
     /// <summary>The last lap is the driver's best so far (the game reports both).</summary>
-    private static bool Improved(TelemetryFrame frame)
-        => frame.LapTimePrevious is double last and > 0 && frame.LapTimeBest is double best and > 0 && last <= best + 0.0005;
+    private static bool Improved(PlayerTelemetry frame)
+        => frame.LastLapTime is double last and > 0 && frame.BestLapTime is double best and > 0 && last <= best + 0.0005;
 
     private static string LapTimeOrDash(double? seconds) => seconds is double s and > 0 ? LiveFormat.LapTime(s) : LiveFormat.Dash;
 
@@ -463,9 +464,9 @@
     /// No stop needed: the fuel to add for the finish is (nearly) zero, or in a lap race the last lap to pit on is at or
     /// after the final lap.
     /// </summary>
-    private static bool NoStopNeeded(FuelEstimate fuel, TelemetryFrame frame, int pitLap)
+    private static bool NoStopNeeded(FuelEstimate fuel, SessionInfo? info, int pitLap)
         => fuel.FuelToFinish is < 0.05
-           || (frame.SessionNumberOfLaps is int total and > 0 && pitLap >= total);
+           || (info?.TotalLaps is int total and > 0 && pitLap >= total);
 
     private static string? DeltaClass(double delta)
     {
@@ -473,24 +474,17 @@
         return rounded < 0 ? "gain" : rounded > 0 ? "loss" : null;
     }
 
-    private string FlagText(int? flag)
+    private string FlagText(RaceFlag flag) => flag switch
     {
-        if (flag is not { } value) return LiveFormat.Dash;
-        return LiveFormat.FlagName(value) switch
-        {
-            "green" => T["FlagGreen"],
-            "yellow" => T["FlagYellow"],
-            "double-yellow" => T["FlagDoubleYellow"],
-            "blue" => T["FlagBlue"],
-            "white" => T["FlagWhite"],
-            "black" => T["FlagBlack"],
-            "chequered" => T["FlagChequered"],
-            "unknown" => T["FlagUnknown"],
-            "red" => T["FlagRed"],
-            "red-yellow" => T["FlagRedYellow"],
-            _ => T.Format("FlagOther", value),
-        };
-    }
+        RaceFlag.Green => T["FlagGreen"],
+        RaceFlag.Yellow => T["FlagYellow"],
+        RaceFlag.Blue => T["FlagBlue"],
+        RaceFlag.White => T["FlagWhite"],
+        RaceFlag.Black => T["FlagBlack"],
+        RaceFlag.Orange => T["FlagOrange"],
+        RaceFlag.Chequered => T["FlagChequered"],
+        _ => LiveFormat.Dash,
+    };
 
     private static IReadOnlyList<Corner> Highlight(LapSummary? summary)
         => summary is null ? [] : [.. summary.TopLosses.Select(c => c.Corner)];

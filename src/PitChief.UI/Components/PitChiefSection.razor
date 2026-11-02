@@ -31,21 +31,14 @@
 </div>
 
 <div class="setting-row">
-    <div class="setting-text"><div class="setting-label">@T["PcPort"]</div></div>
+    <div class="setting-text"><div class="setting-label">@T["PcSimHub"]</div><p class="hint">@T["PcSimHubHint"]</p></div>
     <div class="setting-control">
-        <input id="pc-port" type="text" class="number" inputmode="numeric" value="@(_portText ?? settings.BrokerPort.ToString(CultureInfo.InvariantCulture))" @onchange="OnPortChanged" />
+        <input id="pc-simhub" type="text" value="@(_addressText ?? settings.SimHubAddress)" @onchange="OnAddressChanged" />
     </div>
-    @if (_portError)
+    @if (_addressError)
     {
-        <p id="pc-port-error" class="setting-error" role="alert">@T["PcPortInvalid"]</p>
+        <p id="pc-simhub-error" class="setting-error" role="alert">@T["PcSimHubInvalid"]</p>
     }
-</div>
-
-<div class="setting-row">
-    <div class="setting-text"><div class="setting-label">@T["PcDriver"]</div></div>
-    <div class="setting-control">
-        <input id="pc-driver" type="text" value="@settings.DriverTopicName" @onchange="OnDriverChanged" />
-    </div>
 </div>
 
 @if (_restartNeeded)
@@ -63,30 +56,25 @@
 </div>
 
 @code {
-    public const int MinPort = 1024;
-    public const int MaxPort = 65535;
-
-    private string? _portText;
-    private bool _portError;
+    private string? _addressText;
+    private bool _addressError;
     private bool _folderError;
     private bool _restartNeeded;
     private bool _replacing;
     private bool? _shortcutsResult;
 
-    private void OnPortChanged(ChangeEventArgs e)
-    {
-        _portText = e.Value?.ToString() ?? "";
-        _portError = !int.TryParse(_portText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var port) || port is < MinPort or > MaxPort;
-        if (_portError) return;
+    /// <summary>An http(s) address with a host, e.g. <c>http://127.0.0.1:8888</c> (SimHub's port is in its settings).</summary>
+    public static bool IsValidSimHubAddress(string text)
+        => Uri.TryCreate(text.Trim(), UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.Host.Length > 0;
 
-        Save(Settings.Load() with { BrokerPort = port });
-        _portText = null;
-    }
-
-    private void OnDriverChanged(ChangeEventArgs e)
+    private void OnAddressChanged(ChangeEventArgs e)
     {
-        var name = (e.Value?.ToString() ?? "").Trim();
-        if (name.Length > 0) Save(Settings.Load() with { DriverTopicName = name });
+        _addressText = e.Value?.ToString() ?? "";
+        _addressError = !IsValidSimHubAddress(_addressText);
+        if (_addressError) return;
+
+        Save(Settings.Load() with { SimHubAddress = _addressText.Trim().TrimEnd('/') });
+        _addressText = null;
     }
 
     private void ChooseFolder()
@@ -112,7 +100,7 @@
         }
     }
 
-    // Folder, port and driver name are read when PitChief starts (broker, install lookup).
+    // Folder and SimHub address are read when PitChief starts (install lookup, SimHub source).
     private void Save(AppSettings settings, bool needsRestart = true)
     {
         try

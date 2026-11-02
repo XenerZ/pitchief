@@ -9,7 +9,6 @@ public sealed class CrewChiefPathsTests
     {
         var paths = new CrewChiefPaths(@"E:\GRY\CrewChief", @"C:\Docs\CrewChiefV4");
 
-        Assert.Equal(@"C:\Docs\CrewChiefV4\mqtt_telemetry.json", paths.MqttConfigPath);
         Assert.Equal(@"C:\Docs\CrewChiefV4\Profiles", paths.ProfilesFolder);
         Assert.Equal(@"C:\Docs\CrewChiefV4\Profiles\ControllerData", paths.ControllerDataFolder);
         Assert.Equal(@"C:\Docs\CrewChiefV4\Sounds\sound_pack_version_info.txt", paths.SoundPackVersionPath);

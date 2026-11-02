@@ -1,5 +1,4 @@
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
 using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
@@ -36,9 +35,6 @@ internal static class SimHubRecording
         private double? _trackLength;
         private LapRecorder? _recorder;
 
-        public void OnMqtt(MqttInbound inbound)
-        {
-        }
 
         public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
         {

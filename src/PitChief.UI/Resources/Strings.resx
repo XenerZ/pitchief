@@ -157,32 +157,8 @@ No: leave it running and show its window.</value>
   <data name="NavDiagnostics" xml:space="preserve">
     <value>Diagnostics</value>
   </data>
-  <data name="DiagMqttTitle" xml:space="preserve">
-    <value>MQTT</value>
-  </data>
-  <data name="DiagBrokerPort" xml:space="preserve">
-    <value>Broker port</value>
-  </data>
-  <data name="DiagBrokerNotRunning" xml:space="preserve">
-    <value>not running</value>
-  </data>
-  <data name="DiagBrokerError" xml:space="preserve">
-    <value>The MQTT broker did not start, so telemetry is unavailable: {0}</value>
-  </data>
-  <data name="DiagMessagesPerSecond" xml:space="preserve">
-    <value>Messages/s</value>
-  </data>
-  <data name="DiagMessagesTotal" xml:space="preserve">
-    <value>Messages in total</value>
-  </data>
-  <data name="DiagLastMessage" xml:space="preserve">
-    <value>Last message</value>
-  </data>
   <data name="DiagNever" xml:space="preserve">
     <value>never</value>
-  </data>
-  <data name="DiagParseErrors" xml:space="preserve">
-    <value>Parse errors</value>
   </data>
   <data name="DiagSession" xml:space="preserve">
     <value>Last session</value>
@@ -219,15 +195,6 @@ No: leave it running and show its window.</value>
   </data>
   <data name="DiagRadioTitle" xml:space="preserve">
     <value>Radio</value>
-  </data>
-  <data name="RadioTestButton" xml:space="preserve">
-    <value>Radio test</value>
-  </data>
-  <data name="RadioTestSent" xml:space="preserve">
-    <value>"Radio check" sent to {0}.</value>
-  </data>
-  <data name="RadioTestFailed" xml:space="preserve">
-    <value>Radio test failed: {0}</value>
   </data>
   <data name="TtsNeverHint" xml:space="preserve">
     <value>CrewChief reads PitChief's messages aloud only with text-to-speech on, and profile {0} has it off. Set in CrewChief: TTS → ONLY_WHEN_NECESSARY.</value>
@@ -307,18 +274,6 @@ No: leave it running and show its window.</value>
   <data name="LogEmpty" xml:space="preserve">
     <value>(no log)</value>
   </data>
-  <data name="NoTelemetryCheckPlugin" xml:space="preserve">
-    <value>Is CrewChief's plugin for this game installed (CrewChief offers it when it starts the game)?</value>
-  </data>
-  <data name="NoTelemetryCheckProfile" xml:space="preserve">
-    <value>Is enable_mqtt_telemetry on in the CrewChief profile? PitChief sets it on every start.</value>
-  </data>
-  <data name="NoTelemetryCheckPort" xml:space="preserve">
-    <value>Does Documents\CrewChiefV4\mqtt_telemetry.json point at port {0} (PitChief's broker)?</value>
-  </data>
-  <data name="WaitingForTelemetry" xml:space="preserve">
-    <value>Waiting for game telemetry…</value>
-  </data>
   <data name="WaitingForTelemetryCheck" xml:space="preserve">
     <value>If the game is already running and you are on track, check:</value>
   </data>
@@ -376,14 +331,8 @@ No: leave it running and show its window.</value>
   <data name="SideStatusLabel" xml:space="preserve">
     <value>Connection status</value>
   </data>
-  <data name="SideMqtt" xml:space="preserve">
-    <value>MQTT</value>
-  </data>
   <data name="SideHeartbeat" xml:space="preserve">
     <value>Heartbeat</value>
-  </data>
-  <data name="SideBroker" xml:space="preserve">
-    <value>Broker</value>
   </data>
   <data name="StartSubtitle" xml:space="preserve">
     <value>Pick a game and a profile, PitChief takes care of the rest.</value>
@@ -396,9 +345,6 @@ No: leave it running and show its window.</value>
   </data>
   <data name="RadioPreviewMore" xml:space="preserve">
     <value>Full log in Diagnostics</value>
-  </data>
-  <data name="DiagnosticsSubtitle" xml:space="preserve">
-    <value>MQTT, shared memory, radio, recordings and logs.</value>
   </data>
   <data name="CornerBrakesEarlier" xml:space="preserve">
     <value>you brake about {0:0} m earlier</value>
@@ -475,9 +421,6 @@ No: leave it running and show its window.</value>
   <data name="FlagYellow" xml:space="preserve">
     <value>yellow</value>
   </data>
-  <data name="FlagDoubleYellow" xml:space="preserve">
-    <value>double yellow</value>
-  </data>
   <data name="FlagBlue" xml:space="preserve">
     <value>blue</value>
   </data>
@@ -489,18 +432,6 @@ No: leave it running and show its window.</value>
   </data>
   <data name="FlagChequered" xml:space="preserve">
     <value>chequered</value>
-  </data>
-  <data name="FlagUnknown" xml:space="preserve">
-    <value>unknown</value>
-  </data>
-  <data name="FlagRed" xml:space="preserve">
-    <value>red</value>
-  </data>
-  <data name="FlagRedYellow" xml:space="preserve">
-    <value>red-yellow</value>
-  </data>
-  <data name="FlagOther" xml:space="preserve">
-    <value>flag {0}</value>
   </data>
   <data name="LastLapTitle" xml:space="preserve">
     <value>Last lap vs reference</value>
@@ -979,18 +910,6 @@ No: leave it running and show its window.</value>
   <data name="PcFolderInvalid" xml:space="preserve">
     <value>There is no CrewChiefV4.exe in this folder.</value>
   </data>
-  <data name="PcPort" xml:space="preserve">
-    <value>MQTT port</value>
-  </data>
-  <data name="PcPortInvalid" xml:space="preserve">
-    <value>Enter a port from 1024 to 65535.</value>
-  </data>
-  <data name="PcDriver" xml:space="preserve">
-    <value>Driver name in MQTT</value>
-  </data>
-  <data name="PcRestartNote" xml:space="preserve">
-    <value>Saved. Takes effect after restarting PitChief.</value>
-  </data>
   <data name="PcShortcuts" xml:space="preserve">
     <value>CrewChief shortcuts</value>
   </data>
@@ -1014,5 +933,98 @@ No: leave it running and show its window.</value>
   </data>
   <data name="SettingsUndoTooltip" xml:space="preserve">
     <value>Puts back the profile and buttons as they were before the last apply (restarts CrewChief if it uses the profile).</value>
+  </data>
+  <data name="SimHubLiveHz" xml:space="preserve">
+    <value>{0} Hz</value>
+  </data>
+  <data name="SimHubLive" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="SimHubNoGame" xml:space="preserve">
+    <value>No game</value>
+  </data>
+  <data name="SimHubFormatChanged" xml:space="preserve">
+    <value>Unknown format</value>
+  </data>
+  <data name="SimHubUnavailable" xml:space="preserve">
+    <value>Not running</value>
+  </data>
+  <data name="NoTelemetryCheckSimHub" xml:space="preserve">
+    <value>SimHub is running and its web server answers at the address in Settings → PitChief.</value>
+  </data>
+  <data name="NoTelemetryCheckLaunchMode" xml:space="preserve">
+    <value>Assetto Corsa via Content Manager: use the "Official" or "AppId" launch mode.</value>
+  </data>
+  <data name="NoTelemetryCheckAdmin" xml:space="preserve">
+    <value>If the game runs as administrator (Content Manager, Steam), run SimHub as administrator too.</value>
+  </data>
+  <data name="DiagBridgeError" xml:space="preserve">
+    <value>The data bridge did not start: {0}</value>
+  </data>
+  <data name="DiagSimHubTitle" xml:space="preserve">
+    <value>SimHub</value>
+  </data>
+  <data name="DiagSimHubState" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="DiagSimHubGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="DiagSimHubCars" xml:space="preserve">
+    <value>Cars in session</value>
+  </data>
+  <data name="DiagSimHubLatency" xml:space="preserve">
+    <value>Response time</value>
+  </data>
+  <data name="DiagMessagesPerSecond" xml:space="preserve">
+    <value>Updates per second</value>
+  </data>
+  <data name="DiagMessagesTotal" xml:space="preserve">
+    <value>Updates total</value>
+  </data>
+  <data name="DiagLastMessage" xml:space="preserve">
+    <value>Last update</value>
+  </data>
+  <data name="DiagParseErrors" xml:space="preserve">
+    <value>Unrecognised responses</value>
+  </data>
+  <data name="ReplayDoneLegacy" xml:space="preserve">
+    <value>Replayed {0} events; {1} old CrewChief MQTT events skipped (recording from before SimHub).</value>
+  </data>
+  <data name="PcSimHub" xml:space="preserve">
+    <value>SimHub address</value>
+  </data>
+  <data name="PcSimHubHint" xml:space="preserve">
+    <value>SimHub's web server (port in SimHub's settings, 8888 by default).</value>
+  </data>
+  <data name="PcSimHubInvalid" xml:space="preserve">
+    <value>Enter an address like http://127.0.0.1:8888.</value>
+  </data>
+  <data name="PcRestartNote" xml:space="preserve">
+    <value>Takes effect after restarting PitChief.</value>
+  </data>
+  <data name="FlagOrange" xml:space="preserve">
+    <value>Orange (meatball)</value>
+  </data>
+  <data name="BannerStartSimHub" xml:space="preserve">
+    <value>Start SimHub: PitChief gets all race data from it ({0}).</value>
+  </data>
+  <data name="BannerSimHubFormat" xml:space="preserve">
+    <value>SimHub answers in an unknown format (after a SimHub update?). Live data is unavailable until PitChief is updated.</value>
+  </data>
+  <data name="BannerAcCrewChiefEx" xml:space="preserve">
+    <value>Assetto Corsa: no opponents in SimHub. Enable the CrewChiefEx app in AC's options (Content Manager → Settings → Assetto Corsa → Apps).</value>
+  </data>
+  <data name="BannerLowRate" xml:space="preserve">
+    <value>SimHub sends {0} updates per second (SimHub Free): lap charts and racing lines are approximate.</value>
+  </data>
+  <data name="OnbSimHubText" xml:space="preserve">
+    <value>PitChief reads all race data from SimHub's web server at {0}. Start SimHub before driving; nothing has to be installed in the game.</value>
+  </data>
+  <data name="DiagnosticsSubtitle" xml:space="preserve">
+    <value>SimHub, CrewChief's shared memory, radio, recordings and logs.</value>
+  </data>
+  <data name="WaitingForTelemetry" xml:space="preserve">
+    <value>Waiting for game data from SimHub… (normal while in the game menu)</value>
   </data>
 </root>

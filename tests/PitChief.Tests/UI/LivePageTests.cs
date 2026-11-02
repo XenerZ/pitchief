@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using PitChief.Bridge.State;
 using PitChief.Bridge.Telemetry;
+using PitChief.Core.Race;
 using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
@@ -24,10 +25,40 @@ public sealed class LivePageTests : IDisposable
 
     public void Dispose() => _ctx.Dispose();
 
-    private static RaceState Racing(TelemetryFrame frame, FuelEstimate? fuel = null)
-        => new(Key, frame, fuel ?? FuelEstimate.None, At, null, InSession: true);
+    /// <summary>What the page shows, in one flat record: split into the player's sample and the session by <see cref="Racing"/>.</summary>
+    private sealed record LiveFrame
+    {
+        public int? Position { get; init; }
+        public int? CurrentLap { get; init; }
+        public int? SessionNumberOfLaps { get; init; }
+        public double? SessionTimeRemaining { get; init; }
+        public int? CompletedLaps { get; init; }
+        public double? LapTimePrevious { get; init; }
+        public double? LapTimeBest { get; init; }
+        public double? GapAhead { get; init; }
+        public double? GapBehind { get; init; }
+        public RaceFlag Flag { get; init; }
+        public double? WorldPosition_x { get; init; }
+        public double? WorldPosition_z { get; init; }
+        public bool? InPitlane { get; init; }
+    }
 
-    private static TelemetryFrame Frame(int lap = 5) => new()
+    private static RaceState Racing(LiveFrame f, FuelEstimate? fuel = null)
+        => new(Key, fuel ?? FuelEstimate.None, At, null, InSession: true)
+        {
+            Player = new PlayerTelemetry
+            {
+                Position = f.Position, CurrentLap = f.CurrentLap, CompletedLaps = f.CompletedLaps, LastLapTime = f.LapTimePrevious,
+                BestLapTime = f.LapTimeBest, GapAhead = f.GapAhead, GapBehind = f.GapBehind, X = f.WorldPosition_x,
+                Z = f.WorldPosition_z, InPitLane = f.InPitlane,
+            },
+            Info = new SessionInfo
+            {
+                Game = Key.Game, TrackId = Key.Track, TotalLaps = f.SessionNumberOfLaps, TimeLeft = f.SessionTimeRemaining, Flag = f.Flag,
+            },
+        };
+
+    private static LiveFrame Frame(int lap = 5) => new()
     {
         Position = 3,
         CurrentLap = lap,
@@ -37,7 +68,7 @@ public sealed class LivePageTests : IDisposable
         LapTimeBest = 82.1,
         GapAhead = 1.234,
         GapBehind = 0.5,
-        Flag = 1,
+        Flag = RaceFlag.Yellow,
         WorldPosition_x = 100,
         WorldPosition_z = 0,
     };
@@ -67,7 +98,7 @@ public sealed class LivePageTests : IDisposable
     {
         var cut = RenderLive();
 
-        Assert.Contains("Czekam na telemetrię z gry…", cut.Find("#live-waiting").TextContent);
+        Assert.Contains("Czekam na dane gry z SimHub…", cut.Find("#live-waiting").TextContent);
         Assert.Empty(cut.FindAll("#live-position"));
         Assert.Empty(cut.FindAll("#fuel-card"));
     }

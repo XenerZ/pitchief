@@ -428,12 +428,11 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .flag-swatch { flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--flag, rgba(255, 255, 255, 0.4)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
 
 .flag-green { --flag: var(--green); }
-.flag-yellow, .flag-double-yellow { --flag: var(--amber); }
+.flag-yellow { --flag: var(--amber); }
+.flag-orange { --flag: #FF8A3D; }
 .flag-blue { --flag: #4C8DFF; }
 .flag-white { --flag: #F4F6FB; }
 .flag-black { --flag: #000; }
-.flag-red { --flag: var(--red); }
-.flag-red-yellow { --flag: linear-gradient(135deg, var(--red) 50%, var(--amber) 50%); }
 .flag-chequered { --flag: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 7px 7px; }
 
 .live-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -561,6 +560,8 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 /* ---------- Pending settings changes (every page) ---------- */
 .pending-changes-host:empty { display: none; }
+
+.simhub-banner-host > * { margin: 0 0 14px; }
 
 .pending-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 18px; margin-bottom: 14px; border-radius: var(--r-xl); }
 

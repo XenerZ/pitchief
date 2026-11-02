@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using PitChief.Bridge.Config;
+using PitChief.Bridge.Spotter;
 using PitChief.Settings.Schema;
 using PitChief.Supervisor;
 
@@ -37,7 +37,7 @@ public sealed class SchemaContentTests
     [Fact]
     public void Managed_keys_are_exactly_the_launch_step_keys()
         => Assert.Equal(
-            ProfileLaunchStep.ManagedKeys.Concat(BridgeLaunchStep.ManagedKeys).Order(StringComparer.Ordinal),
+            ProfileLaunchStep.ManagedKeys.Concat(SpotterLaunchStep.ManagedKeys).Order(StringComparer.Ordinal),
             Catalog.Definitions.Where(d => d.Managed).Select(d => d.Key).Order(StringComparer.Ordinal));
 
     [Fact]

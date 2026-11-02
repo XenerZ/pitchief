@@ -1,7 +1,5 @@
 using System.Text;
 using Bunit;
-using MQTTnet;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
 using PitChief.Bridge.Spotter;
 using PitChief.Core;
@@ -14,7 +12,6 @@ namespace PitChief.Tests.UI;
 [Collection(UiCollection.Name)]
 public sealed class DiagnosticsPageTests : IDisposable
 {
-    private const string Topic = "crewchief/pitchief/1000/Le Mans Ultimate/Le Mans/Porsche 963/Race";
     private static readonly LaunchRequest LmuSpike = new("LMU", "PitChief-Spike");
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
     private static readonly DateTimeOffset PhraseTime = new(2026, 10, 30, 12, 0, 0, TimeSpan.Zero);
@@ -26,8 +23,7 @@ public sealed class DiagnosticsPageTests : IDisposable
     private static CrewChiefSharedSnapshot Snapshot(int status, long ticks, params SharedPhrase[] phrases)
         => new(status, 40, ticks, 0, phrases, IsPlaying: true);
 
-    private static MqttInbound Telemetry(DateTimeOffset at) => new(
-        Topic, Encoding.UTF8.GetBytes("{\"time\":1761825600000,\"telemetry\":{\"CurrentLap\":3,\"FuelLeft\":30.0}}"), at);
+    private static string Telemetry() => PitChief.Tests.Bridge.SimHubJson.Game(3);
 
     private void Feed(CrewChiefSharedSnapshot? snapshot)
     {
@@ -48,8 +44,8 @@ public sealed class DiagnosticsPageTests : IDisposable
     {
         _ctx.Activate();
         var service = _ctx.Bridge.Service;
-        service.OnMqtt(Telemetry(_ctx.Clock.UtcNow));
-        service.OnMqtt(new MqttInbound("crewchief/garbage", Encoding.UTF8.GetBytes("not json"), _ctx.Clock.UtcNow));
+        service.OnSimHub(Telemetry(), null, _ctx.Clock.UtcNow);
+        service.OnSimHub("not json", null, _ctx.Clock.UtcNow);
         Feed(Snapshot(2, 1234,
             new SharedPhrase(0, PhraseTime, "Jim", "Box this lap", PhraseVoice.Chief),
             new SharedPhrase(0, PhraseTime.AddSeconds(5), "Spotter", "Car left", PhraseVoice.Spotter)));
@@ -57,7 +53,7 @@ public sealed class DiagnosticsPageTests : IDisposable
 
         var cut = _ctx.RenderWithServices<Diagnostics>();
 
-        Assert.Equal("2", cut.Find("#mqtt-total").TextContent.Trim());
+        Assert.Equal("2", cut.Find("#simhub-total").TextContent.Trim());
         Assert.Equal("1", cut.Find("#parse-errors").TextContent.Trim());
         Assert.Contains("Le Mans", cut.Find("#session-key").TextContent);
         Assert.Contains("Porsche 963", cut.Find("#session-key").TextContent);
@@ -79,53 +75,27 @@ public sealed class DiagnosticsPageTests : IDisposable
     {
         _ctx.Activate();
         var cut = _ctx.RenderWithServices<Diagnostics>();
-        Assert.Equal("0", cut.Find("#mqtt-total").TextContent.Trim());
+        Assert.Equal("0", cut.Find("#simhub-total").TextContent.Trim());
 
-        _ctx.Bridge.Service.OnMqtt(Telemetry(_ctx.Clock.UtcNow));
+        _ctx.Bridge.Service.OnSimHub(Telemetry(), null, _ctx.Clock.UtcNow);
         _ = Task.Run(_ctx.Monitor.Poll);
 
-        cut.WaitForAssertion(() => Assert.Equal("1", cut.Find("#mqtt-total").TextContent.Trim()), Timeout);
+        cut.WaitForAssertion(() => Assert.Equal("1", cut.Find("#simhub-total").TextContent.Trim()), Timeout);
     }
 
     [Fact]
-    public async Task Test_radio_publishes_to_coach_topic()
+    public void Diagnostics_shows_simhub_card_and_no_mqtt()
     {
-        _ctx.SaveSettings(new AppSettings { BrokerPort = 0, LastProfile = "PitChief-Spike" });
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.Live;
+        _ctx.SimHub.UpdateHz = 10;
         _ctx.Activate();
-        await _ctx.Bridge.StartAsync(CancellationToken.None);
         _ctx.Monitor.Poll();
 
-        var received = new TaskCompletionSource<MqttApplicationMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var client = new MqttClientFactory().CreateMqttClient();
-        client.ApplicationMessageReceivedAsync += e =>
-        {
-            received.TrySetResult(e.ApplicationMessage);
-            return Task.CompletedTask;
-        };
-        await client.ConnectAsync(new MqttClientOptionsBuilder()
-            .WithTcpServer("127.0.0.1", _ctx.Bridge.Broker.Port)
-            .WithClientId("test-crewchief")
-            .Build());
-        await client.SubscribeAsync(new MqttClientSubscribeOptionsBuilder().WithTopicFilter("/coach/#").Build());
-
-        var cut = _ctx.RenderWithServices<Diagnostics>();
-        Assert.Contains(_ctx.Bridge.Broker.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), cut.Find("#mqtt-port").TextContent);
-        cut.Find("#radio-test").Click();
-
-        var message = await received.Task.WaitAsync(Timeout);
-        Assert.Equal("/coach/pitchief", message.Topic);
-        var payload = Encoding.UTF8.GetString(message.Payload);
-        Assert.Equal("{\"message\": \"Radio check\", \"priority\": 5}", payload);
-        cut.WaitForAssertion(() => Assert.Contains("/coach/pitchief", cut.Find("#radio-test-message").TextContent), Timeout);
-    }
-
-    [Fact]
-    public void Radio_test_disabled_and_broker_error_shown_when_broker_not_running()
-    {
-        _ctx.Activate();
         var cut = _ctx.RenderWithServices<Diagnostics>();
 
-        Assert.True(cut.Find("#radio-test").HasAttribute("disabled"));
+        Assert.Contains("10 Hz", cut.Find("#simhub-state").TextContent);
+        Assert.Empty(cut.FindAll("#radio-test"));
+        Assert.DoesNotContain("MQTT", cut.Markup);
     }
 
     [Fact]
@@ -167,7 +137,7 @@ public sealed class DiagnosticsPageTests : IDisposable
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#record-stop")), Timeout);
         Assert.NotNull(_ctx.Bridge.Service.Recorder);
 
-        _ctx.Bridge.Service.OnMqtt(Telemetry(_ctx.Clock.UtcNow));
+        _ctx.Bridge.Service.OnSimHub(Telemetry(), null, _ctx.Clock.UtcNow);
         cut.Find("#record-stop").Click();
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("#record-start")), Timeout);
 
@@ -188,7 +158,7 @@ public sealed class DiagnosticsPageTests : IDisposable
         var recorder = new SessionRecorder(_ctx.Clock);
         await recorder.StartAsync(path);
         recorder.OnSharedMemory(Snapshot(2, 50, new SharedPhrase(0, PhraseTime, "Spotter", "Clear all round", PhraseVoice.Spotter)));
-        recorder.OnMqtt(Telemetry(_ctx.Clock.UtcNow));
+        recorder.OnSimHub(Telemetry(), null, _ctx.Clock.UtcNow);
         await recorder.StopAsync();
 
         _ctx.FilePicker.NextResult = path;
@@ -204,7 +174,7 @@ public sealed class DiagnosticsPageTests : IDisposable
         cut.WaitForAssertion(() =>
         {
             Assert.Contains("Clear all round", cut.Find("#radio-log").TextContent);
-            Assert.Equal("1", cut.Find("#mqtt-total").TextContent.Trim());
+            Assert.Equal("1", cut.Find("#simhub-total").TextContent.Trim());
         }, Timeout);
     }
 
@@ -219,8 +189,8 @@ public sealed class DiagnosticsPageTests : IDisposable
 
         cut.WaitForAssertion(() => Assert.Contains("Odtwarzanie nie powiodło się", cut.Find("#replay-status").TextContent), Timeout);
         Assert.False(_ctx.Bridge.IsReplaying);
-        _ctx.Bridge.Service.OnMqtt(Telemetry(_ctx.Clock.UtcNow));
-        Assert.Equal(1, _ctx.Bridge.Service.Stats.MqttMessagesTotal);
+        _ctx.Bridge.Service.OnSimHub(Telemetry(), null, _ctx.Clock.UtcNow);
+        Assert.Equal(1, _ctx.Bridge.Service.Stats.SnapshotsTotal);
         Assert.NotNull(cut.Find("#replay-button")); // usable again
     }
 
@@ -282,8 +252,8 @@ public sealed class DiagnosticsPageTests : IDisposable
         var info = cut.Find("#waiting-telemetry");
         Assert.Contains("info", info.ClassList);
         Assert.DoesNotContain("warn", info.ClassList);
-        Assert.Contains("Czekam na telemetrię z gry…", info.TextContent);
-        Assert.Contains("enable_mqtt_telemetry", info.TextContent);
+        Assert.Contains("Czekam na dane gry z SimHub…", info.TextContent);
+        Assert.Contains("Content Manager", info.TextContent);
         Assert.Equal(3, info.QuerySelectorAll("li").Length);
     }
 
@@ -315,7 +285,7 @@ public sealed class DiagnosticsPageTests : IDisposable
     {
         public int Count { get; private set; }
 
-        public void OnMqtt(MqttInbound inbound) => Count++;
+        public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt) => Count++;
 
         public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot) => Count++;
     }

@@ -14,8 +14,8 @@ public sealed record AppSettings
     /// <summary>Game id → profile the Start page picks for that game.</summary>
     public IReadOnlyDictionary<string, string> DefaultProfiles { get; init; } = new Dictionary<string, string>();
 
-    public int BrokerPort { get; init; } = 1883;
-    public string DriverTopicName { get; init; } = "pitchief";
+    /// <summary>SimHub's web server (its dashboard address; port set in SimHub's settings).</summary>
+    public string SimHubAddress { get; init; } = "http://127.0.0.1:8888";
     public int? LastLaunchedPid { get; init; }
     public DateTimeOffset? LastLaunchedAt { get; init; }
 
@@ -30,11 +30,10 @@ public sealed record AppSettings
             && ShortcutsAsked == other.ShortcutsAsked
             && DefaultProfiles.Count == other.DefaultProfiles.Count
             && DefaultProfiles.All(p => other.DefaultProfiles.TryGetValue(p.Key, out var v) && v == p.Value)
-            && BrokerPort == other.BrokerPort
-            && DriverTopicName == other.DriverTopicName
+            && SimHubAddress == other.SimHubAddress
             && LastLaunchedPid == other.LastLaunchedPid
             && LastLaunchedAt == other.LastLaunchedAt;
 
     public override int GetHashCode()
-        => HashCode.Combine(CrewChiefFolder, LastGameId, LastProfile, Language, BrokerPort, DriverTopicName, LastLaunchedPid, DefaultProfiles.Count);
+        => HashCode.Combine(CrewChiefFolder, LastGameId, LastProfile, Language, SimHubAddress, LastLaunchedPid, DefaultProfiles.Count);
 }

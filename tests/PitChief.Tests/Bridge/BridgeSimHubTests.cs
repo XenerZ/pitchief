@@ -1,6 +1,5 @@
 using System.IO.Compression;
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
 using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
@@ -24,7 +23,7 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
     public BridgeSimHubTests()
     {
         Directory.CreateDirectory(_folder);
-        _service = new BridgeService(new MqttBrokerHost(_clock), new NullShm(), new RaceStateBuilder(_clock, new FuelStrategy()),
+        _service = new BridgeService(new NullShm(), new RaceStateBuilder(_clock, new FuelStrategy()),
             new RadioLog(), _clock, _source);
     }
 
@@ -43,7 +42,6 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
     {
         public List<(string Game, string? Field)> SimHub { get; } = [];
 
-        public void OnMqtt(MqttInbound inbound) { }
 
         public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot) { }
 
@@ -65,7 +63,7 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
     [Fact]
     public async Task Started_bridge_starts_the_source_and_takes_its_responses()
     {
-        await _service.StartAsync(0, CancellationToken.None);
+        await _service.StartAsync(CancellationToken.None);
         Assert.True(_source.Started);
 
         _source.Raise(Game, Field, _clock.UtcNow);
@@ -116,6 +114,23 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
 
         Assert.Equal(3, count);
         Assert.Equal([(Game, (string?)Field), (Game, null)], sink.SimHub);
+    }
+
+    [Fact]
+    public async Task Legacy_mqtt_events_are_skipped_and_counted()
+    {
+        // A recording from before SimHub: CrewChief MQTT telemetry next to shared memory.
+        var path = Path.Combine(_folder, "old.pcrec");
+        await using (var output = new StreamWriter(new GZipStream(File.Create(path), CompressionLevel.Fastest)))
+        {
+            await output.WriteLineAsync(System.Text.Json.JsonSerializer.Serialize(new RecordedEvent(0, RecordedEvent.MqttKind, "crewchief/x", "{}")));
+            await output.WriteLineAsync(System.Text.Json.JsonSerializer.Serialize(new RecordedEvent(10, RecordedEvent.SharedMemoryKind, null, "null")));
+            await output.WriteLineAsync(System.Text.Json.JsonSerializer.Serialize(new RecordedEvent(20, RecordedEvent.MqttKind, "crewchief/x", "{}")));
+        }
+
+        var replayer = new SessionReplayer();
+        Assert.Equal(1, await replayer.ReplayAsync(path, new Sink(), 0, CancellationToken.None));
+        Assert.Equal(2, replayer.SkippedLegacy);
     }
 
     [Fact]

@@ -1,10 +1,10 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
 using PitChief.Bridge.Spotter;
 using PitChief.Core;
+using PitChief.Core.Race;
 
 namespace PitChief.UI;
 
@@ -17,22 +17,17 @@ public sealed record DiagnosticsFolders(string LogsFolder, string RecordingsFold
 }
 
 /// <summary>
-/// The telemetry bridge as the app uses it: one <see cref="BridgeService"/> for the whole run, started once before the
-/// supervisor exists, plus the diagnostics actions (radio test, recording, replay). A broker that fails to start is
-/// logged and reported in <see cref="StartError"/>; the app keeps running without telemetry.
+/// The telemetry bridge as the app uses it: one <see cref="BridgeService"/> for the whole run (SimHub data and the
+/// CrewChief spotter's shared memory), started once before the supervisor exists, plus the diagnostics actions
+/// (recording, replay). A start that fails is logged and reported in <see cref="StartError"/>; the app keeps running.
 /// </summary>
 public sealed class TelemetryBridge(
     BridgeService service,
-    MqttBrokerHost broker,
     RadioLog radio,
-    AppSettingsStore settings,
     DiagnosticsFolders folders,
     IClock clock,
     ILogger<TelemetryBridge> logger) : IAsyncDisposable, IDisposable
 {
-    /// <summary>What "Radio test" publishes on <c>/coach/&lt;driver&gt;</c> (M0/E8).</summary>
-    public const string RadioCheckPayload = "{\"message\": \"Radio check\", \"priority\": 5}";
-
     private readonly Lock _gate = new();
     private Task? _start;
     private volatile bool _started;
@@ -42,31 +37,24 @@ public sealed class TelemetryBridge(
 
     public BridgeService Service => service;
 
-    public MqttBrokerHost Broker => broker;
-
     public RadioLog Radio => radio;
 
-    /// <summary>True once the broker listens and the bridge loops run.</summary>
+    /// <summary>True once the bridge loops run.</summary>
     public bool IsStarted => _started;
 
-    /// <summary>Why the broker could not start; null when it started or was not started yet.</summary>
+    /// <summary>Why the bridge could not start; null when it started or was not started yet.</summary>
     public string? StartError => _startError;
 
-    /// <summary>The <c>mqtt_topic_drivername</c> PitChief gives CrewChief (from the settings, read on every call).</summary>
-    public string DriverTopicName
-    {
-        get
-        {
-            try
-            {
-                return settings.Load().DriverTopicName;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                return new AppSettings().DriverTopicName;
-            }
-        }
-    }
+    /// <summary>What SimHub can deliver now.</summary>
+    public SimSourceState SimHubState => service.SourceState;
+
+    /// <summary>How often SimHub's data changes (10 Hz on SimHub Free, 60 Hz licensed); null until known.</summary>
+    public double? SimHubHz => service.SourceHz;
+
+    public TimeSpan? SimHubLatency => service.SourceLatency;
+
+    /// <summary>Old CrewChief MQTT events the last replay skipped.</summary>
+    public int LastReplaySkippedLegacy { get; private set; }
 
     public bool IsRecording => service.Recorder is { IsRecording: true };
 
@@ -77,21 +65,11 @@ public sealed class TelemetryBridge(
     public Exception? RecordingFault => Volatile.Read(ref _lastRecorder)?.Fault;
 
     /// <summary>
-    /// Starts the broker on <see cref="AppSettings.BrokerPort"/> (or a free port) and the bridge loops. Runs once; later
-    /// calls return the same task. Never throws: a failure ends up in <see cref="StartError"/>.
+    /// Starts the SimHub source and the bridge loops. Runs once; later calls return the same task. Never throws: a failure ends up in <see cref="StartError"/>.
     /// </summary>
     public Task StartAsync(CancellationToken ct)
     {
         lock (_gate) return _start ??= StartCoreAsync(ct);
-    }
-
-    /// <summary>Publishes <see cref="RadioCheckPayload"/> on <c>/coach/&lt;driver&gt;</c>; returns the topic.</summary>
-    public async Task<string> SendRadioCheckAsync(CancellationToken ct)
-    {
-        var topic = "/coach/" + DriverTopicName;
-        await broker.PublishAsync(topic, RadioCheckPayload, ct).ConfigureAwait(false);
-        logger.LogInformation("Radio check sent to {Topic}", topic);
-        return topic;
     }
 
     /// <summary>Starts recording every bridge input to a new file in the recordings folder; returns its path.</summary>
@@ -141,8 +119,10 @@ public sealed class TelemetryBridge(
         RaiseReplayChanged();
         try
         {
-            var count = await new SessionReplayer(clock).ReplayAsync(path, input, speed, ct).ConfigureAwait(false);
-            logger.LogInformation("Replayed {Count} events from {Path}", count, path);
+            var replayer = new SessionReplayer(clock);
+            var count = await replayer.ReplayAsync(path, input, speed, ct).ConfigureAwait(false);
+            LastReplaySkippedLegacy = replayer.SkippedLegacy;
+            logger.LogInformation("Replayed {Count} events from {Path} ({Skipped} old MQTT events skipped)", count, path, replayer.SkippedLegacy);
             return count;
         }
         finally
@@ -187,26 +167,16 @@ public sealed class TelemetryBridge(
 
     private async Task StartCoreAsync(CancellationToken ct)
     {
-        var preferredPort = new AppSettings().BrokerPort;
         try
         {
-            preferredPort = settings.Load().BrokerPort;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            logger.LogWarning(e, "Could not read the broker port setting; using {Port}", preferredPort);
-        }
-
-        try
-        {
-            await service.StartAsync(preferredPort, ct).ConfigureAwait(false);
+            await service.StartAsync(ct).ConfigureAwait(false);
             _started = true;
-            logger.LogInformation("MQTT broker listening on 127.0.0.1:{Port}", broker.Port);
+            logger.LogInformation("Telemetry bridge started (SimHub + CrewChief spotter)");
         }
         catch (Exception e)
         {
             _startError = e.Message;
-            logger.LogError(e, "MQTT broker failed to start; telemetry is unavailable");
+            logger.LogError(e, "Telemetry bridge failed to start; live data is unavailable");
         }
     }
 }

@@ -279,7 +279,7 @@ public sealed class StartPageTests : IDisposable
         cut.WaitForAssertion(() =>
         {
             var info = cut.Find("#waiting-telemetry");
-            Assert.Contains("Czekam na telemetrię z gry…", info.TextContent);
+            Assert.Contains("Czekam na dane gry z SimHub…", info.TextContent);
             Assert.Contains("info", info.ClassList);
             Assert.Empty(info.QuerySelectorAll("li")); // the checklist is on Diagnostics only
         });

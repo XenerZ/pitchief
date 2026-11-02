@@ -187,22 +187,22 @@ public sealed class SettingsExtrasTests : IDisposable
     }
 
     [Fact]
-    public void PitChief_section_saves_immediately_and_validates_port()
+    public void PitChief_section_saves_immediately_and_validates_the_simhub_address()
     {
         var cut = Render();
         cut.Find(".settings-group[data-group='pitchief']").Click();
 
-        cut.Find("#pc-port").Change("80");
-        cut.Find("#pc-port-error");
-        Assert.Equal(1883, _ctx.SettingsStore.Load().BrokerPort);
+        foreach (var bad in new[] { "8888", "ftp://x", "localhost" })
+        {
+            cut.Find("#pc-simhub").Change(bad);
+            cut.Find("#pc-simhub-error");
+            Assert.Equal("http://127.0.0.1:8888", _ctx.SettingsStore.Load().SimHubAddress);
+        }
 
-        cut.Find("#pc-port").Change("1884");
-        Assert.Empty(cut.FindAll("#pc-port-error"));
-        Assert.Equal(1884, _ctx.SettingsStore.Load().BrokerPort);
+        cut.Find("#pc-simhub").Change("http://192.168.1.5:8888/");
+        Assert.Empty(cut.FindAll("#pc-simhub-error"));
+        Assert.Equal("http://192.168.1.5:8888", _ctx.SettingsStore.Load().SimHubAddress);
         cut.Find("#pc-restart-note");
-
-        cut.Find("#pc-driver").Change("bartek");
-        Assert.Equal("bartek", _ctx.SettingsStore.Load().DriverTopicName);
 
         cut.Find("#pc-language-en").Click();
         Assert.Equal("en", _ctx.SettingsStore.Load().Language);

@@ -1,4 +1,3 @@
-using PitChief.Bridge.Telemetry;
 using PitChief.Core.Race;
 
 namespace PitChief.Bridge.State;
@@ -7,12 +6,12 @@ namespace PitChief.Bridge.State;
 /// Learns fuel consumption per lap from the telemetry stream and estimates the fuel needed to finish.
 /// </summary>
 /// <remarks>
-/// A lap boundary is a change of <see cref="TelemetryFrame.CurrentLap"/> between two usable frames. The consumption of
+/// A lap boundary is a change of <see cref="PlayerTelemetry.CurrentLap"/> between two usable samples. The consumption of
 /// the finished lap is <c>fuel at its start - fuel at its end</c>, where the boundary frame supplies both the end of
 /// the old lap and the start of the new one. A lap is counted only when both fuel values are known, it is not the first
 /// lap after <see cref="Reset"/> (the lap in progress when observation began is skipped too), no frame of the lap had
-/// <see cref="TelemetryFrame.InPitlane"/> set, and the consumption is strictly positive (negative means refuelling,
-/// zero is what sims report while stationary or paused). Frames without <c>CurrentLap</c> or <c>FuelLeft</c> are
+/// <see cref="PlayerTelemetry.InPitLane"/> set, and the consumption is strictly positive (negative means refuelling,
+/// zero is what sims report while stationary or paused). Samples without <c>CurrentLap</c> or <c>Fuel</c> are
 /// ignored. Not thread-safe: callers must serialise access.
 /// </remarks>
 public sealed class FuelStrategy
@@ -42,13 +41,6 @@ public sealed class FuelStrategy
         _lapStartFuel = null;
         _lapHadPit = false;
         _firstLapSkipped = false;
-    }
-
-    /// <summary>Feeds one telemetry frame into the consumption bookkeeping.</summary>
-    public void OnFrame(TelemetryFrame frame)
-    {
-        ArgumentNullException.ThrowIfNull(frame);
-        OnSample(frame.CurrentLap, frame.FuelLeft, frame.InPitlane == true);
     }
 
     /// <summary>Feeds one SimHub sample of the player's car into the consumption bookkeeping.</summary>
@@ -91,14 +83,6 @@ public sealed class FuelStrategy
         }
 
         StartLap(lap, fuel, inPit);
-    }
-
-    /// <summary>Computes the estimate for <paramref name="current"/> from the consumption learned so far.</summary>
-    public FuelEstimate Estimate(TelemetryFrame current)
-    {
-        ArgumentNullException.ThrowIfNull(current);
-        return Estimate(current.FuelLeft,
-            LapsToGo(current.SessionNumberOfLaps, current.CompletedLaps, current.SessionTimeRemaining, current.LapTimePrevious));
     }
 
     /// <summary>Computes the estimate for the player's car from the consumption learned so far.</summary>

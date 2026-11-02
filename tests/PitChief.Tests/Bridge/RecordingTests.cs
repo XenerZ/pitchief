@@ -1,7 +1,6 @@
 using System.Text;
 using System.Text.Json;
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
 using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
@@ -23,11 +22,15 @@ public sealed class RecordingTests : IDisposable
 
     private sealed class CollectingInput : IBridgeInput
     {
-        public List<MqttInbound> Mqtt { get; } = [];
+        public List<(string Game, string? Field)> SimHub { get; } = [];
         public List<CrewChiefSharedSnapshot?> Shm { get; } = [];
         public List<string> Order { get; } = [];
 
-        public void OnMqtt(MqttInbound inbound) { Mqtt.Add(inbound); Order.Add("mqtt:" + inbound.Topic); }
+        public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
+        {
+            SimHub.Add((gameData, leaderboard));
+            Order.Add("simhub:" + gameData);
+        }
 
         public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
         {
@@ -40,23 +43,22 @@ public sealed class RecordingTests : IDisposable
         new(2, 40, ticks, 0, phrases, true);
 
     private static BridgeService NewBridge(IClock clock) =>
-        new(new MqttBrokerHost(clock), new NullShm(), new RaceStateBuilder(clock, new FuelStrategy()), new RadioLog(), clock);
+        new(new NullShm(), new RaceStateBuilder(clock, new FuelStrategy()), new RadioLog(), clock);
 
     private sealed class NullShm : ISharedMemorySource
     {
         public CrewChiefSharedSnapshot? TryRead() => null;
     }
 
-    private static string FixtureDir => Path.Combine(AppContext.BaseDirectory, "Fixtures", "Mqtt");
+    /// <summary>Step 0 responses: AC on track (game data + field), LMU in the pits, LMU on track.</summary>
+    private static List<(string Game, string? Field)> RealResponses() =>
+    [
+        (Fixture("ac-track.gamedata.json"), Fixture("ac-track.leaderboard.json")),
+        (Fixture("lmu-pits.gamedata.json"), Fixture("lmu-pits.leaderboard.json")),
+        (Fixture("lmu-track.gamedata.json"), Fixture("lmu-track.leaderboard.json")),
+    ];
 
-    private static List<(string Topic, byte[] Payload)> M0Messages()
-    {
-        using var map = JsonDocument.Parse(File.ReadAllText(Path.Combine(FixtureDir, "fixtures.json")));
-        var list = new List<(string, byte[])>();
-        foreach (var name in new[] { "ac-monza-newsession-1.json", "ac-monza-race-1.json", "ac-monza-race-1.json", "lmu-full.json" })
-            list.Add((map.RootElement.GetProperty(name).GetString()!, File.ReadAllBytes(Path.Combine(FixtureDir, name))));
-        return list;
-    }
+    private static string Fixture(string name) => PitChief.Tests.SimHub.SimHubParserTests.Fixture(name);
 
     [Fact]
     public async Task Record_then_replay_delivers_same_events_in_order()
@@ -64,18 +66,18 @@ public sealed class RecordingTests : IDisposable
         var clock = new FakeClock();
         var path = NewPath();
         var phrase = new SharedPhrase(0, new DateTimeOffset(2026, 1, 1, 0, 0, 1, TimeSpan.FromHours(2)), "Chief", "Box \"now\" – zażółć", PhraseVoice.Spotter);
-        var payload = Encoding.UTF8.GetBytes("{\"a\":\"zażółć\",\"n\":1}");
+        const string payload = "{\"a\":\"zażółć\",\"n\":1}";
 
         await using (var rec = new SessionRecorder(clock))
         {
             await rec.StartAsync(path);
             Assert.True(rec.IsRecording);
-            rec.OnMqtt(new MqttInbound("t/one", payload, clock.UtcNow));
+            rec.OnSimHub(payload, "[1]", clock.UtcNow);
             clock.Advance(TimeSpan.FromMilliseconds(250));
             rec.OnSharedMemory(Snapshot(5, phrase));
             clock.Advance(TimeSpan.FromMilliseconds(250));
             rec.OnSharedMemory(null);
-            rec.OnMqtt(new MqttInbound("t/two", payload, clock.UtcNow));
+            rec.OnSimHub(payload, null, clock.UtcNow);
             await rec.StopAsync();
             Assert.False(rec.IsRecording);
         }
@@ -84,8 +86,9 @@ public sealed class RecordingTests : IDisposable
         var count = await new SessionReplayer().ReplayAsync(path, sink, 0, CancellationToken.None);
 
         Assert.Equal(4, count);
-        Assert.Equal(["mqtt:t/one", "shm:5", "shm:null", "mqtt:t/two"], sink.Order);
-        Assert.Equal(payload, sink.Mqtt[0].Payload.ToArray());
+        Assert.Equal(["simhub:" + payload, "shm:5", "shm:null", "simhub:" + payload], sink.Order);
+        Assert.Equal((payload, "[1]"), sink.SimHub[0]);
+        Assert.Null(sink.SimHub[1].Field);
         var back = sink.Shm[0]!;
         Assert.Equal((2, 40, 5L, 0, true), (back.UpdateStatus, back.TickRate, back.TickCount, back.LastPhraseIndex, back.IsPlaying));
         Assert.Equal([phrase], back.Phrases);
@@ -102,13 +105,13 @@ public sealed class RecordingTests : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(() => rec.StartAsync(path));
 
         clock.Advance(TimeSpan.FromMilliseconds(1500));
-        rec.OnMqtt(new MqttInbound("t", "{}"u8.ToArray(), clock.UtcNow));
+        rec.OnSimHub("{}", null, clock.UtcNow);
         await rec.StopAsync();
 
         using var gz = new System.IO.Compression.GZipStream(File.OpenRead(path), System.IO.Compression.CompressionMode.Decompress);
         var line = new StreamReader(gz).ReadLine()!;
         var ev = JsonSerializer.Deserialize<RecordedEvent>(line)!;
-        Assert.Equal(new RecordedEvent(1500, "mqtt", "t", "{}"), ev);
+        Assert.Equal(new RecordedEvent(1500, "simhub", null, "{}"), ev);
     }
 
     [Fact]
@@ -125,9 +128,9 @@ public sealed class RecordingTests : IDisposable
 
         var phrase = new SharedPhrase(0, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), "Chief", "Fuel is fine", PhraseVoice.Chief);
         live.OnSharedMemory(Snapshot(1));
-        foreach (var (topic, payload) in M0Messages())
+        foreach (var (game, field) in RealResponses())
         {
-            live.OnMqtt(new MqttInbound(topic, payload, clock.UtcNow));
+            live.OnSimHub(game, field, clock.UtcNow);
             clock.Advance(TimeSpan.FromMilliseconds(100));
         }
 
@@ -137,19 +140,20 @@ public sealed class RecordingTests : IDisposable
         await rec.StopAsync();
 
         // Replay into a fresh bridge on an identically positioned clock.
-        var replayClock = new FakeClock(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).AddMilliseconds(400));
+        var replayClock = new FakeClock(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero).AddMilliseconds(300));
         var replayed = NewBridge(replayClock);
         var count = await new SessionReplayer(replayClock).ReplayAsync(path, replayed, 0, CancellationToken.None);
         replayed.ProcessPending();
 
-        Assert.Equal(7, count);
+        Assert.Equal(6, count);
         Assert.NotNull(live.Current.Session);
-        Assert.NotNull(live.Current.Frame);
+        Assert.NotNull(live.Current.Player);
         Assert.Equal(live.Current.Session, replayed.Current.Session);
         Assert.Equal(live.Current.Fuel, replayed.Current.Fuel);
-        Assert.Equal(live.Current.Frame, replayed.Current.Frame);
-        Assert.Equal(live.Stats.MqttMessagesTotal, replayed.Stats.MqttMessagesTotal);
-        Assert.Equal(live.Stats.ParseErrors, replayed.Stats.ParseErrors);
+        Assert.Equal(JsonSerializer.Serialize(live.Current.Player), JsonSerializer.Serialize(replayed.Current.Player));   // tyre arrays compare by reference
+        Assert.Equal(live.Current.Drivers.Select(d => d.Key), replayed.Current.Drivers.Select(d => d.Key));
+        Assert.Equal(live.Stats.SnapshotsTotal, replayed.Stats.SnapshotsTotal);
+        Assert.Equal(live.Stats.ParseFailures, replayed.Stats.ParseFailures);
     }
 
     [Fact]
@@ -158,7 +162,7 @@ public sealed class RecordingTests : IDisposable
         var path = NewPath();
         var clock = new FakeClock();
         var radioLive = new RadioLog();
-        var live = new BridgeService(new MqttBrokerHost(clock), new NullShm(), new RaceStateBuilder(clock, new FuelStrategy()), radioLive, clock);
+        var live = new BridgeService(new NullShm(), new RaceStateBuilder(clock, new FuelStrategy()), radioLive, clock);
         await using var rec = new SessionRecorder(clock);
         live.Recorder = rec;
         await rec.StartAsync(path);
@@ -168,7 +172,7 @@ public sealed class RecordingTests : IDisposable
         await rec.StopAsync();
 
         var radioReplay = new RadioLog();
-        var replayed = new BridgeService(new MqttBrokerHost(clock), new NullShm(), new RaceStateBuilder(clock, new FuelStrategy()), radioReplay, clock);
+        var replayed = new BridgeService(new NullShm(), new RaceStateBuilder(clock, new FuelStrategy()), radioReplay, clock);
         await new SessionReplayer(clock).ReplayAsync(path, replayed, 0, CancellationToken.None);
         replayed.ProcessPending();
 
@@ -255,10 +259,10 @@ public sealed class RecordingTests : IDisposable
         await rec.StartAsync(NewPath());
 
         // Incompressible payloads so gzip hits the stream while we are still recording.
-        var big = Encoding.UTF8.GetBytes(Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(200_000)));
+        var big = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(200_000));
         for (var i = 0; i < 20 && rec.IsRecording; i++)
         {
-            rec.OnMqtt(new MqttInbound("t", big, clock.UtcNow));
+            rec.OnSimHub(big, null, clock.UtcNow);
             await Task.Delay(5);
         }
 
@@ -267,7 +271,7 @@ public sealed class RecordingTests : IDisposable
         Assert.IsType<IOException>(rec.Fault);
 
         // Further input is dropped, not queued.
-        rec.OnMqtt(new MqttInbound("t", big, clock.UtcNow));
+        rec.OnSimHub(big, null, clock.UtcNow);
         rec.OnSharedMemory(null);
         await rec.StopAsync();
         Assert.False(rec.IsRecording);
@@ -319,7 +323,7 @@ public sealed class RecordingTests : IDisposable
             await rec.StartAsync(path);
             for (var i = 0; i < 200; i++)
             {
-                rec.OnMqtt(new MqttInbound("t/" + i, Encoding.UTF8.GetBytes("{\"i\":" + i + ",\"pad\":\"" + Guid.NewGuid() + "\"}"), clock.UtcNow));
+                rec.OnSimHub("{\"i\":" + i + ",\"pad\":\"" + Guid.NewGuid() + "\"}", null, clock.UtcNow);
                 clock.Advance(TimeSpan.FromMilliseconds(10));
             }
 
@@ -333,8 +337,8 @@ public sealed class RecordingTests : IDisposable
         var count = await new SessionReplayer().ReplayAsync(path, sink, 0, CancellationToken.None);
 
         Assert.InRange(count, 1, 199);
-        Assert.Equal(count, sink.Mqtt.Count);
+        Assert.Equal(count, sink.SimHub.Count);
         for (var i = 0; i < count; i++)
-            Assert.Equal("t/" + i, sink.Mqtt[i].Topic);
+            Assert.StartsWith("{\"i\":" + i + ",", sink.SimHub[i].Game);
     }
 }

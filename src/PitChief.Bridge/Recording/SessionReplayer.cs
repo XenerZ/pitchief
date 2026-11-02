@@ -1,7 +1,6 @@
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
-using PitChief.Bridge.Mqtt;
 using PitChief.Core;
 
 namespace PitChief.Bridge.Recording;
@@ -10,6 +9,9 @@ namespace PitChief.Bridge.Recording;
 public sealed class SessionReplayer(IClock? clock = null)
 {
     private readonly IClock _clock = clock ?? new SystemClock();
+
+    /// <summary>CrewChief MQTT events the last replay skipped (recordings made before SimHub).</summary>
+    public int SkippedLegacy { get; private set; }
 
     /// <summary>
     /// Replays all complete events. <paramref name="speed"/> &gt; 0 waits (event time delta / speed) between events;
@@ -20,6 +22,7 @@ public sealed class SessionReplayer(IClock? clock = null)
     {
         ArgumentNullException.ThrowIfNull(target);
         var count = 0;
+        SkippedLegacy = 0;
         long previousMs = 0;
         RecordedEvent? gameData = null;   // a SimHub game-data event waits for its field (the next event, same time)
 
@@ -73,6 +76,13 @@ public sealed class SessionReplayer(IClock? clock = null)
                 continue;
             }
 
+            if (ev.Kind == RecordedEvent.MqttKind)
+            {
+                // CrewChief MQTT telemetry from before SimHub: nothing reads it any more.
+                SkippedLegacy++;
+                continue;
+            }
+
             if (!Deliver(ev, target)) break;
             count++;
         }
@@ -92,9 +102,6 @@ public sealed class SessionReplayer(IClock? clock = null)
         {
             switch (ev.Kind)
             {
-                case RecordedEvent.MqttKind when ev.Topic is not null:
-                    target.OnMqtt(new MqttInbound(ev.Topic, Encoding.UTF8.GetBytes(ev.Payload), _clock.UtcNow));
-                    return true;
                 case RecordedEvent.SharedMemoryKind:
                     target.OnSharedMemory(RecordedEvent.DeserializeSnapshot(ev.Payload));
                     return true;

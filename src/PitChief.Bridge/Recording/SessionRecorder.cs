@@ -2,7 +2,6 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Spotter;
 using PitChief.Core;
 
@@ -86,12 +85,6 @@ public sealed class SessionRecorder : IBridgeInput, IAsyncDisposable
         if (writer is null) return;
         run?.Channel.Writer.TryComplete();
         await writer.ConfigureAwait(false);
-    }
-
-    public void OnMqtt(MqttInbound inbound)
-    {
-        if (inbound is null || _active is not { } run) return;
-        Enqueue(run, RecordedEvent.MqttKind, inbound.Topic, Encoding.UTF8.GetString(inbound.Payload.Span));
     }
 
     public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)

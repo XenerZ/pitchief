@@ -1,0 +1,62 @@
+@* SimHub problems the user can act on (spec §7, step 0): not running, format changed after an update, AC without its
+   CrewChiefEx app (no opponents), and the low data rate of SimHub Free. Silent in the game menu (spec D5). *@
+@implements IDisposable
+@inject DiagnosticsMonitor Monitor
+@inject AppSettingsStore Settings
+@inject NavigationManager Navigation
+@inject AppState State
+@inject Texts T
+
+@{
+    var reading = Monitor.Current;
+    var page = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/').ToLowerInvariant();
+    var livePage = page is "" or "live" or "diagnostics";
+}
+
+@if (reading.BridgeRunning && reading.SimHub == SimSourceState.Unavailable && livePage)
+{
+    <p id="simhub-banner-start" class="banner" role="status">@T.Format("BannerStartSimHub", Address())</p>
+}
+else if (reading.SimHub == SimSourceState.FormatChanged)
+{
+    <p id="simhub-banner-format" class="notice warn" role="alert">@T["BannerSimHubFormat"]</p>
+}
+else if (reading.SimHubGame == "AssettoCorsa" && reading.DriverCount <= 1 && reading.AcCrewChiefExActive != true)
+{
+    <p id="simhub-banner-crewchiefex" class="notice warn" role="alert">@T["BannerAcCrewChiefEx"]</p>
+}
+
+@if (reading is { SimHub: SimSourceState.Live, LowRate: true, SimHubHz: { } hz } && page is "live" or "telemetry" or "diagnostics")
+{
+    <p id="simhub-banner-lowrate" class="notice info" role="status">@T.Format("BannerLowRate", hz.ToString("0", State.Culture))</p>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Monitor.Changed += OnChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    public void Dispose()
+    {
+        Monitor.Changed -= OnChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+    private string Address()
+    {
+        try
+        {
+            return Settings.Load().SimHubAddress;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return new AppSettings().SimHubAddress;
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => OnChanged();
+}

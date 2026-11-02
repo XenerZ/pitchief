@@ -13,6 +13,9 @@ public sealed class FakeSimDataSource : ISimDataSource
 
     public bool Started { get; private set; }
 
+    /// <summary>Thrown by <see cref="StartAsync"/> when set.</summary>
+    public Exception? StartFailure { get; set; }
+
     public event Action<SimSnapshot>? Snapshot;
 
     public event Action? StateChanged;
@@ -21,6 +24,8 @@ public sealed class FakeSimDataSource : ISimDataSource
 
     public Task StartAsync(CancellationToken ct)
     {
+        if (StartFailure is { } failure) throw failure;
+        ct.ThrowIfCancellationRequested();
         Started = true;
         return Task.CompletedTask;
     }

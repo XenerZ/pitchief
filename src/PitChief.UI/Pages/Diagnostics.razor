@@ -24,25 +24,31 @@
 
     <WaitingForTelemetry ShowChecklist="true" />
 
-    @if (reading.BrokerError is { } brokerError)
+    @if (reading.BridgeError is { } bridgeError)
     {
-        <p id="broker-error" class="notice warn" role="alert">@T.Format("DiagBrokerError", brokerError)</p>
+        <p id="bridge-error" class="notice warn" role="alert">@T.Format("DiagBridgeError", bridgeError)</p>
     }
 
     <div class="diag-grid">
         <div class="card glass">
-            <h2>@T["DiagMqttTitle"]</h2>
+            <h2>@T["DiagSimHubTitle"]</h2>
             <dl>
-                <dt>@T["DiagBrokerPort"]</dt>
-                <dd id="mqtt-port">@(reading.BrokerRunning ? $"127.0.0.1:{reading.BrokerPort.ToString(CultureInfo.InvariantCulture)}" : T["DiagBrokerNotRunning"])</dd>
+                <dt>@T["DiagSimHubState"]</dt>
+                <dd id="simhub-state" class="@SimHubStatus.Class(reading)" data-state="@reading.SimHub">@SimHubStatus.Text(T, reading, State.Culture)</dd>
+                <dt>@T["DiagSimHubGame"]</dt>
+                <dd id="simhub-game">@(reading.SimHubGame ?? T["DiagNone"])</dd>
+                <dt>@T["DiagSimHubCars"]</dt>
+                <dd id="simhub-cars">@reading.DriverCount.ToString(CultureInfo.InvariantCulture)</dd>
+                <dt>@T["DiagSimHubLatency"]</dt>
+                <dd id="simhub-latency">@(reading.SimHubLatency is { } latency ? latency.TotalMilliseconds.ToString("0", State.Culture) + " ms" : "-")</dd>
                 <dt>@T["DiagMessagesPerSecond"]</dt>
-                <dd id="mqtt-rate">@stats.MqttMessagesPerSecond.ToString("0", State.Culture)</dd>
+                <dd id="simhub-rate">@stats.SnapshotsPerSecond.ToString("0", State.Culture)</dd>
                 <dt>@T["DiagMessagesTotal"]</dt>
-                <dd id="mqtt-total">@stats.MqttMessagesTotal.ToString(CultureInfo.InvariantCulture)</dd>
+                <dd id="simhub-total">@stats.SnapshotsTotal.ToString(CultureInfo.InvariantCulture)</dd>
                 <dt>@T["DiagLastMessage"]</dt>
-                <dd id="mqtt-last">@(stats.LastMqttAt is { } last ? last.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture) : T["DiagNever"])</dd>
+                <dd id="simhub-last">@(stats.LastSnapshotAt is { } last ? last.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture) : T["DiagNever"])</dd>
                 <dt>@T["DiagParseErrors"]</dt>
-                <dd id="parse-errors">@stats.ParseErrors.ToString(CultureInfo.InvariantCulture)</dd>
+                <dd id="parse-errors">@stats.ParseFailures.ToString(CultureInfo.InvariantCulture)</dd>
                 <dt>@T["DiagSession"]</dt>
                 <dd id="session-key">@(reading.Session is { } s ? $"{s.Game} · {s.Track} · {s.Car} · {s.SessionType}" : T["DiagNone"])</dd>
                 <dt>@T["DiagTelemetryStore"]</dt>
@@ -70,13 +76,6 @@
 
     <div class="card glass">
         <h2>@T["DiagRadioTitle"]</h2>
-        <div class="actions">
-            <button id="radio-test" disabled="@(_radioBusy || !reading.BrokerRunning)" @onclick="SendRadioCheckAsync">@T["RadioTestButton"]</button>
-            @if (_radioMessage is not null)
-            {
-                <span id="radio-test-message" class="@(_radioFailed ? "error" : "hint")">@_radioMessage</span>
-            }
-        </div>
         @if (_ttsNeverProfile is { } quietProfile)
         {
             <p id="tts-hint" class="hint">@T.Format("TtsNeverHint", quietProfile)</p>
@@ -165,9 +164,6 @@
     private const int LogLines = 30;
     private const string RecordingExtension = ".pcrec";
 
-    private bool _radioBusy;
-    private string? _radioMessage;
-    private bool _radioFailed;
     private bool _ttsChecked;
     private string? _ttsProfileChecked;
     private string? _ttsNeverProfile;
@@ -261,28 +257,6 @@
         }
     }
 
-    private async Task SendRadioCheckAsync()
-    {
-        if (_radioBusy) return;
-        _radioBusy = true;
-        try
-        {
-            var topic = await Bridge.SendRadioCheckAsync(CancellationToken.None);
-            _radioFailed = false;
-            _radioMessage = T.Format("RadioTestSent", topic);
-        }
-        catch (Exception e)
-        {
-            Logger.LogError(e, "Radio check failed");
-            _radioFailed = true;
-            _radioMessage = T.Format("RadioTestFailed", e.Message);
-        }
-        finally
-        {
-            _radioBusy = false;
-        }
-    }
-
     private async Task StartRecordingAsync()
     {
         if (_recordBusy) return;
@@ -350,7 +324,9 @@
             StateHasChanged();
 
             var count = await Bridge.ReplayAsync(path, _speed, cts.Token);
-            _replayStatus = T.Format("ReplayDone", count);
+            _replayStatus = Bridge.LastReplaySkippedLegacy > 0
+                ? T.Format("ReplayDoneLegacy", count, Bridge.LastReplaySkippedLegacy)
+                : T.Format("ReplayDone", count);
         }
         catch (OperationCanceledException)
         {
