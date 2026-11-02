@@ -27,12 +27,6 @@ public static class LapResampler
         }
 
         var binWidth = trackLength / n;
-        var covered = new bool[n];
-        foreach (var s in ordered)
-        {
-            var bin = (int)Math.Floor(s.Distance / binWidth);
-            if (bin >= 0 && bin < n) covered[bin] = true;
-        }
 
         var hi = 0;
         for (var i = 0; i < n; i++)
@@ -60,7 +54,29 @@ public static class LapResampler
                 Lerp(a.Z, b.Z, t));
         }
 
-        return (points, covered.Count(c => c) / (double)n);
+        return (points, Coverage(ordered, trackLength, binWidth));
+    }
+
+    /// <summary>
+    /// The share of the lap without holes: gaps between samples (and to the line) longer than 4 typical spacings (at
+    /// least 2 bins) count as missing. Independent of the sample rate: 10 Hz on a fast short track spaces samples wider
+    /// than a bin and is still a whole lap (SimHub Free, step 0).
+    /// </summary>
+    private const double MaxGapShare = 0.05;   // a gap over 5% of the lap is a hole however sparse the samples
+
+    private static double Coverage(LapSample[] ordered, double trackLength, double binWidth)
+    {
+        if (ordered.Length < 2) return 0;
+
+        var gaps = new double[ordered.Length + 1];
+        gaps[0] = Math.Max(0, ordered[0].Distance);
+        for (var i = 1; i < ordered.Length; i++) gaps[i] = ordered[i].Distance - ordered[i - 1].Distance;
+        gaps[^1] = Math.Max(0, trackLength - ordered[^1].Distance);
+
+        var inner = gaps[1..^1].Order().ToArray();
+        var allowed = Math.Min(Math.Max(4 * inner[inner.Length / 2], 2 * binWidth), MaxGapShare * trackLength);
+        var missing = gaps.Where(g => g > allowed).Sum();
+        return Math.Clamp(1 - missing / trackLength, 0, 1);
     }
 
     private static LapPoint Empty(float distance) =>

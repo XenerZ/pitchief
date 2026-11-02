@@ -20,16 +20,18 @@ internal static class SimHubRecording
 
     public static string PathOf(string fixture) => Path.Combine(AppContext.BaseDirectory, "Fixtures", "SimHub", fixture);
 
-    public static async Task<(IReadOnlyList<RecordedLap> Laps, long Events)> ReplayAsync(string fixture)
+    /// <param name="keepEvery">Keep every n-th SimHub update only (thins 10 Hz to 5 Hz with 2).</param>
+    public static async Task<(IReadOnlyList<RecordedLap> Laps, long Events)> ReplayAsync(string fixture, int keepEvery = 1)
     {
         var laps = new List<RecordedLap>();
-        var input = new RecorderInput(laps);
+        var input = new RecorderInput(laps, keepEvery);
         var events = await new SessionReplayer().ReplayAsync(PathOf(fixture), input, 0, CancellationToken.None);
         return (laps, events);
     }
 
-    private sealed class RecorderInput(List<RecordedLap> laps) : IBridgeInput
+    private sealed class RecorderInput(List<RecordedLap> laps, int keepEvery) : IBridgeInput
     {
+        private int _seen;
         private readonly SessionTracker _sessions = new(new SystemClock());
         private double? _trackLength;
         private LapRecorder? _recorder;
@@ -44,6 +46,7 @@ internal static class SimHubRecording
 
         public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
         {
+            if (_seen++ % keepEvery != 0) return;
             if (SimHubParser.Parse(gameData, leaderboard, receivedAt).Snapshot is not { Player: { } player } snapshot) return;
             _trackLength = snapshot.Session.TrackLength;
             _recorder ??= new LapRecorder(() => _trackLength);

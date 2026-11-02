@@ -37,11 +37,22 @@ public class LapResamplerTests
     }
 
     [Fact]
-    public void Coverage_counts_bins_with_a_real_sample()
+    public void Even_sparse_sampling_is_full_coverage()
     {
+        // 10 Hz at 300 km/h is a sample every ~8 m, sparser than the 11.6 m bins on a short track: still a whole lap.
         var (_, coverage) = LapResampler.Resample(Every(40, 5800), 5800);
 
-        Assert.Equal(0.29, coverage, 2);
+        Assert.Equal(1.0, coverage, 2);
+    }
+
+    [Fact]
+    public void Coverage_is_the_lap_without_its_holes()
+    {
+        var samples = Every(10, 5800).Where(s => s.Distance is < 1500 or > 3500).ToList();   // 2 km without data
+
+        var (_, coverage) = LapResampler.Resample(samples, 5800);
+
+        Assert.Equal(1 - 2010.0 / 5800, coverage, 2);
     }
 
     [Fact]
@@ -66,7 +77,7 @@ public class LapResamplerTests
             Assert.True(float.IsNaN(p.X));
             Assert.True(float.IsNaN(p.Z));
         });
-        Assert.True(coverage > 0);
+        Assert.Equal(0, coverage);   // two samples 5.8 km apart are not a lap
     }
 
     [Fact]

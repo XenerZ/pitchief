@@ -360,7 +360,7 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         var rec = NewRecorder();
         Drive(rec, 1, from: 1000);
-        Drive(rec, 2, step: 40);
+        Drive(rec, 2, to: 2500);   // the data stops at 43% of the lap
 
         Assert.Null(rec.OnSample(Session, F(3, 2, 0.1, prevTime: 90)));
         // recorder keeps working afterwards
