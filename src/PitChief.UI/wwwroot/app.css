@@ -682,3 +682,23 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .modal-backdrop { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5, 7, 12, 0.55); z-index: 50; }
 
 .modal { max-width: 460px; }
+
+.profile-menu { display: flex; flex-wrap: wrap; gap: 6px; align-self: flex-end; }
+
+.profile-menu button { padding: 7px 12px; font-size: 12.5px; }
+
+.settings-groups-sep { height: 1px; margin: 6px 4px; background: rgba(255, 255, 255, 0.08); }
+
+.binding-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 260px) auto; align-items: center; gap: 10px 16px; padding: 8px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 13.5px; }
+
+.binding-row.pending { background: linear-gradient(90deg, rgba(255, 200, 61, 0.08), transparent 60%); }
+
+.binding-value { color: var(--ink-2); font-size: 12.5px; }
+
+.binding-actions { display: flex; gap: 6px; }
+
+.binding-actions button { padding: 5px 12px; font-size: 12.5px; }
+
+details.unavailable { margin-top: 14px; }
+
+details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size: 13px; padding: 6px 0; }

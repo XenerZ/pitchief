@@ -853,4 +853,157 @@ No: leave it running and show its window.</value>
   <data name="SettingsGroup_new" xml:space="preserve">
     <value>New / uncategorised</value>
   </data>
+  <data name="SettingsGroup_buttons" xml:space="preserve">
+    <value>Buttons</value>
+  </data>
+  <data name="SettingsGroup_pitchief" xml:space="preserve">
+    <value>PitChief</value>
+  </data>
+  <data name="ProfileNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="ProfileDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="ProfileRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ProfileDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ProfileSetDefault" xml:space="preserve">
+    <value>Default for this game</value>
+  </data>
+  <data name="ProfileIsDefault" xml:space="preserve">
+    <value>Default for this game ✓</value>
+  </data>
+  <data name="ProfileDefaultNeedsGame" xml:space="preserve">
+    <value>Pick a game first</value>
+  </data>
+  <data name="ProfileLockedTooltip" xml:space="preserve">
+    <value>CrewChief uses this profile, or it is CrewChief's default profile.</value>
+  </data>
+  <data name="Profile_new" xml:space="preserve">
+    <value>New profile</value>
+  </data>
+  <data name="Profile_duplicate" xml:space="preserve">
+    <value>Duplicate profile</value>
+  </data>
+  <data name="Profile_rename" xml:space="preserve">
+    <value>Rename profile</value>
+  </data>
+  <data name="ProfileName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ProfileOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="ProfileCopyName" xml:space="preserve">
+    <value>{0} copy</value>
+  </data>
+  <data name="ProfileDeleteConfirm" xml:space="preserve">
+    <value>Delete profile "{0}"? A backup is kept.</value>
+  </data>
+  <data name="ProfileOperationFailed" xml:space="preserve">
+    <value>The profile could not be changed (see the log).</value>
+  </data>
+  <data name="ProfileName_Empty" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="ProfileName_InvalidCharacters" xml:space="preserve">
+    <value>The name contains characters a file name cannot have.</value>
+  </data>
+  <data name="ProfileName_Reserved" xml:space="preserve">
+    <value>This name is reserved.</value>
+  </data>
+  <data name="ProfileName_Duplicate" xml:space="preserve">
+    <value>A profile with this name exists.</value>
+  </data>
+  <data name="ButtonsHint" xml:space="preserve">
+    <value>Assign a wheel, button box or keyboard button to a CrewChief action.</value>
+  </data>
+  <data name="ButtonsCorrupt" xml:space="preserve">
+    <value>The button assignments of this profile are damaged; PitChief did not change them.</value>
+  </data>
+  <data name="ButtonsUnavailable" xml:space="preserve">
+    <value>Not available in this setup ({0})</value>
+  </data>
+  <data name="ButtonsPress" xml:space="preserve">
+    <value>Press a button on the wheel, a button box or the keyboard ({0} s). Esc cancels.</value>
+  </data>
+  <data name="ButtonsTimeout" xml:space="preserve">
+    <value>No button was pressed.</value>
+  </data>
+  <data name="ButtonsClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ButtonsConflict" xml:space="preserve">
+    <value>This button is already assigned to "{0}". Move it here?</value>
+  </data>
+  <data name="ButtonsMove" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="ButtonsAssign" xml:space="preserve">
+    <value>Assign</value>
+  </data>
+  <data name="ButtonsClear" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ButtonsNone" xml:space="preserve">
+    <value>not assigned</value>
+  </data>
+  <data name="ButtonsKeyboard" xml:space="preserve">
+    <value>Keyboard</value>
+  </data>
+  <data name="ButtonsUnknownDevice" xml:space="preserve">
+    <value>unknown device</value>
+  </data>
+  <data name="ButtonsButton" xml:space="preserve">
+    <value>{0}, button {1}</value>
+  </data>
+  <data name="ButtonsKey" xml:space="preserve">
+    <value>{0}, key {1}</value>
+  </data>
+  <data name="ButtonsPov" xml:space="preserve">
+    <value>{0}, hat {1} at {2}°</value>
+  </data>
+  <data name="PcFolder" xml:space="preserve">
+    <value>CrewChief folder</value>
+  </data>
+  <data name="PcFolderAuto" xml:space="preserve">
+    <value>found automatically</value>
+  </data>
+  <data name="PcFolderChange" xml:space="preserve">
+    <value>Change…</value>
+  </data>
+  <data name="PcFolderInvalid" xml:space="preserve">
+    <value>There is no CrewChiefV4.exe in this folder.</value>
+  </data>
+  <data name="PcPort" xml:space="preserve">
+    <value>MQTT port</value>
+  </data>
+  <data name="PcPortInvalid" xml:space="preserve">
+    <value>Enter a port from 1024 to 65535.</value>
+  </data>
+  <data name="PcDriver" xml:space="preserve">
+    <value>Driver name in MQTT</value>
+  </data>
+  <data name="PcRestartNote" xml:space="preserve">
+    <value>Saved. Takes effect after restarting PitChief.</value>
+  </data>
+  <data name="PcShortcuts" xml:space="preserve">
+    <value>CrewChief shortcuts</value>
+  </data>
+  <data name="PcShortcutsHint" xml:space="preserve">
+    <value>Replace CrewChief's desktop and Start menu shortcuts with PitChief's (asks for administrator rights).</value>
+  </data>
+  <data name="PcShortcutsButton" xml:space="preserve">
+    <value>Replace shortcuts</value>
+  </data>
+  <data name="PcShortcutsDone" xml:space="preserve">
+    <value>Shortcuts replaced.</value>
+  </data>
+  <data name="PcShortcutsFailed" xml:space="preserve">
+    <value>The shortcuts could not be replaced.</value>
+  </data>
 </root>
