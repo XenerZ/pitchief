@@ -8,6 +8,7 @@
 @inject ILogger<LapCharts> Logger
 
 <div id="@_prefix" class="lap-charts">
+    <button type="button" class="charts-reset" @onclick="ResetZoomAsync">RESET</button>
     @foreach (var chart in Charts)
     {
         <div id="@Id(chart)" class="chart" aria-label="@Title(chart)"></div>
@@ -112,6 +113,19 @@
     private ValueTask Draw(string chart, double?[] x, double?[][] series, object[] seriesOptions, double[]? range)
         => Js.InvokeVoidAsync("pitchiefCharts.render", Id(chart), new { x, series },
             new { title = Title(chart), xLabel = "m", height = chart == "delta" ? 150 : 170, range, series = seriesOptions });
+
+    // Back to the whole lap on every chart (they share the x scale).
+    private async Task ResetZoomAsync()
+    {
+        try
+        {
+            await Js.InvokeVoidAsync("pitchiefCharts.reset", Id(Charts[0]));
+        }
+        catch (Exception e) when (e is JSDisconnectedException or ObjectDisposedException or TaskCanceledException)
+        {
+            // The web view went away.
+        }
+    }
 
     private static double? Finite(double value) => double.IsFinite(value) ? value : null;
 

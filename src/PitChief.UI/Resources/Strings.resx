@@ -590,7 +590,7 @@ No: leave it running and show its window.</value>
     <value>Lap comparison</value>
   </data>
   <data name="ChartsHint" xml:space="preserve">
-    <value>drag to zoom, double-click to reset</value>
+    <value>mouse wheel zooms, RESET shows the whole lap</value>
   </data>
   <data name="ChartLabelLap" xml:space="preserve">
     <value>Lap {0}</value>

@@ -1,10 +1,43 @@
 // uPlot charts of the telemetry view. All charts share the distance axis: the cursor and the zoom are synchronised
-// (cursor.sync with one key); a selection zooms, a double click resets. Called from LapCharts.razor.
+// (cursor.sync with one key); the mouse wheel zooms around the pointer, reset() shows the whole lap again.
+// Called from LapCharts.razor.
 window.pitchiefCharts = (function () {
     'use strict';
 
     const SYNC_KEY = 'pitchief-laps';
-    const charts = new Map(); // element id -> { plot, observer }
+    const ZOOM_STEP = 0.8;   // one wheel notch shows 80 % of the current range
+    const MIN_SPAN = 20;     // metres: do not zoom in further than this
+    const charts = new Map(); // element id -> { plot, observer, fullMin, fullMax }
+
+    function setAll(min, max) {
+        charts.forEach(function (other) { other.plot.setScale('x', { min: min, max: max }); });
+    }
+
+    // Zooms every chart around the distance under the pointer, kept inside the lap.
+    function onWheel(entry, e) {
+        e.preventDefault();
+        const plot = entry.plot;
+        const min = plot.scales.x.min;
+        const max = plot.scales.x.max;
+        if (min == null || max == null) return;
+
+        const full = entry.fullMax - entry.fullMin;
+        const rect = plot.over.getBoundingClientRect();
+        const ratio = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+        const anchor = min + ratio * (max - min);
+        let span = (max - min) * (e.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP);
+        span = Math.min(Math.max(span, Math.min(MIN_SPAN, full)), full);
+
+        let newMin = anchor - ratio * span;
+        newMin = Math.min(Math.max(newMin, entry.fullMin), entry.fullMax - span);
+        setAll(newMin, newMin + span);
+    }
+
+    // Shows the whole lap on every chart.
+    function reset(elementId) {
+        const entry = charts.get(elementId);
+        if (entry) setAll(entry.fullMin, entry.fullMax);
+    }
 
     function destroy(elementId) {
         const entry = charts.get(elementId);
@@ -52,26 +85,24 @@ window.pitchiefCharts = (function () {
             axes: [Object.assign({}, axis), Object.assign({}, axis, { size: 56 })],
             cursor: {
                 sync: { key: SYNC_KEY, scales: ['x', null] },
-                drag: { x: true, y: false, setScale: true },
+                // No drag selection: zooming is done with the wheel and undone with the RESET button.
+                drag: { x: false, y: false, setScale: false },
             },
             legend: { live: true },
         }, [data.x].concat(data.series), element);
 
-        // uPlot's own double-click reset does not reliably undo a selection zoom; reset every chart to the whole lap.
-        const fullMin = data.x[0];
-        const fullMax = data.x[data.x.length - 1];
-        plot.over.addEventListener('dblclick', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            charts.forEach(function (other) { other.plot.setScale('x', { min: fullMin, max: fullMax }); });
-        }, true);
+        const entry = { plot: plot, observer: null, fullMin: data.x[0], fullMax: data.x[data.x.length - 1] };
+        plot.over.addEventListener('wheel', function (e) { onWheel(entry, e); }, { passive: false });
+        // uPlot resets the scale on a double click; the RESET button does that now.
+        plot.over.addEventListener('dblclick', function (e) { e.stopPropagation(); }, true);
 
         const observer = new ResizeObserver(function () {
             const width = Math.max(element.clientWidth, 200);
             if (width !== plot.width) plot.setSize({ width: width, height: plot.height });
         });
         observer.observe(element);
-        charts.set(elementId, { plot: plot, observer: observer });
+        entry.observer = observer;
+        charts.set(elementId, entry);
     }
 
     // Puts the cursor on `distance` (metres) on every chart; a zoomed chart is scrolled so the point is visible.
@@ -83,7 +114,7 @@ window.pitchiefCharts = (function () {
         const scale = plot.scales.x;
         if (scale.min != null && scale.max != null && (distance < scale.min || distance > scale.max)) {
             const half = (scale.max - scale.min) / 2;
-            charts.forEach(function (other) { other.plot.setScale('x', { min: distance - half, max: distance + half }); });
+            setAll(distance - half, distance + half);
         }
 
         charts.forEach(function (other) {
@@ -92,5 +123,5 @@ window.pitchiefCharts = (function () {
         });
     }
 
-    return { render: render, setCursor: setCursor, destroy: destroy };
+    return { render: render, setCursor: setCursor, reset: reset, destroy: destroy };
 })();

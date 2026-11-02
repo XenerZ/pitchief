@@ -590,7 +590,7 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
     <value>Porównanie okrążeń</value>
   </data>
   <data name="ChartsHint" xml:space="preserve">
-    <value>przeciągnij, aby powiększyć; dwuklik resetuje</value>
+    <value>kółko myszy przybliża, RESET pokazuje całe okrążenie</value>
   </data>
   <data name="ChartLabelLap" xml:space="preserve">
     <value>Okr. {0}</value>

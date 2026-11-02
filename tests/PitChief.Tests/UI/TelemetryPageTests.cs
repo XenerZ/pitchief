@@ -187,6 +187,21 @@ public sealed class TelemetryPageTests : IDisposable
     }
 
     [Fact]
+    public void Reset_button_resets_the_chart_zoom()
+    {
+        Seed();
+        var cut = CompareLaps();
+        cut.WaitForAssertion(() => Assert.Equal(4, _ctx.JSInterop.Invocations["pitchiefCharts.render"].Count));
+
+        var button = cut.Find("#lap-charts .charts-reset");
+        Assert.Equal("RESET", button.TextContent.Trim());
+        button.Click();
+
+        cut.WaitForAssertion(() => Assert.Single(_ctx.JSInterop.Invocations["pitchiefCharts.reset"]));
+        Assert.EndsWith("-delta", (string)_ctx.JSInterop.Invocations["pitchiefCharts.reset"][0].Arguments[0]!);
+    }
+
+    [Fact]
     public void Corner_table_sorted_by_loss_and_click_moves_cursor()
     {
         Seed();
