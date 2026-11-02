@@ -54,7 +54,15 @@ public sealed class DirectInputButtonListener(ILogger<DirectInputButtonListener>
                 }
             }
 
-            foreach (var device in devices) device.Baseline();
+            foreach (var device in devices.ToList())
+            {
+                if (!device.TryBaseline(out var error))
+                {
+                    logger.LogInformation(error, "DirectInput device {Name} could not be read", device.Name);
+                    device.Dispose();
+                    devices.Remove(device);
+                }
+            }
 
             var deadline = DateTime.UtcNow + timeout;
             while (DateTime.UtcNow < deadline)
@@ -62,7 +70,12 @@ public sealed class DirectInputButtonListener(ILogger<DirectInputButtonListener>
                 await Task.Delay(PollInterval, ct);
                 foreach (var device in devices)
                 {
-                    if (device.Poll() is { } press) return press;
+                    if (device.Poll() is not { } press) continue;
+
+                    // Esc closes the dialog: a new Esc on the keyboard is a cancel, never a binding (it may arrive here
+                    // before the dialog's own cancel does).
+                    if (press.DeviceType == KeyboardType && press.ButtonIndex == (int)Key.Escape) throw new OperationCanceledException();
+                    return press;
                 }
             }
 
@@ -84,10 +97,12 @@ public sealed class DirectInputButtonListener(ILogger<DirectInputButtonListener>
         }
     }
 
+    // Every attached device with buttons (wheels, pedals, button boxes reported as Device/ControlDevice/Remote) except
+    // pointers, plus the system keyboard (not each physical keyboard).
     private static IEnumerable<DeviceInstance> Instances(IDirectInput8 input)
-        => input.GetDevices(DeviceClass.GameControl, DeviceEnumerationFlags.AttachedOnly)
-            .Concat(input.GetDevices(DeviceClass.Keyboard, DeviceEnumerationFlags.AttachedOnly)
-                .Where(k => k.InstanceGuid == SysKeyboard));
+        => input.GetDevices(DeviceClass.All, DeviceEnumerationFlags.AttachedOnly)
+            .Where(i => i.Type is not (DeviceType.Mouse or DeviceType.ScreenPointer)
+                        && (i.Type != DeviceType.Keyboard || i.InstanceGuid == SysKeyboard));
 
     private static string NameOf(DeviceInstance instance)
         => (int)instance.Type == KeyboardType ? "Keyboard" : $"{instance.Type}: {instance.ProductName.Trim()}";
@@ -122,10 +137,10 @@ public sealed class DirectInputButtonListener(ILogger<DirectInputButtonListener>
             var device = input.CreateDevice(instance.InstanceGuid);
             try
             {
-                device.SetCooperativeLevel(hwnd, CooperativeLevel.Background | CooperativeLevel.NonExclusive);
-                if ((int)instance.Type == KeyboardType) device.SetDataFormat<RawKeyboardState>();
-                else device.SetDataFormat<RawJoystickState>();
-                device.Acquire();
+                // Vortice returns failures as a Result instead of throwing: check each step.
+                device.SetCooperativeLevel(hwnd, CooperativeLevel.Background | CooperativeLevel.NonExclusive).CheckError();
+                (instance.Type == DeviceType.Keyboard ? device.SetDataFormat<RawKeyboardState>() : device.SetDataFormat<RawJoystickState>()).CheckError();
+                device.Acquire().CheckError();
                 return new Device(device, instance);
             }
             catch
@@ -135,14 +150,29 @@ public sealed class DirectInputButtonListener(ILogger<DirectInputButtonListener>
             }
         }
 
-        public void Baseline()
+        public string Name => NameOf(_instance);
+
+        /// <summary>Reads the state held when the dialog opened; false (with the error) when the device cannot be read.</summary>
+        public bool TryBaseline(out Exception? error)
         {
-            if (_keyboard) _keys = [.. _device.GetCurrentKeyboardState().PressedKeys];
-            else
+            error = null;
+            try
             {
-                var state = Read();
-                _buttons = state?.Buttons.ToArray() ?? [];
-                _povs = state?.PointOfViewControllers.ToArray() ?? [];
+                if (_keyboard) _keys = [.. _device.GetCurrentKeyboardState().PressedKeys];
+                else
+                {
+                    _device.Poll();
+                    var state = _device.GetCurrentJoystickState();
+                    _buttons = state.Buttons.ToArray();
+                    _povs = state.PointOfViewControllers.ToArray();
+                }
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                error = e;
+                return false;
             }
         }
 
@@ -154,7 +184,17 @@ public sealed class DirectInputButtonListener(ILogger<DirectInputButtonListener>
 
             if (_keyboard)
             {
-                var keys = _device.GetCurrentKeyboardState().PressedKeys;
+                Key[] keys;
+                try
+                {
+                    keys = [.. _device.GetCurrentKeyboardState().PressedKeys];
+                }
+                catch (Exception)
+                {
+                    // The keyboard became unreadable: the controllers keep working.
+                    return null;
+                }
+
                 var pressed = keys.FirstOrDefault(k => !_keys.Contains(k));
                 _keys = [.. keys];
                 return pressed != default ? new ButtonPress(guid, name, type, (int)pressed, false, 0) : null;
