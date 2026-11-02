@@ -1,4 +1,4 @@
-namespace PitChief.Bridge.SharedMemory;
+namespace PitChief.Bridge.Spotter;
 
 /// <summary>One line of the radio log.</summary>
 public sealed record RadioEntry(DateTimeOffset Time, PhraseVoice Voice, string VoiceName, string Text);

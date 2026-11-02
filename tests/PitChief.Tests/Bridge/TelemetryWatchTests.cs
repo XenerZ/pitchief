@@ -1,5 +1,5 @@
 using PitChief.Bridge.Diagnostics;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Tests.Fakes;
 
 namespace PitChief.Tests.Bridge;

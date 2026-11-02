@@ -3,7 +3,7 @@ using Bunit;
 using MQTTnet;
 using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Core;
 using PitChief.Supervisor;
 using PitChief.UI.Layout;

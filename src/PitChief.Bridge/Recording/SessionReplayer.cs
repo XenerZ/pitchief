@@ -21,6 +21,7 @@ public sealed class SessionReplayer(IClock? clock = null)
         ArgumentNullException.ThrowIfNull(target);
         var count = 0;
         long previousMs = 0;
+        RecordedEvent? gameData = null;   // a SimHub game-data event waits for its field (the next event, same time)
 
         await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         await using var gzip = new GZipStream(file, CompressionMode.Decompress);
@@ -43,11 +44,42 @@ public sealed class SessionReplayer(IClock? clock = null)
             if (line is null) break;
             if (!TryParse(line, out var ev)) break; // partial last line
 
+            if (ev.Kind == RecordedEvent.SimHubLeaderboardKind)
+            {
+                if (gameData is not null)
+                {
+                    target.OnSimHub(gameData.Payload, ev.Payload, _clock.UtcNow);
+                    gameData = null;
+                    count++;
+                }
+
+                continue;
+            }
+
+            if (gameData is not null)
+            {
+                target.OnSimHub(gameData.Payload, null, _clock.UtcNow);
+                gameData = null;
+                count++;
+            }
+
             if (speed > 0 && ev.TimeMs > previousMs)
                 await Task.Delay(TimeSpan.FromMilliseconds((ev.TimeMs - previousMs) / speed), ct).ConfigureAwait(false);
             previousMs = Math.Max(previousMs, ev.TimeMs);
 
+            if (ev.Kind == RecordedEvent.SimHubKind)
+            {
+                gameData = ev;
+                continue;
+            }
+
             if (!Deliver(ev, target)) break;
+            count++;
+        }
+
+        if (gameData is not null)
+        {
+            target.OnSimHub(gameData.Payload, null, _clock.UtcNow);
             count++;
         }
 

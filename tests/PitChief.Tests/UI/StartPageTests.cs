@@ -269,7 +269,7 @@ public sealed class StartPageTests : IDisposable
         var cut = _ctx.RenderWithServices<Start>();
         Assert.Empty(cut.FindAll("#waiting-telemetry"));
 
-        await _ctx.StartBridgeAsync(new PitChief.Bridge.SharedMemory.CrewChiefSharedSnapshot(2, 40, 10, 0, [], false));
+        await _ctx.StartBridgeAsync(new PitChief.Bridge.Spotter.CrewChiefSharedSnapshot(2, 40, 10, 0, [], false));
         for (var i = 0; i <= 16; i++)
         {
             await Task.Run(_ctx.Monitor.Poll);

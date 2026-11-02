@@ -4,14 +4,16 @@ using Microsoft.Extensions.Logging;
 using PitChief.Bridge;
 using PitChief.Bridge.Config;
 using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Core.Input;
 using PitChief.Core.Logging;
+using PitChief.Core.Race;
 using PitChief.Host.Input;
 using PitChief.Settings;
 using PitChief.Settings.Controllers;
+using PitChief.SimHub;
 using PitChief.Supervisor;
 using PitChief.Supervisor.Installation;
 using PitChief.Supervisor.Processes;
@@ -79,13 +81,18 @@ public static class CompositionRoot
 
         // One bridge for the whole run. App starts it (TelemetryBridge.StartAsync) before the supervisor is created, and
         // the container disposes it on exit, after AppController.ShutdownAsync has disposed the supervisor.
+        // SimHub's web API: its own HttpClient (no shared default headers; the source sets a 1 s timeout per request).
+        services.AddSingleton<ISimDataSource>(sp => new SimHubSource(
+            new HttpClient(), () => new Uri("http://127.0.0.1:8888"), sp.GetRequiredService<IClock>(),
+            sp.GetRequiredService<ILogger<SimHubSource>>()));
         services.AddSingleton(sp =>
         {
             var bridgeClock = sp.GetRequiredService<IClock>();
             var broker = new MqttBrokerHost(bridgeClock);
             var radio = new RadioLog();
             var service = new BridgeService(
-                broker, new SharedMemoryReader(), new RaceStateBuilder(bridgeClock, new FuelStrategy()), radio, bridgeClock);
+                broker, new SharedMemoryReader(), new RaceStateBuilder(bridgeClock, new FuelStrategy()), radio, bridgeClock,
+                sp.GetRequiredService<ISimDataSource>());
             return new TelemetryBridge(
                 service, broker, radio, sp.GetRequiredService<AppSettingsStore>(), sp.GetRequiredService<DiagnosticsFolders>(),
                 bridgeClock, sp.GetRequiredService<ILogger<TelemetryBridge>>());

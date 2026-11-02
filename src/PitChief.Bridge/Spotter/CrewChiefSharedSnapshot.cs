@@ -1,4 +1,4 @@
-namespace PitChief.Bridge.SharedMemory;
+namespace PitChief.Bridge.Spotter;
 
 /// <summary>Who spoke a phrase. Values match CrewChief's <c>PhraseVoiceType</c>.</summary>
 public enum PhraseVoice

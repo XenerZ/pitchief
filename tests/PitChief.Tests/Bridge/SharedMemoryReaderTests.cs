@@ -1,5 +1,5 @@
 using System.IO.MemoryMappedFiles;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 
 namespace PitChief.Tests.Bridge;
 

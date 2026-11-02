@@ -1,8 +1,8 @@
 using System.IO.MemoryMappedFiles;
 using System.Text;
-using PitChief.Bridge.CrewChiefSdk;
+using PitChief.Bridge.Spotter;
 
-namespace PitChief.Bridge.SharedMemory;
+namespace PitChief.Bridge.Spotter;
 
 /// <summary>
 /// Reads CrewChief's shared-memory region read-only. The region is opened afresh on every <see cref="TryRead"/> (and

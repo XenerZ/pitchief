@@ -1,4 +1,4 @@
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Core;
 
 namespace PitChief.Bridge.Diagnostics;

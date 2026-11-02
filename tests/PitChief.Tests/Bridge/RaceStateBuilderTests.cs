@@ -1,5 +1,5 @@
 using System.Text.Json;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Bridge.Telemetry;
 using PitChief.Tests.Fakes;

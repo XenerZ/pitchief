@@ -16,5 +16,11 @@ public interface ISimDataSource : IAsyncDisposable
 
     event Action? StateChanged;
 
+    /// <summary>
+    /// The raw responses behind each new snapshot (game data, the field or null, when received), raised before
+    /// <see cref="Snapshot"/>; the bridge parses and records these so a replay takes the same path as live data.
+    /// </summary>
+    event Action<string, string?, DateTimeOffset>? RawResponse;
+
     Task StartAsync(CancellationToken ct);
 }

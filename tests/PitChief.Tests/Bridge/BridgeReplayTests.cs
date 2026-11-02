@@ -2,7 +2,7 @@ using System.Text;
 using PitChief.Bridge;
 using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Tests.Fakes;
 

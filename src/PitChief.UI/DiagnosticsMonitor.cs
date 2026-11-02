@@ -1,6 +1,6 @@
 using PitChief.Bridge;
 using PitChief.Bridge.Diagnostics;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
 using PitChief.Supervisor;

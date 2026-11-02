@@ -1,5 +1,5 @@
 using System.Text.Json;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 
 namespace PitChief.Bridge.Recording;
 

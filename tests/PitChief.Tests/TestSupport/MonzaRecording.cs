@@ -27,7 +27,7 @@ internal static class MonzaRecording
             if (lap is not null) laps.Add(lap);
         }
 
-        public void OnSharedMemory(PitChief.Bridge.SharedMemory.CrewChiefSharedSnapshot? snapshot)
+        public void OnSharedMemory(PitChief.Bridge.Spotter.CrewChiefSharedSnapshot? snapshot)
         {
         }
     }

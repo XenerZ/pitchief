@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
 using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Core;
 
 namespace PitChief.Bridge.Recording;
@@ -98,6 +98,15 @@ public sealed class SessionRecorder : IBridgeInput, IAsyncDisposable
     {
         if (_active is not { } run) return;
         Enqueue(run, RecordedEvent.SharedMemoryKind, null, RecordedEvent.SerializeSnapshot(snapshot));
+    }
+
+    public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
+    {
+        if (gameData is null || _active is not { } run) return;
+        var timeMs = Math.Max(0, (long)(_clock.UtcNow - run.StartedAt).TotalMilliseconds);
+        run.Channel.Writer.TryWrite(new RecordedEvent(timeMs, RecordedEvent.SimHubKind, null, gameData));
+        if (leaderboard is not null)
+            run.Channel.Writer.TryWrite(new RecordedEvent(timeMs, RecordedEvent.SimHubLeaderboardKind, null, leaderboard));
     }
 
     public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(false);

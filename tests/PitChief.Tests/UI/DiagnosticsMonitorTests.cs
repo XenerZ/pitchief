@@ -1,6 +1,6 @@
 using System.Text;
 using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Core;
 using PitChief.Supervisor;
 using PitChief.UI;

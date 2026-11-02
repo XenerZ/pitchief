@@ -1,4 +1,4 @@
-namespace PitChief.Bridge.CrewChiefSdk;
+namespace PitChief.Bridge.Spotter;
 
 // Layout of the CrewChief V4 shared-memory region, ported from CrewChiefV4SDK / CrewChiefV4 SharedMemory.cs
 // (MIT, Britton IT Ltd; see LICENSE-CrewChief.txt). Verified against a live CrewChief in the M0 spike:

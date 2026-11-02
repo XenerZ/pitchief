@@ -1,5 +1,5 @@
 using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 
 namespace PitChief.Bridge;
 
@@ -13,4 +13,12 @@ public interface IBridgeInput
 
     /// <summary>Feeds one shared-memory read; <see langword="null"/> means CrewChief's region is unavailable.</summary>
     void OnSharedMemory(CrewChiefSharedSnapshot? snapshot);
+
+    /// <summary>
+    /// Feeds one SimHub update: the raw <c>/api/GetGamedata</c> response and, when fetched, <c>/api/GetLeaderboarddata</c>.
+    /// Ignored by inputs that do not care (the default).
+    /// </summary>
+    void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
+    {
+    }
 }

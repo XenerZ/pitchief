@@ -1,6 +1,6 @@
 using PitChief.Bridge;
 using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Tests.Fakes;

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using PitChief.Bridge;
 using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Core;
 
 namespace PitChief.UI;

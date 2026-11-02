@@ -45,6 +45,8 @@ public sealed class SimHubSource : ISimDataSource
 
     public event Action? StateChanged;
 
+    public event Action<string, string?, DateTimeOffset>? RawResponse;
+
     public SimSourceState State => _state.Value;
 
     public double? UpdateHz => _rate.Hz;
@@ -125,6 +127,7 @@ public sealed class SimHubSource : ISimDataSource
 
         var field = await GetAsync("api/GetLeaderboarddata", ct).ConfigureAwait(false);
         var snapshot = field is null ? result.Snapshot : SimHubParser.Parse(gameData, field, now).Snapshot ?? result.Snapshot;
+        RawResponse?.Invoke(gameData, field, now);
         Snapshot?.Invoke(snapshot);
     }
 

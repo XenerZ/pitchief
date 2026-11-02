@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PitChief.Bridge;
 using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Core.Input;
@@ -84,6 +84,8 @@ public sealed class UiTestContext : BunitContext
 
     /// <summary>The race-state stream the live view subscribes to (a fake: tests push states).</summary>
     public FakeRaceStateStream RaceStream { get; } = new();
+
+    public FakeSimDataSource SimHub { get; } = new();
 
     public FakeTelemetryService Telemetry { get; } = new();
 
@@ -180,7 +182,7 @@ public sealed class UiTestContext : BunitContext
             {
                 var broker = new MqttBrokerHost(Clock);
                 var radio = new RadioLog();
-                var service = new BridgeService(broker, SharedMemory, new RaceStateBuilder(Clock, new FuelStrategy()), radio, Clock);
+                var service = new BridgeService(broker, SharedMemory, new RaceStateBuilder(Clock, new FuelStrategy()), radio, Clock, SimHub);
                 return new TelemetryBridge(
                     service, broker, radio, SettingsStore, sp.GetRequiredService<DiagnosticsFolders>(), Clock,
                     sp.GetRequiredService<ILogger<TelemetryBridge>>());
