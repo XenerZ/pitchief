@@ -14,8 +14,9 @@ Wszystkie dane o sesji, telemetria gracza i dane o **wszystkich kierowcach** poc
 | Temat | Decyzja |
 |---|---|
 | Źródło danych | Wszystko z SimHub, także telemetria gracza (bez hybrydy z CrewChief). |
-| Licencja SimHub | Działa z Free (10 Hz) i z licencją (60 Hz); częstotliwość wykrywana automatycznie. |
-| Połączenie | API WWW SimHub (bez wtyczki). Źródło za interfejsem, wtyczka SimHub możliwa później jako druga implementacja. |
+| Licencja SimHub | Działa z Free i z licencją; częstotliwość danych wykrywana automatycznie (to, czy Free ogranicza API do 10 Hz, mierzy krok 0 — §2.2 D2). |
+| Połączenie | API WWW SimHub (bez wtyczki), świadomie nieudokumentowane (§2.2 D1). Źródło za interfejsem; wtyczka z oficjalnego SDK SimHub jako plan awaryjny. |
+| AC: dane rywali | Wymagają włączonej aplikacji AC `CrewChiefEx` (§2.2 D3); PitChief to sprawdza i ostrzega. |
 | CrewChief | Zostaje jako spotter; ścieżka telemetrii MQTT usunięta. |
 | Gry docelowe | Assetto Corsa i Le Mans Ultimate (testy i dopracowanie). Inne gry: „działa, jeśli SimHub poda dane”. |
 | Historia rywali | Zapisywana do bazy (okrążenia, sektory, linia jazdy z prędkością). |
@@ -34,11 +35,23 @@ Własna wtyczka SimHub, telefon (M6), overlay (M7), inżynier AI, usunięcie Cre
 - `StatusDataBase` (gracz i sesja): `Throttle`, `Brake`, `Clutch`, `Gear`, `Rpms`, `SpeedKmh`, `CarCoordinates`, `TrackPositionPercent`, `TrackLength`, `CurrentLap`, `CurrentLapTime`, `LastLapTime`, `BestLapTime`, `IsLapValid`, `Sector1Time`…`Sector3BestTime`, `CurrentSectorIndex`, `SectorsCount`, `Fuel`, `MaxFuel`, opony (temperatury, ciśnienia, zużycie), `IsInPitLane`, `Position`, `Flag_*`, `SessionTypeName`, `SessionTimeLeft`, `TotalLaps`, `RemainingLaps`, `TrackId`, `TrackName`, `CarModel`, `CarClass`, `PlayerName`, `PacketTime`, `IsSessionRestart`, `Opponents`.
 - `Opponent` (każdy kierowca, także gracz z `IsPlayer`): `Id`, `Name`, `CarNumber`, `CarName`, `CarClass`, `Position`, `LivePosition`, `PositionInClass`, `StartPosition`, `CurrentLap`, `TrackPositionPercent`, `Coordinates`, `Speed`, `LastLapTime`, `BestLapTime`, `CurrentLapSectorTimes`, `LastLapSectorTimes`, `BestLapSectorTimes`, `BestSector1..3`, `GaptoLeader`, `GaptoPlayer`, `LapsToLeader`, `IsCarInPit`, `IsCarInPitLane`, `PitCount`, `LapValid`, `FrontTyreCompound`, `IsConnected`, `DidNotFinish`.
 
-### 2.2 Do potwierdzenia w kroku 0 (test na żywo, AC i LMU)
+### 2.2 Ustalenia z dokumentacji SimHub (wiki `SHWotever/SimHub`, podręcznik, strona licencji; 2026-11-02)
 
-Kształt JSON `/api/GetGamedata` (nazwy pól, format czasów i współrzędnych), obecność `Opponents[].Coordinates` i sektorów rywali w AC i LMU, rozmiar odpowiedzi przy pełnej stawce, czas odpowiedzi, czy endpoint odświeża się z częstotliwością danych. Jeśli `GetGamedata` nie poda rywali ze współrzędnymi, sprawdzamy `GetLeaderboarddata`/`GetProperty`; dopiero gdy żadne API ich nie da — decyzja użytkownika o wtyczce.
+| # | Ustalenie | Wpływ na projekt |
+|---|---|---|
+| D1 | API WWW (`/api/...`) **nie jest udokumentowane** ani w wiki, ani w podręczniku. Wiki opisuje serwer WWW tylko jako dostęp do dashboardów (`http://127.0.0.1:8888`, port zmieniany w ustawieniach SimHub; drugi port 8889). Jedyną udokumentowaną integracją jest **SDK wtyczek** (VS 2022, C#/WPF, przykłady w `<SimHub>\PluginSdk`), z ostrzeżeniem, że używanie nieudokumentowanych komponentów może się zepsuć po aktualizacji SimHub. | API zostaje źródłem podstawowym (zero instalacji), ale jako **nieudokumentowane**: parser tolerancyjny, test zgodności na nagraniach, w Diagnostyce wersja SimHub i komunikat „API SimHub zmieniło format”. Wtyczka SDK to udokumentowany plan awaryjny za tym samym `ISimDataSource`. |
+| D2 | Strona licencji: licencja daje „do 60 FPS zamiast 10 FPS” **dla arduino, wyświetlaczy i shakerów**. Nie mówi, czy limit dotyczy danych gry i API WWW. | Założenie „Free = 10 Hz danych” jest **niepotwierdzone**. Krok 0 mierzy faktyczną częstotliwość API na licencji Free. Wykrywanie częstotliwości zostaje bez zmian, więc projekt działa w obu przypadkach. |
+| D3 | AC: „Brak rywali na mapie i w tabeli → zainstaluj i włącz wtyczkę CrewChief w opcjach AC”. Dane rywali w AC SimHub bierze z aplikacji AC `CrewChiefEx`. U użytkownika: `Documents\Assetto Corsa\cfg\python.ini` ma `[CREWCHIEFEX] ACTIVE=1`. | Wymaganie dla AC: aplikacja `CrewChiefEx` włączona. PitChief sprawdza `python.ini` (Diagnostyka + pierwsze uruchomienie: ostrzeżenie „w AC brak rywali — włącz aplikację CrewChiefEx”). Przy przyszłym usunięciu CrewChief ta aplikacja AC musi zostać (jest niezależna od CrewChief.exe). |
+| D4 | AC z Content Managerem: wspierane tylko tryby startu „Official”/„AppId”; CM uruchamia AC jako administrator, wtedy SimHub też musi działać jako administrator. Steam też bywa uruchamiany jako admin. | Diagnostyka i pierwsze uruchomienie: przy stanie „SimHub działa, gra nie wykryta” podpowiedź o trybie startu CM i uruchomieniu SimHub jako administrator. |
+| D5 | Większość gier (w tym AC) SimHub rozpoznaje dopiero po wejściu na tor; w menu pokazuje grę jako rozłączoną. | Stan „Brak gry w SimHub” jest normalny w menu; komunikat neutralny, nie błąd. |
+| D6 | SimHub nagrywa powtórki (`*.telemetry.json`) i odtwarza je z wiersza poleceń: `SimHubWPF.exe -startreplay <KodGry> "<plik bez .json>"`; `-switchgame <KodGry>` zmienia aktywną grę (kody = nazwy folderów w `<SimHub>\PluginsData`, np. `AssettoCorsa`, `LMU`). | Krok 0 i testy ręczne mogą używać powtórek SimHub zamiast jazdy (to samo API, powtarzalne dane). PitChief nie steruje SimHub z wiersza poleceń (decyzja: tylko informuje). |
+| D7 | Na tej instalacji SimHub ma dodatki dla LMU (`LMU64Bridge.exe`, `LMU_SessionDataPlugin.dll`, `NeoRed.lmuDataPlugin.dll`); wiki ich nie opisuje. | Zakres danych LMU potwierdza krok 0; bez założeń z góry. |
 
-### 2.3 `SimHubSource` (projekt `PitChief.SimHub`)
+### 2.3 Do potwierdzenia w kroku 0 (test na żywo albo powtórka SimHub, AC i LMU)
+
+Kształt JSON `/api/GetGamedata` (nazwy pól, format czasów i współrzędnych), obecność `Opponents[].Coordinates` i sektorów rywali w AC i LMU, rozmiar odpowiedzi przy pełnej stawce, czas odpowiedzi, **faktyczna częstotliwość zmian `PacketTime` na licencji Free** (D2). Jeśli `GetGamedata` nie poda rywali ze współrzędnymi, sprawdzamy `GetLeaderboarddata`/`GetProperty`; dopiero gdy żadne API ich nie da — decyzja użytkownika o wtyczce SDK (D1).
+
+### 2.4 `SimHubSource` (projekt `PitChief.SimHub`)
 
 - `ISimDataSource`: `State` (Unavailable / NoGame / Live), `UpdateHz`, zdarzenie z każdym nowym `SimSnapshot`.
 - Odpytywanie `HttpClient` pod `AppSettings.SimHubAddress` (domyślnie `http://localhost:8888`). Interwał = 1/(1,5 × wykryta częstotliwość), start na 20 Hz; gdy SimHub nie odpowiada — co 2 s.
@@ -68,7 +81,7 @@ Nic w modelu nie zależy od SimHub ani CrewChief.
 
 ### 5.1 Okrążenia gracza
 
-`LapRecorder` pracuje na `PlayerTelemetry`; kanały jak dziś. `LapResampler` i `CornerDetector` dostają częstotliwość próbek: przy 10 Hz okno wygładzania i minimalna długość zakrętu liczone w metrach z rzeczywistego odstępu próbek, tak by nie powstawały fałszywe zakręty. Delta na żywo i analiza zakrętów bez zmian w zachowaniu przy 60 Hz.
+`LapRecorder` pracuje na `PlayerTelemetry`; kanały jak dziś. `LapResampler` i `CornerDetector` dostają częstotliwość próbek: przy niskiej częstotliwości (np. 10 Hz) okno wygładzania i minimalna długość zakrętu liczone w metrach z rzeczywistego odstępu próbek, tak by nie powstawały fałszywe zakręty. Delta na żywo i analiza zakrętów bez zmian w zachowaniu przy 60 Hz.
 
 ### 5.2 Rejestrator pola (`FieldRecorder`)
 
@@ -92,7 +105,7 @@ Nic w modelu nie zależy od SimHub ani CrewChief.
 - **Na żywo:** jak dziś, z nowego modelu; dochodzi mini-tabela „najbliżsi rywale” (2 przed, 2 za, z odstępami).
 - **Diagnostyka:** karta SimHub (stan, adres, wykryte Hz, gra, liczba aut, czas odpowiedzi) zamiast karty MQTT; status spottera osobno.
 - **Pasek boczny:** stan SimHub zamiast stanu MQTT.
-- **Pierwsze uruchomienie:** krok „SimHub” — sprawdzenie API, instrukcja („uruchom SimHub”, „włącz serwer WWW”).
+- **Pierwsze uruchomienie:** krok „SimHub” — sprawdzenie API (`http://127.0.0.1:8888`, port z ustawień SimHub), instrukcja („uruchom SimHub”); dla AC sprawdzenie aplikacji `CrewChiefEx` w `python.ini` (D3).
 - **Ustawienia → PitChief:** adres SimHub zamiast portu MQTT.
 
 ## 7. Błędy
@@ -101,7 +114,10 @@ Nic w modelu nie zależy od SimHub ani CrewChief.
 |---|---|
 | API nie odpowiada | Pasek „Uruchom SimHub” na każdej stronie z danymi; odpytywanie co 2 s; nic się nie zapisuje. |
 | SimHub działa, gra nie | Stan „Brak gry w SimHub”; strony pokazują oczekiwanie jak dziś. |
-| 10 Hz | Informacja „SimHub Free: 10 Hz — linie jazdy przybliżone” w Telemetrii i Diagnostyce. |
+| Niska częstotliwość danych (< 30 Hz) | Informacja „SimHub podaje N Hz — linie jazdy przybliżone” w Telemetrii i Diagnostyce. |
+| AC bez rywali w danych | Gdy w AC lista kierowców ma tylko gracza, a `python.ini` nie ma `[CREWCHIEFEX] ACTIVE=1` — ostrzeżenie z instrukcją włączenia aplikacji CrewChiefEx. |
+| SimHub działa, gra nie wykryta mimo jazdy | Podpowiedź (D4): w Content Managerze tryb startu „Official”/„AppId”; gdy CM/Steam uruchamia grę jako administrator — SimHub też jako administrator. |
+| Format API zmieniony po aktualizacji SimHub | Brak kluczowych pól przez 5 s przy działającej grze → komunikat „API SimHub zmieniło format” z wersją SimHub w Diagnostyce. |
 | Brak współrzędnych rywali | Wyniki i sektory działają; linia jazdy rywala niedostępna z komunikatem. |
 | Błędny JSON / pole w złym formacie | Pole = null, licznik błędów w Diagnostyce; nigdy wyjątek do UI. |
 | Migracja bazy nieudana | Baza v1 nietknięta (kopia), komunikat w Diagnostyce, zapis wyłączony do restartu. |
@@ -109,7 +125,7 @@ Nic w modelu nie zależy od SimHub ani CrewChief.
 
 ## 8. Testy
 
-- **Krok 0:** test na żywo w AC i LMU, ~2 min odpowiedzi API każda gra → `tests/PitChief.Tests/Fixtures/SimHub/*.json` (lekko przycięte).
+- **Krok 0:** test w AC i LMU (jazda albo powtórka SimHub — D6), ~2 min odpowiedzi API każda gra → `tests/PitChief.Tests/Fixtures/SimHub/*.json` (lekko przycięte).
 - Parser: pola gracza, rywale, sektory, brakujące pola, złe typy.
 - Wykrywanie Hz i odrzucanie duplikatów (fałszywy zegar).
 - `FieldRecorder`: koniec okrążenia, wjazd/wyjazd z boksu, dołączenie w trakcie, przeskok pozycji.
@@ -121,6 +137,6 @@ Nic w modelu nie zależy od SimHub ani CrewChief.
 
 ## 9. Etapy (osobny plan dla każdego)
 
-1. **S1 — SimHub jako źródło:** krok 0, `PitChief.SimHub`, model neutralny, Bridge na SimHub, usunięcie MQTT, krok startu „spotter”, Na żywo/Telemetria/Diagnostyka/pasek boczny/pierwsze uruchomienie/Ustawienia na nowym źródle, adaptacja do 10 Hz.
+1. **S1 — SimHub jako źródło:** krok 0, `PitChief.SimHub`, model neutralny, Bridge na SimHub, usunięcie MQTT, krok startu „spotter”, Na żywo/Telemetria/Diagnostyka/pasek boczny/pierwsze uruchomienie/Ustawienia na nowym źródle, adaptacja do niskiej częstotliwości danych, ostrzeżenia D3/D4.
 2. **S2 — dane pola:** `FieldRecorder`, schemat v2 z migracją, strona Wyniki, mini-tabela na Na żywo, sprzątanie danych rywali.
 3. **S3 — porównania:** porównanie sektorów (na żywo i zapisane), linia jazdy z prędkością i różnicą czasu.
