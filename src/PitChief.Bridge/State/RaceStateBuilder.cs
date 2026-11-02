@@ -1,11 +1,13 @@
 using PitChief.Bridge.SharedMemory;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
+using PitChief.Core.Race;
 
 namespace PitChief.Bridge.State;
 
 /// <summary>
-/// Folds telemetry messages and CrewChief snapshots into the single <see cref="RaceState"/>.
+/// Folds SimHub snapshots (and, until MQTT is removed, CrewChief telemetry messages) and CrewChief snapshots into the
+/// single <see cref="RaceState"/>.
 /// </summary>
 /// <remarks>
 /// Not thread-safe by design: the consumer (Task 16) serialises all input on one loop. <see cref="Current"/> is
@@ -14,8 +16,10 @@ namespace PitChief.Bridge.State;
 /// <see cref="SessionKey.SessionStartUnix"/>) resets the fuel strategy; the <c>NewSession</c> marker message and the
 /// messages that follow share the start time, so the pair resets once.
 /// </remarks>
-public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel)
+public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel, SessionTracker? sessions = null)
 {
+    private readonly SessionTracker _sessions = sessions ?? new SessionTracker(clock);
+
     /// <summary>Maximum age of the last telemetry for <see cref="RaceState.InSession"/> to be true.</summary>
     public static readonly TimeSpan InSessionWindow = TimeSpan.FromSeconds(2);
 
@@ -28,6 +32,7 @@ public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel)
     public RaceState Reset()
     {
         fuel.Reset();
+        _sessions.Reset();
         _state = RaceState.Empty;
         return Current;
     }
@@ -47,6 +52,34 @@ public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel)
             Session = message.Session,
             Frame = frame,
             Fuel = fuel.Estimate(frame),
+            LastTelemetryAt = clock.UtcNow,
+        };
+        return Current;
+    }
+
+    /// <summary>A SimHub snapshot: session identity, player, field and fuel (a new session resets the fuel strategy).</summary>
+    public RaceState Apply(SimSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+
+        var session = _sessions.Track(snapshot);
+        if (_state.Session is null || _state.Session.SessionStartUnix != session.SessionStartUnix)
+            fuel.Reset();
+
+        var estimate = FuelEstimate.None;
+        if (snapshot.Player is { } player)
+        {
+            fuel.OnFrame(player);
+            estimate = fuel.Estimate(player, snapshot.Session);
+        }
+
+        _state = _state with
+        {
+            Session = session,
+            Info = snapshot.Session,
+            Player = snapshot.Player,
+            Drivers = snapshot.Drivers,
+            Fuel = estimate,
             LastTelemetryAt = clock.UtcNow,
         };
         return Current;
