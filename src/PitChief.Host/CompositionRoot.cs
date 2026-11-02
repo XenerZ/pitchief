@@ -7,7 +7,9 @@ using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.SharedMemory;
 using PitChief.Bridge.State;
 using PitChief.Core;
+using PitChief.Core.Input;
 using PitChief.Core.Logging;
+using PitChief.Host.Input;
 using PitChief.Settings;
 using PitChief.Supervisor;
 using PitChief.Supervisor.Installation;
@@ -65,6 +67,7 @@ public static class CompositionRoot
         services.AddSingleton<ShortcutReplacer>();
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
+        services.AddSingleton<IButtonListener, DirectInputButtonListener>();
         services.AddSingleton(DiagnosticsFolders.Default);
         services.AddSingleton<IProcessHost, WindowsProcessHost>();
 

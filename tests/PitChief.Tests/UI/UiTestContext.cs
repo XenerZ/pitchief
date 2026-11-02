@@ -9,6 +9,7 @@ using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.SharedMemory;
 using PitChief.Bridge.State;
 using PitChief.Core;
+using PitChief.Core.Input;
 using PitChief.Settings;
 using PitChief.Supervisor;
 using PitChief.Supervisor.Installation;
@@ -66,6 +67,8 @@ public sealed class UiTestContext : BunitContext
     public FakeFolderPicker FolderPicker { get; } = new();
 
     public FakeFilePicker FilePicker { get; } = new();
+
+    public FakeButtonListener Buttons { get; } = new();
 
     public FakeClock Clock { get; } = new();
 
@@ -165,6 +168,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<ShortcutReplacer>();
             Services.AddSingleton<IFolderPicker>(FolderPicker);
             Services.AddSingleton<IFilePicker>(FilePicker);
+            Services.AddSingleton<IButtonListener>(Buttons);
             Services.AddSingleton(new DiagnosticsFolders(LogsFolder, RecordingsFolder));
             Services.AddSingleton(sp =>
             {
