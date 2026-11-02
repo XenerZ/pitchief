@@ -1,0 +1,2650 @@
+{
+  "SectorsCount": 3,
+  "Opponents": [
+    {
+      "PitRequested": false,
+      "Id": "Peter Dempsey",
+      "Name": "Peter Dempsey",
+      "TeamName": "Group13",
+      "ShortName": "P. Dempsey",
+      "LapValid": true,
+      "Initials": "PDE",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 1,
+      "LivePosition": 0,
+      "PositionInClass": 1,
+      "Coordinates": [
+        -163.30455017089844,
+        6.539085388183594,
+        459.23162841796875
+      ],
+      "CarName": "Racing Team Turkey by TF 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:02:09.0450000",
+      "LastLapTime": "00:02:09.0450000",
+      "DeltaToBest": 0,
+      "DeltaToPlayer": -18.807,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.15237014095545873,
+      "TrackPositionPercentRaw": 0.15237014095545873,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.1523701409554588,
+      "CarNumber": "34",
+      "Speed": 164.2611318438758,
+      "GaptoLeader": 0,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": null,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": null,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": -15.0926513671875,
+      "GapToLeaderCombined": "0.00",
+      "GapToPlayerCombined": "-15.09",
+      "GapToClassLeaderCombined": "",
+      "TrackPositionPercentToPlayer": 0.119185,
+      "RelativeGapToPlayer": -15.38,
+      "RelativeDistanceToPlayer": -655.2,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -332.8672,
+        "Y": 90.00136
+      },
+      "RelativeVectorAngleToPlayer": -105.12998296768183,
+      "RelativeVectorLengthToPlayer": 344.81996601386817,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:35.8430000",
+            "SectorTimeMS": 35843
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:24.4760000",
+            "SectorTimeMS": 84476
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:09.0450000",
+            "SectorTimeMS": 129045
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:35.8430000",
+            "SectorTimeMS": 35843
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:24.4760000",
+            "SectorTimeMS": 84476
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:09.0450000",
+            "SectorTimeMS": 129045
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:35.8430000",
+            "SplitTimeMS": 35843
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:48.6330000",
+            "SplitTimeMS": 48633
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:44.5690000",
+            "SplitTimeMS": 44569
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 36,
+        "mVehicleModel": "Chevrolet Corvette Z06 LMGT3.",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:41:13.7279619+01:00",
+      "PitOutSince": "00:05:14.8991220",
+      "PitOutLapsDoneSince": 2.14,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.014077180732279844,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:46:05.1268074+01:00",
+      "CurrentLapTime": "00:00:22.0090000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 6,
+      "StartPositionClass": 6,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": 5,
+      "RacePositionClassGain": 5,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Chevrolet Corvette Z06 LMGT3."
+    },
+    {
+      "PitRequested": false,
+      "Id": "Augusto Farfus",
+      "Name": "Augusto Farfus",
+      "TeamName": "Group13",
+      "ShortName": "A. Farfus",
+      "LapValid": true,
+      "Initials": "AFA",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 2,
+      "LivePosition": 0,
+      "PositionInClass": 2,
+      "Coordinates": [
+        533.0023193359375,
+        1.926308274269104,
+        -285.5043029785156
+      ],
+      "CarName": "Team WRT 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:02:09.6410000",
+      "LastLapTime": "00:02:09.6410000",
+      "DeltaToBest": 0.596,
+      "DeltaToPlayer": -18.211,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.5690870581330241,
+      "TrackPositionPercentRaw": 0.5690870581330241,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.5690870581330243,
+      "CarNumber": "32",
+      "Speed": 216.37017372212313,
+      "GaptoLeader": -52.274959564208984,
+      "GaptoClassLeader": -52.274959564208984,
+      "GaptoLeaderSimHub": -53.775234577178935,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": -67.36761093139648,
+      "GapToLeaderCombined": "-52.27",
+      "GapToPlayerCombined": "-67.37",
+      "GapToClassLeaderCombined": "-52.27",
+      "TrackPositionPercentToPlayer": -0.464098,
+      "RelativeGapToPlayer": 59.89,
+      "RelativeDistanceToPlayer": 2551.31,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -428.36554,
+        "Y": 1105.06531
+      },
+      "RelativeVectorAngleToPlayer": -158.81176571964852,
+      "RelativeVectorLengthToPlayer": 1185.1862172560484,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.5560000",
+            "SectorTimeMS": 36556
+          }
+        }
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.2370000",
+            "SectorTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:25.1340000",
+            "SectorTimeMS": 85134
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:09.6410000",
+            "SectorTimeMS": 129641
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.2370000",
+            "SectorTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:25.1340000",
+            "SectorTimeMS": 85134
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:09.6410000",
+            "SectorTimeMS": 129641
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:36.2370000",
+            "SplitTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:48.8970000",
+            "SplitTimeMS": 48897
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:44.5070000",
+            "SplitTimeMS": 44507
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 181,
+        "mVehicleModel": "BMW M4 LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:40:06.9300111+01:00",
+      "PitOutSince": "00:06:21.6970728",
+      "PitOutLapsDoneSince": 2.56,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.011485488566199041,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:15.7264133+01:00",
+      "CurrentLapTime": "00:01:11.3590000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 2,
+      "StartPosition": 16,
+      "StartPositionClass": 16,
+      "SplitDeltaSelf": 0.319,
+      "SplitDeltaBestLapOpponent": 0.319,
+      "RacePositionGain": 14,
+      "RacePositionClassGain": 14,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "BMW M4 LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "José María López",
+      "Name": "José María López",
+      "TeamName": "Group13",
+      "ShortName": "J. María López",
+      "LapValid": true,
+      "Initials": "JML",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 3,
+      "LivePosition": 0,
+      "PositionInClass": 3,
+      "Coordinates": [
+        -317.5203552246094,
+        -2.283299684524536,
+        506.1981201171875
+      ],
+      "CarName": "Akkodis ASP Team 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:02:10.8700000",
+      "LastLapTime": "00:02:10.8700000",
+      "DeltaToBest": 1.825,
+      "DeltaToPlayer": -16.982,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.0755429886348133,
+      "TrackPositionPercentRaw": 0.0755429886348133,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.075542988634813,
+      "CarNumber": "87",
+      "Speed": 193.0644855221812,
+      "GaptoLeader": 10.97213363647461,
+      "GaptoClassLeader": 10.97213363647461,
+      "GaptoLeaderSimHub": 9.914159871217748,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": -4.120517730712891,
+      "GapToLeaderCombined": "+10.97",
+      "GapToPlayerCombined": "-4.12",
+      "GapToClassLeaderCombined": "+10.97",
+      "TrackPositionPercentToPlayer": 0.042358,
+      "RelativeGapToPlayer": -5.466,
+      "RelativeDistanceToPlayer": -232.86,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -239.570557,
+        "Y": -41.46768
+      },
+      "RelativeVectorAngleToPlayer": -80.17987571489857,
+      "RelativeVectorLengthToPlayer": 243.13292712011474,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.8490000",
+            "SectorTimeMS": 36849
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:26.0640000",
+            "SectorTimeMS": 86064
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:10.8700000",
+            "SectorTimeMS": 130870
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.8490000",
+            "SectorTimeMS": 36849
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:26.0640000",
+            "SectorTimeMS": 86064
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:10.8700000",
+            "SectorTimeMS": 130870
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:36.8490000",
+            "SplitTimeMS": 36849
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:49.2150000",
+            "SplitTimeMS": 49215
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:44.8060000",
+            "SplitTimeMS": 44806
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 191,
+        "mVehicleModel": "Lexus RCF LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:41:27.7274975+01:00",
+      "PitOutSince": "00:05:00.8995864",
+      "PitOutLapsDoneSince": 2.05,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.028137929569701077,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:46:18.7264318+01:00",
+      "CurrentLapTime": "00:00:08.2970000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 1,
+      "StartPositionClass": 1,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": 1.825,
+      "RacePositionGain": -2,
+      "RacePositionClassGain": -2,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Lexus RCF LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Finn Gehrsitz",
+      "Name": "Finn Gehrsitz",
+      "TeamName": "Group13",
+      "ShortName": "F. Gehrsitz",
+      "LapValid": true,
+      "Initials": "FGE",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 4,
+      "LivePosition": 0,
+      "PositionInClass": 4,
+      "Coordinates": [
+        388.0459899902344,
+        4.507992267608643,
+        -16.960342407226562
+      ],
+      "CarName": "Garage 59 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:02:10.9740000",
+      "LastLapTime": "00:02:10.9740000",
+      "DeltaToBest": 1.9289999999999998,
+      "DeltaToPlayer": -16.878,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.3063671949387632,
+      "TrackPositionPercentRaw": 0.3063671949387632,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.306367194938763,
+      "CarNumber": "58",
+      "Speed": 131.99016121286112,
+      "GaptoLeader": -18.140296936035156,
+      "GaptoClassLeader": -18.140296936035156,
+      "GaptoLeaderSimHub": -19.872549831275535,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": -33.232948303222656,
+      "GapToLeaderCombined": "-18.14",
+      "GapToPlayerCombined": "-33.23",
+      "GapToClassLeaderCombined": "-18.14",
+      "TrackPositionPercentToPlayer": 0.273183,
+      "RelativeGapToPlayer": -35.253,
+      "RelativeDistanceToPlayer": -1501.79,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -477.8975,
+        "Y": 803.9428
+      },
+      "RelativeVectorAngleToPlayer": -149.2709657998712,
+      "RelativeVectorLengthToPlayer": 935.2593512945832,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:39.6750000",
+            "SectorTimeMS": 39675
+          }
+        }
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.5320000",
+            "SectorTimeMS": 36532
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:25.8410000",
+            "SectorTimeMS": 85841
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:10.9740000",
+            "SectorTimeMS": 130974
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.5320000",
+            "SectorTimeMS": 36532
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:25.8410000",
+            "SectorTimeMS": 85841
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:10.9740000",
+            "SectorTimeMS": 130974
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:36.5320000",
+            "SplitTimeMS": 36532
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:49.3090000",
+            "SplitTimeMS": 49309
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:45.1330000",
+            "SplitTimeMS": 45133
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 164,
+        "mVehicleModel": "McLaren 720S LMGT3 Evo",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:40:52.7276714+01:00",
+      "PitOutSince": "00:05:35.8994125",
+      "PitOutLapsDoneSince": 2.29,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.018562813238547058,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:46.7281318+01:00",
+      "CurrentLapTime": "00:00:40.3590000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 2,
+      "StartPosition": 15,
+      "StartPositionClass": 15,
+      "SplitDeltaSelf": 3.143,
+      "SplitDeltaBestLapOpponent": 3.832,
+      "RacePositionGain": 11,
+      "RacePositionClassGain": 11,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "McLaren 720S LMGT3 Evo"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Antares Au",
+      "Name": "Antares Au",
+      "TeamName": "Group13",
+      "ShortName": "A. Au",
+      "LapValid": true,
+      "Initials": "AAU",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 5,
+      "LivePosition": 0,
+      "PositionInClass": 5,
+      "Coordinates": [
+        52.639442443847656,
+        -0.3022646903991699,
+        -209.11070251464844
+      ],
+      "CarName": "Garage 59 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:02:11.2720000",
+      "LastLapTime": "00:02:11.2720000",
+      "DeltaToBest": 2.227,
+      "DeltaToPlayer": -16.58,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.6577065320423726,
+      "TrackPositionPercentRaw": 0.6577065320423726,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.6577065320423725,
+      "CarNumber": "10",
+      "Speed": 229.29573802278367,
+      "GaptoLeader": -59.71810531616211,
+      "GaptoClassLeader": -59.71810531616211,
+      "GaptoLeaderSimHub": -65.21113458781076,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": -74.81075668334961,
+      "GapToLeaderCombined": "-59.72",
+      "GapToPlayerCombined": "-74.81",
+      "GapToClassLeaderCombined": "-59.72",
+      "TrackPositionPercentToPlayer": -0.375478,
+      "RelativeGapToPlayer": 48.454,
+      "RelativeDistanceToPlayer": 2064.14,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -95.0113144,
+        "Y": 750.8628
+      },
+      "RelativeVectorAngleToPlayer": -172.78833720519287,
+      "RelativeVectorLengthToPlayer": 756.8501065120784,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:37.3970000",
+            "SectorTimeMS": 37397
+          }
+        }
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.6430000",
+            "SectorTimeMS": 36643
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:26.0330000",
+            "SectorTimeMS": 86033
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:11.2720000",
+            "SectorTimeMS": 131272
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.6430000",
+            "SectorTimeMS": 36643
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:26.0330000",
+            "SectorTimeMS": 86033
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:11.2720000",
+            "SectorTimeMS": 131272
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:36.6430000",
+            "SplitTimeMS": 36643
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:49.3900000",
+            "SplitTimeMS": 49390
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:45.2390000",
+            "SplitTimeMS": 45239
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 165,
+        "mVehicleModel": "McLaren 720S LMGT3 Evo",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:40:02.327083+01:00",
+      "PitOutSince": "00:06:26.3000009",
+      "PitOutLapsDoneSince": 2.63,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.026790258830766762,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:06.7266298+01:00",
+      "CurrentLapTime": "00:01:20.3090000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 2,
+      "StartPosition": 2,
+      "StartPositionClass": 2,
+      "SplitDeltaSelf": 0.754,
+      "SplitDeltaBestLapOpponent": 1.16,
+      "RacePositionGain": -3,
+      "RacePositionClassGain": -3,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "McLaren 720S LMGT3 Evo"
+    },
+    {
+      "PitRequested": false,
+      "Id": "François Hériau",
+      "Name": "François Hériau",
+      "TeamName": "Group13",
+      "ShortName": "F. Hériau",
+      "LapValid": true,
+      "Initials": "FHÉ",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 6,
+      "LivePosition": 0,
+      "PositionInClass": 6,
+      "Coordinates": [
+        934.890869140625,
+        0.27364373207092285,
+        -398.4520263671875
+      ],
+      "CarName": "Vista AF Corse 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:02:11.4170000",
+      "LastLapTime": "00:02:11.4170000",
+      "DeltaToBest": 2.372,
+      "DeltaToPlayer": -16.435,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.49306107726436843,
+      "TrackPositionPercentRaw": 0.49306107726436843,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.493061077264368,
+      "CarNumber": "21",
+      "Speed": 142.07592213218152,
+      "GaptoLeader": -44.279571533203125,
+      "GaptoClassLeader": -44.279571533203125,
+      "GaptoLeaderSimHub": -43.964461875983204,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": -59.372222900390625,
+      "GapToLeaderCombined": "-44.28",
+      "GapToPlayerCombined": "-59.37",
+      "GapToClassLeaderCombined": "-44.28",
+      "TrackPositionPercentToPlayer": 0.459876,
+      "RelativeGapToPlayer": -59.345,
+      "RelativeDistanceToPlayer": -2528.1,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -677.2754,
+        "Y": 1440.20044
+      },
+      "RelativeVectorAngleToPlayer": -154.81405580418232,
+      "RelativeVectorLengthToPlayer": 1591.5022024952466,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:37.1110000",
+            "SectorTimeMS": 37111
+          }
+        }
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.5580000",
+            "SectorTimeMS": 36558
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:26.1420000",
+            "SectorTimeMS": 86142
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:11.4170000",
+            "SectorTimeMS": 131417
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.5580000",
+            "SectorTimeMS": 36558
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:26.1420000",
+            "SectorTimeMS": 86142
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:11.4170000",
+            "SectorTimeMS": 131417
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:36.5580000",
+            "SplitTimeMS": 36558
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:49.5840000",
+            "SplitTimeMS": 49584
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:45.2750000",
+            "SplitTimeMS": 45275
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 181,
+        "mVehicleModel": "Ferrari 296 LMGT3 Evo",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:40:12.1286429+01:00",
+      "PitOutSince": "00:06:16.4984410",
+      "PitOutLapsDoneSince": 2.49,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.007530695778832735,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:22.9308954+01:00",
+      "CurrentLapTime": "00:01:04.1950000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 2,
+      "StartPosition": 9,
+      "StartPositionClass": 9,
+      "SplitDeltaSelf": 0.553,
+      "SplitDeltaBestLapOpponent": 0.874,
+      "RacePositionGain": 3,
+      "RacePositionClassGain": 3,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Ferrari 296 LMGT3 Evo"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Bartek Dabrowski",
+      "Name": "Bartek Dabrowski",
+      "TeamName": "Group13",
+      "ShortName": "B. Dabrowski",
+      "LapValid": true,
+      "Initials": "BDA",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": true,
+      "IsCarInPit": true,
+      "IsCarInPitLane": true,
+      "Position": 7,
+      "LivePosition": 0,
+      "PositionInClass": 7,
+      "Coordinates": [
+        -481.7138671875,
+        -5.783572196960449,
+        326.8824462890625
+      ],
+      "CarName": "Team WRT 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": true,
+      "BestLapTime": "00:02:27.8520000",
+      "LastLapTime": "00:02:27.8520000",
+      "DeltaToBest": 18.807,
+      "DeltaToPlayer": 0,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.03318468352881071,
+      "TrackPositionPercentRaw": 0.03318468352881071,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.0331846835288108,
+      "CarNumber": "69",
+      "Speed": 0.007594584085150317,
+      "GaptoLeader": 15.0926513671875,
+      "GaptoClassLeader": 15.0926513671875,
+      "GaptoLeaderSimHub": 15.380287353621782,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": null,
+      "GaptoPlayer": null,
+      "GapToLeaderCombined": "+15.09",
+      "GapToPlayerCombined": "",
+      "GapToClassLeaderCombined": "+15.09",
+      "TrackPositionPercentToPlayer": null,
+      "RelativeGapToPlayer": null,
+      "RelativeDistanceToPlayer": null,
+      "RelativeCoordinatesToPlayer": null,
+      "RelativeVectorAngleToPlayer": 0,
+      "RelativeVectorLengthToPlayer": 0,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:38.0140000",
+            "SectorTimeMS": 38014
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:38.1330000",
+            "SectorTimeMS": 98133
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:27.8520000",
+            "SectorTimeMS": 147852
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:38.0140000",
+            "SectorTimeMS": 38014
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:38.1330000",
+            "SectorTimeMS": 98133
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:27.8520000",
+            "SectorTimeMS": 147852
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:38.0140000",
+            "SplitTimeMS": 38014
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:01:00.1190000",
+            "SplitTimeMS": 60119
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:49.7190000",
+            "SplitTimeMS": 49719
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 198,
+        "mVehicleModel": "BMW M4 LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:40:05.7272091+01:00",
+      "PitOutSince": "00:06:22.8998748",
+      "PitOutLapsDoneSince": 2,
+      "IsOutLap": false,
+      "PitCount": 1,
+      "PitOutAtLap": 0.03336824333806572,
+      "PitEnterAtTime": "2026-11-02T21:46:28.4280944+01:00",
+      "PitEnterAtLap": 2.0331846835288108,
+      "PitLastDuration": "00:00:00.1989895",
+      "GuessedLapStartTime": "2026-11-02T21:45:34.3280369+01:00",
+      "CurrentLapTime": "00:00:52.8430000",
+      "StandingStillInPitLaneSince": "2026-11-02T21:46:28.4280944+01:00",
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 14,
+      "StartPositionClass": 14,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": 18.211,
+      "RacePositionGain": 7,
+      "RacePositionClassGain": 7,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "BMW M4 LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Rui Andrade",
+      "Name": "Rui Andrade",
+      "TeamName": "Group13",
+      "ShortName": "R. Andrade",
+      "LapValid": true,
+      "Initials": "RAN",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 8,
+      "LivePosition": 0,
+      "PositionInClass": 8,
+      "Coordinates": [
+        -47.985740661621094,
+        -2.840635061264038,
+        -90.12334442138672
+      ],
+      "CarName": "Iron Lynx 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.7068696067856443,
+      "TrackPositionPercentRaw": 0.7068696067856443,
+      "CurrentLap": 2,
+      "CurrentLapHighPrecision": 1.7068696067856441,
+      "CarNumber": "61",
+      "Speed": 129.27684153629787,
+      "GaptoLeader": 62.4849967956543,
+      "GaptoClassLeader": 62.4849967956543,
+      "GaptoLeaderSimHub": 57.489616431943716,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": 47.3923454284668,
+      "GapToLeaderCombined": "+62.48",
+      "GapToPlayerCombined": "+47.39",
+      "GapToClassLeaderCombined": "+62.48",
+      "TrackPositionPercentToPlayer": -0.326315,
+      "RelativeGapToPlayer": 42.109,
+      "RelativeDistanceToPlayer": 1793.87,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -88.1598,
+        "Y": 595.1821
+      },
+      "RelativeVectorAngleToPlayer": -171.57447528623106,
+      "RelativeVectorLengthToPlayer": 601.675923146605,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:37.5630000",
+            "SectorTimeMS": 37563
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:27.2790000",
+            "SectorTimeMS": 87279
+          }
+        }
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:37.5630000",
+            "SectorTimeMS": 37563
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:27.2790000",
+            "SectorTimeMS": 87279
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:37.5630000",
+            "SplitTimeMS": 37563
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:49.7160000",
+            "SplitTimeMS": 49716
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 188,
+        "mVehicleModel": "Mercedes-AMG LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:42:15.3330521+01:00",
+      "PitOutSince": "00:04:13.2940318",
+      "PitOutLapsDoneSince": 1.69,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.019854243596801446,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:44:45.7266212+01:00",
+      "CurrentLapTime": "00:01:28.4510000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 3,
+      "StartPosition": 5,
+      "StartPositionClass": 5,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": 2.803,
+      "RacePositionGain": -3,
+      "RacePositionClassGain": -3,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Mercedes-AMG LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Mattia Drudi",
+      "Name": "Mattia Drudi",
+      "TeamName": "Group13",
+      "ShortName": "M. Drudi",
+      "LapValid": true,
+      "Initials": "MDR",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 9,
+      "LivePosition": 0,
+      "PositionInClass": 9,
+      "Coordinates": [
+        768.2906494140625,
+        -0.829557478427887,
+        -344.9111022949219
+      ],
+      "CarName": "Heart of Racing Team 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.5249098643951216,
+      "TrackPositionPercentRaw": 0.5249098643951216,
+      "CurrentLap": 2,
+      "CurrentLapHighPrecision": 1.5249098643951216,
+      "CarNumber": "27",
+      "Speed": 186.81016166275344,
+      "GaptoLeader": 82.38418579101562,
+      "GaptoClassLeader": 82.38418579101562,
+      "GaptoLeaderSimHub": 80.97061138872871,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": 67.29153442382812,
+      "GapToLeaderCombined": "+82.38",
+      "GapToPlayerCombined": "+67.29",
+      "GapToClassLeaderCombined": "+82.38",
+      "TrackPositionPercentToPlayer": 0.491725,
+      "RelativeGapToPlayer": -63.455,
+      "RelativeDistanceToPlayer": -2703.19,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -578.2005,
+        "Y": 1295.956
+      },
+      "RelativeVectorAngleToPlayer": -155.9556026134478,
+      "RelativeVectorLengthToPlayer": 1419.090523696811,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.9390000",
+            "SectorTimeMS": 36939
+          }
+        }
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.9390000",
+            "SectorTimeMS": 36939
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:36.9390000",
+            "SplitTimeMS": 36939
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 178,
+        "mVehicleModel": "Aston Martin Vantage AMR LMGT",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:42:34.1284511+01:00",
+      "PitOutSince": "00:03:54.4986328",
+      "PitOutLapsDoneSince": 1.51,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.010197567333464079,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:18.9269401+01:00",
+      "CurrentLapTime": "00:01:08.0640000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 2,
+      "StartPosition": 18,
+      "StartPositionClass": 18,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": 0.702,
+      "RacePositionGain": 9,
+      "RacePositionClassGain": 9,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Aston Martin Vantage AMR LMGT"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Timur Boguslavskiy",
+      "Name": "Timur Boguslavskiy",
+      "TeamName": "Group13",
+      "ShortName": "T. Boguslavskiy",
+      "LapValid": true,
+      "Initials": "TBO",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 10,
+      "LivePosition": 0,
+      "PositionInClass": 10,
+      "Coordinates": [
+        743.6174926757812,
+        15.016586303710938,
+        -77.18848419189453
+      ],
+      "CarName": "Manthey DK Engineering 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.3822035650639085,
+      "TrackPositionPercentRaw": 0.3822035650639085,
+      "CurrentLap": 2,
+      "CurrentLapHighPrecision": 1.3822035650639086,
+      "CarNumber": "91",
+      "Speed": 157.08863696523102,
+      "GaptoLeader": 100.98480224609375,
+      "GaptoClassLeader": 100.98480224609375,
+      "GaptoLeaderSimHub": 99.3861457859251,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": 85.89215087890625,
+      "GapToLeaderCombined": "+100.98",
+      "GapToPlayerCombined": "+85.89",
+      "GapToClassLeaderCombined": "+100.98",
+      "TrackPositionPercentToPlayer": 0.349019,
+      "RelativeGapToPlayer": -45.039,
+      "RelativeDistanceToPlayer": -1918.68,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -722.4003,
+        "Y": 1069.04065
+      },
+      "RelativeVectorAngleToPlayer": -145.9512821516255,
+      "RelativeVectorLengthToPlayer": 1290.2364691370165,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:38.0380000",
+            "SectorTimeMS": 38038
+          }
+        }
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:38.0380000",
+            "SectorTimeMS": 38038
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:38.0380000",
+            "SplitTimeMS": 38038
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 189,
+        "mVehicleModel": "Porsche 911 GT3 R LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:42:58.3277267+01:00",
+      "PitOutSince": "00:03:30.2993572",
+      "PitOutLapsDoneSince": 1.35,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.030741416200178496,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:37.1277965+01:00",
+      "CurrentLapTime": "00:00:49.9620000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 2,
+      "StartPosition": 7,
+      "StartPositionClass": 7,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": 2.195,
+      "RacePositionGain": -3,
+      "RacePositionClassGain": -3,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Porsche 911 GT3 R LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Francesco Castellacci",
+      "Name": "Francesco Castellacci",
+      "TeamName": "Group13",
+      "ShortName": "F. Castellacci",
+      "LapValid": true,
+      "Initials": "FCA",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 11,
+      "LivePosition": 0,
+      "PositionInClass": 11,
+      "Coordinates": [
+        318.2190246582031,
+        3.804821729660034,
+        -46.59236145019531
+      ],
+      "CarName": "Vista AF Corse 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.2925369797573267,
+      "TrackPositionPercentRaw": 0.2925369797573267,
+      "CurrentLap": 2,
+      "CurrentLapHighPrecision": 1.2925369797573267,
+      "CarNumber": "54",
+      "Speed": 143.52824602564084,
+      "GaptoLeader": 114.13063049316406,
+      "GaptoClassLeader": 114.13063049316406,
+      "GaptoLeaderSimHub": 110.95717028681295,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": 99.03797912597656,
+      "GapToLeaderCombined": "+114.13",
+      "GapToPlayerCombined": "+99.04",
+      "GapToClassLeaderCombined": "+114.13",
+      "TrackPositionPercentToPlayer": 0.259352,
+      "RelativeGapToPlayer": -33.468,
+      "RelativeDistanceToPlayer": -1425.75,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -404.528168,
+        "Y": 784.6866
+      },
+      "RelativeVectorAngleToPlayer": -152.72761207957274,
+      "RelativeVectorLengthToPlayer": 882.8227876159477,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestSectorSplits": {
+        "Data": {}
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 32,
+        "mVehicleModel": "Ferrari 296 LMGT3 Evo",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:43:07.9266945+01:00",
+      "PitOutSince": "00:03:20.7003894",
+      "PitOutLapsDoneSince": 1.28,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.01723712154681509,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:50.1276954+01:00",
+      "CurrentLapTime": "00:00:37.0560000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 10,
+      "StartPositionClass": 10,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": -1,
+      "RacePositionClassGain": -1,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Ferrari 296 LMGT3 Evo"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Eric Powell",
+      "Name": "Eric Powell",
+      "TeamName": "Group13",
+      "ShortName": "E. Powell",
+      "LapValid": true,
+      "Initials": "EPO",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 12,
+      "LivePosition": 0,
+      "PositionInClass": 12,
+      "Coordinates": [
+        60.402854919433594,
+        3.4988856315612793,
+        192.0171356201172
+      ],
+      "CarName": "Proton Competition 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.2207278228041304,
+      "TrackPositionPercentRaw": 0.2207278228041304,
+      "CurrentLap": 2,
+      "CurrentLapHighPrecision": 1.2207278228041303,
+      "CarNumber": "77",
+      "Speed": 186.28757841272267,
+      "GaptoLeader": 123.29287719726562,
+      "GaptoClassLeader": 123.29287719726562,
+      "GaptoLeaderSimHub": 120.22378294583817,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": 0,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": 108.20022583007812,
+      "GapToLeaderCombined": "+123.29",
+      "GapToPlayerCombined": "+108.20",
+      "GapToClassLeaderCombined": "+123.29",
+      "TrackPositionPercentToPlayer": 0.187543,
+      "RelativeGapToPlayer": -24.201,
+      "RelativeDistanceToPlayer": -1030.99,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -346.457458,
+        "Y": 438.231018
+      },
+      "RelativeVectorAngleToPlayer": -141.670745911204,
+      "RelativeVectorLengthToPlayer": 558.6404888146682,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestSectorSplits": {
+        "Data": {}
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 30,
+        "mVehicleModel": "Ford Mustang LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:43:17.1265412+01:00",
+      "PitOutSince": "00:03:11.5005427",
+      "PitOutLapsDoneSince": 1.2,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.02117722902206599,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:46:00.1283187+01:00",
+      "CurrentLapTime": "00:00:27.0360000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 12,
+      "StartPositionClass": 12,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": 0,
+      "RacePositionClassGain": 0,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Ford Mustang LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Matteo Cressoni",
+      "Name": "Matteo Cressoni",
+      "TeamName": "Group13",
+      "ShortName": "M. Cressoni",
+      "LapValid": true,
+      "Initials": "MCR",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 13,
+      "LivePosition": 0,
+      "PositionInClass": 13,
+      "Coordinates": [
+        -602.9534912109375,
+        -5.816956996917725,
+        290.353271484375
+      ],
+      "CarName": "Iron Lynx 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.010457289808086127,
+      "TrackPositionPercentRaw": 0.010457289808086127,
+      "CurrentLap": 2,
+      "CurrentLapHighPrecision": 1.0104572898080861,
+      "CarNumber": "79",
+      "Speed": 168.9916490103641,
+      "GaptoLeader": null,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": 147.35814387631268,
+      "LapsToLeader": 1,
+      "LapsToClassLeader": 1,
+      "LapsToPlayer": -1,
+      "GaptoPlayer": null,
+      "GapToLeaderCombined": "+1 lap",
+      "GapToPlayerCombined": "-1 lap",
+      "GapToClassLeaderCombined": "+1 lap",
+      "TrackPositionPercentToPlayer": -0.022727,
+      "RelativeGapToPlayer": 2.933,
+      "RelativeDistanceToPlayer": 124.94,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": 118.265785,
+        "Y": -45.2397156
+      },
+      "RelativeVectorAngleToPlayer": 69.06685728718548,
+      "RelativeVectorLengthToPlayer": 126.62317251780557,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestSectorSplits": {
+        "Data": {}
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 192,
+        "mVehicleModel": "Mercedes-AMG LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:43:45.7270749+01:00",
+      "PitOutSince": "00:02:42.9000090",
+      "PitOutLapsDoneSince": 0.99,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.023769823970883747,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:46:25.7274092+01:00",
+      "CurrentLapTime": "00:00:01.3390000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 13,
+      "StartPositionClass": 13,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": 0,
+      "RacePositionClassGain": 0,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Mercedes-AMG LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Stefano Gattuso",
+      "Name": "Stefano Gattuso",
+      "TeamName": "Group13",
+      "ShortName": "S. Gattuso",
+      "LapValid": true,
+      "Initials": "SGA",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 14,
+      "LivePosition": 0,
+      "PositionInClass": 14,
+      "Coordinates": [
+        -29.701400756835938,
+        0.28402984142303467,
+        28.347951889038086
+      ],
+      "CarName": "Proton Competition 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.7353499442914354,
+      "TrackPositionPercentRaw": 0.7353499442914354,
+      "CurrentLap": 1,
+      "CurrentLapHighPrecision": 0.7353499442914354,
+      "CarNumber": "88",
+      "Speed": 89.72305697074901,
+      "GaptoLeader": null,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": 182.8593712785089,
+      "LapsToLeader": 1,
+      "LapsToClassLeader": 1,
+      "LapsToPlayer": -1,
+      "GaptoPlayer": null,
+      "GapToLeaderCombined": "+1 lap",
+      "GapToPlayerCombined": "-1 lap",
+      "GapToClassLeaderCombined": "+1 lap",
+      "TrackPositionPercentToPlayer": -0.297835,
+      "RelativeGapToPlayer": 38.434,
+      "RelativeDistanceToPlayer": 1637.31,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -175.076,
+        "Y": 512.6271
+      },
+      "RelativeVectorAngleToPlayer": -161.1435768597662,
+      "RelativeVectorLengthToPlayer": 541.6992942674239,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestSectorSplits": {
+        "Data": {}
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 50,
+        "mVehicleModel": "Ford Mustang LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:44:25.7275617+01:00",
+      "PitOutSince": "00:02:02.8995222",
+      "PitOutLapsDoneSince": 0.71,
+      "IsOutLap": true,
+      "PitCount": 0,
+      "PitOutAtLap": 0.02948213351189918,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:39:42.3328613+01:00",
+      "CurrentLapTime": "00:06:19.6000000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 17,
+      "StartPositionClass": 17,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": 3,
+      "RacePositionClassGain": 3,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Ford Mustang LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Richard Lietz",
+      "Name": "Richard Lietz",
+      "TeamName": "Group13",
+      "ShortName": "R. Lietz",
+      "LapValid": true,
+      "Initials": "RLI",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 15,
+      "LivePosition": 0,
+      "PositionInClass": 15,
+      "Coordinates": [
+        781.2452392578125,
+        -1.2966935634613037,
+        -348.54351806640625
+      ],
+      "CarName": "The Bend Manthey 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.5224599132822293,
+      "TrackPositionPercentRaw": 0.5224599132822293,
+      "CurrentLap": 1,
+      "CurrentLapHighPrecision": 0.5224599132822293,
+      "CarNumber": "92",
+      "Speed": 185.4517384488101,
+      "GaptoLeader": null,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": 210.33176533009188,
+      "LapsToLeader": 1,
+      "LapsToClassLeader": 1,
+      "LapsToPlayer": -1,
+      "GaptoPlayer": null,
+      "GapToLeaderCombined": "+1 lap",
+      "GapToPlayerCombined": "-1 lap",
+      "GapToClassLeaderCombined": "+1 lap",
+      "TrackPositionPercentToPlayer": 0.489275,
+      "RelativeGapToPlayer": -63.138,
+      "RelativeDistanceToPlayer": -2689.72,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -586.229,
+        "Y": 1306.75232
+      },
+      "RelativeVectorAngleToPlayer": -155.83826887622263,
+      "RelativeVectorLengthToPlayer": 1432.2241685960917,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestSectorSplits": {
+        "Data": {}
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 34,
+        "mVehicleModel": "Porsche 911 GT3 R LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:44:52.5282776+01:00",
+      "PitOutSince": "00:01:36.0988063",
+      "PitOutLapsDoneSince": 0.49,
+      "IsOutLap": true,
+      "PitCount": 0,
+      "PitOutAtLap": 0.03205445227964562,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:39:42.3328613+01:00",
+      "CurrentLapTime": "00:06:19.6000000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 11,
+      "StartPositionClass": 11,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": -4,
+      "RacePositionClassGain": -4,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Porsche 911 GT3 R LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Jack Hawksworth",
+      "Name": "Jack Hawksworth",
+      "TeamName": "Group13",
+      "ShortName": "J. Hawksworth",
+      "LapValid": true,
+      "Initials": "JHA",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": true,
+      "IsCarInPit": true,
+      "IsCarInPitLane": true,
+      "Position": 16,
+      "LivePosition": 0,
+      "PositionInClass": 16,
+      "Coordinates": [
+        -528.1341552734375,
+        -5.788697242736816,
+        291.25872802734375
+      ],
+      "CarName": "Akkodis ASP Team 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.022198399120422874,
+      "TrackPositionPercentRaw": 0.022198399120422874,
+      "CurrentLap": 1,
+      "CurrentLapHighPrecision": 0.022198399120422874,
+      "CarNumber": "78",
+      "Speed": 0.014878944121107641,
+      "GaptoLeader": null,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": 274.8880124251022,
+      "LapsToLeader": 2,
+      "LapsToClassLeader": 2,
+      "LapsToPlayer": -2,
+      "GaptoPlayer": null,
+      "GapToLeaderCombined": "+2 laps",
+      "GapToPlayerCombined": "-2 laps",
+      "GapToClassLeaderCombined": "+2 laps",
+      "TrackPositionPercentToPlayer": -0.010986,
+      "RelativeGapToPlayer": 1.418,
+      "RelativeDistanceToPlayer": 60.39,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": 58.51369,
+        "Y": -0.201505765
+      },
+      "RelativeVectorAngleToPlayer": 89.80268918140064,
+      "RelativeVectorLengthToPlayer": 58.51403791389232,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestSectorSplits": {
+        "Data": {}
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 206,
+        "mVehicleModel": "Lexus RCF LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:39:42.3323567+01:00",
+      "PitOutSince": "00:06:46.2947272",
+      "PitOutLapsDoneSince": 0.02,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:39:42.3328613+01:00",
+      "CurrentLapTime": "00:06:19.6000000",
+      "StandingStillInPitLaneSince": "2026-11-02T21:39:42.3323567+01:00",
+      "StandingStillInPitLane": true,
+      "CurrentSector": 1,
+      "StartPosition": 3,
+      "StartPositionClass": 3,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": -13,
+      "RacePositionClassGain": -13,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Lexus RCF LMGT3"
+    },
+    {
+      "PitRequested": false,
+      "Id": "Nicky Catsburg",
+      "Name": "Nicky Catsburg",
+      "TeamName": "Group13",
+      "ShortName": "N. Catsburg",
+      "LapValid": true,
+      "Initials": "NCA",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": true,
+      "IsCarInPit": true,
+      "IsCarInPitLane": true,
+      "Position": 17,
+      "LivePosition": 0,
+      "PositionInClass": 17,
+      "Coordinates": [
+        -568.67138671875,
+        -5.816776752471924,
+        259.7622375488281
+      ],
+      "CarName": "TF Sport 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.012598936105864747,
+      "TrackPositionPercentRaw": 0.012598936105864747,
+      "CurrentLap": 1,
+      "CurrentLapHighPrecision": 0.012598936105864747,
+      "CarNumber": "33",
+      "Speed": 0.004136834761759491,
+      "GaptoLeader": null,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": 276.1267751298158,
+      "LapsToLeader": 2,
+      "LapsToClassLeader": 2,
+      "LapsToPlayer": -2,
+      "GaptoPlayer": null,
+      "GapToLeaderCombined": "+2 laps",
+      "GapToPlayerCombined": "-2 laps",
+      "GapToClassLeaderCombined": "+2 laps",
+      "TrackPositionPercentToPlayer": -0.020586,
+      "RelativeGapToPlayer": 2.657,
+      "RelativeDistanceToPlayer": 113.17,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": 109.848656,
+        "Y": -0.0708533
+      },
+      "RelativeVectorAngleToPlayer": 89.96304374879946,
+      "RelativeVectorLengthToPlayer": 109.84867855116647,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestSectorSplits": {
+        "Data": {}
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 185,
+        "mVehicleModel": "Chevrolet Corvette Z06 LMGT3.",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:39:42.3323567+01:00",
+      "PitOutSince": "00:06:46.2947272",
+      "PitOutLapsDoneSince": 0.01,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:39:42.3328613+01:00",
+      "CurrentLapTime": "00:06:19.6000000",
+      "StandingStillInPitLaneSince": "2026-11-02T21:39:42.3323567+01:00",
+      "StandingStillInPitLane": true,
+      "CurrentSector": 1,
+      "StartPosition": 8,
+      "StartPositionClass": 8,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": -9,
+      "RacePositionClassGain": -9,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Chevrolet Corvette Z06 LMGT3."
+    },
+    {
+      "PitRequested": false,
+      "Id": "Jonny Adam",
+      "Name": "Jonny Adam",
+      "TeamName": "Group13",
+      "ShortName": "J. Adam",
+      "LapValid": true,
+      "Initials": "JAD",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": true,
+      "Position": 18,
+      "LivePosition": 0,
+      "PositionInClass": 18,
+      "Coordinates": [
+        -591.7548217773438,
+        -5.914361953735352,
+        257.5479431152344
+      ],
+      "CarName": "Heart of Racing Team 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:00:00",
+      "LastLapTime": "00:00:00",
+      "DeltaToBest": null,
+      "DeltaToPlayer": null,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.008869822348789263,
+      "TrackPositionPercentRaw": 0.008869822348789263,
+      "CurrentLap": 1,
+      "CurrentLapHighPrecision": 0.008869822348789263,
+      "CarNumber": "23",
+      "Speed": 0.011071097073870533,
+      "GaptoLeader": null,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": 276.60799861459765,
+      "LapsToLeader": 2,
+      "LapsToClassLeader": 2,
+      "LapsToPlayer": -2,
+      "GaptoPlayer": null,
+      "GapToLeaderCombined": "+2 laps",
+      "GapToPlayerCombined": "-2 laps",
+      "GapToClassLeaderCombined": "+2 laps",
+      "TrackPositionPercentToPlayer": -0.024315,
+      "RelativeGapToPlayer": 3.138,
+      "RelativeDistanceToPlayer": 133.67,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": 129.4668,
+        "Y": -12.4351864
+      },
+      "RelativeVectorAngleToPlayer": 84.51361455196638,
+      "RelativeVectorLengthToPlayer": 130.06262089289822,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "BestSectorSplits": {
+        "Data": {}
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 187,
+        "mVehicleModel": "Aston Martin Vantage AMR LMGT",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:46:24.5272798+01:00",
+      "PitOutSince": "00:00:04.0998041",
+      "PitOutLapsDoneSince": 0,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.0088696932806962,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:39:42.3328613+01:00",
+      "CurrentLapTime": "00:06:19.6000000",
+      "StandingStillInPitLaneSince": "2026-11-02T21:39:42.3323567+01:00",
+      "StandingStillInPitLane": true,
+      "CurrentSector": 1,
+      "StartPosition": 4,
+      "StartPositionClass": 4,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": -14,
+      "RacePositionClassGain": -14,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "Aston Martin Vantage AMR LMGT"
+    }
+  ],
+  "OpponentsClassses": [
+    {
+      "CarModels": [
+        "Racing Team Turkey by TF 2026",
+        "Team WRT 2026",
+        "Akkodis ASP Team 2026",
+        "Garage 59 2026",
+        "Vista AF Corse 2026",
+        "Iron Lynx 2026",
+        "Heart of Racing Team 2026",
+        "Manthey DK Engineering 2026",
+        "Proton Competition 2026",
+        "The Bend Manthey 2026",
+        "TF Sport 2026"
+      ],
+      "ClassName": "GT3",
+      "ClassColor": "#56A2A1",
+      "ClassTextColor": "#000000"
+    }
+  ],
+  "BestSessionSplits": [
+    {
+      "SectorIndex": 1,
+      "OpponentIndex": 0,
+      "OpponentId": "Peter Dempsey",
+      "SplitTime": "00:00:35.8430000"
+    },
+    {
+      "SectorIndex": 2,
+      "OpponentIndex": 0,
+      "OpponentId": "Peter Dempsey",
+      "SplitTime": "00:00:48.6330000"
+    },
+    {
+      "SectorIndex": 3,
+      "OpponentIndex": 1,
+      "OpponentId": "Augusto Farfus",
+      "SplitTime": "00:00:44.5070000"
+    }
+  ],
+  "BestSessionSplitsPlayerClass": [
+    {
+      "SectorIndex": 1,
+      "OpponentIndex": 0,
+      "OpponentId": "Peter Dempsey",
+      "SplitTime": "00:00:35.8430000"
+    },
+    {
+      "SectorIndex": 2,
+      "OpponentIndex": 0,
+      "OpponentId": "Peter Dempsey",
+      "SplitTime": "00:00:48.6330000"
+    },
+    {
+      "SectorIndex": 3,
+      "OpponentIndex": 1,
+      "OpponentId": "Augusto Farfus",
+      "SplitTime": "00:00:44.5070000"
+    }
+  ]
+}

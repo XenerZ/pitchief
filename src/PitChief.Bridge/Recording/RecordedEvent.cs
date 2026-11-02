@@ -13,6 +13,12 @@ public sealed record RecordedEvent(long TimeMs, string Kind, string? Topic, stri
     public const string MqttKind = "mqtt";
     public const string SharedMemoryKind = "shm";
 
+    /// <summary>A raw <c>/api/GetGamedata</c> response from SimHub (payload = response body).</summary>
+    public const string SimHubKind = "simhub";
+
+    /// <summary>A raw <c>/api/GetLeaderboarddata</c> response (the field) fetched for the preceding <see cref="SimHubKind"/>.</summary>
+    public const string SimHubLeaderboardKind = "simhub-lb";
+
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.General);
 
     internal static string SerializeSnapshot(CrewChiefSharedSnapshot? snapshot) =>

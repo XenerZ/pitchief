@@ -1,0 +1,970 @@
+{
+  "NewData": {
+    "ABSActive": 0,
+    "ABSLevel": 6,
+    "AirTemperature": 29,
+    "AllTimeBest": "00:00:00",
+    "BestLapTime": "00:02:27.8520000",
+    "Brake": 0,
+    "Handbrake": 0,
+    "BrakeBias": 51.5,
+    "BrakesTemperatureAvg": 469.4775,
+    "BrakesTemperatureMax": 490.81,
+    "BrakesTemperatureMin": 451.1,
+    "BrakeTemperatureFrontLeft": 462.08,
+    "BrakeTemperatureFrontRight": 490.81,
+    "BrakeTemperatureRearLeft": 451.1,
+    "BrakeTemperatureRearRight": 473.92,
+    "CarCoordinates": [
+      -649.0818481445312,
+      -5.787954330444336,
+      255.6817169189453
+    ],
+    "RelativeCarCoordinates": null,
+    "CarDamage1": 0,
+    "CarDamage2": 0,
+    "CarDamage3": 0,
+    "CarDamage4": 0,
+    "CarDamage5": 0,
+    "CarDamagesAvg": 0,
+    "CarDamagesMax": 0,
+    "CarDamagesMin": 0,
+    "CarModel": "Team WRT 2026",
+    "CarId": "GT3_Team WRT 2026_69",
+    "Clutch": 0,
+    "CompletedLaps": 2,
+    "CurrentLap": 3,
+    "CurrentLapTime": "00:00:00.0760000",
+    "CurrentSectorIndex": 1,
+    "DeltaToAllTimeBest": null,
+    "DeltaToSessionBest": null,
+    "DRSAvailable": 0,
+    "DRSEnabled": 0,
+    "EngineTorque": 0,
+    "FilteredRpms": 5947.126944046631,
+    "FilteredSpeedKmh": 147.85,
+    "FilteredSpeedLocal": 147.85,
+    "FilteredSpeedMph": 91.87,
+    "Flag_Black": 0,
+    "Flag_Orange": 0,
+    "Flag_Blue": 0,
+    "Flag_Checkered": 0,
+    "Flag_Green": 0,
+    "Flag_Name": "",
+    "Flag_White": 0,
+    "Flag_Yellow": 0,
+    "Fuel": 86.47923969715656,
+    "FuelPercent": 72.06603308096379,
+    "FuelRaw": 86.47923969715656,
+    "Throttle": 100,
+    "Gear": "3",
+    "IsInPit": 0,
+    "IsInPitSince": 0,
+    "LastPitStopDuration": 40.9000384,
+    "FeedbackData": {
+      "DefaultMaxSpeed": 150,
+      "OnTrack": true,
+      "DirectTractionLoss": null,
+      "LimiterActive": false,
+      "FrontLeftSuspensionVelocity": 0.035801127388900754,
+      "FrontRightSuspensionVelocity": -0.00671388376210928,
+      "RearLeftSuspensionVelocity": 0.16031353957257394,
+      "RearRightSuspensionVelocity": 0.07780596855778107,
+      "FrontLeftSuspensionVelocityMs": 0.035801127388900754,
+      "FrontRightSuspensionVelocityMs": -0.00671388376210928,
+      "RearLeftSuspensionVelocityMs": 0.16031353957257394,
+      "RearRightSuspensionVelocityMs": 0.07780596855778107,
+      "FrontLeftSuspensionPosition": 0,
+      "FrontRightSuspensionPosition": 0,
+      "RearLeftSuspensionPosition": 0,
+      "RearRightSuspensionPosition": 0,
+      "FrontLeftWheelSlip": 1,
+      "FrontRightWheelSlip": 1,
+      "RearLeftWheelSlip": 1,
+      "RearRightWheelSlip": 1,
+      "FrontLeftWheelLock": 0,
+      "FrontRightWheelLock": 0,
+      "RearLeftWheelLock": 0,
+      "RearRightWheelLock": 0,
+      "FrontLeftWheelRPS": 19.574837087341866,
+      "FrontRightWheelRPS": 19.31890409664674,
+      "RearLeftWheelRPS": 19.05722005995614,
+      "RearRightWheelRPS": 19.056370778162705,
+      "FrontLeftWheelSpeed": 150.54261042380745,
+      "FrontRightWheelSpeed": 148.5743273499355,
+      "RearLeftWheelSpeed": 155.18309841902024,
+      "RearRightWheelSpeed": 155.17618271044773,
+      "FrontLeftWheelRumble": 0,
+      "FrontRightWheelRumble": 0,
+      "RearLeftWheelRumble": 0,
+      "RearRightWheelRumble": 0,
+      "CoordinatesX": -649.0818481445312,
+      "CoordinatesY": 255.6817169189453,
+      "CoordinatesZ": -5.787954330444336,
+      "CoordinatesZChangePerSecond": 0,
+      "WheelRPS": [
+        19.574837087341866,
+        19.31890409664674,
+        19.05722005995614,
+        19.056370778162705
+      ],
+      "WheelSlip": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "WheelLock": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "WheelSpeed": [
+        150.54261042380745,
+        148.5743273499355,
+        155.18309841902024,
+        155.17618271044773
+      ],
+      "SuspensionVelocity": [
+        0.035801127388900754,
+        -0.00671388376210928,
+        0.16031353957257394,
+        0.07780596855778107
+      ],
+      "SuspensionVelocityMs": [
+        0.035801127388900754,
+        -0.00671388376210928,
+        0.16031353957257394,
+        0.07780596855778107
+      ],
+      "SuspensionLandingImpactVelocityMs": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "SuspensionPosition": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "SuspensionPositionMin": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "SuspensionPositionMax": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "directionchanges": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "overallamplitude": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "WheelRumble": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "WheelsOnKerbs": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "WheelInGrassOrGravel": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "Coordinates": [
+        -649.0818481445312,
+        -5.787954330444336,
+        255.6817169189453
+      ],
+      "Brake": 0,
+      "Clutch": 0,
+      "Speed": 147.85,
+      "RPMPercent": 0.7929502075818551,
+      "Gear": 3,
+      "OrientationRoll": -2.1910251697431704,
+      "OrientationPitch": 0.18921571588725783,
+      "OrientationYaw": -52.85628614564803,
+      "OrientationYawChangePerSecond": -4.433868803012448,
+      "GroundSpeed": 147.84524027629428,
+      "GearGrinding": 0,
+      "DirectSuspensionFeedback": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "DirectSuspensionFeedbackMotors": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "AmmoShot": false,
+      "VerticalAcceleration": 0,
+      "LongitudinalAcceleration": 0,
+      "LateralAcceleration": 0,
+      "TCActive": 0,
+      "ABSActive": 0,
+      "LandingFrontForce": 0,
+      "LandingRearForce": 0,
+      "SuspensionValelocityStandardDeviation": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "SuspensionValelocityStandardAverage": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "Throttle": 100,
+      "LocalVelocity": {
+        "Forward": 41.06783676147461,
+        "Lateral": 0.0035247802734375,
+        "Upward": -0.1531028151512146
+      },
+      "WorldAccelerationZ": 0,
+      "WorldAccelerationZSmoothed": 0,
+      "IsFlying": 0,
+      "LastFlightStartedAt": null,
+      "LastFlightEndedAt": null,
+      "LastFlightDuration": -1,
+      "SpeedLimiterActive": false,
+      "RollChangeVelocity": -2.2834570405701022,
+      "PitchChangeVelocity": 0.6184234767012096,
+      "YawChangeVelocity": 1.7594423443905889,
+      "RollChangeVelocitySanitized": -2.2834500868721004,
+      "PitchChangeVelocitySanitized": 0.6184273962780245,
+      "YawChangeVelocitySanitized": 1.7594370794330247,
+      "SuspensionVelocityMsMotionRatio": 1,
+      "FlightGroundContactsCount": 0,
+      "FlightIsOnGround": false,
+      "VelocityDistance": 0
+    },
+    "IsInPitLane": 0,
+    "LastLapTime": "00:02:27.8520000",
+    "LastSectorTime": "00:00:00",
+    "LastSectorTimeAnyLap": "00:02:27.8520000",
+    "MapAllowed": true,
+    "MaxEngineTorque": 0,
+    "MaxFuel": 120,
+    "MaxRpm": 7500.00048828125,
+    "MaxTurbo": 1.0137397593219526,
+    "OilPressure": 0,
+    "OilPressureUnit": "Psi",
+    "OilTemperature": 87.74,
+    "OpponentsClassses": [
+      {
+        "CarModels": [
+          "Team WRT 2026",
+          "Garage 59 2026",
+          "Vista AF Corse 2026",
+          "Racing Team Turkey by TF 2026",
+          "Akkodis ASP Team 2026",
+          "Iron Lynx 2026",
+          "Heart of Racing Team 2026",
+          "Manthey DK Engineering 2026",
+          "Proton Competition 2026",
+          "The Bend Manthey 2026",
+          "TF Sport 2026"
+        ],
+        "ClassName": "GT3",
+        "ClassColor": "#56A2A1",
+        "ClassTextColor": "#000000"
+      }
+    ],
+    "PitLimiterOn": 0,
+    "Position": 4,
+    "RemainingLaps": 0,
+    "ReplayMode": "Live",
+    "RoadTemperature": 40.28,
+    "Rpms": 5947.126944046631,
+    "SessionTimeLeft": "05:54:38.1990000",
+    "SessionTypeName": "Practice",
+    "SpeedKmh": 147.85,
+    "SpeedLocal": 147.85,
+    "SpeedLocalUnit": "KMH",
+    "TemperatureUnit": "Celcius",
+    "SpeedMph": 91.87,
+    "TCActive": 0,
+    "TCLevel": 7,
+    "TotalLaps": 0,
+    "TrackCode": "Circuit of the Americas",
+    "TrackConfig": null,
+    "TrackName": "Circuit of the Americas",
+    "TrackId": "Circuit of the Americas",
+    "TrackIdWithConfig": "Circuit of the Americas",
+    "Turbo": 1.0134208606845443,
+    "TurboPercent": 99.96854235670686,
+    "TurboBar": 0,
+    "MaxTurboBar": 0,
+    "TyrePressureFrontLeft": 25.27,
+    "TyrePressureFrontRight": 25.16,
+    "TyrePressureRearLeft": 24.94,
+    "TyrePressureRearRight": 24.73,
+    "TyreDirtFrontLeft": 0,
+    "TyreDirtFrontRight": 0,
+    "TyreDirtRearLeft": 0,
+    "TyreDirtRearRight": 0,
+    "TyresDirtyLevelAvg": 0,
+    "TyresDirtyLevelMax": 0,
+    "TyresDirtyLevelMin": 0,
+    "TyresTemperatureAvg": 68.4,
+    "TyresTemperatureMax": 79.39,
+    "TyresTemperatureMin": 59.29,
+    "TyresWearAvg": 96.1651861667633,
+    "TyresWearMax": 96.85107469558716,
+    "TyresWearMin": 95.60091495513916,
+    "TyreTemperatureFrontLeft": 74.24,
+    "TyreTemperatureFrontRight": 79.39,
+    "TyreTemperatureRearLeft": 60.68,
+    "TyreTemperatureRearRight": 59.29,
+    "TyreTemperatureFrontLeftInner": 79.83,
+    "TyreTemperatureFrontLeftMiddle": 78.57,
+    "TyreTemperatureFrontLeftOuter": 64.32,
+    "TyreTemperatureFrontRightInner": 82.94,
+    "TyreTemperatureFrontRightMiddle": 83.3,
+    "TyreTemperatureFrontRightOuter": 71.93,
+    "TyreTemperatureRearLeftInner": 63.68,
+    "TyreTemperatureRearLeftMiddle": 64.77,
+    "TyreTemperatureRearLeftOuter": 53.57,
+    "TyreTemperatureRearRightInner": 61.69,
+    "TyreTemperatureRearRightMiddle": 63.1,
+    "TyreTemperatureRearRightOuter": 53.07,
+    "TyreWearFrontLeft": 96.40978574752808,
+    "TyreWearFrontRight": 95.79896926879883,
+    "TyreWearRearLeft": 96.85107469558716,
+    "TyreWearRearRight": 95.60091495513916,
+    "LastLapTyreWearFrontLeft": 0,
+    "LastLapTyreWearFrontRight": 0,
+    "LastLapTyreWearRearLeft": 0,
+    "LastLapTyreWearRearRight": 0,
+    "WaterTemperature": 85.66,
+    "TyrePressureUnit": "Psi",
+    "Sector1Time": null,
+    "Sector2Time": null,
+    "Sector1LastLapTime": "00:00:38.0140000",
+    "Sector2LastLapTime": "00:01:00.1190000",
+    "Sector3LastLapTime": "00:00:49.7190000",
+    "Sector1BestLapTime": "00:00:38.0140000",
+    "Sector2BestLapTime": "00:01:00.1190000",
+    "Sector3BestLapTime": "00:00:49.7190000",
+    "Sector1BestTime": "00:00:38.0140000",
+    "Sector2BestTime": "00:01:00.1190000",
+    "Sector3BestTime": "00:00:49.7190000",
+    "OpponentsCount": 18,
+    "PlayerClassOpponentsCount": 18,
+    "CarSettings_MaxRPM": 7500.00048828125,
+    "CarSettings_MaxFUEL": 120,
+    "CarSettings_RedLineRPM": 7125.000463867187,
+    "CarSettings_MinimumShownRPM": 0,
+    "CarSettings_CurrentDisplayedRPMPercent": 79.2950207581855,
+    "CarSettings_RPMRedLineReached": 0,
+    "CarSettings_RedLineDisplayedPercent": 95,
+    "CarSettings_RPMShiftLight1": 0.4295020758185504,
+    "CarSettings_RPMShiftLight2": 0,
+    "CarSettings_RPMRedLineSetting": 95,
+    "CarSettings_RPMRedLinePerGearOverride": 0,
+    "CarSettings_MaxGears": 6,
+    "PacketTime": "2026-11-02T21:45:34.1284894+01:00",
+    "MaxSpeedKmh": 250.28,
+    "MaxSpeedMph": 155.52,
+    "MaxSpeedLocal": 250.28,
+    "CarClass": "GT3",
+    "SelfsplitDelta": null,
+    "BestSplitDelta": 18.211,
+    "BestLapOpponent": {
+      "PitRequested": false,
+      "Id": "Augusto Farfus",
+      "Name": "Augusto Farfus",
+      "TeamName": "Group13",
+      "ShortName": "A. Farfus",
+      "LapValid": true,
+      "Initials": "AFA",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 1,
+      "LivePosition": 0,
+      "PositionInClass": 1,
+      "Coordinates": [
+        -160.7206268310547,
+        7.749008655548096,
+        474.002197265625
+      ],
+      "CarName": "Team WRT 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:02:09.6410000",
+      "LastLapTime": "00:02:09.6410000",
+      "DeltaToBest": 0,
+      "DeltaToPlayer": -18.211,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.14965272744584757,
+      "TrackPositionPercentRaw": 0.14965272744584757,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.1496527274458477,
+      "CarNumber": "32",
+      "Speed": 158.5114928416153,
+      "GaptoLeader": 0,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": null,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": null,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": -18.361255645751953,
+      "GapToLeaderCombined": "0.00",
+      "GapToPlayerCombined": "-18.36",
+      "GapToClassLeaderCombined": "",
+      "TrackPositionPercentToPlayer": 0.149749,
+      "RelativeGapToPlayer": -19.414,
+      "RelativeDistanceToPlayer": -823.22,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -120.8521,
+        "Y": -521.1097
+      },
+      "RelativeVectorAngleToPlayer": -13.05681952966961,
+      "RelativeVectorLengthToPlayer": 534.9397424152338,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.2370000",
+            "SectorTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:25.1340000",
+            "SectorTimeMS": 85134
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:09.6410000",
+            "SectorTimeMS": 129641
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.2370000",
+            "SectorTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:25.1340000",
+            "SectorTimeMS": 85134
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:09.6410000",
+            "SectorTimeMS": 129641
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:36.2370000",
+            "SplitTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:48.8970000",
+            "SplitTimeMS": 48897
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:44.5070000",
+            "SplitTimeMS": 44507
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 183,
+        "mVehicleModel": "BMW M4 LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:40:06.9300111+01:00",
+      "PitOutSince": "00:05:27.1984783",
+      "PitOutLapsDoneSince": 2.14,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.011485488566199041,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:15.7264133+01:00",
+      "CurrentLapTime": "00:00:18.5590000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 16,
+      "StartPositionClass": 16,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": 15,
+      "RacePositionClassGain": 15,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "BMW M4 LMGT3"
+    },
+    "BestLapSameClassOpponent": {
+      "PitRequested": false,
+      "Id": "Augusto Farfus",
+      "Name": "Augusto Farfus",
+      "TeamName": "Group13",
+      "ShortName": "A. Farfus",
+      "LapValid": true,
+      "Initials": "AFA",
+      "ClubName": null,
+      "LicenceString": null,
+      "CarClassColor": "#56A2A1",
+      "CarClassTextColor": "#000000",
+      "IsConnected": true,
+      "IsCarInGarage": false,
+      "IsCarInPit": false,
+      "IsCarInPitLane": false,
+      "Position": 1,
+      "LivePosition": 0,
+      "PositionInClass": 1,
+      "Coordinates": [
+        -160.7206268310547,
+        7.749008655548096,
+        474.002197265625
+      ],
+      "CarName": "Team WRT 2026",
+      "CarClass": "GT3",
+      "CarClassID": "",
+      "IsPlayer": false,
+      "BestLapTime": "00:02:09.6410000",
+      "LastLapTime": "00:02:09.6410000",
+      "DeltaToBest": 0,
+      "DeltaToPlayer": -18.211,
+      "IRacing_IRating": null,
+      "TrackPositionPercent": 0.14965272744584757,
+      "TrackPositionPercentRaw": 0.14965272744584757,
+      "CurrentLap": 3,
+      "CurrentLapHighPrecision": 2.1496527274458477,
+      "CarNumber": "32",
+      "Speed": 158.5114928416153,
+      "GaptoLeader": 0,
+      "GaptoClassLeader": null,
+      "GaptoLeaderSimHub": null,
+      "LapsToLeader": 0,
+      "LapsToClassLeader": null,
+      "LapsToPlayer": 0,
+      "GaptoPlayer": -18.361255645751953,
+      "GapToLeaderCombined": "0.00",
+      "GapToPlayerCombined": "-18.36",
+      "GapToClassLeaderCombined": "",
+      "TrackPositionPercentToPlayer": 0.149749,
+      "RelativeGapToPlayer": -19.414,
+      "RelativeDistanceToPlayer": -823.22,
+      "RelativeCoordinatesToPlayer": {
+        "IsEmpty": false,
+        "X": -120.8521,
+        "Y": -521.1097
+      },
+      "RelativeVectorAngleToPlayer": -13.05681952966961,
+      "RelativeVectorLengthToPlayer": 534.9397424152338,
+      "DraftEstimate": 0,
+      "CurrentLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {}
+      },
+      "LastLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.2370000",
+            "SectorTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:25.1340000",
+            "SectorTimeMS": 85134
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:09.6410000",
+            "SectorTimeMS": 129641
+          }
+        }
+      },
+      "BestLapSectorTimes": {
+        "LapNumber": -1,
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:36.2370000",
+            "SectorTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:25.1340000",
+            "SectorTimeMS": 85134
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:09.6410000",
+            "SectorTimeMS": 129641
+          }
+        }
+      },
+      "BestSectorSplits": {
+        "Data": {
+          "1": {
+            "SectorIndex": 1,
+            "SplitTime": "00:00:36.2370000",
+            "SplitTimeMS": 36237
+          },
+          "2": {
+            "SectorIndex": 2,
+            "SplitTime": "00:00:48.8970000",
+            "SplitTimeMS": 48897
+          },
+          "3": {
+            "SectorIndex": 3,
+            "SplitTime": "00:00:44.5070000",
+            "SplitTimeMS": 44507
+          }
+        }
+      },
+      "FrontTyreCompoundGameCode": "0-Medium",
+      "RearTyreCompoundGameCode": "0-Medium",
+      "FrontTyreCompound": "M",
+      "RearTyreCompound": "M",
+      "GameSpecificData": {
+        "mAttackMode": 0,
+        "mFuelFraction": 183,
+        "mVehicleModel": "BMW M4 LMGT3",
+        "mVehicleClassId": 6,
+        "mVehicleClassName": "GT3",
+        "mVehicleChampionshipId": 3,
+        "mVehicleChampionshipName": "WEC_2026",
+        "mBatteryChargeFraction": 0,
+        "mElectricBoostMotorTorque": 0,
+        "mElectricBoostMotorRPM": 0,
+        "mElectricBoostMotorTemperature": 0,
+        "mElectricBoostWaterTemperature": 0,
+        "mElectricBoostMotorState": 0
+      },
+      "PitOutAtTime": "2026-11-02T21:40:06.9300111+01:00",
+      "PitOutSince": "00:05:27.1984783",
+      "PitOutLapsDoneSince": 2.14,
+      "IsOutLap": false,
+      "PitCount": 0,
+      "PitOutAtLap": 0.011485488566199041,
+      "PitEnterAtTime": null,
+      "PitEnterAtLap": null,
+      "PitLastDuration": null,
+      "GuessedLapStartTime": "2026-11-02T21:45:15.7264133+01:00",
+      "CurrentLapTime": "00:00:18.5590000",
+      "StandingStillInPitLaneSince": null,
+      "StandingStillInPitLane": false,
+      "CurrentSector": 1,
+      "StartPosition": 16,
+      "StartPositionClass": 16,
+      "SplitDeltaSelf": null,
+      "SplitDeltaBestLapOpponent": null,
+      "RacePositionGain": 15,
+      "RacePositionClassGain": 15,
+      "DidNotFinish": false,
+      "DidNotQualify": false,
+      "P2PCount": null,
+      "P2PStatus": null,
+      "CarModelExtraInfo": "BMW M4 LMGT3"
+    },
+    "BestLapOpponentPosition": 0,
+    "BestLapOpponentSameClassPosition": 0,
+    "TrackLength": 5497.359375,
+    "ReportedTrackLength": 5497.359375,
+    "TrackPositionMeters": -5497.359375,
+    "FuelUnit": "Liters",
+    "OrientationPitch": 0.18921571588725783,
+    "OrientationYaw": -52.85628614564803,
+    "OrientationRoll": -2.1910251697431704,
+    "OrientationRollAcceleration": 0.00602037887507487,
+    "OrientationPitchAcceleration": 0,
+    "OrientationYawAcceleration": 0,
+    "OrientationYawVelocity": -4.424715123982805,
+    "AccelerationSway": -7.738954544067383,
+    "AccelerationSurge": -4.039867401123047,
+    "AccelerationHeave": 2.1598944664001465,
+    "RollChangeVelocity": -2.2834570405701022,
+    "PitchChangeVelocity": 0.6184234767012096,
+    "YawChangeVelocity": 1.7594423443905889,
+    "RollChangeVelocitySanitized": -2.2834500868721004,
+    "PitchChangeVelocitySanitized": 0.6184273962780245,
+    "YawChangeVelocitySanitized": 1.7594370794330247,
+    "OrientationRollSanitized": -2.1910251697431704,
+    "OrientationPitchSanitized": 0.18921571588725783,
+    "OrientationYawSanitized": -52.85628614564803,
+    "GlobalAccelerationG": 4.039867401123047,
+    "ERSMax": 0,
+    "ERSStored": 0,
+    "ERSPercent": 0,
+    "IsLapValid": true,
+    "LapInvalidated": false,
+    "EstimatedFuelRemaingLaps": null,
+    "SessionOdo": 10788.87350384552,
+    "SessionOdoLocalUnit": 0,
+    "StintOdo": 10572.63062535302,
+    "StintOdoLocalUnit": 10572.63062535302,
+    "InstantConsumption_L100KM": 68.66331656114684,
+    "InstantConsumption_MPG_UK": 4.1140007573077835,
+    "InstantConsumption_MPG_US": 3.425622226154301,
+    "TurnIndicatorLeft": 0,
+    "TurnIndicatorRight": 0,
+    "PlayerName": "Bartek Dabrowski",
+    "Spectating": false,
+    "CarSettings_FuelAlertActive": 0,
+    "CarSettings_FuelAlertEnabled": 1,
+    "CarSettings_FuelAlertLaps": 1.2,
+    "CarSettings_FuelAlertFuelRemainingLaps": 25.689880643248276,
+    "Redline": 0,
+    "EngineMap": 1,
+    "SpotterCarLeft": 0,
+    "SpotterCarLeftDistance": 0,
+    "SpotterCarRight": 0,
+    "SpotterCarRightDistance": 0,
+    "SpotterCarLeftAngle": 0,
+    "SpotterCarRightAngle": 0,
+    "OrientationYawWorld": -52.85628614564803,
+    "TrackPositionPercent": -1,
+    "EngineIgnitionOn": 1,
+    "EngineStarted": 1,
+    "SessionLapHistory": [
+      {
+        "IsValid": true,
+        "LapNumber": 2,
+        "LapId": "1d6f2c88-6727-4504-891c-14229c1421df",
+        "RecordedAt": "2026-11-02T21:45:34.1294953+01:00",
+        "Laptime": "00:02:27.8520000",
+        "NewBestLaptime": "00:02:27.8520000",
+        "PreviousBestLaptime": "00:00:00",
+        "LapDeltaVsPreviousSessionBest": 0,
+        "FuelAtLapEnd": 86.47923969715656,
+        "PreviousSimHubAllTimeBest": "00:00:00",
+        "NewSimHubAllTimeBest": "00:00:00",
+        "LapDeltaVsPreviousAllTimeBest": 0,
+        "SectorDetails": [
+          {
+            "SectorIndex": 1,
+            "SectorTime": "00:00:38.0140000",
+            "SectorTimeMS": 38014
+          },
+          {
+            "SectorIndex": 2,
+            "SectorTime": "00:01:38.1330000",
+            "SectorTimeMS": 98133
+          },
+          {
+            "SectorIndex": 3,
+            "SectorTime": "00:02:27.8520000",
+            "SectorTimeMS": 147852
+          }
+        ],
+        "LapMaxSpeed": 250.28,
+        "SessionId": "52ad5035-d8c3-4690-925e-053559e220a6"
+      }
+    ],
+    "SectorDetails": [],
+    "CarSettings_CurrentGearRedLineRPM": 7125.000463867187,
+    "DraftEstimate": 0,
+    "GuessedElaspedGameTime": "00:05:27.9053862",
+    "CarSettings": {
+      "EnablePerGearRedline": false,
+      "CarId": "GT3_Team WRT 2026_69",
+      "CarModel": "Team WRT 2026",
+      "GameRedline": 0,
+      "MaxFuel": 120,
+      "MaxGears": 6,
+      "MaxRpm": 7500,
+      "OverrideMaxFuel": false,
+      "OverrideMaxRpm": false,
+      "OverrideRedline": false,
+      "Redline": 7125,
+      "GearSettings": [
+        {
+          "UpshiftRpm": 7125
+        },
+        {
+          "UpshiftRpm": 7125
+        },
+        {
+          "UpshiftRpm": 7125
+        },
+        {
+          "UpshiftRpm": 7125
+        },
+        {
+          "UpshiftRpm": 7125
+        },
+        {
+          "UpshiftRpm": 7125
+        },
+        {
+          "UpshiftRpm": 7125
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        },
+        {
+          "UpshiftRpm": 20000
+        }
+      ]
+    },
+    "SectorsCount": 3,
+    "PlayerLeaderboardPosition": 4,
+    "HasMultipleClassOpponents": false,
+    "IsSessionRestart": false,
+    "BestSessionSplits": [
+      {
+        "SectorIndex": 1,
+        "OpponentIndex": 5,
+        "OpponentId": "Peter Dempsey",
+        "SplitTime": "00:00:35.8430000"
+      },
+      {
+        "SectorIndex": 2,
+        "OpponentIndex": 5,
+        "OpponentId": "Peter Dempsey",
+        "SplitTime": "00:00:48.6330000"
+      },
+      {
+        "SectorIndex": 3,
+        "OpponentIndex": 0,
+        "OpponentId": "Augusto Farfus",
+        "SplitTime": "00:00:44.5070000"
+      }
+    ],
+    "BestSessionSplitsPlayerClass": [
+      {
+        "SectorIndex": 1,
+        "OpponentIndex": 5,
+        "OpponentId": "Peter Dempsey",
+        "SplitTime": "00:00:35.8430000"
+      },
+      {
+        "SectorIndex": 2,
+        "OpponentIndex": 5,
+        "OpponentId": "Peter Dempsey",
+        "SplitTime": "00:00:48.6330000"
+      },
+      {
+        "SectorIndex": 3,
+        "OpponentIndex": 0,
+        "OpponentId": "Augusto Farfus",
+        "SplitTime": "00:00:44.5070000"
+      }
+    ],
+    "PushToPassActive": null,
+    "PitLimiterSpeedMs": null,
+    "PitLimiterSpeed": null,
+    "GroundSpeedKmH": 147.84524027629428,
+    "GroundSpeedLocal": 147.84524027629428,
+    "IsGameReplay": false
+  },
+  "IsGameInRace": true,
+  "FrameTime": "2026-11-02T21:45:34.1300021+01:00",
+  "FrameTimeUTC": "2026-11-02T20:45:34.1300021Z",
+  "RunningGameProcessDetected": true,
+  "GameRunning": true,
+  "SessionId": "52ad5035-d8c3-4690-925e-053559e220a6",
+  "LapId": "1d6f2c88-6727-4504-891c-14229c1421df",
+  "SessionStartDate": "2026-11-02T21:39:42.3268207+01:00",
+  "GamePath": null,
+  "GamePaused": false,
+  "GameInMenu": false,
+  "GameName": "LMU",
+  "GameReaderVariant": null,
+  "GameReplay": false
+}
