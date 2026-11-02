@@ -59,6 +59,8 @@ public sealed class TelemetryService(
     // Consumer only.
     private readonly Dictionary<long, IReadOnlyList<LapPoint>> _points = [];
     private LapRecorder? _recorder;
+    private DateTimeOffset _discardLoggedAt = DateTimeOffset.MinValue;
+    private int _discardsSuppressed;
     private (string Game, string Track, string Car)? _track;
     private string? _sessionType;
     private bool _replaying;
@@ -226,7 +228,8 @@ public sealed class TelemetryService(
     private async Task LoadTrackAsync((string Game, string Track, string Car) track, SessionKey key, CancellationToken ct)
     {
         _track = track;
-        _recorder = new LapRecorder(() => _trackLength);
+        _recorder = new LapRecorder(() => _trackLength, OnLapDiscarded);
+        logger.LogInformation("Telemetry analysis for {Game} / {Track} / {Car}", track.Game, track.Track, track.Car);
         _sessionType = null;
         _trackLength = null;
         _sessionBest = null;
@@ -285,6 +288,21 @@ public sealed class TelemetryService(
         SetDelta(new LiveDelta(null, null, _choice), immediate: true);
     }
 
+    // Consumer thread. At most one line per 5 s, so a key flipping on every frame cannot flood the log.
+    private void OnLapDiscarded(string reason)
+    {
+        var now = clock.UtcNow;
+        if (now - _discardLoggedAt < TimeSpan.FromSeconds(5))
+        {
+            _discardsSuppressed++;
+            return;
+        }
+
+        logger.LogInformation("Lap discarded: {Reason} ({Suppressed} more since the last note)", reason, _discardsSuppressed);
+        _discardLoggedAt = now;
+        _discardsSuppressed = 0;
+    }
+
     private async Task OnLapAsync(RecordedLap lap, bool replaying, CancellationToken ct)
     {
         var reference = _reference; // the reference the lap was driven against
@@ -305,6 +323,11 @@ public sealed class TelemetryService(
 
             if (lapId is { } id) stored = await TryGetLapAsync(id, ct).ConfigureAwait(false);
         }
+
+        logger.LogInformation(
+            "Lap {Lap} recorded: {Time:F3} s, coverage {Coverage:P0}, valid {Valid}, pit {Pit}, partial {Partial}, saved as {LapId}",
+            lap.Number, lap.LapTimeSeconds, lap.Coverage, lap.Valid, lap.Pit, lap.Partial,
+            replaying ? "(replay, not saved)" : lapId?.ToString() ?? "(not saved)");
 
         // The session best follows the stored session; without one, the same continuity rule applies in memory (R12: the
         // same key always continues, another key only within the 5-minute window).

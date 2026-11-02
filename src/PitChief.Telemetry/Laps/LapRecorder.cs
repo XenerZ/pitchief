@@ -7,7 +7,8 @@ namespace PitChief.Telemetry.Laps;
 /// <c>CurrentLap</c> grows by exactly one. Not thread-safe: one consumer.
 /// </summary>
 /// <param name="knownTrackLength">Track length in metres when known; otherwise the lap maximum distance is used.</param>
-public sealed class LapRecorder(Func<double?> knownTrackLength)
+/// <param name="discarded">Told why a lap in progress or a finished lap was thrown away (for the log).</param>
+public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? discarded = null)
 {
     private const double MinCoverage = 0.5;
     private const double WrapZone = 0.10;
@@ -39,7 +40,11 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(frame);
 
-        if (_session is not null && !SameSession(_session, session)) Reset();
+        if (_session is not null && !SameSession(_session, session))
+        {
+            Discard($"session changed from {_session} to {session}");
+            Reset();
+        }
         _session = session;
 
         if (frame.CurrentLap is not { } lap) return null;
@@ -56,6 +61,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
             if (frame.CurrentLapTime is { } t && t < _lastLapTime - 1)
             {
                 // Lap time went backwards inside one lap: session restart or teleport.
+                Discard($"lap time went back from {_lastLapTime:F1} s to {t:F1} s on lap {lap}");
                 Reset();
                 _session = session;
                 Begin(lap, first: true);
@@ -68,6 +74,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         if (lap != _lap + 1)
         {
             // Jump: nothing trustworthy about the lap in progress.
+            Discard($"lap number jumped from {_lap} to {lap}");
             Reset();
             _session = session;
             Begin(lap, first: true);
@@ -137,15 +144,29 @@ public sealed class LapRecorder(Func<double?> knownTrackLength)
         }
 
         var length = known is > 0 ? known : samples.Count > 0 ? samples.Max(s => s.Distance) : null;
-        if (length is not > 0 || lapTime <= 0 || samples.Count == 0) return null;
+        if (length is not > 0 || lapTime <= 0 || samples.Count == 0)
+        {
+            Discard($"lap {number}: no usable samples ({samples.Count} samples, length {length}, lap time {lapTime:F1} s)");
+            return null;
+        }
         _lastLength = length;
 
         var (points, coverage) = LapResampler.Resample(samples, length.Value);
-        if (coverage < MinCoverage) return null;
+        if (coverage < MinCoverage)
+        {
+            Discard($"lap {number}: coverage {coverage:P0} below {MinCoverage:P0} ({samples.Count} samples, length {length:F0} m)");
+            return null;
+        }
 
         // The partial first lap is flagged as such, not as a pit lap: pit only from real pit-lane data.
         var pit = _pit || samples.Any(s => s.InPit);
         var valid = (_lastValid ?? next.PreviousLapWasValid ?? true) && !_first;
         return new RecordedLap(session, number, lapTime, valid, pit, coverage, length.Value, points, Partial: _first);
+    }
+
+    // A reset with nothing collected yet (the first frames of a session) is not worth a log line.
+    private void Discard(string reason)
+    {
+        if (_samples.Count > 0 || _lap is not null) discarded?.Invoke(reason);
     }
 }

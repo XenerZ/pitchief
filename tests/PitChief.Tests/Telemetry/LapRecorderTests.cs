@@ -71,6 +71,24 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void Discarded_laps_report_why()
+    {
+        var reasons = new List<string>();
+        var rec = new LapRecorder(() => Length, reasons.Add);
+
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 3); // lap number jumped: the lap in progress is dropped
+        Drive(rec, 4, from: 5000); // only the last stretch of lap 4 seen...
+        rec.OnFrame(Session, F(5, 2, 0.1, prevTime: 90)); // ...so lap 4 covers too little
+        rec.OnFrame(Session with { SessionType = "Qualify" }, F(5, 50, 1)); // session changed mid-lap
+
+        Assert.Collection(reasons,
+            r => Assert.Contains("lap number jumped from 1 to 3", r),
+            r => Assert.StartsWith("lap 4: coverage", r),
+            r => Assert.Contains("session changed", r));
+    }
+
+    [Fact]
     public void Recorder_uses_valid_flag_of_previous_lap()
     {
         var rec = NewRecorder();
