@@ -703,4 +703,154 @@ No: leave it running and show its window.</value>
   <data name="ApplyRetry" xml:space="preserve">
     <value>Try again</value>
   </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>Every CrewChief setting. Changes are applied with a safe CrewChief restart.</value>
+  </data>
+  <data name="SettingsGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="SettingsAllGames" xml:space="preserve">
+    <value>All games</value>
+  </data>
+  <data name="SettingsProfile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="SettingsSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SettingsSearchPlaceholder" xml:space="preserve">
+    <value>name, description or key</value>
+  </data>
+  <data name="SettingsDiscard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>Apply ({0})</value>
+  </data>
+  <data name="SettingsApplyBlocked" xml:space="preserve">
+    <value>CrewChief is starting or restarting; apply once it runs.</value>
+  </data>
+  <data name="SettingsNoDefaults" xml:space="preserve">
+    <value>CrewChief's own default values could not be read (check the CrewChief folder in the PitChief section); PitChief's built-in defaults are shown.</value>
+  </data>
+  <data name="SettingsProfileCorrupt" xml:space="preserve">
+    <value>Profile "{0}" is damaged and cannot be read. PitChief did not change it.</value>
+  </data>
+  <data name="SettingsRestoreBackup" xml:space="preserve">
+    <value>Restore the latest backup</value>
+  </data>
+  <data name="SettingsNoBackup" xml:space="preserve">
+    <value>There is no backup of this profile.</value>
+  </data>
+  <data name="SettingsGroups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="SettingsNoResults" xml:space="preserve">
+    <value>Nothing found.</value>
+  </data>
+  <data name="SettingsAdvanced" xml:space="preserve">
+    <value>Advanced ({0})</value>
+  </data>
+  <data name="SettingsDiscardConfirm" xml:space="preserve">
+    <value>Discard {0} unapplied change(s)?</value>
+  </data>
+  <data name="SettingsDiscardYes" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="SettingsChanged" xml:space="preserve">
+    <value>changed</value>
+  </data>
+  <data name="SettingsChangedTooltip" xml:space="preserve">
+    <value>Different from the default value</value>
+  </data>
+  <data name="SettingsMore" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="SettingsBrowse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="SettingsProgramFiles" xml:space="preserve">
+    <value>Programs</value>
+  </data>
+  <data name="SettingsManagedNote" xml:space="preserve">
+    <value>set by PitChief</value>
+  </data>
+  <data name="SettingsResetDefault" xml:space="preserve">
+    <value>Restore default</value>
+  </data>
+  <data name="SettingsManaged" xml:space="preserve">
+    <value>PitChief sets this value on every CrewChief start.</value>
+  </data>
+  <data name="SettingsUnknown" xml:space="preserve">
+    <value>Unknown setting.</value>
+  </data>
+  <data name="SettingsInvalidValue" xml:space="preserve">
+    <value>Invalid value.</value>
+  </data>
+  <data name="SettingsInvalidNumber" xml:space="preserve">
+    <value>Enter a number.</value>
+  </data>
+  <data name="SettingsOutOfRange" xml:space="preserve">
+    <value>The value is out of range.</value>
+  </data>
+  <data name="SettingsInvalidOption" xml:space="preserve">
+    <value>Pick a value from the list.</value>
+  </data>
+  <data name="SettingsPathMissing" xml:space="preserve">
+    <value>This path does not exist (saved anyway).</value>
+  </data>
+  <data name="ApplyWhenTitle" xml:space="preserve">
+    <value>You are on track</value>
+  </data>
+  <data name="ApplyWhenText" xml:space="preserve">
+    <value>Applying restarts CrewChief: for a few seconds there will be no spotter.</value>
+  </data>
+  <data name="ApplyWhenInPit" xml:space="preserve">
+    <value>In the pits</value>
+  </data>
+  <data name="ApplyWhenNow" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="SettingsGroup_general" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SettingsGroup_audio" xml:space="preserve">
+    <value>Sound and devices</value>
+  </data>
+  <data name="SettingsGroup_spotter" xml:space="preserve">
+    <value>Spotter</value>
+  </data>
+  <data name="SettingsGroup_messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="SettingsGroup_fuel" xml:space="preserve">
+    <value>Fuel and strategy</value>
+  </data>
+  <data name="SettingsGroup_tyres" xml:space="preserve">
+    <value>Tyres, brakes, damage</value>
+  </data>
+  <data name="SettingsGroup_flags" xml:space="preserve">
+    <value>Flags and penalties</value>
+  </data>
+  <data name="SettingsGroup_pit" xml:space="preserve">
+    <value>Pit stop and macros</value>
+  </data>
+  <data name="SettingsGroup_speech" xml:space="preserve">
+    <value>Speech recognition</value>
+  </data>
+  <data name="SettingsGroup_controls" xml:space="preserve">
+    <value>Controls</value>
+  </data>
+  <data name="SettingsGroup_games" xml:space="preserve">
+    <value>Game settings</value>
+  </data>
+  <data name="SettingsGroup_overlay" xml:space="preserve">
+    <value>Overlay / VR</value>
+  </data>
+  <data name="SettingsGroup_advanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="SettingsGroup_new" xml:space="preserve">
+    <value>New / uncategorised</value>
+  </data>
 </root>

@@ -703,4 +703,154 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="ApplyRetry" xml:space="preserve">
     <value>Spróbuj ponownie</value>
   </data>
+  <data name="SettingsSubtitle" xml:space="preserve">
+    <value>Wszystkie ustawienia CrewChief. Zmiany stosuję z bezpiecznym restartem CrewChief.</value>
+  </data>
+  <data name="SettingsGame" xml:space="preserve">
+    <value>Gra</value>
+  </data>
+  <data name="SettingsAllGames" xml:space="preserve">
+    <value>Wszystkie gry</value>
+  </data>
+  <data name="SettingsProfile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="SettingsSearch" xml:space="preserve">
+    <value>Szukaj</value>
+  </data>
+  <data name="SettingsSearchPlaceholder" xml:space="preserve">
+    <value>nazwa, opis albo klucz</value>
+  </data>
+  <data name="SettingsDiscard" xml:space="preserve">
+    <value>Odrzuć</value>
+  </data>
+  <data name="SettingsApply" xml:space="preserve">
+    <value>Zastosuj ({0})</value>
+  </data>
+  <data name="SettingsApplyBlocked" xml:space="preserve">
+    <value>CrewChief się uruchamia albo restartuje; zastosuj, gdy zacznie działać.</value>
+  </data>
+  <data name="SettingsNoDefaults" xml:space="preserve">
+    <value>Nie udało się odczytać domyślnych wartości CrewChief (sprawdź folder CrewChief w sekcji PitChief); pokazuję wbudowane wartości domyślne PitChief.</value>
+  </data>
+  <data name="SettingsProfileCorrupt" xml:space="preserve">
+    <value>Profil „{0}” jest uszkodzony i nie da się go odczytać. PitChief go nie zmieniał.</value>
+  </data>
+  <data name="SettingsRestoreBackup" xml:space="preserve">
+    <value>Przywróć ostatnią kopię</value>
+  </data>
+  <data name="SettingsNoBackup" xml:space="preserve">
+    <value>Nie ma kopii zapasowej tego profilu.</value>
+  </data>
+  <data name="SettingsGroups" xml:space="preserve">
+    <value>Grupy</value>
+  </data>
+  <data name="SettingsNoResults" xml:space="preserve">
+    <value>Nic nie znaleziono.</value>
+  </data>
+  <data name="SettingsAdvanced" xml:space="preserve">
+    <value>Zaawansowane ({0})</value>
+  </data>
+  <data name="SettingsDiscardConfirm" xml:space="preserve">
+    <value>Odrzucić niezastosowane zmiany ({0})?</value>
+  </data>
+  <data name="SettingsDiscardYes" xml:space="preserve">
+    <value>Odrzuć</value>
+  </data>
+  <data name="SettingsChanged" xml:space="preserve">
+    <value>zmienione</value>
+  </data>
+  <data name="SettingsChangedTooltip" xml:space="preserve">
+    <value>Inne niż wartość domyślna</value>
+  </data>
+  <data name="SettingsMore" xml:space="preserve">
+    <value>Opis</value>
+  </data>
+  <data name="SettingsBrowse" xml:space="preserve">
+    <value>Przeglądaj…</value>
+  </data>
+  <data name="SettingsProgramFiles" xml:space="preserve">
+    <value>Programy</value>
+  </data>
+  <data name="SettingsManagedNote" xml:space="preserve">
+    <value>ustawiane przez PitChief</value>
+  </data>
+  <data name="SettingsResetDefault" xml:space="preserve">
+    <value>Przywróć domyślne</value>
+  </data>
+  <data name="SettingsManaged" xml:space="preserve">
+    <value>Tę wartość PitChief ustawia przy każdym starcie CrewChief.</value>
+  </data>
+  <data name="SettingsUnknown" xml:space="preserve">
+    <value>Nieznane ustawienie.</value>
+  </data>
+  <data name="SettingsInvalidValue" xml:space="preserve">
+    <value>Nieprawidłowa wartość.</value>
+  </data>
+  <data name="SettingsInvalidNumber" xml:space="preserve">
+    <value>Wpisz liczbę.</value>
+  </data>
+  <data name="SettingsOutOfRange" xml:space="preserve">
+    <value>Wartość poza zakresem.</value>
+  </data>
+  <data name="SettingsInvalidOption" xml:space="preserve">
+    <value>Wybierz wartość z listy.</value>
+  </data>
+  <data name="SettingsPathMissing" xml:space="preserve">
+    <value>Ta ścieżka nie istnieje (zapiszę ją mimo to).</value>
+  </data>
+  <data name="ApplyWhenTitle" xml:space="preserve">
+    <value>Jesteś na torze</value>
+  </data>
+  <data name="ApplyWhenText" xml:space="preserve">
+    <value>Zastosowanie restartuje CrewChief: przez kilka sekund nie będzie spottera.</value>
+  </data>
+  <data name="ApplyWhenInPit" xml:space="preserve">
+    <value>W boksie</value>
+  </data>
+  <data name="ApplyWhenNow" xml:space="preserve">
+    <value>Teraz</value>
+  </data>
+  <data name="SettingsGroup_general" xml:space="preserve">
+    <value>Ogólne</value>
+  </data>
+  <data name="SettingsGroup_audio" xml:space="preserve">
+    <value>Dźwięk i urządzenia</value>
+  </data>
+  <data name="SettingsGroup_spotter" xml:space="preserve">
+    <value>Spotter</value>
+  </data>
+  <data name="SettingsGroup_messages" xml:space="preserve">
+    <value>Komunikaty</value>
+  </data>
+  <data name="SettingsGroup_fuel" xml:space="preserve">
+    <value>Paliwo i strategia</value>
+  </data>
+  <data name="SettingsGroup_tyres" xml:space="preserve">
+    <value>Opony, hamulce, uszkodzenia</value>
+  </data>
+  <data name="SettingsGroup_flags" xml:space="preserve">
+    <value>Flagi i kary</value>
+  </data>
+  <data name="SettingsGroup_pit" xml:space="preserve">
+    <value>Pit-stop i makra</value>
+  </data>
+  <data name="SettingsGroup_speech" xml:space="preserve">
+    <value>Rozpoznawanie mowy</value>
+  </data>
+  <data name="SettingsGroup_controls" xml:space="preserve">
+    <value>Sterowanie</value>
+  </data>
+  <data name="SettingsGroup_games" xml:space="preserve">
+    <value>Ustawienia gier</value>
+  </data>
+  <data name="SettingsGroup_overlay" xml:space="preserve">
+    <value>Overlay / VR</value>
+  </data>
+  <data name="SettingsGroup_advanced" xml:space="preserve">
+    <value>Zaawansowane</value>
+  </data>
+  <data name="SettingsGroup_new" xml:space="preserve">
+    <value>Nowe / nieskategoryzowane</value>
+  </data>
 </root>

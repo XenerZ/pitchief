@@ -1,0 +1,144 @@
+@* One CrewChief setting: label, control by type, "changed" badge, "restore default", optional description and the key. *@
+@using System.Globalization
+@using System.Text.Json
+@using System.Text.Json.Nodes
+@using PitChief.Settings.Draft
+@using PitChief.Settings.Schema
+@inject Texts T
+@inject AppState State
+@inject IFilePicker FilePicker
+@inject IFolderPicker FolderPicker
+
+@{
+    var d = Definition;
+    var culture = State.Culture;
+    var value = Draft.Effective(d.Key);
+    var description = d.Description.Get(culture);
+}
+<div class="setting-row @(Draft.IsPending(d.Key) ? "pending" : null)" data-key="@d.Key">
+    <div class="setting-text">
+        <div class="setting-label">
+            <span>@d.Label.Get(culture)</span>
+            @if (Draft.IsChanged(d.Key))
+            {
+                <span class="changed-badge" title="@T["SettingsChangedTooltip"]">@T["SettingsChanged"]</span>
+            }
+        </div>
+        @if (description.Length > 0)
+        {
+            <details class="setting-desc"><summary>@T["SettingsMore"]</summary><p>@description</p></details>
+        }
+        <code class="setting-key">@d.Key</code>
+    </div>
+
+    <div class="setting-control">
+        @switch (d.Type)
+        {
+            case SettingType.Bool:
+                <input type="checkbox" checked="@(value?.GetValueKind() == JsonValueKind.True)" disabled="@d.Managed"
+                       aria-label="@d.Label.Get(culture)" @onchange="OnBoolChanged" />
+                break;
+            case SettingType.Enum:
+                <select disabled="@d.Managed" aria-label="@d.Label.Get(culture)" @onchange="OnTextChanged">
+                    @foreach (var option in d.Options)
+                    {
+                        <option value="@option.Value" selected="@(Text(value) == option.Value)">@option.Label.Get(culture)</option>
+                    }
+                </select>
+                break;
+            case SettingType.Int or SettingType.Float:
+                @if (d.Min is { } min && d.Max is { } max)
+                {
+                    <input type="range" min="@Num(min)" max="@Num(max)" step="@Num(d.Step ?? (d.Type == SettingType.Int ? 1 : 0.01))"
+                           value="@Text(value)" disabled="@d.Managed" aria-label="@d.Label.Get(culture)" @onchange="OnRangeChanged" />
+                }
+                <input type="text" class="number" inputmode="decimal" value="@(_typed ?? Display(value, culture))" disabled="@d.Managed"
+                       aria-label="@d.Label.Get(culture)" @onchange="OnTextChanged" />
+                break;
+            case SettingType.Path:
+                <input type="text" class="path" value="@Text(value)" disabled="@d.Managed" aria-label="@d.Label.Get(culture)" @onchange="OnTextChanged" />
+                <button type="button" class="browse" disabled="@d.Managed" @onclick="Browse">@T["SettingsBrowse"]</button>
+                break;
+            default:
+                <input type="text" value="@Text(value)" disabled="@d.Managed" aria-label="@d.Label.Get(culture)" @onchange="OnTextChanged" />
+                break;
+        }
+
+        @if (d.Managed)
+        {
+            <span class="managed-note">@T["SettingsManagedNote"]</span>
+        }
+        else if (Draft.IsChanged(d.Key) || Draft.IsPending(d.Key))
+        {
+            <button type="button" class="reset-default ghost" title="@T["SettingsResetDefault"]" @onclick="ResetDefault">↺</button>
+        }
+    </div>
+
+    @if (_result is { Kind: not ValidationKind.Ok, MessageKey: { } message })
+    {
+        <p class="@(_result.Kind == ValidationKind.Error ? "setting-error" : "setting-warning")" role="alert">@T[message]</p>
+    }
+</div>
+
+@code {
+    private ValidationResult? _result;
+    private string? _typed;
+
+    [Parameter, EditorRequired] public SettingDefinition Definition { get; set; } = default!;
+
+    [Parameter, EditorRequired] public SettingsDraft Draft { get; set; } = default!;
+
+    private static string Text(JsonNode? value) => value switch
+    {
+        null => "",
+        _ when value.GetValueKind() == JsonValueKind.String => value.GetValue<string>(),
+        _ => value.ToJsonString(),
+    };
+
+    private static string Display(JsonNode? value, CultureInfo culture)
+        => SettingValues.ToDouble(value) is { } d ? d.ToString(culture) : Text(value);
+
+    private static string Num(double value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private void OnBoolChanged(ChangeEventArgs e) => Apply(Draft.Set(Definition.Key, JsonValue.Create(e.Value is true)));
+
+    private void OnRangeChanged(ChangeEventArgs e)
+    {
+        _typed = null;
+        Apply(Draft.SetText(Definition.Key, e.Value?.ToString() ?? "", CultureInfo.InvariantCulture));
+    }
+
+    private void OnTextChanged(ChangeEventArgs e)
+    {
+        var text = e.Value?.ToString() ?? "";
+        Apply(Draft.SetText(Definition.Key, text, State.Culture));
+        // Keep what was typed in the box while it is invalid, so it can be corrected.
+        _typed = _result?.Kind == ValidationKind.Error ? text : null;
+    }
+
+    private void ResetDefault()
+    {
+        _typed = null;
+        _result = null;
+        Draft.ResetToDefault(Definition.Key);
+        _ = Changed.InvokeAsync();
+    }
+
+    private void Browse()
+    {
+        var current = Draft.Effective(Definition.Key) is { } v ? Environment.ExpandEnvironmentVariables(Text(v)) : null;
+        var chosen = Definition.Key.EndsWith("_exe", StringComparison.Ordinal)
+            ? FilePicker.PickFile(current is null ? null : Path.GetDirectoryName(current), T["SettingsProgramFiles"], ".exe")
+            : FolderPicker.PickFolder(current);
+        if (chosen is not null) Apply(Draft.SetText(Definition.Key, chosen, State.Culture));
+    }
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    // The parent re-renders too (apply counter, group counts): a child event only re-renders the child.
+    private void Apply(ValidationResult result)
+    {
+        _result = result;
+        _ = Changed.InvokeAsync();
+    }
+}

@@ -35,10 +35,13 @@ public sealed class FakeCrewChiefSupervisor : ICrewChiefSupervisor
         return Task.CompletedTask;
     }
 
+    /// <summary>When set, <see cref="StopAsync"/> completes only with this task (to catch a caller mid-operation).</summary>
+    public Task? StopGate { get; set; }
+
     public Task StopAsync(CancellationToken ct)
     {
         Calls.Add("Stop");
-        return Task.CompletedTask;
+        return StopGate ?? Task.CompletedTask;
     }
 
     public Task RestartAsync(CancellationToken ct)
