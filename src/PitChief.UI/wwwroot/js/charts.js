@@ -57,6 +57,15 @@ window.pitchiefCharts = (function () {
             legend: { live: true },
         }, [data.x].concat(data.series), element);
 
+        // uPlot's own double-click reset does not reliably undo a selection zoom; reset every chart to the whole lap.
+        const fullMin = data.x[0];
+        const fullMax = data.x[data.x.length - 1];
+        plot.over.addEventListener('dblclick', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            charts.forEach(function (other) { other.plot.setScale('x', { min: fullMin, max: fullMax }); });
+        }, true);
+
         const observer = new ResizeObserver(function () {
             const width = Math.max(element.clientWidth, 200);
             if (width !== plot.width) plot.setSize({ width: width, height: plot.height });
