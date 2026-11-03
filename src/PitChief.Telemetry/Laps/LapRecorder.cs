@@ -102,6 +102,10 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
         return result;
     }
 
+    // SimHub updates the sectors with LastLapTime (step 0); sectors that do not add up are the lap before's.
+    private static SectorTimes SectorsOf(SectorTimes sectors, double lapTime)
+        => sectors.Total is { } total && Math.Abs(total - lapTime) <= 0.1 ? sectors : SectorTimes.Empty;
+
     private bool AtTheLine(PlayerTelemetry frame)
         => (knownTrackLength() ?? _lastLength) is { } length && _samples.Count > 0
            && _samples[^1].Distance > (1 - WrapZone) * length && frame.LapDistance < WrapZone * length;
@@ -184,7 +188,10 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
         // The partial first lap is flagged as such, not as a pit lap: pit only from real pit-lane data.
         var pit = _pit || samples.Any(s => s.InPit);
         var valid = (_lastValid ?? true) && !_first;
-        return new RecordedLap(session, number, lapTime, valid, pit, coverage, length.Value, points, Partial: _first);
+        return new RecordedLap(session, number, lapTime, valid, pit, coverage, length.Value, points, Partial: _first)
+        {
+            Sectors = SectorsOf(next.LastSectors, lapTime),
+        };
     }
 
     // A reset with nothing collected yet (the first frames of a session) is not worth a log line.

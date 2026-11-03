@@ -72,6 +72,9 @@ public sealed class SimHubParserTests
     }
 
     [Fact]
+    public void Player_current_sector_index_is_read() => Assert.Equal(1, Parse("track", "ac").Snapshot!.Player!.CurrentSectorIndex);
+
+    [Fact]
     public void Lmu_player_distance_comes_from_the_field_when_gamedata_has_none()
     {
         var s = Parse("track", "lmu").Snapshot!;   // NewData.TrackPositionPercent is -1 here
