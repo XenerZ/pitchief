@@ -27,7 +27,7 @@ public sealed class MiniSectorsTests
         var a = Lap(d => d < 1500 ? 170 : 190);
         var b = Lap(d => d < 1500 ? 185 : 175);
 
-        var sectors = MiniSectors.Compare(a, b, Length);
+        var sectors = MiniSectors.Compare(a, a[^1].Time, b, b[^1].Time, Length);
 
         Assert.Equal(MiniSectors.Count, sectors.Count);
         Assert.Equal(0, sectors[0].StartMeters);
@@ -46,10 +46,28 @@ public sealed class MiniSectorsTests
         var a = Lap(_ => 180);
         var b = Lap(_ => 180).Select(p => p.Distance is > 150 and < 300 ? p with { SpeedKmh = float.NaN } : p).ToList();
 
-        var sectors = MiniSectors.Compare(a, b, Length);
+        var sectors = MiniSectors.Compare(a, a[^1].Time, b, b[^1].Time, Length);
 
         Assert.Null(sectors[1].MinSpeedB);          // 150-300 m
         Assert.NotNull(sectors[1].MinSpeedA);
         Assert.Equal(0, sectors.Sum(s => s.DiffSeconds), 3);
+    }
+
+    [Fact]
+    public void Sum_equals_the_lap_time_difference_for_player_shaped_laps()
+    {
+        // Review: a player lap's last point is at 499/500 of the track, short of the line; the lap time closes the last slice.
+        static List<LapPoint> PlayerShaped(double speedKmh) => [.. Enumerable.Range(0, RecordedLap.PointCount).Select(i =>
+        {
+            var d = i * Length / RecordedLap.PointCount;
+            return new LapPoint((float)d, (float)(d / (speedKmh / 3.6)), (float)speedKmh, 1, 0, 3, 0, (float)d, 0);
+        })];
+        var (a, b) = (PlayerShaped(170), PlayerShaped(180));
+        var (timeA, timeB) = (Length / (170 / 3.6), Length / (180 / 3.6));
+
+        var sectors = MiniSectors.Compare(a, timeA, b, timeB, Length);
+
+        Assert.Equal(timeA - timeB, sectors.Sum(s => s.DiffSeconds), 3);
+        Assert.Equal(sectors[0].DiffSeconds, sectors[^1].DiffSeconds, 3);
     }
 }

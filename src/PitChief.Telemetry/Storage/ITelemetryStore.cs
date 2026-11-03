@@ -36,8 +36,9 @@ public interface ITelemetryStore
     Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct);
 
     /// <summary>
-    /// Rival laps of every session of the track (timed, not partial), fastest first, at most
-    /// <see cref="SqliteTelemetryStore.TrackFieldLapCap"/>; without paths (<see cref="GetFieldPathAsync"/>).
+    /// Rival laps of every session of the track (timed, not partial, in or out laps), fastest first: at most
+    /// <see cref="SqliteTelemetryStore.TrackFieldLapsPerDriver"/> per driver name and
+    /// <see cref="SqliteTelemetryStore.TrackFieldLapCap"/> in all; without paths (<see cref="GetFieldPathAsync"/>).
     /// </summary>
     Task<IReadOnlyList<TrackFieldLap>> GetTrackFieldLapsAsync(string game, string track, CancellationToken ct);
 

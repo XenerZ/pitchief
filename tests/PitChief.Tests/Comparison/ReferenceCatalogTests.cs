@@ -111,7 +111,7 @@ public sealed class ReferenceCatalogTests
         Assert.NotNull(lap);
         Assert.Equal("Frison", lap.DriverName);
         Assert.Equal(RecordedLap.PointCount, lap.Points.Count);
-        Assert.Equal(60.4, lap.Points[^1].Time, 2);
+        Assert.Equal(60.4 * 499 / 500, lap.Points[^1].Time, 2);   // the player's grid ends one step short of the line
     }
 
     [Fact]
@@ -137,5 +137,23 @@ public sealed class ReferenceCatalogTests
         var list = await _catalog.ListAsync(_a, _session, default);
 
         Assert.Null(await _catalog.LoadAsync(list.RivalBests[0], Length, default));
+    }
+
+    [Fact]
+    public async Task Fastest_is_never_an_invalid_lap()
+    {
+        // Review: a cut-chicane lap of A's session, faster than the record, became "Fastest".
+        var cut = new StoredLap(9, 1, 9, 59.0, false, false, 0.97, T0);
+        _store.Laps[9] = cut;
+        _store.Points[9] = _store.Points[2];
+        RivalLap("Frison", "ks_mazda_mx5_cup", 58.5);
+        _store.TrackFieldLaps[0] = _store.TrackFieldLaps[0] with { Lap = _store.TrackFieldLaps[0].Lap with { Valid = false } };
+        RivalLap("Frison", "ks_mazda_mx5_cup", 60.8);
+
+        var list = await _catalog.ListAsync(_a, _session, default);
+
+        Assert.Equal(60.8, list.Fastest!.LapTimeSeconds);              // Frison's valid 60.8 — not the cut 59.0 or his invalid 58.5
+        Assert.Equal(60.8, list.RivalBests.Single().LapTimeSeconds);   // a rival's best is his best valid lap
+        Assert.Contains(list.Mine, o => o.SourceId == 9);              // still selectable by hand
     }
 }

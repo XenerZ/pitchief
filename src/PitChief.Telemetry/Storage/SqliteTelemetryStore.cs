@@ -27,6 +27,9 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
 
     /// <summary>Most rival laps <see cref="GetTrackFieldLapsAsync"/> returns.</summary>
     public const int TrackFieldLapCap = 500;
+
+    /// <summary>Most laps of one driver (by name) <see cref="GetTrackFieldLapsAsync"/> returns.</summary>
+    public const int TrackFieldLapsPerDriver = 20;
     private const string UnknownSessionType = "Unknown";
 
     // Shared "best lap" rule (R4): a valid lap beats any invalid one, then fastest; pit laps are filtered by callers.
@@ -728,13 +731,18 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             SELECT d.id, d.session_id, d.driver_key, d.name, d.number, d.car, d.car_class,
                    f.id, f.driver_id, f.number, f.time_ms, f.valid, f.flags, f.recorded_at, f.s1_ms, f.s2_ms, f.s3_ms,
                    s.started_at
-            FROM field_laps f JOIN drivers d ON d.id = f.driver_id JOIN sessions s ON s.id = d.session_id
-            WHERE s.game = $g AND s.track = $t AND f.time_ms IS NOT NULL AND (f.flags & $partial) = 0
+            FROM (
+                SELECT f.*, ROW_NUMBER() OVER (PARTITION BY d.name ORDER BY f.time_ms, f.id) AS rank_of_driver
+                FROM field_laps f JOIN drivers d ON d.id = f.driver_id JOIN sessions s ON s.id = d.session_id
+                WHERE s.game = $g AND s.track = $t AND f.time_ms IS NOT NULL AND (f.flags & $skip) = 0
+            ) f JOIN drivers d ON d.id = f.driver_id JOIN sessions s ON s.id = d.session_id
+            WHERE f.rank_of_driver <= $perDriver
             ORDER BY f.time_ms, f.id LIMIT $cap
             """);
         cmd.Parameters.AddWithValue("$g", game);
         cmd.Parameters.AddWithValue("$t", track);
-        cmd.Parameters.AddWithValue("$partial", (int)FieldLapFlags.Partial);
+        cmd.Parameters.AddWithValue("$skip", (int)(FieldLapFlags.Partial | FieldLapFlags.InLap | FieldLapFlags.OutLap));
+        cmd.Parameters.AddWithValue("$perDriver", TrackFieldLapsPerDriver);
         cmd.Parameters.AddWithValue("$cap", TrackFieldLapCap);
         var list = new List<TrackFieldLap>();
         await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);

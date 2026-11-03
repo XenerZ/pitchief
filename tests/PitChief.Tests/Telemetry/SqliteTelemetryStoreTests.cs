@@ -4,7 +4,8 @@ using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
-using PitChief.Tests.Fakes;
+using PitChief.Tests.Fakes;
+
 using PitChief.Core.Race;
 using PitChief.Telemetry.Field;
 
@@ -920,11 +921,31 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
     public async Task Track_field_laps_are_capped()
     {
         await using var store = NewStore();
-        await store.SaveFieldLapsAsync([.. Enumerable.Range(1, 520).Select(n => RivalLap(number: n, time: 90 + n / 1000.0))], _ct);
+        // 26 drivers × 20 laps = 520 laps, within the per-driver cap: the overall cap applies.
+        await store.SaveFieldLapsAsync([.. Enumerable.Range(1, 520).Select(n => RivalLap(Rival($"K{n % 26}#1", $"Driver {n % 26}"), n, 90 + n / 1000.0))], _ct);
 
         var laps = await store.GetTrackFieldLapsAsync("AC", "Monza", _ct);
 
         Assert.Equal(SqliteTelemetryStore.TrackFieldLapCap, laps.Count);
         Assert.Equal(1, laps[0].Lap.Number);
+    }
+
+    [Fact]
+    public async Task Track_field_laps_keep_slower_drivers_and_skip_pit_laps()
+    {
+        // Review: 500 laps of the fastest cars filled the cap before the catalog filtered car and pit laps.
+        await using var store = NewStore();
+        await store.SaveFieldLapsAsync([.. Enumerable.Range(1, 520).Select(n => RivalLap(number: n, time: 80 + n / 1000.0))], _ct);
+        await store.SaveFieldLapsAsync(
+        [
+            RivalLap(Rival("Nowak#3", "Anna Nowak"), 1, 95),
+            RivalLap(Rival("Nowak#3", "Anna Nowak"), 2, 90, flags: FieldLapFlags.InLap),
+            RivalLap(Rival("Nowak#3", "Anna Nowak"), 3, 91, flags: FieldLapFlags.OutLap),
+        ], _ct);
+
+        var laps = await store.GetTrackFieldLapsAsync("AC", "Monza", _ct);
+
+        Assert.Equal(SqliteTelemetryStore.TrackFieldLapsPerDriver, laps.Count(l => l.Driver.Name == "Jan Kowalski"));
+        Assert.Equal([95.0], laps.Where(l => l.Driver.Name == "Anna Nowak").Select(l => l.Lap.LapTimeSeconds!.Value));
     }
 }

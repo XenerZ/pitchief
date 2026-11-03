@@ -26,7 +26,7 @@ public sealed class FieldLapResamplerTests
 
         Assert.Equal(RecordedLap.PointCount, points.Count);
         var mid = points[250];
-        Assert.Equal(250 * Length / 499, mid.Distance, 2);
+        Assert.Equal(250 * Length / RecordedLap.PointCount, mid.Distance, 2);
         Assert.Equal(mid.Distance / 50, mid.Time, 2);
         Assert.Equal(180, mid.SpeedKmh, 1);
         Assert.Equal(mid.Distance, mid.X, 1);
@@ -41,8 +41,8 @@ public sealed class FieldLapResamplerTests
 
         Assert.Equal(0, points[0].Distance);
         Assert.Equal(0, points[0].Time, 3);
-        Assert.Equal(Length, points[^1].Distance, 2);
-        Assert.Equal(60, points[^1].Time, 3);
+        Assert.Equal(Length * 499 / 500, points[^1].Distance, 2);   // the player's grid: i × L / 500
+        Assert.Equal(60.0 * 499 / 500, points[^1].Time, 2);
         Assert.Equal(0.12, points[1].Time, 2);   // 6 m at 50 m/s, from the samples, not the clamped ends
     }
 
@@ -91,7 +91,7 @@ public sealed class FieldLapResamplerTests
             var points = FieldLapResampler.Resample(lap.Path, lap.LapTimeSeconds!.Value, length);
             var comparable = new ComparableLap(ComparableSource.FieldLap, 0, 0, lap.Driver.Name, lap.Driver.Car ?? "", null,
                 lap.Number, lap.LapTimeSeconds.Value, lap.Sectors, true, points);
-            Assert.InRange(points[^1].Time, lap.LapTimeSeconds.Value - 0.05, lap.LapTimeSeconds.Value + 0.05);
+            Assert.InRange(lap.LapTimeSeconds.Value - points[^1].Time, -0.05, 0.5);   // one step (≤ 11 m) short of the line; path clock vs game time ±0.05 s
             Assert.True(comparable.Coverage >= 0.85, $"{lap.Driver.Name} lap {lap.Number}: coverage {comparable.Coverage:0.00}");
             Assert.True(comparable.HasMap);
         }

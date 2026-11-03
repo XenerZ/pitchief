@@ -19,23 +19,28 @@ public static class MiniSectors
 {
     public const int Count = 20;
 
-    public static IReadOnlyList<MiniSector> Compare(IReadOnlyList<LapPoint> a, IReadOnlyList<LapPoint> b, double trackLength)
+    public static IReadOnlyList<MiniSector> Compare(IReadOnlyList<LapPoint> a, double lapTimeA, IReadOnlyList<LapPoint> b, double lapTimeB, double trackLength)
     {
         var list = new List<MiniSector>(Count);
         for (var k = 0; k < Count; k++)
         {
             var start = k * trackLength / Count;
             var end = (k + 1) * trackLength / Count;
-            var timeA = TimeAt(a, end) - TimeAt(a, start);
-            var timeB = TimeAt(b, end) - TimeAt(b, start);
+            var timeA = TimeAt(a, end, lapTimeA, trackLength) - TimeAt(a, start, lapTimeA, trackLength);
+            var timeB = TimeAt(b, end, lapTimeB, trackLength) - TimeAt(b, start, lapTimeB, trackLength);
             list.Add(new MiniSector(k, start, end, timeA, timeB, timeA - timeB, MinSpeed(a, start, end), MinSpeed(b, start, end)));
         }
         return list;
     }
 
-    /// <summary>The lap's time at a distance, linear between the nearest points that have one.</summary>
-    internal static double TimeAt(IReadOnlyList<LapPoint> lap, double distance)
+    /// <summary>
+    /// The lap's time at a distance, linear between the nearest points that have one; 0 at the start, the lap time at the
+    /// line (a player lap's last point is one grid step short of it).
+    /// </summary>
+    internal static double TimeAt(IReadOnlyList<LapPoint> lap, double distance, double lapTime, double trackLength)
     {
+        if (distance <= 0) return 0;
+        if (distance >= trackLength) return lapTime;
         LapPoint? before = null;
         foreach (var p in lap)
         {
@@ -47,7 +52,7 @@ public static class MiniSectors
             }
             before = p;
         }
-        return before?.Time ?? double.NaN;
+        return before is { } last ? last.Time + (lapTime - last.Time) * (distance - last.Distance) / (trackLength - last.Distance) : double.NaN;
     }
 
     private static double? MinSpeed(IReadOnlyList<LapPoint> lap, double start, double end)

@@ -94,18 +94,19 @@ public sealed class ReferenceCatalog(ITelemetryStore store) : IReferenceCatalog
             .GroupBy(f => f.Driver.Name)
             .ToDictionary(
                 g => g.Key,
-                g => (IReadOnlyList<ReferenceOption>)g.OrderBy(f => f.Lap.LapTimeSeconds).ThenBy(f => f.Lap.Id)
+                g => (IReadOnlyList<ReferenceOption>)g.OrderBy(f => f.Lap.Valid == false).ThenBy(f => f.Lap.LapTimeSeconds).ThenBy(f => f.Lap.Id)
                     .Select(f => new ReferenceOption(ReferenceTab.Rivals, ComparableSource.FieldLap, f.Lap.Id, f.Driver.Name,
                         f.Driver.Car ?? "", f.Lap.Number, f.Lap.LapTimeSeconds!.Value, matches, true) { FieldLap = f })
                     .ToList());
-        var rivalBests = rivalLaps.Values.Select(l => l[0]).OrderBy(o => o.LapTimeSeconds).ThenBy(o => o.SourceId).ToList();
+        var rivalBests = rivalLaps.Values.Select(l => l[0]).OrderBy(Invalid).ThenBy(o => o.LapTimeSeconds).ThenBy(o => o.SourceId).ToList();
 
-        var best = mineOptions.FirstOrDefault();
-        var fastestRival = matches ? rivalBests.FirstOrDefault() : null;
-        var fastest = fastestRival is not null && (best is null || fastestRival.LapTimeSeconds < best.LapTimeSeconds) ? fastestRival : best;
+        // The store's best-lap rule: a valid lap beats any invalid one, then the fastest.
+        var fastest = mineOptions.Concat(matches ? rivalBests : []).OrderBy(Invalid).ThenBy(o => o.LapTimeSeconds).FirstOrDefault();
 
         return new ReferenceList(mineOptions, rivalBests, rivalLaps, fastest is null ? null : fastest with { Tab = ReferenceTab.Fastest });
     }
+
+    private static bool Invalid(ReferenceOption o) => o.PlayerLap is { Valid: false } || o.FieldLap?.Lap.Valid == false;
 
     public async Task<ComparableLap?> LoadAsync(ReferenceOption option, double trackLength, CancellationToken ct)
     {

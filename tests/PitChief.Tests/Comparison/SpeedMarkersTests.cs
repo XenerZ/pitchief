@@ -108,4 +108,46 @@ public sealed class SpeedMarkersTests
         Assert.True(compared >= 6, $"only {compared} corners with braking on both laps");
         Assert.True(close >= compared * 0.7, $"{close} of {compared} braking points within 40 m");
     }
+
+    [Fact]
+    public void A_lap_whose_minimum_comes_before_the_corner_apex_gets_no_lap_long_offsets()
+    {
+        // Review: corners come from a third lap; when A's own minimum (and pick-up) is earlier, a wrapped offset read as
+        // "throttle 2976 m later".
+        // B picks up right at the corner's apex (1100 m); A does everything 3 points (18 m) earlier.
+        var b = Lap(throttleAt: 1100);
+        var a = b.Select((p, i) => p with { SpeedKmh = b[Math.Min(i + 3, b.Count - 1)].SpeedKmh }).ToList();
+
+        foreach (var (x, y) in new[] { (a, b), (b, a) })
+        {
+            var corner = Assert.Single(new LapAnalyzer().Compare(x, y, [Turn]).Corners);
+            Assert.InRange(corner.ThrottlePointDiffMeters!.Value, -60, 60);
+            Assert.InRange(corner.BrakePointDiffMeters!.Value, -60, 60);
+            Assert.DoesNotContain(corner.Comments, c => c.Amount > 100);
+        }
+    }
+
+    [Fact]
+    public void The_same_lap_as_player_and_as_rival_compares_as_equal()
+    {
+        // Review: the rival grid must be the player's (i × L / 500), or every rival comparison is off by a grid step.
+        var samples = new List<LapSample>();
+        var path = new List<PitChief.Telemetry.Field.FieldSample>();
+        var source = Lap();
+        for (var d = 0.0; d < Length; d += 7)
+        {
+            var i = Math.Min(Index(d), RecordedLap.PointCount - 1);
+            var v = source[i].SpeedKmh / 3.6f;
+            samples.Add(new LapSample(d, d / 50, v, 0.5, 0.1, 3, 0, d, 0, false));
+            path.Add(new PitChief.Telemetry.Field.FieldSample((float)d, (float)(d / 50), (float)d, 0, v));
+        }
+        var player = LapResampler.Resample(samples, Length).Points.Select(p => p with { Throttle = float.NaN, Brake = float.NaN }).ToList();
+        var rival = FieldLapResampler.Resample(path, Length / 50, Length);
+
+        Assert.Equal(player.Select(p => p.Distance), rival.Select(p => p.Distance));
+        var corner = Assert.Single(new LapAnalyzer().Compare(player, rival, [Turn]).Corners);
+        Assert.InRange(corner.BrakePointDiffMeters!.Value, -1, 1);
+        Assert.InRange(corner.ThrottlePointDiffMeters!.Value, -1, 1);
+        Assert.InRange(corner.ApexSpeedDiffKmh, -1, 1);
+    }
 }

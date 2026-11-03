@@ -50,20 +50,31 @@ public sealed class LapAnalyzer : ILapAnalyzer
         var markersB = fromSpeed ? SpeedMarkers.Find(b, corner) : default;
 
         double? brake = null;
-        var brakeA = fromSpeed ? Back(markersA.BrakeIndex) : CornerDetector.FindBrakeOffset(a, apex);
-        var brakeB = fromSpeed ? Back(markersB.BrakeIndex) : CornerDetector.FindBrakeOffset(b, apex);
-        if (brakeA is not null && brakeB is not null)
-        {
-            // Distance before the apex: larger = earlier braking.
-            brake = BackDistance(a, apex, brakeA.Value, n, lengthA) - BackDistance(b, apex, brakeB.Value, n, lengthB);
-        }
-
         double? throttle = null;
-        var thrA = fromSpeed ? Forward(markersA.ThrottleIndex) : CornerDetector.FindThrottleOffset(a, apex);
-        var thrB = fromSpeed ? Forward(markersB.ThrottleIndex) : CornerDetector.FindThrottleOffset(b, apex);
-        if (thrA is not null && thrB is not null)
+        if (fromSpeed)
         {
-            throttle = ForwardDistance(a, apex, thrA.Value, n, lengthA) - ForwardDistance(b, apex, thrB.Value, n, lengthB);
+            // Signed distances from the corner's apex: a lap's own minimum and pick-up may lie either side of it.
+            if (markersA.BrakeIndex is { } ba && markersB.BrakeIndex is { } bb)
+                brake = Signed(a[apex].Distance - a[ba].Distance, lengthA) - Signed(b[apex].Distance - b[bb].Distance, lengthB);
+            if (markersA.ThrottleIndex is { } ta && markersB.ThrottleIndex is { } tb)
+                throttle = Signed(a[ta].Distance - a[apex].Distance, lengthA) - Signed(b[tb].Distance - b[apex].Distance, lengthB);
+        }
+        else
+        {
+            var brakeA = CornerDetector.FindBrakeOffset(a, apex);
+            var brakeB = CornerDetector.FindBrakeOffset(b, apex);
+            if (brakeA is not null && brakeB is not null)
+            {
+                // Distance before the apex: larger = earlier braking.
+                brake = BackDistance(a, apex, brakeA.Value, n, lengthA) - BackDistance(b, apex, brakeB.Value, n, lengthB);
+            }
+
+            var thrA = CornerDetector.FindThrottleOffset(a, apex);
+            var thrB = CornerDetector.FindThrottleOffset(b, apex);
+            if (thrA is not null && thrB is not null)
+            {
+                throttle = ForwardDistance(a, apex, thrA.Value, n, lengthA) - ForwardDistance(b, apex, thrB.Value, n, lengthB);
+            }
         }
 
         var apexDiff = ApexSpeed(a, apex, n) - ApexSpeed(b, apex, n);
@@ -75,10 +86,14 @@ public sealed class LapAnalyzer : ILapAnalyzer
         if (comments.Count == 0 && loss > ExitLossSeconds) comments.Add(new CornerComment(CornerCommentKind.LosesOnExit, 0));
 
         return new CornerComparison(corner, loss, brake, throttle, apexDiff, comments);
+    }
 
-        // Marker indices as offsets from the corner's apex, like the pedal-based finders return.
-        int? Back(int? index) => index is { } i ? CornerDetector.Wrap(apex - i, n) : null;
-        int? Forward(int? index) => index is { } i ? CornerDetector.Wrap(i - apex, n) : null;
+    /// <summary>A distance along the lap wrapped into (−length/2, length/2].</summary>
+    private static double Signed(double d, double length)
+    {
+        while (d > length / 2) d -= length;
+        while (d <= -length / 2) d += length;
+        return d;
     }
 
     private static bool HasPedals(IReadOnlyList<LapPoint> lap)

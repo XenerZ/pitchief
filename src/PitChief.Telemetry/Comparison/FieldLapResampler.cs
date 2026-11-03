@@ -10,7 +10,7 @@ public static class FieldLapResampler
     public const double MaxGapShare = 0.03;
 
     /// <summary>
-    /// <see cref="RecordedLap.PointCount"/> points at <c>i × trackLength / (PointCount − 1)</c>: time, speed (km/h), X and Z
+    /// <see cref="RecordedLap.PointCount"/> points at <c>i × trackLength / PointCount</c> (the player's grid): time, speed (km/h), X and Z
     /// linear in distance between the samples either side. The line is at 0 m / 0 s and at the track length / the lap time;
     /// samples without distance or time, and samples going backwards, are skipped.
     /// </summary>
@@ -69,7 +69,8 @@ public static class FieldLapResampler
     /// <summary>Grid points either side the speed is measured over (±24 m on a 3 km track).</summary>
     public const int SpeedHalfWindow = 4;
 
-    private static double Grid(int i, double trackLength) => i * trackLength / (RecordedLap.PointCount - 1);
+    /// <summary>The player's grid (<see cref="LapResampler"/>): the last point is one step short of the line.</summary>
+    private static double Grid(int i, double trackLength) => i * trackLength / RecordedLap.PointCount;
 
     private static LapPoint Missing(double distance)
         => new((float)distance, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN);
