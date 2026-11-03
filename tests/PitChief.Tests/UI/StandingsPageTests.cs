@@ -54,6 +54,10 @@ public sealed class StandingsPageTests : IDisposable
         Assert.Contains("2:01.000", rows[0].TextContent);   // last lap
         Assert.Contains("+1,500", rows[1].QuerySelector(".to-leader")!.TextContent);
         Assert.Contains("gain", rows[2].QuerySelector(".gained")!.ClassList);
+        // Smoke test: the gap to the car ahead (what the game shows) comes first and says what it is.
+        var headers = cut.FindAll("#standings thead th").Select(h => h.TextContent.Trim()).ToList();
+        Assert.True(headers.IndexOf("Do auta przed") >= 0 && headers.IndexOf("Do auta przed") < headers.IndexOf("Do lidera"));
+        Assert.Equal("+1,500", rows[1].QuerySelector(".interval")!.TextContent.Trim());
     }
 
     [Fact]

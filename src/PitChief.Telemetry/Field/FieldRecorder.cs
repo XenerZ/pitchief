@@ -148,6 +148,9 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
         return laps;
     }
 
+    /// <summary>Game pauses taken out of the source's clock so far (see the remarks); subtract it from packet times.</summary>
+    public TimeSpan Paused => _paused;
+
     /// <summary>The sector ends this recorder learns from the player and times rivals with.</summary>
     public SectorBoundaries Boundaries => boundaries;
 

@@ -56,6 +56,7 @@ public sealed class FieldService(
     private DateTimeOffset? _publishedAt;
     private Item? _unpublished;
     private SectorTimes _playerBest = SectorTimes.Empty;
+    private readonly GapTimer _gaps = new();
 
     private sealed record Item(SessionKey Key, SimSnapshot Snapshot, bool Replaying);
 
@@ -141,12 +142,21 @@ public sealed class FieldService(
                 _recorder.Reset();
                 _laps.Clear();
                 _playerBest = SectorTimes.Empty;
+                _gaps.Reset();
                 _session = item.Key;
             }
 
             if (item.Snapshot.Player?.LastSectors is { } mine) _playerBest = Min(_playerBest, mine);
 
-            foreach (var lap in _recorder.OnSnapshot(item.Key, item.Snapshot))
+            var finished = _recorder.OnSnapshot(item.Key, item.Snapshot);
+            if (item.Snapshot.FieldKnown && item.Snapshot.Session.TrackLength is > 0 and var length)
+            {
+                var sampledAt = (item.Snapshot.PacketTime ?? item.Snapshot.ReceivedAt) - _recorder.Paused;
+                foreach (var d in item.Snapshot.Drivers)
+                    if (d.Lap is { } lapNo && d.LapDistance is { } distance) _gaps.Observe(d.Key, lapNo, distance, length, sampledAt);
+            }
+
+            foreach (var lap in finished)
             {
                 if (!_laps.TryGetValue(lap.Driver.Key, out var list)) _laps[lap.Driver.Key] = list = [];
                 list.Add(lap with { Path = [] });
@@ -213,18 +223,19 @@ public sealed class FieldService(
             .Min();
 
         var rows = new List<StandingsRow>(ordered.Count);
+        var player = ordered.FirstOrDefault(d => d.IsPlayer);
         for (var i = 0; i < ordered.Count; i++)
         {
             var d = ordered[i];
             var (current, last, best) = sectors[i];
             var toLeader = ToLeader(ordered, i);
-            double? interval = i == 0 || toLeader is not { } gap ? null
-                : i == 1 ? gap
-                : ToLeader(ordered, i - 1) is { } ahead ? gap - ahead : null;
+            double? interval = i == 0 ? null
+                : i == 1 ? toLeader
+                : _gaps.Behind(d.Key, ordered[i - 1].Key) ?? (toLeader is { } gap && ToLeader(ordered, i - 1) is { } ahead ? gap - ahead : null);
             var gained = d.StartPosition is { } start && d.Position is { } position ? start - position : 0;
             rows.Add(new StandingsRow(d, current, last, best,
                 (Shade(last.S1, best.S1, sessionBest.S1), Shade(last.S2, best.S2, sessionBest.S2), Shade(last.S3, best.S3, sessionBest.S3)),
-                interval, gained, _laps.TryGetValue(d.Key, out var laps) ? [.. laps] : []) { GapToLeader = toLeader });
+                interval, gained, _laps.TryGetValue(d.Key, out var laps) ? [.. laps] : []) { GapToLeader = toLeader, GapToPlayer = ToPlayer(d, player) });
         }
 
         return new StandingsView(key, rows, sessionBest == SectorTimes.Empty ? SectorTimes.Empty : sessionBest, bestLap);
@@ -255,13 +266,29 @@ public sealed class FieldService(
         return s == SectorTimes.Empty ? SectorTimes.Empty : s;
     }
 
-    /// <summary>The game's gap to the leader, else the difference of the gaps to the player (AC gives only those); null for the leader.</summary>
-    private static double? ToLeader(IReadOnlyList<DriverState> ordered, int i)
+    /// <summary>
+    /// Timed from the cars' positions (<see cref="GapTimer"/>); until that is known, the game's gap to the leader, else the
+    /// difference of the gaps to the player (AC gives only those). Null for the leader.
+    /// </summary>
+    private double? ToLeader(IReadOnlyList<DriverState> ordered, int i)
     {
         if (i == 0) return null;
+        if (_gaps.Behind(ordered[i].Key, ordered[0].Key) is { } timed) return timed;
         if (ordered[i].GapToLeader is { } gap) return gap;
         static double? ToPlayer(DriverState d) => d.IsPlayer ? 0 : d.GapToPlayer;
         return ToPlayer(ordered[i]) is { } mine && ToPlayer(ordered[0]) is { } leader ? mine - leader : null;
+    }
+
+    /// <summary>Seconds to the player, negative = ahead, timed like <see cref="ToLeader"/>; else the game's; null for the player.</summary>
+    private double? ToPlayer(DriverState d, DriverState? player)
+    {
+        if (d.IsPlayer) return null;
+        if (player is not null && _gaps.Distance(d.Key) is { } mine && _gaps.Distance(player.Key) is { } theirs)
+        {
+            var timed = mine >= theirs ? -_gaps.Behind(player.Key, d.Key) : _gaps.Behind(d.Key, player.Key);
+            if (timed is { } t) return t;
+        }
+        return d.GapToPlayer;
     }
 
     private static SectorTimes Or(SectorTimes first, SectorTimes fallback)

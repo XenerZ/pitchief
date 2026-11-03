@@ -1078,9 +1078,6 @@ No: leave it running and show its window.</value>
   <data name="StandingsToLeader" xml:space="preserve">
     <value>To leader</value>
   </data>
-  <data name="StandingsInterval" xml:space="preserve">
-    <value>Interval</value>
-  </data>
   <data name="StandingsLast" xml:space="preserve">
     <value>Last</value>
   </data>
@@ -1143,5 +1140,8 @@ No: leave it running and show its window.</value>
   </data>
   <data name="DiagFieldDataFailed" xml:space="preserve">
     <value>Rival data could not be deleted; details are in the log.</value>
+  </data>
+  <data name="StandingsInterval" xml:space="preserve">
+    <value>To car ahead</value>
   </data>
 </root>

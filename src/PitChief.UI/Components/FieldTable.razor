@@ -34,7 +34,8 @@
                         <tr class="@(d.IsPlayer ? "me" : null)" @key="d.Key">
                             <td class="num">@(d.Position?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash)</td>
                             <td class="name">@d.Name</td>
-                            <td class="num gap @(d.GapToPlayer < 0 ? "ahead" : d.GapToPlayer > 0 ? "behind" : null)">@(d.IsPlayer || d.GapToPlayer is not { } gap ? LiveFormat.Dash : LiveFormat.Signed(gap, culture))</td>
+                            @{ var toMe = row.GapToPlayer ?? d.GapToPlayer; }
+                            <td class="num gap @(toMe < 0 ? "ahead" : toMe > 0 ? "behind" : null)">@(d.IsPlayer || toMe is not { } gap ? LiveFormat.Dash : LiveFormat.Signed(gap, culture))</td>
                             <td class="num">@(d.LastLap is > 0 and var last ? LiveFormat.LapTime(last) : LiveFormat.Dash)</td>
                             <td class="pit">@(d.InPit || d.InPitLane ? T["StandingsInPit"] : null)</td>
                         </tr>

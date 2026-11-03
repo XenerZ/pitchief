@@ -451,6 +451,7 @@ public sealed class LivePageTests : IDisposable
         var me = cut.Find("#field-table tr.me");
         Assert.Contains("Bart", me.TextContent);
         Assert.Equal("—", me.QuerySelector(".gap")!.TextContent.Trim());
+        Assert.Equal("−2,000", cut.Find("#field-table tbody tr").QuerySelector(".gap")!.TextContent.Trim());
         Assert.Single(_ctx.JSInterop.Invocations["pitchiefField.keepInView"]);   // scrolled to once, not on every render
     }
 }

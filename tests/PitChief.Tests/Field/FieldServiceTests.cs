@@ -284,4 +284,49 @@ public sealed class FieldServiceTests : IAsyncDisposable
         Assert.Equal(new double?[] { null, 3, 5.5 }, rows.Select(r => r.GapToLeader is { } g ? Math.Round(g, 3) : (double?)null));
         Assert.Equal(new double?[] { null, 3, 2.5 }, rows.Select(r => r.Interval is { } i ? Math.Round(i, 3) : (double?)null));
     }
+
+    [Fact]
+    public async Task Gaps_are_timed_from_where_the_car_ahead_was()
+    {
+        // Smoke test 2026-11-03: SimHub's gaps are estimates up to ~2 s off. At 50 m/s, B runs 100 m (2 s) behind A and
+        // C (the player) 250 m (5 s) behind A; the game's gaps are deliberately wrong.
+        for (var t = 0; t <= 100; t++)
+        {
+            var a = 1000 + t * 5.0;
+            Publish(Key1,
+            [
+                Car("A", 1, a) with { GapToLeader = 0 },
+                Car("B", 2, a - 100) with { GapToLeader = 9, GapToPlayer = -9 },
+                Car("C", 3, a - 250) with { IsPlayer = true, GapToLeader = 9 },
+            ]);
+        }
+        await _service.DrainAsync();
+
+        var rows = _service.Current.Rows;
+        Assert.Equal(2, rows[1].GapToLeader!.Value, 1);
+        Assert.Equal(2, rows[1].Interval!.Value, 1);
+        Assert.Equal(5, rows[2].GapToLeader!.Value, 1);
+        Assert.Equal(3, rows[2].Interval!.Value, 1);
+        Assert.Equal(-3, rows[1].GapToPlayer!.Value, 1);   // B is 3 s ahead of the player
+        Assert.Equal(-5, rows[0].GapToPlayer!.Value, 1);
+        Assert.Null(rows[2].GapToPlayer);
+    }
+
+    [Fact]
+    public async Task Gaps_across_the_line_use_the_race_distance()
+    {
+        // B is on the previous lap's last 100 m while A has just started a new lap: still 2 s, not a lap.
+        for (var t = 0; t <= 100; t++)
+        {
+            var a = 2600 + t * 5.0;   // A crosses the line at t = 80
+            Publish(Key1,
+            [
+                Car("A", 1, a % Length, a < Length ? 1 : 2),
+                Car("B", 2, (a - 100) % Length, a - 100 < Length ? 1 : 2),
+            ]);
+        }
+        await _service.DrainAsync();
+
+        Assert.Equal(2, _service.Current.Rows[1].GapToLeader!.Value, 1);
+    }
 }

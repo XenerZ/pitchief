@@ -54,8 +54,8 @@
                             <th>@T["StandingsDriver"]</th>
                             <th>@T["StandingsCar"]</th>
                             <th class="num">@T["StandingsLaps"]</th>
-                            <th class="num">@T["StandingsToLeader"]</th>
                             <th class="num">@T["StandingsInterval"]</th>
+                            <th class="num">@T["StandingsToLeader"]</th>
                             <th class="num">@T["StandingsLast"]</th>
                             <th class="num">@T["StandingsBest"]</th>
                             <th class="num">S1</th>
@@ -77,8 +77,8 @@
                                 <td class="name">@d.Name</td>
                                 <td class="car">@d.Car @if (!string.IsNullOrEmpty(d.CarClass)) {<small class="car-class">@d.CarClass</small>}</td>
                                 <td class="num">@(d.Lap?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash)</td>
+                                <td class="num interval">@(row.Interval is { } interval ? "+" + interval.ToString("0.000", culture) : LiveFormat.Dash)</td>
                                 <td class="num to-leader">@ToLeader(row, culture)</td>
-                                <td class="num">@(row.Interval is { } interval ? "+" + interval.ToString("0.000", culture) : LiveFormat.Dash)</td>
                                 <td class="num">@LapOrDash(d.LastLap)</td>
                                 <td class="num @(d.BestLap is { } best && view.SessionBestLap is { } sb && Math.Abs(best - sb) < 0.0005 ? "sector-session-best" : null)">@LapOrDash(d.BestLap)</td>
                                 <td class="num sector @Css(s1.Shade)">@SectorText(s1.Time)</td>
