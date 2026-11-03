@@ -10,8 +10,14 @@ namespace PitChief.Telemetry.Field;
 /// </summary>
 public sealed class SectorClock(SectorBoundaries boundaries)
 {
+    /// <summary>A lap timed line to line: its sectors (null where a crossing was not seen), its time and when it ended.</summary>
+    public sealed record ClockLap(SectorTimes Sectors, double LapTimeSeconds, DateTimeOffset End);
+
     /// <summary>Finished laps kept per driver for <see cref="Completed"/>.</summary>
     public const int KeptLaps = 5;
+
+    /// <summary>A drop in distance smaller than this is jitter or a car backing up, never the line.</summary>
+    private const double MinWrapMetres = 100;
 
     private readonly Dictionary<string, Car> _cars = [];
 
@@ -26,7 +32,8 @@ public sealed class SectorClock(SectorBoundaries boundaries)
         public DateTimeOffset? LapStart;
         public DateTimeOffset? S1At;
         public DateTimeOffset? S2At;
-        public readonly Dictionary<int, SectorTimes> Completed = [];
+        public readonly Dictionary<int, ClockLap> Completed = [];
+        public ClockLap? Last;
     }
 
     public void Observe(string driverKey, double lapDistance, DateTimeOffset at, int lap)
@@ -40,7 +47,7 @@ public sealed class SectorClock(SectorBoundaries boundaries)
         var dt = (at - car.At).TotalSeconds;
         if (dt <= 0) return;
 
-        if (lapDistance < car.Distance / 2)
+        if (lapDistance < car.Distance / 2 && car.Distance - lapDistance > MinWrapMetres)
         {
             // Over the line: the distance after it at the speed the car had before it.
             var line = car.SpeedMs is > 0 and var v
@@ -48,7 +55,7 @@ public sealed class SectorClock(SectorBoundaries boundaries)
                 : car.At.AddSeconds(dt / 2);
             if (car.LapStart is { } start)
             {
-                car.Completed[car.Lap] = Sectors(start, car.S1At, car.S2At, line);
+                car.Last = car.Completed[car.Lap] = new ClockLap(Sectors(start, car.S1At, car.S2At, line), (line - start).TotalSeconds, line);
                 if (car.Completed.Count > KeptLaps) car.Completed.Remove(car.Completed.Keys.Min());
             }
             car.LapStart = line;
@@ -60,7 +67,7 @@ public sealed class SectorClock(SectorBoundaries boundaries)
             if (car.LapStart is not null)
             {
                 car.S1At ??= Crossing(boundaries.S1End, car, lapDistance, at);
-                if (car.S1At is not null) car.S2At ??= Crossing(boundaries.S2End, car, lapDistance, at);
+                car.S2At ??= Crossing(boundaries.S2End, car, lapDistance, at);
             }
             car.SpeedMs = lapDistance > car.Distance ? (lapDistance - car.Distance) / dt : null;
         }
@@ -81,7 +88,16 @@ public sealed class SectorClock(SectorBoundaries boundaries)
     /// or end was not seen, a sector null where a boundary crossing was not.
     /// </summary>
     public SectorTimes? Completed(string driverKey, int lap)
-        => _cars.TryGetValue(driverKey, out var car) && car.Completed.TryGetValue(lap, out var s) ? s : null;
+        => _cars.TryGetValue(driverKey, out var car) && car.Completed.TryGetValue(lap, out var s) ? s.Sectors : null;
+
+    /// <summary>The driver's latest lap timed line to line, whatever the game's lap counter said; null when none.</summary>
+    public ClockLap? LastCompleted(string driverKey) => _cars.TryGetValue(driverKey, out var car) ? car.Last : null;
+
+    /// <summary>When the driver last crossed the line; null when not seen.</summary>
+    public DateTimeOffset? LapStart(string driverKey) => _cars.TryGetValue(driverKey, out var car) ? car.LapStart : null;
+
+    /// <summary>The driver left (or jumped): the next lap starts unknown, nothing is carried over.</summary>
+    public void Forget(string driverKey) => _cars.Remove(driverKey);
 
     public void Reset() => _cars.Clear();
 
