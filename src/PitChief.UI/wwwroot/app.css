@@ -759,3 +759,22 @@ details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size:
 .field-table tr.me td { background: rgba(255, 200, 61, 0.10); font-weight: 600; }
 .field-table .gap.ahead { color: var(--ink-2); }
 .field-table .pit { color: var(--amber); }
+
+/* ---------------------------------------------------------------- racing line map (Telemetry) */
+.racing-line-wrap { position: relative; }
+.racing-line-wrap .map-reset { position: absolute; top: 8px; right: 8px; z-index: 1; }
+.racing-line { width: 100%; height: auto; max-height: 70vh; display: block; touch-action: none; user-select: none; }
+.racing-line polyline { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.racing-line .mini-sector { stroke-width: 14; cursor: pointer; }
+.racing-line .mini-sector.gain { stroke: var(--green); }
+.racing-line .mini-sector.loss { stroke: var(--red); }
+.racing-line .line-a { stroke: #FF9F43; stroke-width: 2.4; }
+.racing-line .line-b { stroke: #4DA3FF; stroke-width: 2.4; }
+.racing-line .marker { stroke: #0B0E14; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.racing-line .marker.a { fill: #FF9F43; }
+.racing-line .marker.b { fill: #4DA3FF; }
+.racing-line .corner-mark { cursor: pointer; }
+.racing-line .corner-mark circle { fill: rgba(11, 14, 20, 0.75); stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.racing-line .corner-mark text { fill: var(--ink); text-anchor: middle; font-weight: 600; pointer-events: none; }
+.racing-line .cursor-a { fill: #FF9F43; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.racing-line .cursor-b { fill: #4DA3FF; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }

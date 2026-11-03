@@ -1,0 +1,182 @@
+using System.Globalization;
+using Bunit;
+using Microsoft.AspNetCore.Components.Web;
+using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Comparison;
+using PitChief.Telemetry.Laps;
+using PitChief.UI.Components;
+
+namespace PitChief.Tests.UI;
+
+/// <summary>The racing line map: two lines, markers, mini-sectors, zoom, cursor.</summary>
+[Collection(UiCollection.Name)]
+public sealed class RacingLineMapTests : IDisposable
+{
+    private const double Length = 3000;
+    private readonly UiTestContext _ctx = new();
+
+    public void Dispose() => _ctx.Dispose();
+
+    /// <summary>A circle of 3000 m; <paramref name="offset"/> metres wider (B drives outside A).</summary>
+    private static List<LapPoint> Lap(double offset = 0, Func<int, bool>? hole = null)
+    {
+        var r = Length / (2 * Math.PI) + offset;
+        return [.. Enumerable.Range(0, RecordedLap.PointCount).Select(i =>
+        {
+            var d = i * Length / (RecordedLap.PointCount - 1);
+            var a = d / Length * 2 * Math.PI;
+            var gone = hole?.Invoke(i) == true;
+            return new LapPoint((float)d, (float)(d / 50), 180, 1, 0, 3, 0,
+                gone ? float.NaN : (float)(r * Math.Cos(a)), gone ? float.NaN : (float)(r * Math.Sin(a)));
+        })];
+    }
+
+    private static readonly Corner Turn = new(1, 200, 180, 230);
+    private static readonly IReadOnlyList<MiniSector> Sectors = [.. Enumerable.Range(0, MiniSectors.Count)
+        .Select(k => new MiniSector(k, k * 150, (k + 1) * 150, 3, 3, k % 2 == 0 ? 0.05 : -0.05, 150, 150))];
+
+    private IRenderedComponent<RacingLineMap> Render(List<LapPoint>? a = null, List<LapPoint>? b = null,
+        Action<(double From, double To)?>? onRange = null, Action<double>? onCursor = null)
+    {
+        a ??= Lap();
+        b ??= Lap(5);
+        return _ctx.RenderWithServices<RacingLineMap>(p => p
+            .Add(x => x.A, a)
+            .Add(x => x.B, b)
+            .Add(x => x.Corners, [Turn])
+            .Add(x => x.Markers, [(new CornerMarkers(185, 200, 215), new CornerMarkers(187, 201, 214))])
+            .Add(x => x.MiniSectors, Sectors)
+            .Add(x => x.OnRangeChanged, r => onRange?.Invoke(r))
+            .Add(x => x.OnCursor, d => onCursor?.Invoke(d)));
+    }
+
+    private static double ViewWidth(IRenderedComponent<RacingLineMap> cut)
+        => double.Parse(cut.Find("svg.racing-line").GetAttribute("viewBox")!.Split(' ')[2], CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void Draws_two_lines_markers_and_twenty_mini_sectors()
+    {
+        var cut = Render();
+
+        Assert.Single(cut.FindAll(".line-a"));
+        Assert.Single(cut.FindAll(".line-b"));
+        Assert.Equal(MiniSectors.Count, cut.FindAll(".mini-sector").Count);
+        Assert.Contains("gain", cut.Find(".mini-sector[data-index='1']").ClassList);
+        Assert.Contains("loss", cut.Find(".mini-sector[data-index='0']").ClassList);
+        foreach (var kind in new[] { "brake", "apex", "throttle" })
+        {
+            Assert.Single(cut.FindAll($".marker.{kind}.a"));
+            Assert.Single(cut.FindAll($".marker.{kind}.b"));
+        }
+        Assert.Single(cut.FindAll(".corner-mark"));
+    }
+
+    [Fact]
+    public void Line_breaks_where_points_have_no_position()
+    {
+        var cut = Render(b: Lap(5, i => i is > 100 and < 120));
+
+        Assert.Equal(2, cut.FindAll(".line-b").Count);
+    }
+
+    [Fact]
+    public void Clicking_a_corner_zooms_to_150_m_around_it()
+    {
+        (double From, double To)? range = null;
+        var cut = Render(onRange: r => range = r);
+        var full = ViewWidth(cut);
+
+        cut.Find(".corner-mark").Click();
+
+        var apex = Lap()[Turn.ApexIndex].Distance;
+        Assert.Equal(apex - 150, range!.Value.From, 1);
+        Assert.Equal(apex + 150, range.Value.To, 1);
+        Assert.True(ViewWidth(cut) < full / 2);
+    }
+
+    [Fact]
+    public void Clicking_a_mini_sector_zooms_around_its_middle()
+    {
+        (double From, double To)? range = null;
+        var cut = Render(onRange: r => range = r);
+
+        cut.Find(".mini-sector[data-index='4']").Click();
+
+        Assert.Equal(675 - 150, range!.Value.From, 1);
+        Assert.Equal(675 + 150, range.Value.To, 1);
+    }
+
+    [Fact]
+    public void Reset_shows_the_whole_track_again()
+    {
+        (double From, double To)? range = (0, 1);
+        var cut = Render(onRange: r => range = r);
+        var full = ViewWidth(cut);
+        cut.Find(".corner-mark").Click();
+
+        cut.Find(".map-reset").Click();
+
+        Assert.Null(range);
+        Assert.Equal(full, ViewWidth(cut), 1);
+    }
+
+    [Fact]
+    public void Hovering_reports_the_distance_of_the_nearest_point()
+    {
+        var a = Lap();
+        var b = Lap(5);
+        var projection = TrackProjection.Of(a.Concat(b))!;
+        var (x, y) = projection.Map(a[100].X, a[100].Z);
+        _ctx.JSInterop.Setup<double[]>("pitchiefMap.toSvg", _ => true).SetResult([x, y]);
+        double? cursor = null;
+        var cut = Render(a, b, onCursor: d => cursor = d);
+
+        cut.Find("svg.racing-line").MouseMove(new MouseEventArgs { ClientX = 10, ClientY = 10 });
+
+        cut.WaitForAssertion(() => Assert.Equal(a[100].Distance, cursor!.Value, 1));
+    }
+
+    [Fact]
+    public void Cursor_distance_puts_a_dot_on_each_line()
+    {
+        var cut = Render();
+
+        cut.Render(p => p.Add(x => x.CursorDistance, 1200.0));
+
+        Assert.Single(cut.FindAll(".cursor-a"));
+        Assert.Single(cut.FindAll(".cursor-b"));
+    }
+
+    [Fact]
+    public void New_laps_clear_zoom_and_cursor()
+    {
+        var cut = Render();
+        var full = ViewWidth(cut);
+        cut.Find(".corner-mark").Click();
+
+        cut.Render(p => p.Add(x => x.B, Lap(8)));
+
+        Assert.Equal(full, ViewWidth(cut), 0);
+    }
+
+    [Fact]
+    public void Range_from_outside_zooms_the_map()
+    {
+        var cut = Render();
+        var full = ViewWidth(cut);
+
+        cut.Render(p => p.Add(x => x.Range, (1000.0, 1300.0)));
+
+        Assert.True(ViewWidth(cut) < full / 2);
+    }
+
+    [Fact]
+    public void Without_positions_shows_a_message_instead_of_the_map()
+    {
+        var noPositions = Lap(hole: _ => true);
+        var cut = Render(noPositions, noPositions);
+
+        Assert.Empty(cut.FindAll("svg.racing-line"));
+        Assert.NotNull(cut.Find("#racing-line-missing"));
+    }
+}

@@ -33,8 +33,7 @@
 }
 
 @code {
-    public const double ViewSize = 1000;
-    private const double Pad = 40;
+    public const double ViewSize = TrackProjection.ViewSize;
 
     [Parameter] public IReadOnlyList<LapPoint>? Outline { get; set; }
 
@@ -53,7 +52,7 @@
     [Parameter] public EventCallback<Corner> OnCornerClick { get; set; }
 
     private IReadOnlyList<LapPoint>? _laidOut;
-    private Bounds? _bounds;
+    private TrackProjection? _bounds;
     private string _points = string.Empty;
     private IReadOnlyList<double>? _lossLaidOut;
     private List<Segment>? _segments;
@@ -71,7 +70,7 @@
         {
             // The outline changes rarely; the car moves every render: keep the polyline string.
             _laidOut = Outline;
-            _bounds = Outline is null ? null : Bounds.Of(Outline);
+            _bounds = Outline is null ? null : TrackProjection.Of(Outline);
             if (_bounds is { } b)
             {
                 var mapped = Outline!.Where(Finite).Select(p => Pt(b.Map(p.X, p.Z))).ToList();
@@ -105,7 +104,7 @@
         return new MapLayout(bounds.ViewBox, _points, _segments, corners, car);
     }
 
-    private static bool Finite(LapPoint p) => float.IsFinite(p.X) && float.IsFinite(p.Z);
+    private static bool Finite(LapPoint p) => TrackProjection.Finite(p);
 
     private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
 
@@ -136,7 +135,7 @@
     /// the step's end point: green (gained) through yellow to red (lost); the scale is the 95th percentile of the
     /// absolute loss so a single glitch does not wash everything out.
     /// </summary>
-    private static List<Segment> Segments(IReadOnlyList<LapPoint> outline, IReadOnlyList<double> loss, Bounds bounds)
+    private static List<Segment> Segments(IReadOnlyList<LapPoint> outline, IReadOnlyList<double> loss, TrackProjection bounds)
     {
         var n = outline.Count;
         var finite = new List<int>(n);
@@ -168,32 +167,4 @@
 
     private sealed record MapLayout(
         string ViewBox, string Points, List<Segment> Segments, List<(int Number, double X, double Y)> Corners, (double X, double Y)? Car);
-
-    private sealed record Bounds(double MinX, double MinZ, double Scale, double Width, double Height)
-    {
-        public string ViewBox => string.Create(CultureInfo.InvariantCulture, $"0 0 {Width + 2 * Pad:0.#} {Height + 2 * Pad:0.#}");
-
-        public (double X, double Y) Map(double x, double z) => (Pad + (x - MinX) * Scale, Pad + (z - MinZ) * Scale);
-
-        public static Bounds? Of(IReadOnlyList<LapPoint> points)
-        {
-            double minX = double.MaxValue, maxX = double.MinValue, minZ = double.MaxValue, maxZ = double.MinValue;
-            var count = 0;
-            foreach (var p in points)
-            {
-                if (!Finite(p)) continue;
-                count++;
-                minX = Math.Min(minX, p.X);
-                maxX = Math.Max(maxX, p.X);
-                minZ = Math.Min(minZ, p.Z);
-                maxZ = Math.Max(maxZ, p.Z);
-            }
-
-            if (count < 2) return null;
-            var extent = Math.Max(maxX - minX, maxZ - minZ);
-            if (!(extent > 0)) return null;
-            var scale = ViewSize / extent;
-            return new Bounds(minX, minZ, scale, (maxX - minX) * scale, (maxZ - minZ) * scale);
-        }
-    }
 }

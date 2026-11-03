@@ -63,7 +63,10 @@ English**. The user writes in Polish; answer in Polish.
   is uneven (speeds swing ±40 km/h); use `lmu-field` (game gives rival speed) for rival speed/markers checks.
   Task 4 (`MiniSectors` 20 slices; `IReferenceCatalog`/`ReferenceCatalog`: Mine / rival bests by name / Fastest,
   paths read only on load; registered in CompositionRoot + UiTestContext).
-- Next: review of Tasks 3-4, then Task 5 (`RacingLineMap`).
+  Task 5 (`Components/RacingLineMap.razor` + `wwwroot/js/racingline.js` `pitchiefMap.toSvg`; shared
+  `Components/TrackProjection.cs`, `TrackMap` uses it). Map not yet seen in the real WebView (Task 8 smoke).
+- Review of Tasks 3-4 running/handled (see ledger).
+- Next: Task 6 (`LapComparisonPanel` on the Telemetry page).
 
 ## S2 in short (what exists now)
 

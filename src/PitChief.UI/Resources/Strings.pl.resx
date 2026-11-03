@@ -1144,4 +1144,10 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="StandingsInterval" xml:space="preserve">
     <value>Do auta przed</value>
   </data>
+  <data name="RacingLineTitle" xml:space="preserve">
+    <value>Linie jazdy okrążenia A i B</value>
+  </data>
+  <data name="RacingLineNoMap" xml:space="preserve">
+    <value>Te okrążenia nie mają pozycji na torze, więc nie ma mapy; wykresy i tabele poniżej nadal je porównują.</value>
+  </data>
 </root>

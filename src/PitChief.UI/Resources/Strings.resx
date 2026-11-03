@@ -1144,4 +1144,10 @@ No: leave it running and show its window.</value>
   <data name="StandingsInterval" xml:space="preserve">
     <value>To car ahead</value>
   </data>
+  <data name="RacingLineTitle" xml:space="preserve">
+    <value>Racing lines of lap A and B</value>
+  </data>
+  <data name="RacingLineNoMap" xml:space="preserve">
+    <value>These laps have no world positions, so there is no map; the charts and tables below still compare them.</value>
+  </data>
 </root>

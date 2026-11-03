@@ -1,0 +1,342 @@
+@* The racing line map (spec §3.1): lap A (orange) and B (blue), a band of mini-sectors under them (green = A gains,
+   red = A loses), braking / minimum / throttle markers of both laps and the corner numbers. Clicking a corner or a
+   mini-sector zooms to ±ZoomMetres around it, the wheel zooms around the pointer, dragging pans, RESET shows the whole
+   track; the zoom is reported as a range of distance (the charts follow it) and the pointer as a distance on A. New laps
+   clear the zoom. Zoom works on the viewBox; strokes do not scale. *@
+@using Microsoft.JSInterop
+@inject IJSRuntime Js
+@inject Texts T
+
+@if (Layout() is not { } map)
+{
+    <p id="racing-line-missing" class="notice info" role="status">@T["RacingLineNoMap"]</p>
+}
+else
+{
+    var k = MarkerScale(map);
+    <div class="racing-line-wrap">
+        <button type="button" class="map-reset small" @onclick="ResetAsync">RESET</button>
+        <svg @ref="_svg" class="racing-line" viewBox="@ViewBoxText(map)" preserveAspectRatio="xMidYMid meet" role="img"
+             aria-label="@T["RacingLineTitle"]"
+             @onmousemove="OnMoveAsync" @onwheel="OnWheelAsync" @onwheel:preventDefault="true"
+             @onpointerdown="OnDownAsync" @onpointerup="OnUpAsync" @onpointerleave="OnUpAsync">
+            @foreach (var s in map.Sectors)
+            {
+                var mid = (s.Sector.StartMeters + s.Sector.EndMeters) / 2;
+                <polyline class="mini-sector @(s.Sector.DiffSeconds > 0 ? "loss" : "gain")" data-index="@s.Sector.Index"
+                          points="@s.Points" style="opacity: @F(s.Opacity)" @onclick="() => ZoomAroundAsync(mid)" />
+            }
+            @foreach (var line in map.LineB)
+            {
+                <polyline class="line-b" points="@line" />
+            }
+            @foreach (var line in map.LineA)
+            {
+                <polyline class="line-a" points="@line" />
+            }
+            @foreach (var m in map.Markers)
+            {
+                @Marker(m, k)
+            }
+            @foreach (var c in map.Corners)
+            {
+                var apex = c.Distance;
+                <g class="corner-mark" data-corner="@c.Number" role="button" tabindex="0" @onclick="() => ZoomAroundAsync(apex)">
+                    <circle cx="@F(c.X)" cy="@F(c.Y)" r="@F(26 * k)" />
+                    <text x="@F(c.X)" y="@F(c.Y)" dy="0.35em" style="font-size: @F(28 * k)px">@c.Number</text>
+                </g>
+            }
+            @if (Cursor(A, map) is { } ca)
+            {
+                <circle class="cursor-a" cx="@F(ca.X)" cy="@F(ca.Y)" r="@F(12 * k)" />
+            }
+            @if (B is not null && Cursor(B, map) is { } cb)
+            {
+                <circle class="cursor-b" cx="@F(cb.X)" cy="@F(cb.Y)" r="@F(12 * k)" />
+            }
+        </svg>
+    </div>
+}
+
+@code {
+    /// <summary>Metres either side of a clicked corner or mini-sector.</summary>
+    public const double ZoomMetres = 150;
+
+    private const double MinViewSize = 60;
+
+    [Parameter, EditorRequired] public IReadOnlyList<LapPoint> A { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<LapPoint>? B { get; set; }
+
+    [Parameter] public IReadOnlyList<Corner> Corners { get; set; } = [];
+
+    /// <summary>Markers of A and B per corner, in the order of <see cref="Corners"/>.</summary>
+    [Parameter] public IReadOnlyList<(CornerMarkers A, CornerMarkers? B)> Markers { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<MiniSector> MiniSectors { get; set; } = [];
+
+    /// <summary>Distance shown by a dot on each line (the charts' cursor).</summary>
+    [Parameter] public double? CursorDistance { get; set; }
+
+    /// <summary>Range of distance to show (from the charts or a table row); null = the whole track.</summary>
+    [Parameter] public (double From, double To)? Range { get; set; }
+
+    [Parameter] public EventCallback<double> OnCursor { get; set; }
+
+    [Parameter] public EventCallback<(double From, double To)?> OnRangeChanged { get; set; }
+
+    private ElementReference _svg;
+    private IReadOnlyList<LapPoint>? _seenA;
+    private IReadOnlyList<LapPoint>? _seenB;
+    private (double From, double To)? _appliedRange;
+    private View? _view;
+    private (double X, double Y)? _panFrom;
+    private bool _panned;
+    private bool _hoverBusy;
+    private MapLayout? _layout;
+
+    private sealed record View(double X, double Y, double W, double H);
+
+    private sealed record SectorBand(MiniSector Sector, string Points, double Opacity);
+
+    private sealed record MarkerAt(string Kind, string Lap, double X, double Y);
+
+    private sealed record CornerAt(int Number, double Distance, double X, double Y);
+
+    private sealed record MapLayout(TrackProjection Projection, List<string> LineA, List<string> LineB, List<SectorBand> Sectors,
+        List<MarkerAt> Markers, List<CornerAt> Corners);
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_seenA, A) || !ReferenceEquals(_seenB, B))
+        {
+            _seenA = A;
+            _seenB = B;
+            _layout = null;
+            _view = null;
+            _appliedRange = Range;
+            return;
+        }
+
+        _layout = null;   // markers, sectors or corners may have changed with the same laps
+        if (Range != _appliedRange)
+        {
+            _appliedRange = Range;
+            _view = Range is { } r && Layout() is { } map ? ViewFor(map, r) : null;
+        }
+    }
+
+    // ---------------------------------------------------------------- layout
+
+    private MapLayout? Layout()
+    {
+        if (_layout is not null) return _layout;
+        var projection = TrackProjection.Of(B is null ? A : A.Concat(B));
+        if (projection is null) return null;
+
+        var sectorMax = MiniSectors.Select(s => Math.Abs(s.DiffSeconds)).DefaultIfEmpty(0).Max();
+        var sectors = new List<SectorBand>(MiniSectors.Count);
+        foreach (var s in MiniSectors)
+        {
+            var pts = A.Where(p => p.Distance >= s.StartMeters && p.Distance <= s.EndMeters && TrackProjection.Finite(p)).ToList();
+            if (pts.Count < 2) continue;
+            var opacity = sectorMax > 0 ? 0.35 + 0.65 * Math.Abs(s.DiffSeconds) / sectorMax : 0.35;
+            sectors.Add(new SectorBand(s, Points(pts, projection), opacity));
+        }
+
+        var markers = new List<MarkerAt>();
+        var corners = new List<CornerAt>();
+        for (var i = 0; i < Corners.Count; i++)
+        {
+            var corner = Corners[i];
+            if (corner.ApexIndex >= 0 && corner.ApexIndex < A.Count && TrackProjection.Finite(A[corner.ApexIndex]))
+            {
+                var (x, y) = projection.Map(A[corner.ApexIndex].X, A[corner.ApexIndex].Z);
+                corners.Add(new CornerAt(corner.Number, A[corner.ApexIndex].Distance, x, y));
+            }
+            if (i >= Markers.Count) continue;
+            AddMarkers(markers, A, Markers[i].A, "a", projection);
+            if (B is not null && Markers[i].B is { } mb) AddMarkers(markers, B, mb, "b", projection);
+        }
+
+        return _layout = new MapLayout(projection, Lines(A, projection), B is null ? [] : Lines(B, projection), sectors, markers, corners);
+    }
+
+    private static void AddMarkers(List<MarkerAt> list, IReadOnlyList<LapPoint> lap, CornerMarkers m, string which, TrackProjection projection)
+    {
+        void Add(string kind, int? index)
+        {
+            if (index is not { } i || i < 0 || i >= lap.Count || !TrackProjection.Finite(lap[i])) return;
+            var (x, y) = projection.Map(lap[i].X, lap[i].Z);
+            list.Add(new MarkerAt(kind, which, x, y));
+        }
+        Add("brake", m.BrakeIndex);
+        Add("apex", m.ApexIndex);
+        Add("throttle", m.ThrottleIndex);
+    }
+
+    /// <summary>The lap as polylines broken where points have no position.</summary>
+    private static List<string> Lines(IReadOnlyList<LapPoint> lap, TrackProjection projection)
+    {
+        var lines = new List<string>();
+        var run = new List<LapPoint>();
+        foreach (var p in lap)
+        {
+            if (TrackProjection.Finite(p)) { run.Add(p); continue; }
+            if (run.Count >= 2) lines.Add(Points(run, projection));
+            run.Clear();
+        }
+        if (run.Count >= 2) lines.Add(Points(run, projection));
+        return lines;
+    }
+
+    private static string Points(IEnumerable<LapPoint> points, TrackProjection projection)
+        => string.Join(' ', points.Select(p => projection.Map(p.X, p.Z)).Select(q => F(q.X) + "," + F(q.Y)));
+
+    private RenderFragment Marker(MarkerAt m, double k) => m.Kind switch
+    {
+        "brake" => @<path class="marker brake @m.Lap" d="@Triangle(m.X, m.Y, 10 * k, down: true)" />,
+        "throttle" => @<path class="marker throttle @m.Lap" d="@Triangle(m.X, m.Y, 10 * k, down: false)" />,
+        _ => @<circle class="marker apex @m.Lap" cx="@F(m.X)" cy="@F(m.Y)" r="@F(7 * k)" />,
+    };
+
+    private static string Triangle(double x, double y, double s, bool down)
+        => down
+            ? $"M {F(x - s)} {F(y - s)} L {F(x + s)} {F(y - s)} L {F(x)} {F(y + s * 0.7)} Z"
+            : $"M {F(x - s)} {F(y + s)} L {F(x + s)} {F(y + s)} L {F(x)} {F(y - s * 0.7)} Z";
+
+    private (double X, double Y)? Cursor(IReadOnlyList<LapPoint> lap, MapLayout map)
+    {
+        if (CursorDistance is not { } d || lap.Count == 0) return null;
+        var best = lap.Where(TrackProjection.Finite).OrderBy(p => Math.Abs(p.Distance - d)).FirstOrDefault();
+        return TrackProjection.Finite(best) && Math.Abs(best.Distance - d) < 50 ? map.Projection.Map(best.X, best.Z) : null;
+    }
+
+    // ---------------------------------------------------------------- zoom
+
+    private string ViewBoxText(MapLayout map)
+        => _view is { } v
+            ? string.Create(CultureInfo.InvariantCulture, $"{v.X:0.#} {v.Y:0.#} {v.W:0.#} {v.H:0.#}")
+            : map.Projection.ViewBox;
+
+    /// <summary>Markers and corner marks keep their on-screen size when zoomed in.</summary>
+    private double MarkerScale(MapLayout map) => _view is { } v ? v.W / map.Projection.FullWidth : 1;
+
+    /// <summary>The box around A's (and B's) points within the range, with the whole map's aspect ratio.</summary>
+    private View? ViewFor(MapLayout map, (double From, double To) range)
+    {
+        var inside = A.Concat(B ?? []).Where(p => p.Distance >= range.From && p.Distance <= range.To && TrackProjection.Finite(p))
+            .Select(p => map.Projection.Map(p.X, p.Z)).ToList();
+        if (inside.Count == 0) return null;
+        var pad = 40.0;
+        var (minX, maxX) = (inside.Min(p => p.X) - pad, inside.Max(p => p.X) + pad);
+        var (minY, maxY) = (inside.Min(p => p.Y) - pad, inside.Max(p => p.Y) + pad);
+        return Fit(map, (minX + maxX) / 2, (minY + maxY) / 2, Math.Max(maxX - minX, MinViewSize), Math.Max(maxY - minY, MinViewSize));
+    }
+
+    private static View? Fit(MapLayout map, double cx, double cy, double w, double h)
+    {
+        var aspect = map.Projection.FullHeight / map.Projection.FullWidth;
+        if (h > w * aspect) w = h / aspect; else h = w * aspect;
+        if (w >= map.Projection.FullWidth) return null;
+        return new View(cx - w / 2, cy - h / 2, w, h);
+    }
+
+    private Task ZoomAroundAsync(double distance)
+    {
+        if (_panned) return Task.CompletedTask;   // the end of a drag, not a click
+        var range = (distance - ZoomMetres, distance + ZoomMetres);
+        _view = Layout() is { } map ? ViewFor(map, range) : null;
+        _appliedRange = range;
+        return OnRangeChanged.InvokeAsync(range);
+    }
+
+    private Task ResetAsync()
+    {
+        _view = null;
+        _appliedRange = null;
+        return OnRangeChanged.InvokeAsync(null);
+    }
+
+    /// <summary>The distance range of A's points inside the view; null when the whole track shows.</summary>
+    private (double From, double To)? VisibleRange(MapLayout map)
+    {
+        if (_view is not { } v) return null;
+        var inside = A.Where(TrackProjection.Finite).Where(p =>
+        {
+            var (x, y) = map.Projection.Map(p.X, p.Z);
+            return x >= v.X && x <= v.X + v.W && y >= v.Y && y <= v.Y + v.H;
+        }).Select(p => (double)p.Distance).ToList();
+        return inside.Count == 0 ? null : (inside.Min(), inside.Max());
+    }
+
+    private async Task<(double X, double Y)?> ToSvgAsync(double clientX, double clientY)
+    {
+        try
+        {
+            var p = await Js.InvokeAsync<double[]>("pitchiefMap.toSvg", _svg, clientX, clientY);
+            return p is { Length: 2 } ? (p[0], p[1]) : null;
+        }
+        catch (Exception e) when (e is JSException or TaskCanceledException or JSDisconnectedException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private async Task OnWheelAsync(WheelEventArgs e)
+    {
+        if (Layout() is not { } map || await ToSvgAsync(e.ClientX, e.ClientY) is not { } p) return;
+        var v = _view ?? new View(0, 0, map.Projection.FullWidth, map.Projection.FullHeight);
+        var f = e.DeltaY > 0 ? 1.25 : 0.8;
+        var w = Math.Max(v.W * f, MinViewSize);
+        var h = w * v.H / v.W;
+        _view = w >= map.Projection.FullWidth ? null : new View(p.X - (p.X - v.X) * (w / v.W), p.Y - (p.Y - v.Y) * (h / v.H), w, h);
+        _appliedRange = VisibleRange(map);
+        await OnRangeChanged.InvokeAsync(_appliedRange);
+    }
+
+    private async Task OnDownAsync(PointerEventArgs e)
+    {
+        _panned = false;
+        _panFrom = _view is null ? null : await ToSvgAsync(e.ClientX, e.ClientY);
+    }
+
+    private async Task OnUpAsync(PointerEventArgs e)
+    {
+        if (_panFrom is null) return;
+        _panFrom = null;
+        if (_panned && Layout() is { } map)
+        {
+            _appliedRange = VisibleRange(map);
+            await OnRangeChanged.InvokeAsync(_appliedRange);
+        }
+    }
+
+    private async Task OnMoveAsync(MouseEventArgs e)
+    {
+        if (_hoverBusy || Layout() is not { } map) return;
+        _hoverBusy = true;
+        try
+        {
+            if (await ToSvgAsync(e.ClientX, e.ClientY) is not { } p) return;
+            if (_panFrom is { } from && _view is { } v)
+            {
+                var (dx, dy) = (p.X - from.X, p.Y - from.Y);
+                if (Math.Abs(dx) + Math.Abs(dy) > 2) _panned = true;
+                _view = v with { X = v.X - dx, Y = v.Y - dy };
+                return;
+            }
+
+            var nearest = A.Where(TrackProjection.Finite)
+                .Select(q => (Point: q, Xy: map.Projection.Map(q.X, q.Z)))
+                .MinBy(q => (q.Xy.X - p.X) * (q.Xy.X - p.X) + (q.Xy.Y - p.Y) * (q.Xy.Y - p.Y));
+            await OnCursor.InvokeAsync(nearest.Point.Distance);
+        }
+        finally
+        {
+            _hoverBusy = false;
+        }
+    }
+
+    private static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+}
