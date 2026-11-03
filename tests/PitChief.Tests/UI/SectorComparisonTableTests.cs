@@ -95,4 +95,24 @@ public sealed class SectorComparisonTableTests : IDisposable
         cut.WaitForElement("#rival-line-note");
         cut.WaitForAssertion(() => Assert.Contains("Frison", cut.Find("#compare-b-label").TextContent));
     }
+
+    [Fact]
+    public void A_new_session_brings_the_default_drivers_back()
+    {
+        // Review: picked drivers stayed frozen; in a new field none matched and the table had no columns to recover from.
+        DriverState Car(string key, int position, bool player = false) => new() { Key = key, Name = key, Position = position, BestLap = 60 + position, IsPlayer = player };
+        StandingsRow Row(DriverState d) => new(d, SectorTimes.Empty, SectorTimes.Empty, SectorTimes.Empty,
+            (SectorShade.None, SectorShade.None, SectorShade.None), null, 0, []);
+        _ctx.Activate();
+        _ctx.RaceStream.Current = new PitChief.Bridge.State.RaceState(Key, PitChief.Bridge.State.FuelEstimate.None, At, null, InSession: true);
+        _ctx.Field.Current = new StandingsView(Key, [Row(Car("Frison", 1)), Row(Car("Bart", 2, player: true)), Row(Car("Fabre", 3))], SectorTimes.Empty, 61);
+        var cut = _ctx.RenderWithServices<Standings>();
+        cut.Find("#standings-tab-compare").Click();
+        cut.FindAll("#sector-comparison thead select")[1].Change("Fabre");
+
+        var next = Key with { SessionStartUnix = 9000 };
+        _ctx.Field.Current = new StandingsView(next, [Row(Car("Nowak", 1)), Row(Car("Bart2", 2, player: true))], SectorTimes.Empty, 61);
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("#sector-comparison thead select").Count));
+    }
 }

@@ -116,8 +116,10 @@ window.pitchiefCharts = (function () {
     }
 
     let lastReport = 0;
+    let lastIdx = -1;
     function reportCursor(dotnetRef, xs, idx) {
-        if (idx == null || idx < 0 || idx >= xs.length) return;
+        if (idx == null || idx < 0 || idx >= xs.length || idx === lastIdx) return;
+        lastIdx = idx;
         const now = Date.now();
         if (now - lastReport < 50) return;
         lastReport = now;

@@ -157,9 +157,15 @@
     private string? _open;
     private bool _compare;
     private List<string>? _keys;   // the drivers picked for the comparison; null = the defaults
+    private PitChief.Bridge.Telemetry.SessionKey? _keysSession;
 
     private IReadOnlyList<SectorComparisonRow> CompareRows(StandingsView view)
     {
+        if (view.Session != _keysSession)
+        {
+            _keysSession = view.Session;   // a new session: back to the default drivers
+            _keys = null;
+        }
         var keys = _keys ?? [.. SectorComparison.DefaultKeys(view)];
         return SectorComparison.Build([.. keys
             .Select(k => view.Rows.FirstOrDefault(r => r.Driver.Key == k))

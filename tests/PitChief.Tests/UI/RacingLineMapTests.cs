@@ -179,4 +179,35 @@ public sealed class RacingLineMapTests : IDisposable
         Assert.Empty(cut.FindAll("svg.racing-line"));
         Assert.NotNull(cut.Find("#racing-line-missing"));
     }
+
+    [Fact]
+    public void Moving_the_cursor_does_not_lay_the_map_out_again()
+    {
+        // Review: every parent render (≈ 20/s while the cursor moves) rebuilt both 500-point lines and the mini-sectors.
+        var cut = Render();
+        var builds = cut.Instance.LayoutBuilds;
+
+        for (var d = 100.0; d < 600; d += 50) cut.Render(p => p.Add(x => x.CursorDistance, d));
+
+        Assert.Equal(builds, cut.Instance.LayoutBuilds);
+    }
+
+    [Fact]
+    public void A_click_released_before_the_pointer_position_arrives_does_not_pan()
+    {
+        // Review: pointerup during the await in pointerdown left the map panning with no button held.
+        var cut = Render();
+        cut.Find(".corner-mark").Click();
+        var zoomed = cut.Find("svg.racing-line").GetAttribute("viewBox");
+        var pending = _ctx.JSInterop.Setup<double[]>("pitchiefMap.toSvg", _ => true);
+
+        cut.Find("svg.racing-line").PointerDown(new PointerEventArgs { ClientX = 10, ClientY = 10 });
+        cut.Find("svg.racing-line").PointerUp(new PointerEventArgs { ClientX = 10, ClientY = 10 });
+        pending.SetResult([100, 100]);
+        var moving = _ctx.JSInterop.Setup<double[]>("pitchiefMap.toSvg", _ => true);
+        moving.SetResult([400, 400]);
+        cut.Find("svg.racing-line").MouseMove(new MouseEventArgs { ClientX = 300, ClientY = 300 });
+
+        Assert.Equal(zoomed, cut.Find("svg.racing-line").GetAttribute("viewBox"));
+    }
 }

@@ -94,6 +94,13 @@ else
     private bool _panned;
     private bool _hoverBusy;
     private MapLayout? _layout;
+    private IReadOnlyList<Corner>? _seenCorners;
+    private IReadOnlyList<(CornerMarkers A, CornerMarkers? B)>? _seenMarkers;
+    private IReadOnlyList<MiniSector>? _seenSectors;
+    private bool _down;
+
+    /// <summary>How many times the layout was built (tests: the cursor must not rebuild it).</summary>
+    public int LayoutBuilds { get; private set; }
 
     private sealed record View(double X, double Y, double W, double H);
 
@@ -112,13 +119,19 @@ else
         {
             _seenA = A;
             _seenB = B;
+            (_seenCorners, _seenMarkers, _seenSectors) = (Corners, Markers, MiniSectors);
             _layout = null;
             _view = null;
             _appliedRange = Range;
             return;
         }
 
-        _layout = null;   // markers, sectors or corners may have changed with the same laps
+        // Only new markers, sectors or corners lay the map out again: the cursor re-renders it many times a second.
+        if (!ReferenceEquals(_seenCorners, Corners) || !ReferenceEquals(_seenMarkers, Markers) || !ReferenceEquals(_seenSectors, MiniSectors))
+        {
+            (_seenCorners, _seenMarkers, _seenSectors) = (Corners, Markers, MiniSectors);
+            _layout = null;
+        }
         if (Range != _appliedRange)
         {
             _appliedRange = Range;
@@ -159,6 +172,7 @@ else
             if (B is not null && Markers[i].B is { } mb) AddMarkers(markers, B, mb, "b", projection);
         }
 
+        LayoutBuilds++;
         return _layout = new MapLayout(projection, Lines(A, projection), B is null ? [] : Lines(B, projection), sectors, markers, corners);
     }
 
@@ -298,11 +312,14 @@ else
     private async Task OnDownAsync(PointerEventArgs e)
     {
         _panned = false;
-        _panFrom = _view is null ? null : await ToSvgAsync(e.ClientX, e.ClientY);
+        _down = true;
+        var from = _view is null ? null : await ToSvgAsync(e.ClientX, e.ClientY);
+        if (_down) _panFrom = from;   // the button may have been released while the position was on its way
     }
 
     private async Task OnUpAsync(PointerEventArgs e)
     {
+        _down = false;
         if (_panFrom is null) return;
         _panFrom = null;
         if (_panned && Layout() is { } map)

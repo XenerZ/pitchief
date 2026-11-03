@@ -58,6 +58,8 @@ public sealed class FieldService(
     private SectorTimes _playerBest = SectorTimes.Empty;
     private readonly GapTimer _gaps = new();
     private int? _playerCompleted;
+    private double? _playerLastLap;
+    private PendingLap? _playerPending;
 
     private sealed record Item(SessionKey Key, SimSnapshot Snapshot, bool Replaying);
 
@@ -145,6 +147,8 @@ public sealed class FieldService(
                 _playerBest = SectorTimes.Empty;
                 _gaps.Reset();
                 _playerCompleted = null;
+                _playerLastLap = null;
+                _playerPending = null;
                 _session = item.Key;
             }
 
@@ -193,18 +197,38 @@ public sealed class FieldService(
     /// </summary>
     private void TrackPlayerLap(Item item)
     {
-        if (item.Snapshot.Player is not { CompletedLaps: { } done } p) return;
-        if (_playerCompleted is { } before && done == before + 1 && p.LastLapTime is > 0 and var time
-            && item.Snapshot.Drivers.FirstOrDefault(d => d.IsPlayer) is { } me)
+        if (item.Snapshot.Player is not { } p) return;
+        var at = item.Snapshot.ReceivedAt;
+        if (p.CompletedLaps is { } done)
         {
-            var sectors = p.LastSectors.Total is { } total && Math.Abs(total - time) <= FieldRecorder.SectorTolerance
-                ? p.LastSectors
-                : SectorTimes.Empty;
-            if (!_laps.TryGetValue(me.Key, out var list)) _laps[me.Key] = list = [];
-            list.Add(new FieldLap(item.Key, me, done, time, sectors, null, p.InPitLane == true ? FieldLapFlags.InLap : FieldLapFlags.None, []));
+            if (_playerCompleted is { } before && done == before + 1 && item.Snapshot.Drivers.FirstOrDefault(d => d.IsPlayer) is { } me)
+            {
+                // SimHub may raise the count a packet before the lap time: wait for the time to change (FieldRecorder.LateLapTime).
+                _playerPending = new PendingLap(done, _playerLastLap, me, item.Key, at, p.InPitLane == true);
+            }
+            _playerCompleted = done;
         }
-        _playerCompleted = done;
+
+        if (_playerPending is { } pending)
+        {
+            var fresh = p.LastLapTime is > 0 && p.LastLapTime != pending.TimeBefore;
+            if (fresh || at - pending.Since >= FieldRecorder.LateLapTime)
+            {
+                var time = fresh ? p.LastLapTime : null;
+                var sectors = time is { } t && p.LastSectors.Total is { } total && Math.Abs(total - t) <= FieldRecorder.SectorTolerance
+                    ? p.LastSectors
+                    : SectorTimes.Empty;
+                if (!_laps.TryGetValue(pending.Me.Key, out var list)) _laps[pending.Me.Key] = list = [];
+                list.Add(new FieldLap(pending.Key, pending.Me, pending.Number, time, sectors, null,
+                    pending.InPit ? FieldLapFlags.InLap : FieldLapFlags.None, []));
+                _playerPending = null;
+            }
+        }
+        _playerLastLap = p.LastLapTime;
     }
+
+    /// <summary>The player's finished lap waiting for its lap time.</summary>
+    private sealed record PendingLap(int Number, double? TimeBefore, DriverState Me, SessionKey Key, DateTimeOffset Since, bool InPit);
 
     /// <summary>Saves full batches now, the rest when <see cref="BatchInterval"/> has passed (or everything, <paramref name="all"/>).</summary>
     private async Task FlushAsync(bool all, CancellationToken ct)

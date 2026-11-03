@@ -351,4 +351,26 @@ public sealed class FieldServiceTests : IAsyncDisposable
         Assert.Equal(new SectorTimes(23.3, 18.6, 20.0), laps[0].Sectors);
         Assert.Empty(_store.FieldBatches.SelectMany(b => b));
     }
+
+    [Fact]
+    public async Task A_player_lap_time_one_packet_late_is_waited_for()
+    {
+        // Review: SimHub can raise CompletedLaps a packet before LastLapTime; lap 5 must not take lap 4's time.
+        PlayerTelemetry Player(int completed, double last, SectorTimes sectors)
+            => new() { Name = "Bart", LapDistance = 100, CompletedLaps = completed, LastLapTime = last, LastSectors = sectors };
+        var me = Car("Bart", 1) with { IsPlayer = true };
+        var lap4 = new SectorTimes(37, 33, 33);
+        var lap5 = new SectorTimes(36.8, 32.9, 32.6);
+        Publish(Key1, [me], Player(4, 103.0, lap4));
+        Publish(Key1, [me], Player(5, 103.0, lap4));     // the count is new, the time still lap 4's
+        Publish(Key1, [me], Player(5, 102.3, lap5));
+        _clock.Advance(FieldService.ViewInterval);
+        Publish(Key1, [me], Player(5, 102.3, lap5));
+        await _service.DrainAsync();
+
+        var lap = Assert.Single(_service.Current.Rows.Single().Laps);
+        Assert.Equal(5, lap.Number);
+        Assert.Equal(102.3, lap.LapTimeSeconds);
+        Assert.Equal(lap5, lap.Sectors);
+    }
 }

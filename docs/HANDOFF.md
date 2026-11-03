@@ -75,7 +75,11 @@ English**. The user writes in Polish; answer in Polish.
   Task 7 (`SectorComparison` + `Components/SectorComparisonTable.razor`; Standings tab "Porównanie sektorów";
   Telemetry card `#saved-sector-comparison` — a rival's lap click becomes B; `FieldService` now adds the player's own
   finished laps (time, sectors) to their row in memory, never saved).
-- Next: review of Tasks 5-7, then Task 8 (in-game test with the user), final review, merge question.
+- Review of Tasks 5-7 done and fixed: the player's lap waits for a late LastLapTime (FieldService), the map lays
+  out only when corners/markers/sectors change, a click released before the pointer position arrives no longer
+  pans, the Standings comparison returns to default drivers on a new session.
+- Next: Task 8 (in-game test with the user: Telemetry racing line vs Mine / Rivals / Fastest, mini-sectors, zoom,
+  map ↔ charts cursor, Standings → sector comparison, saved card), final review, merge question.
 
 ## S2 in short (what exists now)
 
