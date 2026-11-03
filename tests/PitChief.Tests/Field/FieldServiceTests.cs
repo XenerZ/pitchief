@@ -32,9 +32,9 @@ public sealed class FieldServiceTests : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _service.DisposeAsync();
 
-    private static DriverState Car(string key, int? position = null, double distance = 100, int lap = 1) => new()
+    private static DriverState Car(string key, int? position = null, double distance = 100, int lap = 1, bool pit = false) => new()
     {
-        Key = key, Name = key, Position = position, Lap = lap, LapDistance = distance, X = distance, Z = 0, SpeedMs = 50,
+        Key = key, Name = key, Position = position, Lap = lap, LapDistance = distance, X = distance, Z = 0, SpeedMs = 50, InPitLane = pit,
     };
 
     /// <summary>Publishes a snapshot at the fake clock's time and advances the clock by <paramref name="step"/> seconds.</summary>
@@ -100,7 +100,7 @@ public sealed class FieldServiceTests : IAsyncDisposable
     /// <summary><paramref name="count"/> rivals side by side crossing the line from lap 1 to lap 2.</summary>
     private void CrossTheLine(SessionKey key, int count)
     {
-        for (var d = 2900.0; d <= 3100; d += 10)
+        for (var d = 2900.0; d <= 3200; d += 10)
             Publish(key, [.. Enumerable.Range(0, count).Select(i => Car($"R{i}", i + 1, d % Length, d < Length ? 1 : 2))]);
     }
 
@@ -153,6 +153,62 @@ public sealed class FieldServiceTests : IAsyncDisposable
         var row = Assert.Single(view.Rows);
         Assert.Empty(row.Laps);
         Assert.Equal(2, _store.FieldBatches.SelectMany(b => b).Count());   // the old session's laps were saved first
+    }
+
+    [Fact]
+    public async Task Player_best_sectors_are_the_best_of_each_sector()
+    {
+        // Review: the game's player bests are the sectors of the best lap; a faster S1 on another lap is still the best S1.
+        var player = new PlayerTelemetry
+        {
+            Name = "Bart", LapDistance = 100, LastSectors = new SectorTimes(29.0, 46, 56), BestSectors = new SectorTimes(29.5, 45, 55),
+        };
+        Publish(Key1, [Car("A", 1) with { BestSectors = new SectorTimes(30, 40, 50) }, Car("Bart", 2) with { IsPlayer = true }], player);
+        await _service.DrainAsync();
+
+        var view = _service.Current;
+        Assert.Equal(29.0, view.SessionBestSectors.S1);
+        Assert.Equal(SectorShade.SessionBest, view.Rows.Single(r => r.Driver.IsPlayer).LastShades.S1);
+        Assert.Equal(new SectorTimes(29.0, 45, 55), view.Rows.Single(r => r.Driver.IsPlayer).BestSectors);
+    }
+
+    [Fact]
+    public async Task Out_laps_do_not_set_best_sectors()
+    {
+        // Review: a pit-lane shortcut must not turn purple. Boundaries at 1000/2000 m; lap 2 at 50 m/s (S1 20 s), lap 3
+        // ends in the pit lane, lap 4 starts there and does its first kilometre at 100 m/s (S1 10 s).
+        var player = new PlayerTelemetry { Name = "Bart", LapDistance = 995, CurrentSectorIndex = 1 };
+        Publish(Key1, [Car("R", 1, 2900)], player);
+        Publish(Key1, [Car("R", 1, 2910)], player with { LapDistance = 1005, CurrentSectorIndex = 2 });
+        Publish(Key1, [Car("R", 1, 2920)], player with { LapDistance = 1995, CurrentSectorIndex = 2 });
+        Publish(Key1, [Car("R", 1, 2930)], player with { LapDistance = 2005, CurrentSectorIndex = 3 });
+        for (var d = 2940.0; d <= 4 * Length + 300; d += 10)
+        {
+            var pit = d >= 3 * Length - 100 && d < 3 * Length + 200;
+            var fast = d >= 3 * Length && d < 3 * Length + 1000;
+            Publish(Key1, [Car("R", 1, d % Length, (int)(d / Length) + 1, pit)], step: fast ? 0.1 : 0.2);
+        }
+        _clock.Advance(FieldService.ViewInterval);
+        Publish(Key1, [Car("R", 1, 310, 5)]);
+        await _service.DrainAsync();
+
+        var row = _service.Current.Rows.Single();
+        Assert.Contains(row.Laps, l => l.Flags.HasFlag(FieldLapFlags.OutLap) && l.Sectors.S1 < 11);
+        Assert.Equal(20, row.BestSectors.S1!.Value, 1);
+    }
+
+    [Fact]
+    public async Task A_cancelled_store_call_does_not_stop_the_service()
+    {
+        // Review: a timeout surfacing as TaskCanceledException killed the consumer for good.
+        _store.FieldSaveFailure = () => new TaskCanceledException("store timeout");
+        CrossTheLine(Key1, 60);
+        await _service.DrainAsync();
+        _clock.Advance(FieldService.ViewInterval);
+        Publish(Key1, [Car("R0", 1, 400, 2)]);
+        await _service.DrainAsync();
+
+        Assert.Equal(400, Assert.Single(_service.Current.Rows).Driver.LapDistance);
     }
 
     [Fact]

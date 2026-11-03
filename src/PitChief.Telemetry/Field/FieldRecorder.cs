@@ -26,6 +26,9 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
     /// <summary>How long a lap-count change waits for the distance to wrap before the lap is cut anyway.</summary>
     public static readonly TimeSpan LineWait = TimeSpan.FromSeconds(2);
 
+    /// <summary>How long a finished lap waits for the game's lap time to change before the clock's is used.</summary>
+    public static readonly TimeSpan LateLapTime = TimeSpan.FromSeconds(1);
+
     /// <summary>The whole field not moving for longer than this is a pause, not a slow field update.</summary>
     public static readonly TimeSpan PauseThreshold = TimeSpan.FromSeconds(1);
 
@@ -51,13 +54,22 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
     private DateTimeOffset? _fieldMovedAt;
     private TimeSpan _fieldStep = TimeSpan.FromSeconds(0.1);
 
+    private double? _playerClock;
+    private double? _playerDistance;
+    private bool _playerMoved;
+
     private sealed record Sample(DateTimeOffset At, double Distance, double? X, double? Z, double? SpeedMs, bool InPit);
+
+    /// <summary>A finished lap waiting up to <see cref="LateLapTime"/> for the game's lap time (some games update it a packet late).</summary>
+    private sealed record Held(int Number, FieldLapFlags Flags, IReadOnlyList<FieldSample> Path, SectorClock.ClockLap? Clock, DateTimeOffset Since, double? LastLapBefore);
 
     private sealed class Rival
     {
         public int Lap;
         public DateTimeOffset SeenAt;
         public Sample? Last;
+        public DriverState? Driver;
+        public Held? Pending;
 
         /// <summary>Recent (time, metres driven by coordinates) for the averaged speed.</summary>
         public readonly Queue<(DateTimeOffset At, double Odometer)> Odometer = new();
@@ -91,7 +103,7 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
         if (!snapshot.FieldKnown) return [];
 
         var raw = snapshot.PacketTime ?? snapshot.ReceivedAt;
-        TrackPause(raw, snapshot.Drivers);
+        TrackPause(raw, snapshot.Drivers, snapshot.Player);
         var at = raw - _paused;
         var length = snapshot.Session.TrackLength is > 0 and var l ? l : (double?)null;
         var laps = new List<FieldLap>();
@@ -106,22 +118,29 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
             if (!_rivals.TryGetValue(d.Key, out var r) || lap < r.Lap || lap > r.Lap + 1)
             {
                 // New, or the lap count jumped (rejoin, restart): nothing carries over.
+                if (r is not null && Resolve(r, r.Driver!, at, force: true) is { } held) laps.Add(held);
                 _clock.Forget(d.Key);
-                _clock.Observe(d.Key, distance, at, lap);
+                _clock.Observe(d.Key, distance, at, lap, length);
                 r = _rivals[d.Key] = new Rival { Lap = lap, LapStart = at, LastLapAtStart = d.LastLap };
                 Add(r, sample, length);
             }
-            else if (at > r.Last!.At && !IsRepeat(r.Last, sample))
+            else
             {
-                _clock.Observe(d.Key, distance, at, lap);
-                if (Step(r, d, sample, lap, length) is { } finished) laps.Add(finished);
+                if (Resolve(r, d, at, force: false) is { } late) laps.Add(late);
+                if (at > r.Last!.At && !IsRepeat(r.Last, sample))
+                {
+                    _clock.Observe(d.Key, distance, at, lap, length);
+                    if (Step(r, d, sample, lap, length) is { } finished) laps.Add(finished);
+                }
             }
 
             r.SeenAt = snapshot.ReceivedAt;
+            r.Driver = d;
         }
 
         foreach (var key in _rivals.Keys.Where(k => !present.Contains(k) && snapshot.ReceivedAt - _rivals[k].SeenAt > AbsenceLimit).ToList())
         {
+            if (Resolve(_rivals[key], _rivals[key].Driver!, at, force: true) is { } held) laps.Add(held);
             _rivals.Remove(key);
             _clock.Forget(key);
         }
@@ -142,29 +161,52 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
         _clock.Reset();
         _paused = TimeSpan.Zero;
         _fieldMovedAt = null;
+        _playerClock = _playerDistance = null;
+        _playerMoved = false;
     }
 
-    /// <summary>A gap in the field's movement longer than <see cref="PauseThreshold"/> is added to the paused time (less one normal update).</summary>
-    private void TrackPause(DateTimeOffset raw, IReadOnlyList<DriverState> drivers)
+    /// <summary>
+    /// A gap in the field's movement longer than <see cref="PauseThreshold"/> during which the player's own lap clock and
+    /// distance stood still too is a pause: it is added to the paused time (less one normal update). Without the player's
+    /// telemetry nothing counts as a pause (a lone rival standing in its box is not one).
+    /// </summary>
+    private void TrackPause(DateTimeOffset raw, IReadOnlyList<DriverState> drivers, PlayerTelemetry? player)
     {
+        var playerMoved = player is null || player.CurrentLapTime != _playerClock || player.LapDistance != _playerDistance;
+        _playerClock = player?.CurrentLapTime;
+        _playerDistance = player?.LapDistance;
+
         var moved = drivers.Any(d => !d.IsPlayer && d.LapDistance is { } distance
             && (!_rivals.TryGetValue(d.Key, out var r) || !IsRepeat(r.Last!, new Sample(raw, distance, d.X, d.Z, null, false))));
-        if (!moved) return;
+        if (!moved)
+        {
+            _playerMoved |= playerMoved;
+            return;
+        }
+
         if (_fieldMovedAt is { } last && raw > last)
         {
             var gap = raw - last;
-            if (gap > PauseThreshold) _paused += gap - _fieldStep;
-            else _fieldStep = gap;
+            if (gap <= PauseThreshold) _fieldStep = gap;
+            else if (!_playerMoved) _paused += gap - _fieldStep;
         }
         _fieldMovedAt = raw;
+        _playerMoved = false;
     }
 
     /// <summary>One new sample of a known rival; the finished lap when it ends one.</summary>
     private FieldLap? Step(Rival r, DriverState d, Sample s, int lap, double? length)
     {
-        var wrapped = IsWrap(r.Last!.Distance, s.Distance);
+        // A wrap far from the line (return to the pits, a reset) is a jump; so is one the lap count never follows.
+        var wrapped = IsLine(r.Last!.Distance, s.Distance, length);
+        if (!wrapped && IsWrap(r.Last.Distance, s.Distance)) r.Jumped = true;
         var counted = lap == r.Lap + 1;
         if (counted) r.CountChangedAt ??= s.At;
+        if (!counted && r.WrapAt is { } stale && s.At - r.Path[stale].At > LineWait)
+        {
+            r.Jumped = true;
+            r.WrapAt = null;
+        }
 
         if (counted && wrapped)
             return Finish(r, d, r.Path.Count, s, length);          // the same packet, or the count waited for the wrap
@@ -179,20 +221,14 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
     }
 
     /// <summary>Ends the lap: <c>Path[..split]</c> is the lap, the rest and <paramref name="s"/> start the next.</summary>
-    private FieldLap Finish(Rival r, DriverState d, int split, Sample s, double? length)
+    private FieldLap? Finish(Rival r, DriverState d, int split, Sample s, double? length)
     {
+        var earlier = Resolve(r, d, s.At, force: true);   // never more than one lap waits
         var carried = r.Path.GetRange(split, r.Path.Count - split);
         r.Path.RemoveRange(split, r.Path.Count - split);
 
         // The clock's lap counts only when it ended after this lap began.
         var clock = _clock.LastCompleted(d.Key) is { } c && c.End > r.LapStart ? c : null;
-        var fresh = d.LastLap is > 0 && d.LastLap != r.LastLapAtStart;
-        var time = fresh && (clock is null || Math.Abs(d.LastLap!.Value - clock.LapTimeSeconds) <= MaxGameClockGap)
-            ? d.LastLap
-            : clock?.LapTimeSeconds;
-        var sectors = time is { } t && d.LastSectors.Total is { } total && Math.Abs(total - t) <= SectorTolerance
-            ? d.LastSectors
-            : clock?.Sectors ?? SectorTimes.Empty;
 
         var nextFirst = carried.FirstOrDefault() ?? s;
         var flags = FieldLapFlags.None;
@@ -201,21 +237,44 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
         if (!r.StartSeen || r.Jumped || (length is { } len && Covered(r.Path, length) / len < MinCoverage)) flags |= FieldLapFlags.Partial;
 
         var start = r.LapStart;
-        var lap = new FieldLap(_session!, d, r.Lap, time, sectors, null, flags,
+        r.Pending = new Held(r.Lap, flags,
             [.. r.Path.Select(p => new FieldSample(
                 (float)p.Distance, (float)Math.Max(0, (p.At - start).TotalSeconds),
-                (float)(p.X ?? double.NaN), (float)(p.Z ?? double.NaN), (float)(p.SpeedMs ?? double.NaN)))]);
+                (float)(p.X ?? double.NaN), (float)(p.Z ?? double.NaN), (float)(p.SpeedMs ?? double.NaN)))],
+            clock, s.At, r.LastLapAtStart);
 
         r.Lap = d.Lap!.Value;
         r.StartSeen = true;
         r.Jumped = false;
         r.WrapAt = null;
         r.CountChangedAt = null;
-        r.LastLapAtStart = d.LastLap;
         r.LapStart = _clock.LapStart(d.Key) is { } line && line > start ? line : nextFirst.At;
         r.Path = carried;
         Add(r, s, length);
-        return lap;
+        return earlier ?? Resolve(r, d, s.At, force: false);
+    }
+
+    /// <summary>
+    /// The waiting lap once the game's lap time changed (or <see cref="LateLapTime"/> passed, or <paramref name="force"/>):
+    /// the game's time when fresh and close to the clock's, else the clock's; the game's sectors when they add up to it.
+    /// </summary>
+    private FieldLap? Resolve(Rival r, DriverState d, DateTimeOffset at, bool force)
+    {
+        if (r.Pending is not { } h) return null;
+        var fresh = d.LastLap is > 0 && d.LastLap != h.LastLapBefore;
+        if (!fresh && !force && at - h.Since < LateLapTime) return null;
+
+        var clock = h.Clock;
+        var time = fresh && (clock is null || Math.Abs(d.LastLap!.Value - clock.LapTimeSeconds) <= MaxGameClockGap)
+            ? d.LastLap
+            : clock?.LapTimeSeconds;
+        var sectors = time is { } t && d.LastSectors.Total is { } total && Math.Abs(total - t) <= SectorTolerance
+            ? d.LastSectors
+            : clock?.Sectors ?? SectorTimes.Empty;
+
+        r.Pending = null;
+        r.LastLapAtStart = d.LastLap;
+        return new FieldLap(_session!, d, h.Number, time, sectors, null, h.Flags, h.Path);
     }
 
     private static void Add(Rival r, Sample s, double? length)
@@ -272,6 +331,10 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
     }
 
     private static bool IsWrap(double before, double after) => after < before / 2 && before - after > MinWrapMetres;
+
+    /// <summary>A wrap from near the end of the lap to near its start (any wrap when the track length is unknown).</summary>
+    private static bool IsLine(double before, double after, double? length)
+        => IsWrap(before, after) && (length is not { } l || (before >= (1 - MaxStepShare) * l && after <= MaxStepShare * l));
 
     private static bool IsRepeat(Sample last, Sample s) => last.Distance == s.Distance && last.X == s.X && last.Z == s.Z;
 }

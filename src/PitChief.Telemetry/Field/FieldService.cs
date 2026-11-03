@@ -55,6 +55,7 @@ public sealed class FieldService(
     private SessionKey? _session;
     private DateTimeOffset? _publishedAt;
     private Item? _unpublished;
+    private SectorTimes _playerBest = SectorTimes.Empty;
 
     private sealed record Item(SessionKey Key, SimSnapshot Snapshot, bool Replaying);
 
@@ -139,8 +140,11 @@ public sealed class FieldService(
                 _recorder.Boundaries.Reset();
                 _recorder.Reset();
                 _laps.Clear();
+                _playerBest = SectorTimes.Empty;
                 _session = item.Key;
             }
+
+            if (item.Snapshot.Player?.LastSectors is { } mine) _playerBest = Min(_playerBest, mine);
 
             foreach (var lap in _recorder.OnSnapshot(item.Key, item.Snapshot))
             {
@@ -163,8 +167,9 @@ public sealed class FieldService(
                 Changed?.Invoke();
             }
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
+            // A store timeout surfaces as TaskCanceledException too: only our own shutdown may end the consumer.
             logger.LogError(ex, "Field update failed");
         }
     }
@@ -186,7 +191,7 @@ public sealed class FieldService(
         {
             await store.SaveFieldLapsAsync(batch, ct).ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             logger.LogWarning(ex, "{Count} rival laps were not saved", batch.Count);
         }
@@ -225,13 +230,26 @@ public sealed class FieldService(
     private (SectorTimes Current, SectorTimes Last, SectorTimes Best) Sectors(DriverState d, PlayerTelemetry? player)
     {
         if (d.IsPlayer && player is not null)
-            return (Or(player.CurrentSectors, d.CurrentSectors), Or(player.LastSectors, d.LastSectors), Or(player.BestSectors, d.BestSectors));
+        {
+            // The game's player bests are the sectors of the best lap; the best of each sector can be on another lap.
+            return (Or(player.CurrentSectors, d.CurrentSectors), Or(player.LastSectors, d.LastSectors),
+                Min(Min(player.BestSectors, d.BestSectors), _playerBest));
+        }
 
         var laps = _laps.TryGetValue(d.Key, out var list) ? list : [];
-        var recordedBest = new SectorTimes(laps.Min(l => l.Sectors.S1), laps.Min(l => l.Sectors.S2), laps.Min(l => l.Sectors.S3));
+        var eligible = laps.Where(l => (l.Flags & (FieldLapFlags.Partial | FieldLapFlags.OutLap | FieldLapFlags.InLap)) == 0).ToList();
+        var recordedBest = new SectorTimes(eligible.Min(l => l.Sectors.S1), eligible.Min(l => l.Sectors.S2), eligible.Min(l => l.Sectors.S3));
         return (Or(d.CurrentSectors, _recorder.CurrentSectors(d.Key)),
             Or(d.LastSectors, laps.LastOrDefault()?.Sectors ?? SectorTimes.Empty),
-            Or(d.BestSectors, recordedBest));
+            Min(d.BestSectors, recordedBest));
+    }
+
+    /// <summary>Each sector's smaller known time.</summary>
+    private static SectorTimes Min(SectorTimes a, SectorTimes b)
+    {
+        static double? One(double? x, double? y) => x is { } p && y is { } q ? Math.Min(p, q) : x ?? y;
+        var s = new SectorTimes(One(a.S1, b.S1), One(a.S2, b.S2), One(a.S3, b.S3));
+        return s == SectorTimes.Empty ? SectorTimes.Empty : s;
     }
 
     private static SectorTimes Or(SectorTimes first, SectorTimes fallback)
@@ -240,7 +258,7 @@ public sealed class FieldService(
 
     private static SectorShade Shade(double? time, double? personalBest, double? sessionBest)
         => time is not { } t ? SectorShade.None
-            : sessionBest is { } sb && Math.Abs(t - sb) < SameTime ? SectorShade.SessionBest
-            : personalBest is { } pb && Math.Abs(t - pb) < SameTime ? SectorShade.PersonalBest
+            : sessionBest is { } sb && t <= sb + SameTime ? SectorShade.SessionBest
+            : personalBest is { } pb && t <= pb + SameTime ? SectorShade.PersonalBest
             : SectorShade.Slower;
 }

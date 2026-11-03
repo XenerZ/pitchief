@@ -201,8 +201,12 @@ public sealed class FakeTelemetryStore : ITelemetryStore
 
     public TimeSpan? DeletedFieldDataOlderThan { get; private set; }
 
+    /// <summary>When set, <see cref="SaveFieldLapsAsync"/> fails with it.</summary>
+    public Func<Exception>? FieldSaveFailure { get; set; }
+
     public Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct)
     {
+        if (FieldSaveFailure is { } failure) return Task.FromException(failure());
         lock (FieldBatches) FieldBatches.Add(laps);
         return Task.CompletedTask;
     }

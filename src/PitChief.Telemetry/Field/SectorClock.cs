@@ -19,6 +19,9 @@ public sealed class SectorClock(SectorBoundaries boundaries)
     /// <summary>A drop in distance smaller than this is jitter or a car backing up, never the line.</summary>
     private const double MinWrapMetres = 100;
 
+    /// <summary>The line is crossed from the last to the first this share of the lap.</summary>
+    private const double LineShare = 0.15;
+
     private readonly Dictionary<string, Car> _cars = [];
 
     private sealed class Car
@@ -36,7 +39,9 @@ public sealed class SectorClock(SectorBoundaries boundaries)
         public ClockLap? Last;
     }
 
-    public void Observe(string driverKey, double lapDistance, DateTimeOffset at, int lap)
+    /// <param name="trackLength">When known, a wrap that does not go from the last to the first 15 % of the lap is a jump
+    /// (return to the pits, a reset), not the line: the lap in progress becomes untimed.</param>
+    public void Observe(string driverKey, double lapDistance, DateTimeOffset at, int lap, double? trackLength = null)
     {
         if (!_cars.TryGetValue(driverKey, out var car))
         {
@@ -47,7 +52,13 @@ public sealed class SectorClock(SectorBoundaries boundaries)
         var dt = (at - car.At).TotalSeconds;
         if (dt <= 0) return;
 
-        if (lapDistance < car.Distance / 2 && car.Distance - lapDistance > MinWrapMetres)
+        var wrapped = lapDistance < car.Distance / 2 && car.Distance - lapDistance > MinWrapMetres;
+        if (wrapped && trackLength is { } length && (car.Distance < (1 - LineShare) * length || lapDistance > LineShare * length))
+        {
+            car.LapStart = car.S1At = car.S2At = null;
+            car.SpeedMs = null;
+        }
+        else if (wrapped)
         {
             // Over the line: the distance after it at the speed the car had before it.
             var line = car.SpeedMs is > 0 and var v

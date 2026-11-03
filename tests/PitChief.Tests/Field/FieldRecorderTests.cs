@@ -29,8 +29,13 @@ public sealed class FieldRecorderTests
     {
         _t = seconds;
         var at = T0.AddSeconds(seconds);
-        return _recorder.OnSnapshot(Key, new SimSnapshot(at, at, Session, null, drivers, fieldKnown));
+        // The player drives on (their lap clock runs) unless the test froze them, as a game pause does.
+        var clock = _playerFrozenAt ?? seconds;
+        var player = new PlayerTelemetry { CurrentLapTime = clock, LapDistance = clock * 10 % Length };
+        return _recorder.OnSnapshot(Key, new SimSnapshot(at, at, Session, player, drivers, fieldKnown));
     }
+
+    private double? _playerFrozenAt;
 
     /// <summary>Drives the rival at 50 m/s, a sample every 0.2 s (10 m), from <paramref name="from"/> to <paramref name="to"/> metres of race distance.</summary>
     private List<FieldLap> Drive(double from, double to, Func<double, int, DriverState>? car = null, double startAt = 0)
@@ -146,12 +151,52 @@ public sealed class FieldRecorderTests
         // Paused at 1500 m of lap 2 for 13 s: the source keeps sending packets, the field does not move (LMU recording).
         Drive(2900, Length + 1500);
         var paused = _t;
+        _playerFrozenAt = paused;
         for (var i = 1; i <= 65; i++) At(paused + i * 0.2, Car(1500, 2));
+        _playerFrozenAt = null;
         var laps = Drive(Length + 1510, 2 * Length + 100, startAt: paused + 13.2);
 
         var lap = Assert.Single(laps);
         Assert.Equal(60, lap.LapTimeSeconds!.Value, 1);
         Assert.InRange(lap.Path[^1].Time, 59.5, 60);
+    }
+
+    [Fact]
+    public void A_rival_standing_while_the_player_drives_is_not_a_pause()
+    {
+        // Review: the only rival on track stops for 30 s (the rest are in the garage): its lap really took 30 s longer.
+        Drive(2900, Length + 1500);
+        var stopped = _t;
+        for (var i = 1; i <= 150; i++) At(stopped + i * 0.2, Car(1500, 2, speed: 0));
+        var laps = Drive(Length + 1510, 2 * Length + 100, startAt: stopped + 30.2);
+
+        Assert.Equal(90, Assert.Single(laps).LapTimeSeconds!.Value, 1);
+    }
+
+    [Fact]
+    public void Going_back_across_the_line_is_not_a_lap()
+    {
+        // Review: "return to pits" from 1500 m to 50 m of the same lap (the count stays) is a jump, not the line.
+        Drive(2900, Length + 1500);
+        At(_t + 0.2, Car(50, 2));
+        var laps = Drive(60, Length + 100, (x, l) => Car(x, l + 1), _t + 0.2);
+
+        var lap = Assert.Single(laps);
+        Assert.Equal(2, lap.Number);
+        Assert.True(lap.Flags.HasFlag(FieldLapFlags.Partial));
+        Assert.Null(lap.LapTimeSeconds);   // neither the game nor a whole line-to-line lap times it
+    }
+
+    [Fact]
+    public void A_game_lap_time_one_packet_late_is_waited_for()
+    {
+        // Review: the game updates LastLap a packet after the count; the lap must not take the previous lap's time.
+        // The game's last lap while lap l runs: lap 1 (partial) 60.3, lap 2 60.2, lap 3 60.4; the first packet of a lap still shows the one before.
+        static double Shown(int l) => l switch { 2 => 60.3, 3 => 60.2, 4 => 60.4, _ => 70.0 };
+        var laps = Drive(2900, 3 * Length + 100, (x, l) => Car(x, l, lastLap: Shown(x < 10 ? l - 1 : l)));
+
+        Assert.Equal(60.2, laps.Single(l => l.Number == 2).LapTimeSeconds!.Value, 3);
+        Assert.Equal(60.4, laps.Single(l => l.Number == 3).LapTimeSeconds!.Value, 3);
     }
 
     [Fact]
