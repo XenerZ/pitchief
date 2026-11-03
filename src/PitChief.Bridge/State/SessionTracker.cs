@@ -16,6 +16,7 @@ public sealed class SessionTracker(IClock clock)
     private bool _restartRaised;
     private int? _lap;
     private double? _lapTime;
+    private double? _lapDistance;
 
     public SessionKey Track(SimSnapshot snapshot)
     {
@@ -25,7 +26,10 @@ public sealed class SessionTracker(IClock clock)
         var identity = new SessionKey(p?.Name ?? "", 0, s.Game, s.TrackId, p?.CarModel ?? "", s.SessionTypeName);
 
         var restartRaised = s.Restarted && !_restartRaised;
-        var lapTimeWentBack = p?.CurrentLap is 0 or 1 && p.CurrentLap == _lap && p.CurrentLapTime < _lapTime - 1;
+        // SimHub resets the clock and the distance one packet before CurrentLap at the line (step 0, AC and LMU): that is
+        // a lap ending, not a restart.
+        var atTheLine = s.TrackLength is { } length && _lapDistance > 0.9 * length && p?.LapDistance < 0.1 * length;
+        var lapTimeWentBack = p?.CurrentLap is 0 or 1 && p.CurrentLap == _lap && p.CurrentLapTime < _lapTime - 1 && !atTheLine;
         var otherSourceSession = s.SourceSessionId is not null && _sourceId is not null && s.SourceSessionId != _sourceId;
 
         if (_key is null || _key with { SessionStartUnix = 0 } != identity || restartRaised || lapTimeWentBack || otherSourceSession)
@@ -39,6 +43,7 @@ public sealed class SessionTracker(IClock clock)
         _sourceId = s.SourceSessionId ?? _sourceId;
         _lap = p?.CurrentLap;
         _lapTime = p?.CurrentLapTime;
+        _lapDistance = p?.LapDistance;
         return _key;
     }
 
@@ -49,5 +54,6 @@ public sealed class SessionTracker(IClock clock)
         _restartRaised = false;
         _lap = null;
         _lapTime = null;
+        _lapDistance = null;
     }
 }

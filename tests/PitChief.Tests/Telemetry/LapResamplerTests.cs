@@ -46,6 +46,39 @@ public class LapResamplerTests
     }
 
     [Fact]
+    public void Repeated_positions_do_not_make_a_lap_look_holed()
+    {
+        // Review 2 m4: LMU repeats the position on every other packet; 300 km/h at 10 Hz on a 2.4 km track.
+        var samples = new List<LapSample>();
+        for (var i = 0; i * 8.3 < 2400; i++)
+        {
+            var d = (i / 2) * 16.6;
+            samples.Add(new LapSample(d, i * 0.1, 83, 1, 0, 6, null, d, 0, false));
+        }
+
+        var (_, coverage) = LapResampler.Resample(samples, 2400);
+
+        Assert.True(coverage > 0.95, $"coverage {coverage:P0}");
+    }
+
+    [Fact]
+    public void A_stop_on_track_is_not_an_outage()
+    {
+        // Step 0, AC lap 3: after a crash the car rolled back and set off again; data kept coming (10 Hz), so the lap is
+        // whole, although by distance the times of the three passes interleave.
+        var samples = new List<LapSample>();
+        var t = 0.0;
+        void At(double d) { samples.Add(new LapSample(d, t, 20, 0, 0, 1, null, d, 0, false)); t += 0.1; }
+        for (var d = 0.0; d <= 3000; d += 10) At(d);
+        for (var d = 2995.0; d >= 2900; d -= 5) At(d);
+        for (var d = 2902.0; d < 5800; d += 10) At(d);
+
+        var (_, coverage) = LapResampler.Resample(samples, 5800);
+
+        Assert.True(coverage > 0.95, $"coverage {coverage:P0}");
+    }
+
+    [Fact]
     public void Coverage_is_the_lap_without_its_holes()
     {
         var samples = Every(10, 5800).Where(s => s.Distance is < 1500 or > 3500).ToList();   // 2 km without data

@@ -33,6 +33,7 @@ public sealed class DiagnosticsMonitorTests : IDisposable
     [Fact]
     public async Task Waits_for_game_data_while_crewchief_runs_and_simhub_has_none_then_clears()
     {
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.NoGame;   // SimHub answers, the game is in its menu
         Running();
         await _ctx.StartBridgeAsync(Snapshot(2, 10));
         var monitor = _ctx.Monitor;
@@ -109,6 +110,21 @@ public sealed class DiagnosticsMonitorTests : IDisposable
         Assert.Equal(DiagnosticsMonitor.RadioEntryLimit, radio.Count);
         Assert.Equal("phrase 59", radio[0].Text);
         Assert.Equal("phrase 10", radio[^1].Text);
+    }
+
+    [Fact]
+    public async Task Does_not_say_waiting_while_simhub_is_down()
+    {
+        // Review 2 m6: "waiting, normal in the menu" next to "start SimHub" contradicts it; waiting is only for NoGame.
+        Running();
+        await _ctx.StartBridgeAsync(Snapshot(2, 10));
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.Unavailable;
+        _ctx.Monitor.Poll();
+        Assert.False(_ctx.Monitor.Current.WaitingForTelemetry);
+
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.NoGame;
+        _ctx.Monitor.Poll();
+        Assert.True(_ctx.Monitor.Current.WaitingForTelemetry);
     }
 
     [Fact]

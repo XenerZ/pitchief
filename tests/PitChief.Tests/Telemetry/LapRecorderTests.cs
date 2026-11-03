@@ -290,6 +290,51 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void Clock_reset_a_packet_before_the_lap_number_keeps_the_lap()
+    {
+        // Review 2 I1: SimHub (AC and LMU) resets the lap clock and distance one packet before CurrentLap changes.
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+        Assert.Null(rec.OnSample(Session, F(2, 2, 0.05, prevTime: 89.95)));   // the line, still "lap 2"
+
+        var lap = rec.OnSample(Session, F(3, 6, 0.1, prevTime: 89.95));
+
+        Assert.NotNull(lap);
+        Assert.Equal(2, lap.Number);
+        Assert.Equal(89.95, lap.LapTimeSeconds, 3);
+    }
+
+    [Fact]
+    public void A_lap_invalidated_once_stays_invalid()
+    {
+        // Review 2 I3: the game may report the lap valid again later in the lap.
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2, isValid: d => d is < 2000 or > 2500);
+
+        var lap = rec.OnSample(Session, F(3, 2, 0.1, prevTime: 90, isValid: true));
+
+        Assert.False(lap!.Valid);
+    }
+
+    [Fact]
+    public void A_simhub_outage_of_a_few_seconds_keeps_the_lap_from_analysis()
+    {
+        // Review 2 I2: 15 s without data on a 147 s lap is a 10% hole - small in distance, but the trace across it is a
+        // straight line, so the lap must not be analysed or become a reference.
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        for (var d = 0.0; d < Length; d += 10)
+            if (d is < 2000 or > 2580) rec.OnSample(Session, F(2, d, d / Length * 147));
+
+        var lap = rec.OnSample(Session, F(3, 2, 0.1, prevTime: 147));
+
+        Assert.NotNull(lap);
+        Assert.True(lap.Coverage < PitChief.Telemetry.Live.TelemetryService.AnalysisCoverage, $"coverage {lap.Coverage:P0}");
+    }
+
+    [Fact]
     public void Stale_last_lap_time_at_the_line_falls_back_to_the_lap_clock()
     {
         // SimHub switches CurrentLap a packet before LastLapTime: the boundary still reports the lap before.
@@ -389,7 +434,7 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(events > 0);
         foreach (var l in laps)
             output.WriteLine($"lap #{l.Number} {l.LapTimeSeconds:F3}s cov={l.Coverage:F3} len={l.TrackLength:F1} pit={l.Pit} valid={l.Valid}");
-        var good = laps.Where(l => l.Coverage >= 0.85).ToList();
+        var good = laps.Where(l => l.Coverage >= 0.85 && !l.Partial).ToList();
 
         // Step 0: laps 2 and 3 of the AC run (CrewChief logged 1:13.662 for lap 3), Monza 66 junior = 2395.6 m.
         Assert.Equal([62.441, 73.662], good.Select(l => Math.Round(l.LapTimeSeconds, 3)));
@@ -402,7 +447,7 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         var (laps, _) = await SimHubRecording.ReplayAsync(SimHubRecording.Lmu);
 
-        var lap = Assert.Single(laps, l => l.Coverage >= 0.85);
+        var lap = Assert.Single(laps, l => l.Coverage >= 0.85 && !l.Partial);
         Assert.Equal(2, lap.Number);
         Assert.Equal(147.852, lap.LapTimeSeconds, 3);   // 2:27.852 (step 0)
         Assert.Equal(5497.4, lap.TrackLength, 1);

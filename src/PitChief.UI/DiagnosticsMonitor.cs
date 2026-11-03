@@ -15,7 +15,7 @@ namespace PitChief.UI;
 /// <param name="Session">Session of the latest SimHub snapshot; null before the first.</param>
 /// <param name="SharedMemory">Latest shared-memory read; null while CrewChief's region is unavailable.</param>
 /// <param name="HeartbeatMoving">CrewChief's <c>TickCount</c> changed since the previous poll.</param>
-/// <param name="WaitingForTelemetry">CrewChief runs but SimHub gives no game data (neutral info: the game may be in its menu).</param>
+/// <param name="WaitingForTelemetry">CrewChief runs and SimHub answers without game data (neutral: the game may be in its menu).</param>
 /// <param name="Radio">The newest radio entries, newest first (at most <see cref="DiagnosticsMonitor.RadioEntryLimit"/>).</param>
 /// <param name="TelemetryStore">State of the telemetry database (shown localized; the raw detail is in the log).</param>
 public sealed record DiagnosticsReading(
@@ -159,7 +159,7 @@ public sealed class DiagnosticsMonitor : IDisposable
             race.Session,
             shm,
             moving,
-            _bridge.IsStarted && _state.Status.State == SupervisorState.Running && simHub != SimSourceState.Live,
+            _bridge.IsStarted && _state.Status.State == SupervisorState.Running && simHub == SimSourceState.NoGame,
             radio,
             _store.Problem)
         {

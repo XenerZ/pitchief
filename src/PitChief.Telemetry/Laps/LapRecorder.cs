@@ -64,10 +64,17 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
 
         if (lap == _lap)
         {
-            if (frame.CurrentLapTime is { } t && t < _lastLapTime - 1)
+            if (frame.CurrentLapTime is { } t && t < _lastLapTime - 1 && AtTheLine(frame))
+            {
+                // SimHub resets the clock and the distance one packet before CurrentLap (step 0): the next packet
+                // finishes the lap.
+                return null;
+            }
+
+            if (frame.CurrentLapTime is { } back && back < _lastLapTime - 1)
             {
                 // Lap time went backwards inside one lap: session restart or teleport.
-                Discard($"lap time went back from {_lastLapTime:F1} s to {t:F1} s on lap {lap}");
+                Discard($"lap time went back from {_lastLapTime:F1} s to {back:F1} s on lap {lap}");
                 Reset();
                 _session = session;
                 Begin(lap, first: true);
@@ -95,6 +102,10 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
         return result;
     }
 
+    private bool AtTheLine(PlayerTelemetry frame)
+        => (knownTrackLength() ?? _lastLength) is { } length && _samples.Count > 0
+           && _samples[^1].Distance > (1 - WrapZone) * length && frame.LapDistance < WrapZone * length;
+
     /// <summary>Same session, except that CrewChief swaps the session-type segment to or from NewSession.</summary>
     private static bool SameSession(SessionKey a, SessionKey b) =>
         a.Equals(b)
@@ -114,7 +125,7 @@ public sealed class LapRecorder(Func<double?> knownTrackLength, Action<string>? 
     {
         _reportedDuringLap = frame.LastLapTime;
         if (frame.InPitLane == true) _pit = true;
-        if (frame.LapValid is { } isValid) _lastValid = isValid;
+        if (frame.LapValid is { } isValid) _lastValid = (_lastValid ?? true) && isValid;   // once invalid, invalid
         if (frame.LapDistance is not { } distance || frame.CurrentLapTime is not { } time) return;
 
         // Game reset the lap time/lap number before the distance wrapped: a sample right after the change with a

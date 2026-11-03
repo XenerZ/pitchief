@@ -52,6 +52,17 @@ public sealed class SessionTrackerTests
     }
 
     [Fact]
+    public void Clock_reset_a_packet_before_the_lap_number_is_the_same_session()
+    {
+        // Review 2 I1 (both step 0 recordings): at the end of lap 1 the clock and the distance reset one packet before
+        // CurrentLap changes.
+        var first = _tracker.Track(Snap(lap: 1, lapTime: 69.0) with { Player = Snap().Player! with { CurrentLap = 1, CurrentLapTime = 69.0, LapDistance = 2390 } });
+        var line = _tracker.Track(Snap() with { Player = Snap().Player! with { CurrentLap = 1, CurrentLapTime = 0.003, LapDistance = 2.2 } });
+
+        Assert.Equal(first, line);
+    }
+
+    [Fact]
     public void Lap_time_reset_at_a_new_lap_is_the_same_session()
     {
         var first = _tracker.Track(Snap(lap: 2, lapTime: 80));

@@ -238,6 +238,7 @@ public sealed class DiagnosticsPageTests : IDisposable
     [Fact]
     public async Task Shows_waiting_for_telemetry_info_with_checklist()
     {
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.NoGame;   // SimHub answers, the game is in its menu
         SetRunning();
         _ctx.Activate();
         await _ctx.StartBridgeAsync(Snapshot(2, 10));

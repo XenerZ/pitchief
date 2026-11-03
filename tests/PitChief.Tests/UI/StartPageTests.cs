@@ -264,6 +264,7 @@ public sealed class StartPageTests : IDisposable
     [Fact]
     public async Task Shows_waiting_for_telemetry_info_instead_of_a_warning()
     {
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.NoGame;   // SimHub answers, the game is in its menu
         _ctx.Supervisor.Status = Status(SupervisorState.Running, LmuSpike);
         _ctx.Activate();
         var cut = _ctx.RenderWithServices<Start>();
