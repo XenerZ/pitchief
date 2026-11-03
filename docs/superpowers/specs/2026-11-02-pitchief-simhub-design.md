@@ -90,11 +90,14 @@ Nic w modelu nie zależy od SimHub ani CrewChief.
 - Ścieżka zapisana w surowych próbkach (bez zagęszczania); interpolacja dopiero przy porównaniu.
 - Gracz zapisywany tylko przez `LapRecorder` (pełne kanały) — `FieldRecorder` go pomija, by nie dublować.
 
-### 5.3 Baza (schemat v2)
+### 5.3 Baza (schemat v3)
 
-- Nowa tabela `drivers(id, session_id, driver_key, name, number, car, car_class, is_player)`.
-- `laps` dostaje `driver_id` (NOT NULL po migracji), `s1`, `s2`, `s3`, `flags`. Kanały gracza i ścieżki rywali w tej samej kolumnie punktów, kodowane `LapPointsCodec` (nowa wersja formatu z flagą „tylko linia i prędkość”).
-- Migracja v1 → v2 przy otwarciu: dla każdej sesji tworzony wiersz kierowcy-gracza, okrążenia przypisane do niego; kopia pliku bazy przed migracją (`telemetry.db.v1.bak`).
+Zmienione przy planowaniu S2 (2026-11-03): rywale w osobnych tabelach, żeby rekord, odniesienia, retencja i analiza gracza działały bez zmian, a dane rywali (linia i prędkość, inne sprzątanie) nie mieszały się z pełnymi kanałami gracza. Baza ma już wersję 2 (z M4–M5), więc to wersja 3.
+
+- Nowa tabela `drivers(id, session_id, driver_key, name, number, car, car_class)` — tylko rywale; sesja ta sama co okrążeń gracza.
+- Nowa tabela `field_laps(id, driver_id, number, time_ms, s1_ms, s2_ms, s3_ms, valid, flags, recorded_at, path)`; `path` = surowe próbki (dystans, czas, X, Z, prędkość) float32.
+- `laps` (gracz) dostaje `s1_ms`, `s2_ms`, `s3_ms`.
+- Migracja v2 → v3 przy otwarciu, w jednej transakcji; kopia pliku przed migracją (`sessions.db.v2.bak`).
 - Diagnostyka: „Usuń dane rywali starsze niż N dni” (domyślnie 30); okrążenia gracza nie są usuwane automatycznie.
 
 ## 6. Interfejs
