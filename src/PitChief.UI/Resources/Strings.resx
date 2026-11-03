@@ -1150,4 +1150,43 @@ No: leave it running and show its window.</value>
   <data name="RacingLineNoMap" xml:space="preserve">
     <value>These laps have no world positions, so there is no map; the charts and tables below still compare them.</value>
   </data>
+  <data name="RefTabMine" xml:space="preserve">
+    <value>Mine</value>
+  </data>
+  <data name="RefTabRivals" xml:space="preserve">
+    <value>Rivals</value>
+  </data>
+  <data name="RefTabFastest" xml:space="preserve">
+    <value>Fastest</value>
+  </data>
+  <data name="RefTabRivalsEmpty" xml:space="preserve">
+    <value>No rival laps on this track yet.</value>
+  </data>
+  <data name="RefTabFastestEmpty" xml:space="preserve">
+    <value>No other lap on this track and car yet.</value>
+  </data>
+  <data name="RefRivalLap" xml:space="preserve">
+    <value>{0} · lap {1} · {2}</value>
+  </data>
+  <data name="RivalLineNote" xml:space="preserve">
+    <value>A rival's line comes from about 10 positions a second — an approximation.</value>
+  </data>
+  <data name="MiniSectorTableTitle" xml:space="preserve">
+    <value>Mini-sectors</value>
+  </data>
+  <data name="MiniSectorColumn" xml:space="preserve">
+    <value>Slice</value>
+  </data>
+  <data name="MiniSectorMinSpeed" xml:space="preserve">
+    <value>Min. km/h A / B</value>
+  </data>
+  <data name="MarkerBrake" xml:space="preserve">
+    <value>braking</value>
+  </data>
+  <data name="MarkerApex" xml:space="preserve">
+    <value>minimum</value>
+  </data>
+  <data name="MarkerThrottle" xml:space="preserve">
+    <value>throttle</value>
+  </data>
 </root>

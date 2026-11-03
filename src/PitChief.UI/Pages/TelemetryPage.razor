@@ -5,6 +5,7 @@
 @inject ITelemetryService Telemetry
 @inject IRaceStateStream Stream
 @inject ILapAnalyzer Analyzer
+@inject IReferenceCatalog Catalog
 @inject AppState State
 @inject Texts T
 @inject ILogger<TelemetryPage> Logger
@@ -111,24 +112,67 @@
     {
         <div class="card glass-lite compare-bar">
             <span class="compare-a"><b>A</b> @T.Format("RefLap", lapA.Number, LiveFormat.LapTime(lapA.LapTimeSeconds))</span>
-            <label class="ref-picker">
-                <span><b>B</b></span>
-                <select id="ref-b" @key="_selectVersion" @onchange="OnReferenceChangedAsync">
-                    @foreach (var option in _options)
-                    {
-                        <option value="@option.Value" selected="@(option.Value == _bValue)">@OptionLabel(option, culture)</option>
-                    }
-                </select>
-            </label>
-            @if (view is not null)
+            <span class="ref-tabs" role="tablist" aria-label="B">
+                <b>B</b>
+                <button id="ref-tab-mine" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.Mine ? "active" : null)"
+                        @onclick="() => PickTabAsync(ReferenceTab.Mine)">@T["RefTabMine"]</button>
+                <button id="ref-tab-rivals" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.Rivals ? "active" : null)"
+                        disabled="@(_refs.RivalBests.Count == 0)" title="@(_refs.RivalBests.Count == 0 ? T["RefTabRivalsEmpty"] : null)"
+                        @onclick="() => PickTabAsync(ReferenceTab.Rivals)">@T["RefTabRivals"]</button>
+                <button id="ref-tab-fastest" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.Fastest ? "active" : null)"
+                        disabled="@(_refs.Fastest is null)" title="@(_refs.Fastest is null ? T["RefTabFastestEmpty"] : null)"
+                        @onclick="() => PickTabAsync(ReferenceTab.Fastest)">@T["RefTabFastest"]</button>
+            </span>
+            @if (_tab == ReferenceTab.Mine)
             {
-                <small id="compare-b-lap" class="hint" data-lap-id="@view.LapBId">@T.Format("ChartLabelLap", view.NumberB)</small>
+                <label class="ref-picker">
+                    <select id="ref-b" @key="_selectVersion" @onchange="OnReferenceChangedAsync" aria-label="B">
+                        @foreach (var option in _options)
+                        {
+                            <option value="@option.Value" selected="@(option.Value == _bValue)">@OptionLabel(option, culture)</option>
+                        }
+                    </select>
+                </label>
+                @if (view is not null)
+                {
+                    <small id="compare-b-lap" class="hint" data-lap-id="@view.LapBId">@T.Format("ChartLabelLap", view.NumberB)</small>
+                }
+                @if (_options.Count == 0 && _optionsLoaded)
+                {
+                    <span class="hint">@T["TelemetryNoReference"]</span>
+                }
             }
-            @if (_options.Count == 0 && _optionsLoaded)
+            else if (_rivalChoice is { } chosen)
             {
-                <span class="hint">@T["TelemetryNoReference"]</span>
+                <small id="compare-b-label" class="hint">@T.Format("RefRivalLap", chosen.DriverName, chosen.Number, LiveFormat.LapTime(chosen.LapTimeSeconds))</small>
             }
         </div>
+
+        @if (_tab == ReferenceTab.Rivals)
+        {
+            <div id="rival-list" class="card glass-lite rival-list">
+                @foreach (var rival in _refs.RivalBests)
+                {
+                    var current = rival;
+                    var picked = _rivalChoice?.DriverName == rival.DriverName;
+                    <button type="button" class="rival-row @(picked ? "selected" : null)" data-driver="@rival.DriverName" @onclick="() => PickRivalAsync(current)">
+                        <span class="rival-name">@rival.DriverName</span>
+                        <span class="rival-time">@LiveFormat.LapTime(rival.LapTimeSeconds)</span>
+                        <span class="rival-car">@rival.Car</span>
+                        <span class="rival-gap num @(rival.LapTimeSeconds < lapA.LapTimeSeconds ? "loss" : "gain")">@LiveFormat.Signed(rival.LapTimeSeconds - lapA.LapTimeSeconds, culture) s</span>
+                    </button>
+                    @if (picked && _refs.RivalLaps.TryGetValue(rival.DriverName, out var hisLaps) && hisLaps.Count > 1)
+                    {
+                        <select id="rival-lap" class="rival-lap" @onchange="e => PickRivalLapAsync(rival.DriverName, e)" aria-label="@rival.DriverName">
+                            @foreach (var lap in hisLaps)
+                            {
+                                <option value="@lap.SourceId" selected="@(lap.SourceId == _rivalChoice?.SourceId)">@T.Format("RefRivalLap", lap.DriverName, lap.Number, LiveFormat.LapTime(lap.LapTimeSeconds))</option>
+                            }
+                        </select>
+                    }
+                }
+            </div>
+        }
 
         @* Ruling R13: any lap of the history can become the live delta reference, only for the track/car being driven. *@
         var liveB = _options.FirstOrDefault(o => o.Value == _bValue) is { Kind: RefKind.Lap } chosenB ? chosenB : null;
@@ -159,19 +203,50 @@
         <div id="lap-charts" class="card glass charts-card">
             <h2>@T["ChartsTitle"] <small class="hint">@T["ChartsHint"]</small></h2>
             <LapCharts Comparison="view.Comparison" A="view.A" B="view.B" CursorDistance="_cursorDistance" CursorToken="_cursorToken"
-                       LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))" LabelB="@("B · " + T.Format("ChartLabelLap", view.NumberB))" />
+                       Range="_range" OnCursor="OnChartCursor"
+                       LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))" LabelB="@("B · " + (view.DriverB ?? T.Format("ChartLabelLap", view.NumberB)))" />
         </div>
 
         <div class="telemetry-grid">
-            @if (view.HasMap)
-            {
-                <div id="loss-map" class="card glass map-card">
-                    <h2>@T["LossMapTitle"]</h2>
-                    <TrackMap Outline="view.A" Highlight="view.Corners" LossPerPoint="view.LossPerPoint"
-                              OnCornerClick="OnCornerClick" AriaLabel="@T["LossMapTitle"]" />
-                    <p class="map-legend hint"><span class="swatch gain"></span>@T["LossMapGain"] <span class="swatch loss"></span>@T["LossMapLoss"]</p>
-                </div>
-            }
+            <div id="racing-line-card" class="card glass map-card">
+                <h2>@T["RacingLineTitle"]</h2>
+                @if (view.RivalB)
+                {
+                    <p id="rival-line-note" class="hint">@T["RivalLineNote"]</p>
+                }
+                <RacingLineMap A="view.A" B="view.B" Corners="view.Corners" Markers="view.Markers" MiniSectors="view.MiniSectors"
+                               CursorDistance="_cursorDistance" Range="_range" OnCursor="OnMapCursor" OnRangeChanged="OnMapRange" />
+                <p class="map-legend hint"><span class="swatch gain"></span>@T["LossMapGain"] <span class="swatch loss"></span>@T["LossMapLoss"]
+                    <span class="legend-marks">▼ @T["MarkerBrake"] · ● @T["MarkerApex"] · ▲ @T["MarkerThrottle"]</span></p>
+            </div>
+
+            <div class="card glass mini-sectors-card">
+                <h2>@T["MiniSectorTableTitle"]</h2>
+                <table id="mini-sector-table" class="corner-table">
+                    <thead>
+                        <tr>
+                            <th>@T["MiniSectorColumn"]</th>
+                            <th>A</th>
+                            <th>B</th>
+                            <th>@T["CornerColumnLoss"]</th>
+                            <th>@T["MiniSectorMinSpeed"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in view.MiniSectors)
+                        {
+                            var slice = s;
+                            <tr class="mini-sector-row corner-row" data-index="@s.Index" tabindex="0" @onclick="() => ZoomTo(slice.StartMeters, slice.EndMeters)">
+                                <td class="corner-no">@((s.Index + 1).ToString(CultureInfo.InvariantCulture)) <small class="hint">@Metres(s.StartMeters)–@Metres(s.EndMeters)</small></td>
+                                <td class="num">@SliceTime(s.TimeA)</td>
+                                <td class="num">@SliceTime(s.TimeB)</td>
+                                <td class="num @(s.DiffSeconds > 0 ? "loss" : s.DiffSeconds < 0 ? "gain" : null)">@LiveFormat.Signed(s.DiffSeconds, culture)</td>
+                                <td class="num">@Speed(s.MinSpeedA) / @Speed(s.MinSpeedB)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
 
             <div class="card glass corners-card">
                 <h2>@T["CornerTableTitle"]</h2>
@@ -258,6 +333,11 @@
     private int _cursorToken;
     private bool _settingLive;
     private LiveRefResult? _liveRefResult;
+    private ReferenceTab _tab = ReferenceTab.Mine;
+    private ReferenceList _refs = ReferenceList.Empty;
+    private ReferenceOption? _rivalChoice;
+    private (double From, double To)? _range;
+    private (long A, ComparableSource? Source, long B)? _compareKey;
 
     protected override void OnInitialized()
     {
@@ -454,13 +534,20 @@
         _options = [];
         _optionsLoaded = false;
         _bValue = null;
+        _tab = ReferenceTab.Mine;
+        _refs = ReferenceList.Empty;
+        _rivalChoice = null;
         ClearComparison();
         var sessions = _allSessions;
         try
         {
             var options = await Task.Run(() => BuildOptionsAsync(lap, sessions));
+            var refs = sessions.FirstOrDefault(s => s.Id == lap.SessionId) is { } own
+                ? await Task.Run(() => Catalog.ListAsync(lap, own, CancellationToken.None))
+                : ReferenceList.Empty;
             if (_lapA?.Id != lap.Id || _disposed) return;
             _options = options;
+            _refs = refs;
             _optionsLoaded = true;
             // The default B: the session's best lap, else the record, else any other lap.
             _bValue = options.FirstOrDefault()?.Value;
@@ -490,7 +577,7 @@
     /// </summary>
     private void ResyncReference()
     {
-        if (_lapA is null) return;
+        if (_lapA is null || _tab != ReferenceTab.Mine) return;
         var current = _bValue is null ? null : _options.FirstOrDefault(o => o.Value == _bValue);
         if (current is null)
         {
@@ -511,30 +598,60 @@
         Interlocked.Increment(ref _compareGeneration);
         _view = null;
         _noData = false;
-        _cursorDistance = null;
     }
 
     private async Task CompareAsync()
     {
         var a = _lapA;
         var option = _options.FirstOrDefault(o => o.Value == _bValue);
+        var choice = _tab == ReferenceTab.Mine ? null : _rivalChoice;
         var session = _allSessions.FirstOrDefault(s => s.Id == a?.SessionId);
         ClearComparison();
-        if (a is null || option is null || session is null) return;
+        if (a is null || session is null || (choice is null && option is null)) return;
+
+        // A new A or B starts with the whole track and no cursor; a refresh of the same pair keeps them.
+        var key = (a.Id, choice?.Source, choice?.SourceId ?? option!.Lap.Id);
+        if (key != _compareKey)
+        {
+            _compareKey = key;
+            _range = null;
+            _cursorDistance = null;
+        }
 
         var generation = _compareGeneration;
-        _comparingLapBId = option.Lap.Id;
+        _comparingLapBId = choice?.SourceId ?? option!.Lap.Id;
         try
         {
             var result = await Task.Run(async () =>
             {
                 var ct = CancellationToken.None;
                 var pointsA = await Store.GetPointsAsync(a.Id, ct).ConfigureAwait(false);
-                var pointsB = await Store.GetPointsAsync(option.Lap.Id, ct).ConfigureAwait(false);
-                if (pointsA.Count < 2 || pointsB.Count < 2) return null;
+                if (pointsA.Count < 2) return null;
+                var length = TrackLengthOf(pointsA);
+
+                IReadOnlyList<LapPoint> pointsB;
+                int numberB;
+                long lapBId;
+                string? driverB = null;
+                var rivalB = false;
+                if (choice is not null)
+                {
+                    if (await Catalog.LoadAsync(choice, length, ct).ConfigureAwait(false) is not { } lap) return null;
+                    (pointsB, numberB, lapBId) = (lap.Points, lap.Number, lap.SourceId);
+                    rivalB = lap.Source == ComparableSource.FieldLap;
+                    driverB = rivalB ? lap.DriverName : null;
+                }
+                else
+                {
+                    pointsB = await Store.GetPointsAsync(option!.Lap.Id, ct).ConfigureAwait(false);
+                    (numberB, lapBId) = (option.Lap.Number, option.Lap.Id);
+                }
+                if (pointsB.Count < 2) return null;
+
+                var timeB = choice?.LapTimeSeconds ?? option!.Lap.LapTimeSeconds;
                 var (_, corners) = await Store.GetTrackAsync(session.Game, session.Track, session.Car, ct).ConfigureAwait(false);
                 var comparison = Analyzer.Compare(pointsA, pointsB, corners ?? []);
-                return CompareView.Create(comparison, pointsA, pointsB, a.Number, option.Lap.Number, option.Lap.Id);
+                return CompareView.Create(comparison, pointsA, a.LapTimeSeconds, pointsB, timeB, a.Number, numberB, lapBId, driverB, rivalB, length);
             });
 
             if (generation != _compareGeneration || _disposed) return;
@@ -544,7 +661,7 @@
         }
         catch (Exception e)
         {
-            Logger.LogWarning(e, "Could not compare laps {A} and {B}", a.Id, option.Lap.Id);
+            Logger.LogWarning(e, "Could not compare laps {A} and {B}", a.Id, _comparingLapBId);
             if (generation == _compareGeneration) _compareFailed = true;
         }
         finally
@@ -609,7 +726,59 @@
         var apex = Math.Clamp(corner.ApexIndex, 0, view.A.Count - 1);
         _cursorDistance = view.A[apex].Distance;
         _cursorToken++;
+        _range = (view.A[apex].Distance - RacingLineMap.ZoomMetres, view.A[apex].Distance + RacingLineMap.ZoomMetres);
     }
+
+    // ---------------------------------------------------------------- racing line: tabs, map, charts
+
+    private async Task PickTabAsync(ReferenceTab tab)
+    {
+        if (tab == _tab) return;
+        _tab = tab;
+        _rivalChoice = tab switch
+        {
+            ReferenceTab.Rivals => _refs.RivalBests.FirstOrDefault(),
+            ReferenceTab.Fastest => _refs.Fastest,
+            _ => null,
+        };
+        await CompareAsync();
+    }
+
+    private async Task PickRivalAsync(ReferenceOption option)
+    {
+        if (_rivalChoice?.SourceId == option.SourceId && _rivalChoice.Source == option.Source) return;
+        _rivalChoice = option;
+        await CompareAsync();
+    }
+
+    private async Task PickRivalLapAsync(string driver, ChangeEventArgs e)
+    {
+        if (!long.TryParse(e.Value as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)) return;
+        if (_refs.RivalLaps.TryGetValue(driver, out var laps) && laps.FirstOrDefault(l => l.SourceId == id) is { } lap)
+            await PickRivalAsync(lap);
+    }
+
+    private void OnMapCursor(double distance)
+    {
+        _cursorDistance = distance;
+        _cursorToken++;   // the charts follow the map
+    }
+
+    private void OnChartCursor(double distance) => _cursorDistance = distance;   // the map follows the charts
+
+    private void OnMapRange((double From, double To)? range) => _range = range;
+
+    private void ZoomTo(double from, double to) => _range = (from, to);
+
+    private static string Metres(double m) => m.ToString("0", CultureInfo.InvariantCulture);
+
+    private static string SliceTime(double seconds) => double.IsFinite(seconds) ? seconds.ToString("0.000", CultureInfo.InvariantCulture) : LiveFormat.Dash;
+
+    private static string Speed(double? kmh) => kmh is { } v ? v.ToString("0", CultureInfo.InvariantCulture) : LiveFormat.Dash;
+
+    /// <summary>The player's grid has its last point one step short of the line (i × L / PointCount).</summary>
+    private static double TrackLengthOf(IReadOnlyList<LapPoint> points)
+        => points.Count < 2 ? 0 : points[^1].Distance * RecordedLap.PointCount / (RecordedLap.PointCount - 1);
 
     // ---------------------------------------------------------------- formatting
 
@@ -650,6 +819,7 @@
 
     private sealed record RefOption(string Value, RefKind Kind, StoredLap Lap, StoredSession? Session);
 
+    /// <param name="DriverB">The rival's name when B is a rival's lap.</param>
     private sealed record CompareView(
         LapComparison Comparison,
         IReadOnlyList<LapPoint> A,
@@ -657,20 +827,20 @@
         int NumberA,
         int NumberB,
         long LapBId,
+        string? DriverB,
+        bool RivalB,
         IReadOnlyList<Corner> Corners,
-        IReadOnlyList<double> LossPerPoint,
-        bool HasMap)
+        IReadOnlyList<(CornerMarkers A, CornerMarkers? B)> Markers,
+        IReadOnlyList<MiniSector> MiniSectors)
     {
-        public static CompareView Create(LapComparison comparison, IReadOnlyList<LapPoint> a, IReadOnlyList<LapPoint> b, int numberA, int numberB, long lapBId)
+        public static CompareView Create(LapComparison comparison, IReadOnlyList<LapPoint> a, double timeA, IReadOnlyList<LapPoint> b, double timeB,
+            int numberA, int numberB, long lapBId, string? driverB, bool rivalB, double trackLength)
         {
-            // Loss per point: how much the delta grew getting to it (the first point repeats the second).
-            var delta = comparison.Delta;
-            var loss = new double[delta.Count];
-            for (var i = 1; i < delta.Count; i++) loss[i] = delta[i] - delta[i - 1];
-            if (loss.Length > 1) loss[0] = loss[1];
-
-            var hasMap = a.Count(p => float.IsFinite(p.X) && float.IsFinite(p.Z)) >= 2;
-            return new CompareView(comparison, a, b, numberA, numberB, lapBId, [.. comparison.Corners.Select(c => c.Corner)], loss, hasMap);
+            // The map's markers come from the speed on both laps, so a player's lap and a rival's read the same way.
+            var corners = comparison.Corners.Select(c => c.Corner).ToList();
+            var markers = corners.Select(c => (SpeedMarkers.Find(a, c), (CornerMarkers?)SpeedMarkers.Find(b, c))).ToList();
+            var sectors = PitChief.Telemetry.Comparison.MiniSectors.Compare(a, timeA, b, timeB, trackLength);
+            return new CompareView(comparison, a, b, numberA, numberB, lapBId, driverB, rivalB, corners, markers, sectors);
         }
     }
 }

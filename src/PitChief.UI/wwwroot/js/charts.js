@@ -47,9 +47,18 @@ window.pitchiefCharts = (function () {
         try { entry.plot.destroy(); } catch (e) { /* ignore */ }
     }
 
+    // Shows the distance range [from, to] on every chart (kept inside the lap); null shows the whole lap.
+    function setRange(elementId, from, to) {
+        const entry = charts.get(elementId);
+        if (!entry) return;
+        if (from == null || to == null) { setAll(entry.fullMin, entry.fullMax); return; }
+        setAll(Math.max(from, entry.fullMin), Math.min(to, entry.fullMax));
+    }
+
     // data: { x: number[], series: (number|null)[][] }
     // options: { title, xLabel, height, range: [min, max] | null, series: [{ label, color, width, dash }] }
-    function render(elementId, data, options) {
+    // dotnetRef (optional): told the cursor's distance (OnChartCursor), at most every 50 ms.
+    function render(elementId, data, options, dotnetRef) {
         destroy(elementId);
         const element = document.getElementById(elementId);
         if (!element || typeof uPlot === 'undefined' || !data || !data.x || data.x.length === 0) return;
@@ -89,6 +98,7 @@ window.pitchiefCharts = (function () {
                 drag: { x: false, y: false, setScale: false },
             },
             legend: { live: true },
+            hooks: dotnetRef ? { setCursor: [function (u) { reportCursor(dotnetRef, data.x, u.cursor.idx); }] } : {},
         }, [data.x].concat(data.series), element);
 
         const entry = { plot: plot, observer: null, fullMin: data.x[0], fullMax: data.x[data.x.length - 1] };
@@ -103,6 +113,15 @@ window.pitchiefCharts = (function () {
         observer.observe(element);
         entry.observer = observer;
         charts.set(elementId, entry);
+    }
+
+    let lastReport = 0;
+    function reportCursor(dotnetRef, xs, idx) {
+        if (idx == null || idx < 0 || idx >= xs.length) return;
+        const now = Date.now();
+        if (now - lastReport < 50) return;
+        lastReport = now;
+        dotnetRef.invokeMethodAsync('OnChartCursor', xs[idx]).catch(function () { /* page gone */ });
     }
 
     // Puts the cursor on `distance` (metres) on every chart; a zoomed chart is scrolled so the point is visible.
@@ -123,5 +142,5 @@ window.pitchiefCharts = (function () {
         });
     }
 
-    return { render: render, setCursor: setCursor, reset: reset, destroy: destroy };
+    return { render: render, setCursor: setCursor, setRange: setRange, reset: reset, destroy: destroy };
 })();

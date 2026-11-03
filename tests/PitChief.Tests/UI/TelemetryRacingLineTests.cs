@@ -1,0 +1,178 @@
+using Bunit;
+using PitChief.Core.Race;
+using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Comparison;
+using PitChief.Telemetry.Field;
+using PitChief.Telemetry.Laps;
+using PitChief.Telemetry.Storage;
+using PitChief.UI.Components;
+using PitChief.UI.Pages;
+
+namespace PitChief.Tests.UI;
+
+/// <summary>The Telemetry page's racing line comparison (S3a): B tabs Mine / Rivals / Fastest, map, mini-sectors, charts sync.</summary>
+[Collection(UiCollection.Name)]
+public sealed class TelemetryRacingLineTests : IDisposable
+{
+    private static readonly DateTimeOffset At = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);
+    private readonly UiTestContext _ctx = new();
+    private long _nextFieldLap = 900;
+
+    public TelemetryRacingLineTests() => _ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+
+    public void Dispose() => _ctx.Dispose();
+
+    /// <summary>5000 m on a circle, 10 m per point.</summary>
+    private static IReadOnlyList<LapPoint> Points(float secondsPerPoint = 0.17f)
+        => [.. Enumerable.Range(0, 500).Select(i =>
+        {
+            var a = i / 500.0 * 2 * Math.PI;
+            return new LapPoint(i * 10, i * secondsPerPoint, 150, 1, 0.3f, 4, 0, (float)(100 * Math.Cos(a)), (float)(100 * Math.Sin(a)));
+        })];
+
+    private void Seed(bool rivals = true)
+    {
+        var s = _ctx.TelemetryStore;
+        s.Sessions.Add(new StoredSession(1, "AC", "Monza", "Mazda MX5 Cup", "Race", "Bart", At.AddMinutes(-30), At, 2, 84.0));
+        s.Laps[10] = new StoredLap(10, 1, 1, 85.0, true, false, 1.0, At);
+        s.Laps[11] = new StoredLap(11, 1, 2, 84.0, true, false, 1.0, At);
+        s.Points[10] = Points(0.171f);
+        s.Points[11] = Points(0.169f);
+        s.Record = s.Laps[11];
+        s.Track = (5000, [new Corner(1, 100, 80, 120), new Corner(2, 300, 280, 320)]);
+        if (!rivals) return;
+        Rival("Frison", "ks_mazda_mx5_cup", 83.0);
+        Rival("Fabre", "ks_mazda_mx5_cup", 83.6);
+    }
+
+    private void Rival(string name, string car, double time)
+    {
+        var id = _nextFieldLap++;
+        var driver = new StoredDriver(id, 1, name, name, "7", car, null);
+        _ctx.TelemetryStore.TrackFieldLaps.Add(new TrackFieldLap(driver,
+            new StoredFieldLap(id, id, 2, time, new SectorTimes(27, 28, time - 55), null, FieldLapFlags.None, At), At));
+        _ctx.TelemetryStore.FieldPaths[id] = [.. Enumerable.Range(0, 501).Select(i =>
+        {
+            var a = i / 500.0 * 2 * Math.PI;
+            return new FieldSample(i * 10f, (float)(i * time / 500), (float)(101 * Math.Cos(a)), (float)(101 * Math.Sin(a)), 50f);
+        })];
+    }
+
+    private IRenderedComponent<TelemetryPage> RenderWithLapA(long lap = 10)
+    {
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<TelemetryPage>();
+        cut.WaitForElement("[data-session-id='1']").Click();
+        cut.WaitForElement($"[data-lap-id='{lap}']").Click();
+        cut.WaitForElement("#racing-line-card .line-b");
+        cut.WaitForElements(".mini-sector-row");
+        return cut;
+    }
+
+    [Fact]
+    public void Mine_tab_is_the_default_with_the_existing_choice()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+
+        Assert.Contains("active", cut.Find("#ref-tab-mine").ClassList);
+        Assert.NotNull(cut.Find("#ref-b"));
+        Assert.Empty(cut.FindAll("#rival-line-note"));
+    }
+
+    [Fact]
+    public void Rivals_tab_lists_each_driver_with_time_car_and_gap()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+
+        cut.InvokeAsync(() => cut.Find("#ref-tab-rivals").Click());
+
+        var rows = cut.WaitForElements(".rival-row");
+        Assert.Equal(["Frison", "Fabre"], rows.Select(r => r.QuerySelector(".rival-name")!.TextContent.Trim()));
+        Assert.Contains("1:23.000", rows[0].TextContent);
+        Assert.Contains("ks_mazda_mx5_cup", rows[0].TextContent);
+        Assert.Contains("−2,000", rows[0].QuerySelector(".rival-gap")!.TextContent);   // 83.0 against A's 85.0
+    }
+
+    [Fact]
+    public void Picking_a_rival_shows_both_lines_and_the_rival_note()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+        cut.InvokeAsync(() => cut.Find("#ref-tab-rivals").Click());
+        cut.WaitForElements(".rival-row");
+
+        cut.InvokeAsync(() => cut.FindAll(".rival-row")[1].Click());
+
+        cut.WaitForElement("#rival-line-note");
+        cut.WaitForAssertion(() => Assert.Contains("Fabre", cut.Find("#compare-b-label").TextContent));
+        Assert.Contains("Fabre", cut.Find("#compare-b-label").TextContent);
+        Assert.NotEmpty(cut.FindAll("#racing-line-card .line-a"));
+        Assert.NotEmpty(cut.FindAll("#racing-line-card .line-b"));
+        Assert.Equal(MiniSectors.Count, cut.FindAll(".mini-sector-row").Count);
+    }
+
+    [Fact]
+    public void Fastest_tab_picks_the_quickest_lap()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+
+        cut.InvokeAsync(() => cut.Find("#ref-tab-fastest").Click());
+
+        cut.WaitForAssertion(() => Assert.Contains("Frison", cut.Find("#compare-b-label").TextContent));
+        cut.WaitForElement("#rival-line-note");
+    }
+
+    [Fact]
+    public void Tabs_without_laps_are_disabled_with_a_hint()
+    {
+        Seed(rivals: false);
+        var cut = RenderWithLapA();
+
+        var rivals = cut.Find("#ref-tab-rivals");
+        Assert.True(rivals.HasAttribute("disabled"));
+        Assert.False(string.IsNullOrEmpty(rivals.GetAttribute("title")));
+    }
+
+    [Fact]
+    public void Mini_sector_row_click_zooms_map_and_charts()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+
+        cut.InvokeAsync(() => cut.Find(".mini-sector-row[data-index='2']").Click());
+
+        cut.WaitForAssertion(() => Assert.Equal((500.0, 750.0), cut.FindComponent<RacingLineMap>().Instance.Range));
+        cut.WaitForAssertion(() => Assert.Contains(_ctx.JSInterop.Invocations["pitchiefCharts.setRange"],
+            i => i.Arguments.Count == 3 && Convert.ToDouble(i.Arguments[1]) == 500 && Convert.ToDouble(i.Arguments[2]) == 750));
+    }
+
+    [Fact]
+    public void Chart_cursor_moves_the_map_dots()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+        var charts = cut.FindComponent<LapCharts>();
+
+        cut.InvokeAsync(() => charts.Instance.OnChartCursor(1200));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#racing-line-card .cursor-a")));
+        Assert.Equal(1200, cut.FindComponent<RacingLineMap>().Instance.CursorDistance);
+    }
+
+    [Fact]
+    public void Changing_b_resets_the_zoom()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+        cut.InvokeAsync(() => cut.Find(".mini-sector-row[data-index='2']").Click());
+        cut.WaitForAssertion(() => Assert.NotNull(cut.FindComponent<RacingLineMap>().Instance.Range));
+
+        cut.InvokeAsync(() => cut.Find("#ref-tab-rivals").Click());
+
+        cut.WaitForElement("#rival-line-note");
+        cut.WaitForAssertion(() => Assert.Null(cut.FindComponent<RacingLineMap>().Instance.Range));
+    }
+}

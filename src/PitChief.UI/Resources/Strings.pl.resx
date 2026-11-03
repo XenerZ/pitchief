@@ -1150,4 +1150,43 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="RacingLineNoMap" xml:space="preserve">
     <value>Te okrążenia nie mają pozycji na torze, więc nie ma mapy; wykresy i tabele poniżej nadal je porównują.</value>
   </data>
+  <data name="RefTabMine" xml:space="preserve">
+    <value>Moje</value>
+  </data>
+  <data name="RefTabRivals" xml:space="preserve">
+    <value>Rywale</value>
+  </data>
+  <data name="RefTabFastest" xml:space="preserve">
+    <value>Najszybsze</value>
+  </data>
+  <data name="RefTabRivalsEmpty" xml:space="preserve">
+    <value>Brak jeszcze okrążeń rywali na tym torze.</value>
+  </data>
+  <data name="RefTabFastestEmpty" xml:space="preserve">
+    <value>Brak jeszcze innego okrążenia na tym torze tym autem.</value>
+  </data>
+  <data name="RefRivalLap" xml:space="preserve">
+    <value>{0} · okr. {1} · {2}</value>
+  </data>
+  <data name="RivalLineNote" xml:space="preserve">
+    <value>Linia rywala z ok. 10 pozycji na sekundę — przybliżona.</value>
+  </data>
+  <data name="MiniSectorTableTitle" xml:space="preserve">
+    <value>Mini-sektory</value>
+  </data>
+  <data name="MiniSectorColumn" xml:space="preserve">
+    <value>Odcinek</value>
+  </data>
+  <data name="MiniSectorMinSpeed" xml:space="preserve">
+    <value>Min. km/h A / B</value>
+  </data>
+  <data name="MarkerBrake" xml:space="preserve">
+    <value>hamowanie</value>
+  </data>
+  <data name="MarkerApex" xml:space="preserve">
+    <value>minimum</value>
+  </data>
+  <data name="MarkerThrottle" xml:space="preserve">
+    <value>gaz</value>
+  </data>
 </root>

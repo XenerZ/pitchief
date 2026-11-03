@@ -242,14 +242,15 @@ public sealed class TelemetryPageTests : IDisposable
     }
 
     [Fact]
-    public void Track_map_is_coloured_by_loss_and_corner_click_moves_cursor()
+    public void Racing_line_map_shows_mini_sectors_and_a_corner_row_click_moves_the_cursor()
     {
+        // S3a: the loss-coloured outline became the racing line map (a corner on the map zooms; a table row moves the cursor).
         Seed();
         var cut = CompareLaps();
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#loss-map .track-map .loss-seg")));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#racing-line-card .mini-sector")));
         var before = CursorCalls();
-        cut.Find("#loss-map .corner-mark").Click();
+        cut.InvokeAsync(() => cut.Find("#corner-table .corner-row").Click());
         cut.WaitForAssertion(() => Assert.True(CursorCalls() > before));
     }
 

@@ -68,7 +68,11 @@ English**. The user writes in Polish; answer in Polish.
 - Review of Tasks 3-4 done and fixed (7ab982f): signed marker offsets, rival grid = player grid (i × L / 500),
   `MiniSectors.Compare(a, lapTimeA, b, lapTimeB, trackLength)`, track rival laps ≤ 20 per driver without in/out laps,
   valid laps first for Fastest. Known flaky (untouched): `RecordingTests.Replay_with_positive_speed_waits_and_honours_cancellation`.
-- Next: Task 6 (`LapComparisonPanel` on the Telemetry page).
+  Task 6 (Telemetry page: B tabs Mine/Rivals/Fastest via `IReferenceCatalog`, `RacingLineMap` replaces the loss
+  map, mini-sector table, map ↔ charts range and cursor sync — `charts.js` `setRange` + `OnChartCursor`). The logic
+  stayed in `TelemetryPage.razor` (no `LapComparisonPanel`, see ledger). Colours: A blue #5AC8FA, B orange #FF9F0A
+  (the charts' colours).
+- Next: Task 7 (sector comparison: Standings tab + saved card on Telemetry), then review of Tasks 6-7.
 
 ## S2 in short (what exists now)
 

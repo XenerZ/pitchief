@@ -43,6 +43,19 @@
 
     [Parameter] public string? LabelB { get; set; }
 
+    /// <summary>Range of distance to show on every chart (from the map or a table row); null = the whole lap.</summary>
+    [Parameter] public (double From, double To)? Range { get; set; }
+
+    /// <summary>Raised with the distance under the charts' cursor (at most every 50 ms).</summary>
+    [Parameter] public EventCallback<double> OnCursor { get; set; }
+
+    private (double From, double To)? _appliedRange;
+    private DotNetObjectReference<LapCharts>? _self;
+
+    /// <summary>Called by charts.js when the cursor moves over a chart.</summary>
+    [JSInvokable]
+    public Task OnChartCursor(double distance) => OnCursor.HasDelegate ? OnCursor.InvokeAsync(distance) : Task.CompletedTask;
+
     private string Id(string chart) => _prefix + "-" + chart;
 
     private string Title(string chart) => chart switch
@@ -67,6 +80,12 @@
                 _renderedB = B;
                 _renderedCulture = State.Culture;
                 await RenderAllAsync();
+            }
+
+            if (Range != _appliedRange || dataChanged)
+            {
+                _appliedRange = Range;
+                await Js.InvokeVoidAsync("pitchiefCharts.setRange", Id(Charts[0]), Range?.From, Range?.To);
             }
 
             if (CursorDistance is { } distance && CursorToken != _appliedToken)
@@ -101,7 +120,10 @@
         var deltaSeries = new double?[n];
         for (var i = 0; i < n; i++) deltaSeries[i] = i < delta.Count ? Finite(delta[i]) : null;
 
-        await Draw("delta", x, [deltaSeries], [new { label = T["ChartDelta"], color = "#F4F6FB", width = 1.8 }], null);
+        _self ??= DotNetObjectReference.Create(this);
+        await Js.InvokeVoidAsync("pitchiefCharts.render", Id("delta"), new { x, series = new[] { deltaSeries } },
+            new { title = Title("delta"), xLabel = "m", height = 150, range = (double[]?)null, series = new[] { new { label = T["ChartDelta"], color = "#F4F6FB", width = 1.8 } } },
+            _self);
         await Draw("speed", x, [Channel(A, p => p.SpeedKmh), Channel(B, p => p.SpeedKmh)],
             [new { label = labelA, color = ColorA, width = 1.6 }, new { label = labelB, color = ColorB, width = 1.6 }], null);
         await Draw("throttle", x, [Channel(A, p => p.Throttle), Channel(B, p => p.Throttle)],
@@ -133,6 +155,7 @@
     {
         if (_disposed) return;
         _disposed = true;
+        _self?.Dispose();
         _ = DestroyAsync();
     }
 

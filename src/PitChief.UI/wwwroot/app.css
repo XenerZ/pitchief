@@ -768,13 +768,25 @@ details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size:
 .racing-line .mini-sector { stroke-width: 14; cursor: pointer; }
 .racing-line .mini-sector.gain { stroke: var(--green); }
 .racing-line .mini-sector.loss { stroke: var(--red); }
-.racing-line .line-a { stroke: #FF9F43; stroke-width: 2.4; }
-.racing-line .line-b { stroke: #4DA3FF; stroke-width: 2.4; }
+.racing-line .line-a { stroke: #5AC8FA; stroke-width: 2.4; }
+.racing-line .line-b { stroke: #FF9F0A; stroke-width: 2.4; }
 .racing-line .marker { stroke: #0B0E14; stroke-width: 1; vector-effect: non-scaling-stroke; }
-.racing-line .marker.a { fill: #FF9F43; }
-.racing-line .marker.b { fill: #4DA3FF; }
+.racing-line .marker.a { fill: #5AC8FA; }
+.racing-line .marker.b { fill: #FF9F0A; }
 .racing-line .corner-mark { cursor: pointer; }
 .racing-line .corner-mark circle { fill: rgba(11, 14, 20, 0.75); stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .racing-line .corner-mark text { fill: var(--ink); text-anchor: middle; font-weight: 600; pointer-events: none; }
-.racing-line .cursor-a { fill: #FF9F43; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.racing-line .cursor-b { fill: #4DA3FF; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.racing-line .cursor-a { fill: #5AC8FA; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.racing-line .cursor-b { fill: #FF9F0A; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.compare-bar .ref-tabs { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ref-tab { padding: 4px 12px; border-radius: var(--r-pill); }
+.ref-tab.active { background: rgba(255, 200, 61, 0.18); border-color: rgba(255, 200, 61, 0.6); }
+.rival-list { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; }
+.rival-row { display: grid; grid-template-columns: minmax(0, 2fr) auto minmax(0, 2fr) auto; gap: 10px; align-items: center; text-align: left; padding: 6px 10px; }
+.rival-row.selected { border-color: rgba(255, 159, 10, 0.7); }
+.rival-row .rival-car { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rival-row .rival-gap.loss { color: var(--red); }
+.rival-row .rival-gap.gain { color: var(--green); }
+.rival-lap { margin: 2px 0 6px 10px; max-width: 100%; }
+.map-legend .legend-marks { margin-left: 12px; }
+.mini-sectors-card { min-width: 0; overflow-x: auto; }
