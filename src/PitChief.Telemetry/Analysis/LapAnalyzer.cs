@@ -1,3 +1,4 @@
+using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Laps;
 
 namespace PitChief.Telemetry.Analysis;
@@ -24,15 +25,17 @@ public sealed class LapAnalyzer : ILapAnalyzer
         var result = new List<CornerComparison>(corners.Count);
         if (n >= 2)
         {
+            // A rival's lap has no pedal data: then both laps are read from their speed alone, the same way (spec §2.3).
+            var fromSpeed = !HasPedals(lap) || !HasPedals(reference);
             foreach (var corner in corners)
-                result.Add(CompareCorner(lap, reference, delta, corner, n));
+                result.Add(CompareCorner(lap, reference, delta, corner, n, fromSpeed));
         }
 
         return new LapComparison(delta, result.OrderByDescending(c => c.TimeLossSeconds).ToList());
     }
 
     private static CornerComparison CompareCorner(
-        IReadOnlyList<LapPoint> a, IReadOnlyList<LapPoint> b, double[] delta, Corner corner, int n)
+        IReadOnlyList<LapPoint> a, IReadOnlyList<LapPoint> b, double[] delta, Corner corner, int n, bool fromSpeed)
     {
         var entry = CornerDetector.Wrap(corner.EntryIndex, n);
         var exit = CornerDetector.Wrap(corner.ExitIndex, n);
@@ -43,9 +46,12 @@ public sealed class LapAnalyzer : ILapAnalyzer
         var lengthA = TrackLength(a, n);
         var lengthB = TrackLength(b, n);
 
+        var markersA = fromSpeed ? SpeedMarkers.Find(a, corner) : default;
+        var markersB = fromSpeed ? SpeedMarkers.Find(b, corner) : default;
+
         double? brake = null;
-        var brakeA = CornerDetector.FindBrakeOffset(a, apex);
-        var brakeB = CornerDetector.FindBrakeOffset(b, apex);
+        var brakeA = fromSpeed ? Back(markersA.BrakeIndex) : CornerDetector.FindBrakeOffset(a, apex);
+        var brakeB = fromSpeed ? Back(markersB.BrakeIndex) : CornerDetector.FindBrakeOffset(b, apex);
         if (brakeA is not null && brakeB is not null)
         {
             // Distance before the apex: larger = earlier braking.
@@ -53,8 +59,8 @@ public sealed class LapAnalyzer : ILapAnalyzer
         }
 
         double? throttle = null;
-        var thrA = CornerDetector.FindThrottleOffset(a, apex);
-        var thrB = CornerDetector.FindThrottleOffset(b, apex);
+        var thrA = fromSpeed ? Forward(markersA.ThrottleIndex) : CornerDetector.FindThrottleOffset(a, apex);
+        var thrB = fromSpeed ? Forward(markersB.ThrottleIndex) : CornerDetector.FindThrottleOffset(b, apex);
         if (thrA is not null && thrB is not null)
         {
             throttle = ForwardDistance(a, apex, thrA.Value, n, lengthA) - ForwardDistance(b, apex, thrB.Value, n, lengthB);
@@ -69,7 +75,14 @@ public sealed class LapAnalyzer : ILapAnalyzer
         if (comments.Count == 0 && loss > ExitLossSeconds) comments.Add(new CornerComment(CornerCommentKind.LosesOnExit, 0));
 
         return new CornerComparison(corner, loss, brake, throttle, apexDiff, comments);
+
+        // Marker indices as offsets from the corner's apex, like the pedal-based finders return.
+        int? Back(int? index) => index is { } i ? CornerDetector.Wrap(apex - i, n) : null;
+        int? Forward(int? index) => index is { } i ? CornerDetector.Wrap(i - apex, n) : null;
     }
+
+    private static bool HasPedals(IReadOnlyList<LapPoint> lap)
+        => lap.Any(p => float.IsFinite(p.Brake)) && lap.Any(p => float.IsFinite(p.Throttle));
 
     private static double TrackLength(IReadOnlyList<LapPoint> p, int n)
         => p[n - 1].Distance + (p[n - 1].Distance - p[n - 2].Distance);

@@ -58,7 +58,10 @@ English**. The user writes in Polish; answer in Polish.
   Ledger (git-ignored): `.superpowers/sdd/2026-11-03-pitchief-s3a-comparisons/progress.md`.
 - Done: Task 1 (`ComparableLap`, `FieldLapResampler` in `src/PitChief.Telemetry/Comparison/`); Task 2
   (`ITelemetryStore.GetTrackFieldLapsAsync` → `TrackFieldLap`, cap 500; `CarNames.Normalize/Same`).
-- Next: Task 3 (`SpeedMarkers`, rival-aware corner comments in `LapAnalyzer`).
+  Task 3 (`SpeedMarkers` from speed; `LapAnalyzer` reads both laps from speed when either has no pedals).
+- Learned: the `ac-field` fixture's leaderboard was recorded by a separate process and glued on, so its rival timing
+  is uneven (speeds swing ±40 km/h); use `lmu-field` (game gives rival speed) for rival speed/markers checks.
+- Next: Task 4 (`MiniSectors`, `ReferenceCatalog`).
 
 ## S2 in short (what exists now)
 

@@ -53,8 +53,21 @@ public static class FieldLapResampler
             points[i] = new LapPoint((float)d, Lerp(a.Time, b.Time), Lerp(a.SpeedMs, b.SpeedMs) * 3.6f,
                 float.NaN, float.NaN, float.NaN, float.NaN, Lerp(a.X, b.X), Lerp(a.Z, b.Z));
         }
+
+        // Where the samples give no speed, it comes from the lap's own clock over ±SpeedHalfWindow points.
+        var timed = points.ToArray();
+        for (var i = 0; i < points.Length; i++)
+        {
+            var (p0, p1) = (timed[Math.Max(0, i - SpeedHalfWindow)], timed[Math.Min(points.Length - 1, i + SpeedHalfWindow)]);
+            var dt = p1.Time - p0.Time;
+            if (!float.IsFinite(points[i].SpeedKmh) && float.IsFinite(dt) && dt > 0 && float.IsFinite(points[i].Time))
+                points[i] = points[i] with { SpeedKmh = (p1.Distance - p0.Distance) / dt * 3.6f };
+        }
         return points;
     }
+
+    /// <summary>Grid points either side the speed is measured over (±24 m on a 3 km track).</summary>
+    public const int SpeedHalfWindow = 4;
 
     private static double Grid(int i, double trackLength) => i * trackLength / (RecordedLap.PointCount - 1);
 

@@ -96,4 +96,15 @@ public sealed class FieldLapResamplerTests
             Assert.True(comparable.HasMap);
         }
     }
+
+    [Fact]
+    public void Missing_sample_speed_comes_from_the_lap_clock()
+    {
+        // A path without speed (no coordinates and no game speed): 50 m/s from the times.
+        var path = Path().Select(s => s with { SpeedMs = float.NaN }).ToList();
+
+        var points = FieldLapResampler.Resample(path, 60, Length);
+
+        Assert.All(points.Skip(5).SkipLast(5), p => Assert.Equal(180, p.SpeedKmh, 0));
+    }
 }

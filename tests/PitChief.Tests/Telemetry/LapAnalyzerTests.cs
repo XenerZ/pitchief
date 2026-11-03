@@ -118,14 +118,16 @@ public class LapAnalyzerTests
     }
 
     [Fact]
-    public void Missing_pedal_data_gives_null_point_diffs()
+    public void Missing_pedal_data_reads_the_points_from_speed()
     {
+        // S3a (spec §2.3): a rival's lap has no pedals; both laps are then read from their speed, the same way.
         var noPedals = Lap().Select(p => p with { Brake = float.NaN, Throttle = float.NaN }).ToList();
 
         var c = Analyzer.Compare(noPedals, noPedals, [Z1]).Corners[0];
 
-        Assert.Null(c.BrakePointDiffMeters);
-        Assert.Null(c.ThrottlePointDiffMeters);
+        Assert.Equal(0, c.BrakePointDiffMeters);
+        Assert.Equal(0, c.ThrottlePointDiffMeters);
+        Assert.Empty(c.Comments);
     }
 
     [Fact]
