@@ -14,18 +14,27 @@ public sealed class WindowsKeySender : IKeySender
     private const uint KeyEventKeyUp = 0x0002;
     private const uint KeyEventExtendedKey = 0x0001;
 
-    public bool Press(int directInputKey)
+    public async Task<bool> PressAsync(int directInputKey, CancellationToken ct)
     {
         // DIK codes above 0x80 are extended keys (0xE0 prefix).
         var extended = directInputKey >= 0x80 ? KeyEventExtendedKey : 0;
         var scan = (ushort)(directInputKey & 0x7F);
-        Input[] inputs =
-        [
-            Key(scan, KeyEventScanCode | extended),
-            Key(scan, KeyEventScanCode | extended | KeyEventKeyUp),
-        ];
-        return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>()) == inputs.Length;
+        if (!Send(Key(scan, KeyEventScanCode | extended))) return false;
+
+        // Held across CrewChief's poll; the key is released even when cancelled.
+        try
+        {
+            await Task.Delay(IKeySender.HoldTime, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            Send(Key(scan, KeyEventScanCode | extended | KeyEventKeyUp));
+        }
+
+        return true;
     }
+
+    private static bool Send(Input input) => SendInput(1, [input], Marshal.SizeOf<Input>()) == 1;
 
     private static Input Key(ushort scan, uint flags)
         => new() { Type = InputKeyboard, Union = new InputUnion { Keyboard = new KeyboardInput { Scan = scan, Flags = flags } } };

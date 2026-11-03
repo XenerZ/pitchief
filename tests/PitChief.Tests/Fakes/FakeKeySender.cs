@@ -8,9 +8,9 @@ public sealed class FakeKeySender : IKeySender
 
     public bool Result { get; set; } = true;
 
-    public bool Press(int directInputKey)
+    public Task<bool> PressAsync(int directInputKey, CancellationToken ct)
     {
         Pressed.Add(directInputKey);
-        return Result;
+        return Task.FromResult(Result);
     }
 }

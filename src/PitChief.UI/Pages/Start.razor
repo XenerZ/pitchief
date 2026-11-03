@@ -199,7 +199,7 @@ else
     /// Presses the key of CrewChief's "replay the last message" button (bound at launch by SpotterLaunchStep): right after
     /// the start CrewChief says its "radio check" again, through its own volume and output device.
     /// </summary>
-    private void RadioTest()
+    private async Task RadioTest()
     {
         if (State.Status.Request?.ProfileName is not { } profile) return;
         try
@@ -207,7 +207,7 @@ else
             var file = Controllers.Read(profile);
             var assigned = file.Assignments.Any(a => a.Action == PitChief.Settings.Controllers.RadioTestBinding.Action && a.IsAssigned);
             _radioMessage = PitChief.Settings.Controllers.RadioTestBinding.KeyboardKey(file) is { } key
-                ? Keys.Press(key) ? T["RadioTestSent"] : T["RadioTestFailed"]
+                ? await Keys.PressAsync(key, CancellationToken.None) ? T["RadioTestSent"] : T["RadioTestFailed"]
                 : assigned ? T["RadioTestOnController"] : T["RadioTestNotBound"];
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ProfileCorruptException)
