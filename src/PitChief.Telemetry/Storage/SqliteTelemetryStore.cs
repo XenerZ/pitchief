@@ -24,6 +24,9 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     /// </summary>
     public const int SchemaVersion = 3;
     public const int RetainedLaps = 60;
+
+    /// <summary>Most rival laps <see cref="GetTrackFieldLapsAsync"/> returns.</summary>
+    public const int TrackFieldLapCap = 500;
     private const string UnknownSessionType = "Unknown";
 
     // Shared "best lap" rule (R4): a valid lap beats any invalid one, then fastest; pit laps are filtered by callers.
@@ -715,6 +718,34 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         while (await r.ReadAsync(ct).ConfigureAwait(false))
             list.Add(new StoredDriver(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetString(3),
                 r.IsDBNull(4) ? null : r.GetString(4), r.IsDBNull(5) ? null : r.GetString(5), r.IsDBNull(6) ? null : r.GetString(6)));
+        return list;
+    }
+
+    public async Task<IReadOnlyList<TrackFieldLap>> GetTrackFieldLapsAsync(string game, string track, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, """
+            SELECT d.id, d.session_id, d.driver_key, d.name, d.number, d.car, d.car_class,
+                   f.id, f.driver_id, f.number, f.time_ms, f.valid, f.flags, f.recorded_at, f.s1_ms, f.s2_ms, f.s3_ms,
+                   s.started_at
+            FROM field_laps f JOIN drivers d ON d.id = f.driver_id JOIN sessions s ON s.id = d.session_id
+            WHERE s.game = $g AND s.track = $t AND f.time_ms IS NOT NULL AND (f.flags & $partial) = 0
+            ORDER BY f.time_ms, f.id LIMIT $cap
+            """);
+        cmd.Parameters.AddWithValue("$g", game);
+        cmd.Parameters.AddWithValue("$t", track);
+        cmd.Parameters.AddWithValue("$partial", (int)FieldLapFlags.Partial);
+        cmd.Parameters.AddWithValue("$cap", TrackFieldLapCap);
+        var list = new List<TrackFieldLap>();
+        await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        while (await r.ReadAsync(ct).ConfigureAwait(false))
+        {
+            var driver = new StoredDriver(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetString(3),
+                r.IsDBNull(4) ? null : r.GetString(4), r.IsDBNull(5) ? null : r.GetString(5), r.IsDBNull(6) ? null : r.GetString(6));
+            var lap = new StoredFieldLap(r.GetInt64(7), r.GetInt64(8), r.GetInt32(9), r.GetInt64(10) / 1000.0, ReadSectors(r, 14),
+                r.IsDBNull(11) ? null : r.GetInt64(11) != 0, (FieldLapFlags)r.GetInt32(12), DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(13)));
+            list.Add(new TrackFieldLap(driver, lap, DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(17))));
+        }
         return list;
     }
 

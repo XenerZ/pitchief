@@ -214,6 +214,12 @@ public sealed class FakeTelemetryStore : ITelemetryStore
     public Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<StoredDriver>>([]);
 
+    /// <summary>What <see cref="GetTrackFieldLapsAsync"/> returns.</summary>
+    public List<TrackFieldLap> TrackFieldLaps { get; } = [];
+
+    public Task<IReadOnlyList<TrackFieldLap>> GetTrackFieldLapsAsync(string game, string track, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<TrackFieldLap>>([.. TrackFieldLaps]);
+
     public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<StoredFieldLap>>([]);
 

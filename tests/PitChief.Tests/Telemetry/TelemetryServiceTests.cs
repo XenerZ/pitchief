@@ -806,6 +806,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct) => throw failure();
         public Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct) => throw failure();
         public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct) => throw failure();
+        public Task<IReadOnlyList<TrackFieldLap>> GetTrackFieldLapsAsync(string game, string track, CancellationToken ct) => throw failure();
         public Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct) => throw failure();
         public Task<int> DeleteFieldDataOlderThanAsync(TimeSpan age, CancellationToken ct) => throw failure();
     }
@@ -841,6 +842,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct) => inner.SaveFieldLapsAsync(laps, ct);
         public Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct) => inner.GetDriversAsync(sessionId, ct);
         public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct) => inner.GetFieldLapsAsync(driverId, ct);
+        public Task<IReadOnlyList<TrackFieldLap>> GetTrackFieldLapsAsync(string game, string track, CancellationToken ct) => inner.GetTrackFieldLapsAsync(game, track, ct);
         public Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct) => inner.GetFieldPathAsync(fieldLapId, ct);
         public Task<int> DeleteFieldDataOlderThanAsync(TimeSpan age, CancellationToken ct) => inner.DeleteFieldDataOlderThanAsync(age, ct);
     }

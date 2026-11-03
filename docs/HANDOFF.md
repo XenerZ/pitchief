@@ -56,8 +56,9 @@ English**. The user writes in Polish; answer in Polish.
 
 - **S3a in progress** on branch `feat/s3a-comparisons` (executor: native, reviews after Tasks 3-4 and 6-7 + final).
   Ledger (git-ignored): `.superpowers/sdd/2026-11-03-pitchief-s3a-comparisons/progress.md`.
-- Done: Task 1 (`ComparableLap`, `FieldLapResampler` in `src/PitChief.Telemetry/Comparison/`).
-- Next: Task 2 (rival laps of a track from the store, `CarNames`).
+- Done: Task 1 (`ComparableLap`, `FieldLapResampler` in `src/PitChief.Telemetry/Comparison/`); Task 2
+  (`ITelemetryStore.GetTrackFieldLapsAsync` → `TrackFieldLap`, cap 500; `CarNames.Normalize/Same`).
+- Next: Task 3 (`SpeedMarkers`, rival-aware corner comments in `LapAnalyzer`).
 
 ## S2 in short (what exists now)
 

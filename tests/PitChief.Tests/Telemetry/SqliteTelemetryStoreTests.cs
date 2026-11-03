@@ -890,4 +890,41 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         await store.SaveLapAsync(Lap(number: 3), _ct);
         Assert.Equal(TelemetryStoreProblem.None, store.Problem);
     }
+
+    // ---------------------------------------------------------------- S3a: rival laps of a track
+
+    [Fact]
+    public async Task Track_field_laps_come_from_every_session_of_the_track_fastest_first()
+    {
+        await using var store = NewStore();
+        await store.SaveFieldLapsAsync(
+        [
+            RivalLap(number: 1, time: 92),
+            RivalLap(number: 2, time: 90.5),
+            RivalLap(number: 3, time: 89, flags: FieldLapFlags.Partial),
+            RivalLap(number: 4, time: null),
+        ], _ct);
+        _clock.Advance(TimeSpan.FromDays(1));
+        await store.SaveFieldLapsAsync([RivalLap(Rival("Nowak#3", "Anna Nowak"), number: 5, time: 91) with { Session = Key(start: 9000) }], _ct);
+        await store.SaveFieldLapsAsync([RivalLap(number: 6, time: 80) with { Session = Key(track: "Spa") }], _ct);
+
+        var laps = await store.GetTrackFieldLapsAsync("AC", "Monza", _ct);
+
+        Assert.Equal(new[] { 90.5, 91, 92 }, laps.Select(l => l.Lap.LapTimeSeconds!.Value));
+        Assert.Equal(["Jan Kowalski", "Anna Nowak", "Jan Kowalski"], laps.Select(l => l.Driver.Name));
+        Assert.Equal("BMW M4 GT3", laps[0].Driver.Car);
+        Assert.NotEqual(laps[0].Driver.SessionId, laps[1].Driver.SessionId);
+    }
+
+    [Fact]
+    public async Task Track_field_laps_are_capped()
+    {
+        await using var store = NewStore();
+        await store.SaveFieldLapsAsync([.. Enumerable.Range(1, 520).Select(n => RivalLap(number: n, time: 90 + n / 1000.0))], _ct);
+
+        var laps = await store.GetTrackFieldLapsAsync("AC", "Monza", _ct);
+
+        Assert.Equal(SqliteTelemetryStore.TrackFieldLapCap, laps.Count);
+        Assert.Equal(1, laps[0].Lap.Number);
+    }
 }
