@@ -52,6 +52,13 @@ English**. The user writes in Polish; answer in Polish.
   name match, else all rivals of the track. The rival laps from the 2026-11-03 AC test were deleted by the user's
   0-day cleanup; tests use the `ac-field`/`lmu-field` fixtures.
 
+## Current work
+
+- **S3a in progress** on branch `feat/s3a-comparisons` (executor: native, reviews after Tasks 3-4 and 6-7 + final).
+  Ledger (git-ignored): `.superpowers/sdd/2026-11-03-pitchief-s3a-comparisons/progress.md`.
+- Done: Task 1 (`ComparableLap`, `FieldLapResampler` in `src/PitChief.Telemetry/Comparison/`).
+- Next: Task 2 (rival laps of a track from the store, `CarNames`).
+
 ## S2 in short (what exists now)
 
 - Store v3: `drivers`, `field_laps` (rival laps with a float32 path: distance, time, X, Z, speed), player laps get
