@@ -5,6 +5,8 @@
 @inject TelemetryBridge Bridge
 @inject AppSettingsStore Settings
 @inject ProfileStore Profiles
+@inject PitChief.Settings.Controllers.ControllerDataStore Controllers
+@inject PitChief.Core.Input.IKeySender Keys
 @inject WindowActivation Activation
 @inject Texts T
 @inject ILogger<Start> Logger
@@ -62,7 +64,16 @@ else
                         break;
                 }
                 <button id="show-window-button" class="ghost" disabled="@(!State.IsCrewChiefActive)" @onclick="ShowWindowAsync">@T["ShowWindowButton"]</button>
+                @if (status.State == SupervisorState.Running)
+                {
+                    <button id="radio-test" class="ghost" @onclick="RadioTest">@T["RadioTestButton"]</button>
+                }
             </div>
+
+            @if (_radioMessage is not null && status.State == SupervisorState.Running)
+            {
+                <p id="radio-test-message" class="hint hero-note" role="status">@_radioMessage</p>
+            }
 
             @if (Bridge.IsReplaying && !State.IsCrewChiefActive)
             {
@@ -184,11 +195,34 @@ else
 }
 
 @code {
+    /// <summary>
+    /// Presses the key of CrewChief's "replay the last message" button (bound at launch by SpotterLaunchStep): right after
+    /// the start CrewChief says its "radio check" again, through its own volume and output device.
+    /// </summary>
+    private void RadioTest()
+    {
+        if (State.Status.Request?.ProfileName is not { } profile) return;
+        try
+        {
+            var file = Controllers.Read(profile);
+            var assigned = file.Assignments.Any(a => a.Action == PitChief.Settings.Controllers.RadioTestBinding.Action && a.IsAssigned);
+            _radioMessage = PitChief.Settings.Controllers.RadioTestBinding.KeyboardKey(file) is { } key
+                ? Keys.Press(key) ? T["RadioTestSent"] : T["RadioTestFailed"]
+                : assigned ? T["RadioTestOnController"] : T["RadioTestNotBound"];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ProfileCorruptException)
+        {
+            Logger.LogWarning(e, "Radio test: could not read the controller data of {Profile}", profile);
+            _radioMessage = T["RadioTestNotBound"];
+        }
+    }
+
     private IReadOnlyList<string> _profiles = [];
     private bool _selectionLoaded;
     private string? _gameId;
     private string? _profile;
     private bool _busy;
+    private string? _radioMessage;
     private string? _operationError;
     private bool _shortcutsFailed;
     private double? _updateProgress;

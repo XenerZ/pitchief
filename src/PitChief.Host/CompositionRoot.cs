@@ -86,6 +86,7 @@ public static class CompositionRoot
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
         services.AddSingleton<IButtonListener, DirectInputButtonListener>();
+        services.AddSingleton<IKeySender, WindowsKeySender>();
         services.AddSingleton(sp => new ControllerDataStore(
             new CrewChiefPaths(string.Empty, documentsFolder).ControllerDataFolder, AppPaths.BackupsFolder, sp.GetRequiredService<IClock>()));
         services.AddSingleton<SupervisorCrewChiefControl>();
@@ -145,7 +146,7 @@ public static class CompositionRoot
             var profiles = sp.GetRequiredService<ProfileStore>();
 
             // CrewChief is the spotter only: shared memory on (radio log, heartbeat), MQTT off, the game allowed.
-            List<IPreLaunchStep> steps = [new ProfileLaunchStep(profiles), new SpotterLaunchStep(profiles)];
+            List<IPreLaunchStep> steps = [new ProfileLaunchStep(profiles), new SpotterLaunchStep(profiles, sp.GetRequiredService<ControllerDataStore>())];
             IHeartbeatSource heartbeat = NullHeartbeatSource.Instance;
             if (bridge.IsStarted)
             {

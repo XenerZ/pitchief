@@ -70,6 +70,8 @@ public sealed class UiTestContext : BunitContext
 
     public FakeButtonListener Buttons { get; } = new();
 
+    public FakeKeySender Keys { get; } = new();
+
     public FakeClock Clock { get; } = new();
 
     public FakeWindowChrome WindowChrome { get; } = new();
@@ -173,6 +175,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<IFolderPicker>(FolderPicker);
             Services.AddSingleton<IFilePicker>(FilePicker);
             Services.AddSingleton<IButtonListener>(Buttons);
+            Services.AddSingleton<IKeySender>(Keys);
             Services.AddSingleton(sp => new ControllerDataStore(
                 Path.Combine(ProfilesFolder, "ControllerData"), Path.Combine(Root, "backups"), sp.GetRequiredService<IClock>()));
             Services.AddSingleton<SupervisorCrewChiefControl>();

@@ -196,6 +196,52 @@ public sealed class StartPageTests : IDisposable
         Assert.Empty(cut.FindAll(".error"));
     }
 
+    private void SeedControllerData(Func<PitChief.Settings.Controllers.ControllerDataFile, PitChief.Settings.Controllers.ControllerDataFile> change)
+    {
+        var folder = Path.Combine(_ctx.ProfilesFolder, "ControllerData");
+        Directory.CreateDirectory(folder);
+        var file = new PitChief.Settings.Controllers.ControllerDataFile(System.Text.Json.Nodes.JsonNode.Parse(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Profiles", "ControllerData", "PitChief-Spike.json")))!.AsObject());
+        File.WriteAllText(Path.Combine(folder, "PitChief-Spike.json"), change(file).ToJson().ToJsonString());
+    }
+
+    [Fact]
+    public void Radio_test_is_offered_only_while_crewchief_runs()
+    {
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+
+        Assert.Empty(cut.FindAll("#radio-test"));
+    }
+
+    [Fact]
+    public void Radio_test_presses_the_replay_key()
+    {
+        SeedControllerData(PitChief.Settings.Controllers.RadioTestBinding.EnsureBound);
+        _ctx.Supervisor.Status = Status(SupervisorState.Running, LmuSpike);
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+
+        cut.Find("#radio-test").Click();
+
+        Assert.Equal([PitChief.Settings.Controllers.RadioTestBinding.DefaultKey], _ctx.Keys.Pressed);
+        Assert.Contains("radio check", cut.Find("#radio-test-message").TextContent);
+    }
+
+    [Fact]
+    public void Radio_test_without_a_key_explains_instead_of_pressing()
+    {
+        SeedControllerData(f => f);   // the fixture has the action unbound
+        _ctx.Supervisor.Status = Status(SupervisorState.Running, LmuSpike);
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Start>();
+
+        cut.Find("#radio-test").Click();
+
+        Assert.Empty(_ctx.Keys.Pressed);
+        Assert.Contains("uruchom CrewChief ponownie", cut.Find("#radio-test-message").TextContent, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void Sound_pack_notice_shows_CrewChief_window()
     {

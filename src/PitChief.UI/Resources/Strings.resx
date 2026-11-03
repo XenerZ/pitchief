@@ -1024,4 +1024,19 @@ No: leave it running and show its window.</value>
   <data name="WaitingForTelemetry" xml:space="preserve">
     <value>Waiting for game data from SimHub… (normal while in the game menu)</value>
   </data>
+  <data name="RadioTestButton" xml:space="preserve">
+    <value>Radio test</value>
+  </data>
+  <data name="RadioTestSent" xml:space="preserve">
+    <value>Sent: CrewChief replays its last message (right after the start: "radio check"). Nothing heard? Check the messages volume in Settings → Audio and CrewChief's output device.</value>
+  </data>
+  <data name="RadioTestFailed" xml:space="preserve">
+    <value>Windows refused the key press.</value>
+  </data>
+  <data name="RadioTestOnController" xml:space="preserve">
+    <value>"Replay the last message" is on a controller button in this profile: press it to test the radio.</value>
+  </data>
+  <data name="RadioTestNotBound" xml:space="preserve">
+    <value>The radio test key is not set in this profile yet: restart CrewChief from PitChief.</value>
+  </data>
 </root>

@@ -1024,4 +1024,19 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="WaitingForTelemetry" xml:space="preserve">
     <value>Czekam na dane gry z SimHub… (to normalne w menu gry)</value>
   </data>
+  <data name="RadioTestButton" xml:space="preserve">
+    <value>Test radia</value>
+  </data>
+  <data name="RadioTestSent" xml:space="preserve">
+    <value>Wysłano: CrewChief powtórzy ostatni komunikat (zaraz po starcie: „radio check”). Nic nie słychać? Sprawdź głośność komunikatów w Ustawieniach → Dźwięk i urządzenie wyjściowe CrewChief.</value>
+  </data>
+  <data name="RadioTestFailed" xml:space="preserve">
+    <value>Windows nie przyjął naciśnięcia klawisza.</value>
+  </data>
+  <data name="RadioTestOnController" xml:space="preserve">
+    <value>„Powtórz ostatni komunikat” jest w tym profilu na przycisku kontrolera: naciśnij go, żeby sprawdzić radio.</value>
+  </data>
+  <data name="RadioTestNotBound" xml:space="preserve">
+    <value>Klawisz testu radia nie jest jeszcze ustawiony w tym profilu: uruchom CrewChief ponownie z PitChief.</value>
+  </data>
 </root>

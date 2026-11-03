@@ -44,6 +44,18 @@ public sealed class SpotterLaunchStepTests : IDisposable
     }
 
     [Fact]
+    public async Task Radio_test_button_is_bound_before_crewchief_starts()
+    {
+        var controllers = new PitChief.Settings.Controllers.ControllerDataStore(Path.Combine(_profiles, "ControllerData"), Path.Combine(_root, "backups"), new FakeClock());
+        Directory.CreateDirectory(Path.Combine(_profiles, "ControllerData"));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Profiles", "ControllerData", "PitChief-Spike.json"), Path.Combine(_profiles, "ControllerData", "Liga.json"));
+
+        await new SpotterLaunchStep(_store, controllers).RunAsync(new LaunchRequest("ASSETTO_64BIT", "Liga"), CancellationToken.None);
+
+        Assert.Equal(PitChief.Settings.Controllers.RadioTestBinding.DefaultKey, PitChief.Settings.Controllers.RadioTestBinding.KeyboardKey(controllers.Read("Liga")));
+    }
+
+    [Fact]
     public async Task Launched_game_is_added_to_a_game_limit_that_lacks_it()
     {
         // Step 0: an AC-only profile made CrewChief refuse "-game LMU" and stay silent.
