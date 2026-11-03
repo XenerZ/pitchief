@@ -317,10 +317,10 @@ public sealed class DiagnosticsPageTests : IDisposable
         var cut = _ctx.RenderWithServices<Diagnostics>();
         Assert.Equal("30", cut.Find("#field-days").GetAttribute("value"));
 
-        cut.Find("#field-days").Change("10");
+        cut.Find("#field-days").Change("0");
         cut.Find("#delete-field-data").Click();
 
         cut.WaitForAssertion(() => Assert.Contains("7", cut.Find("#field-data-result").TextContent));
-        Assert.Equal(TimeSpan.FromDays(10), _ctx.TelemetryStore.DeletedFieldDataOlderThan);
+        Assert.Equal(TimeSpan.Zero, _ctx.TelemetryStore.DeletedFieldDataOlderThan);   // 0 days: every rival lap
     }
 }
