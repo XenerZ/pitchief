@@ -226,6 +226,22 @@ public sealed class TelemetryPageTests : IDisposable
     }
 
     [Fact]
+    public void Corner_comments_sit_in_their_own_full_width_row()
+    {
+        // Smoke test (AC): in the narrow card the comments column was pushed outside the table.
+        Seed();
+        _ctx.TelemetryStore.Points[11] = Ramped((80, 120, 0.05f), (280, 320, 0.30f), (430, 470, 0.15f));
+        var cut = CompareLaps();
+
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("#corner-table .corner-row").Count));
+        Assert.Equal(5, cut.FindAll("#corner-table thead th").Count);
+        Assert.All(cut.FindAll("#corner-table .corner-row"), r => Assert.Equal(5, r.QuerySelectorAll("td").Length));
+        var comments = cut.FindAll("#corner-table .corner-comments td");
+        Assert.Equal(3, comments.Count);
+        Assert.All(comments, c => Assert.Equal("5", c.GetAttribute("colspan")));
+    }
+
+    [Fact]
     public void Track_map_is_coloured_by_loss_and_corner_click_moves_cursor()
     {
         Seed();

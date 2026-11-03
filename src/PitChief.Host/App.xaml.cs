@@ -51,8 +51,8 @@ public partial class App : System.Windows.Application
             _state = _services.GetRequiredService<AppState>();
             _controller = _services.GetRequiredService<AppController>();
 
-            // The broker must listen before the supervisor exists: its port goes into CrewChief's MQTT config at launch
-            // and the bridge is the watchdog's heartbeat. A failed start is logged and shown in Diagnostics; never throws.
+            // The bridge (SimHub source, CrewChief's shared memory) starts before the supervisor exists: it is the
+            // watchdog's heartbeat. A failed start is logged and shown in Diagnostics; never throws.
             await _services.GetRequiredService<TelemetryBridge>().StartAsync(CancellationToken.None);
 
             // Live telemetry analysis subscribes to the bridge; a failure here must not block the rest of the startup.

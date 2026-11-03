@@ -57,22 +57,16 @@ public static class LiveFormat
         return currentLap + (int)Math.Max(0, laps);
     }
 
-    /// <summary>
-    /// CrewChief's <c>FlagEnum</c> (GameStateData.cs: GREEN, YELLOW, DOUBLE_YELLOW, BLUE, WHITE, BLACK, CHEQUERED, UNKNOWN,
-    /// RED, RED_YELLOW) as a CSS suffix; null for values outside the enum.
-    /// </summary>
-    public static string? FlagName(int flag) => flag switch
+    /// <summary>The flag as a CSS suffix (<c>flag-…</c>); null for no flag.</summary>
+    public static string? FlagName(PitChief.Core.Race.RaceFlag flag) => flag switch
     {
-        0 => "green",
-        1 => "yellow",
-        2 => "double-yellow",
-        3 => "blue",
-        4 => "white",
-        5 => "black",
-        6 => "chequered",
-        7 => "unknown",
-        8 => "red",
-        9 => "red-yellow",
+        PitChief.Core.Race.RaceFlag.Green => "green",
+        PitChief.Core.Race.RaceFlag.Yellow => "yellow",
+        PitChief.Core.Race.RaceFlag.Blue => "blue",
+        PitChief.Core.Race.RaceFlag.White => "white",
+        PitChief.Core.Race.RaceFlag.Black => "black",
+        PitChief.Core.Race.RaceFlag.Orange => "orange",
+        PitChief.Core.Race.RaceFlag.Chequered => "chequered",
         _ => null,
     };
 }

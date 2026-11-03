@@ -1,11 +1,11 @@
-@* Neutral info while DiagnosticsMonitor reports "CrewChief connected to the game, but no telemetry yet". With no broker
-   it is never shown: the broker error is shown instead. Start shows one line; Diagnostics adds the checklist. *@
+@* Neutral info while DiagnosticsMonitor reports "CrewChief runs, but SimHub gives no game data yet" (the game may
+   still be in its menu). Start shows one line; Diagnostics adds the checklist (SimHub wiki, step 0). *@
 @implements IDisposable
 @inject DiagnosticsMonitor Monitor
 @inject AppState State
 @inject Texts T
 
-@if (Monitor.Current is { WaitingForTelemetry: true } reading)
+@if (Monitor.Current is { WaitingForTelemetry: true })
 {
     <div id="waiting-telemetry" class="notice info" role="status">
         <span class="dot" aria-hidden="true"></span>
@@ -14,9 +14,9 @@
         {
             <span class="checklist-intro">@T["WaitingForTelemetryCheck"]</span>
             <ul class="checklist">
-                <li>@T["NoTelemetryCheckPlugin"]</li>
-                <li>@T["NoTelemetryCheckProfile"]</li>
-                <li>@T.Format("NoTelemetryCheckPort", reading.BrokerPort)</li>
+                <li>@T["NoTelemetryCheckSimHub"]</li>
+                <li>@T["NoTelemetryCheckLaunchMode"]</li>
+                <li>@T["NoTelemetryCheckAdmin"]</li>
             </ul>
         }
     </div>

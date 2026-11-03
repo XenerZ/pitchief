@@ -2,16 +2,16 @@ using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PitChief.Bridge;
-using PitChief.Bridge.Config;
-using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Core.Input;
 using PitChief.Core.Logging;
+using PitChief.Core.Race;
 using PitChief.Host.Input;
 using PitChief.Settings;
 using PitChief.Settings.Controllers;
+using PitChief.SimHub;
 using PitChief.Supervisor;
 using PitChief.Supervisor.Installation;
 using PitChief.Supervisor.Processes;
@@ -28,6 +28,23 @@ namespace PitChief.Host;
 /// <summary>The only place where PitChief's implementations are created and wired together.</summary>
 public static class CompositionRoot
 {
+    private static Uri SimHubAddress(AppSettingsStore settings, ILogger logger)
+    {
+        var fallback = new AppSettings().SimHubAddress;
+        try
+        {
+            var text = settings.Load().SimHubAddress;
+            if (Uri.TryCreate(text, UriKind.Absolute, out var uri)) return uri;
+            logger.LogWarning("SimHub address {Address} is not valid; using {Fallback}", text, fallback);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(e, "Could not read the SimHub address; using {Fallback}", fallback);
+        }
+
+        return new Uri(fallback);
+    }
+
     public static IServiceProvider Build()
     {
         var services = new ServiceCollection();
@@ -69,6 +86,7 @@ public static class CompositionRoot
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
         services.AddSingleton<IButtonListener, DirectInputButtonListener>();
+        services.AddSingleton<IKeySender, WindowsKeySender>();
         services.AddSingleton(sp => new ControllerDataStore(
             new CrewChiefPaths(string.Empty, documentsFolder).ControllerDataFolder, AppPaths.BackupsFolder, sp.GetRequiredService<IClock>()));
         services.AddSingleton<SupervisorCrewChiefControl>();
@@ -79,18 +97,25 @@ public static class CompositionRoot
 
         // One bridge for the whole run. App starts it (TelemetryBridge.StartAsync) before the supervisor is created, and
         // the container disposes it on exit, after AppController.ShutdownAsync has disposed the supervisor.
+        // SimHub's web API: its own HttpClient (no shared default headers; the source sets a 1 s timeout per request).
+        // The address is read once at startup (Settings → PitChief says a change needs a restart).
+        services.AddSingleton<ISimDataSource>(sp =>
+        {
+            var address = SimHubAddress(sp.GetRequiredService<AppSettingsStore>(), sp.GetRequiredService<ILogger<SimHubSource>>());
+            return new SimHubSource(new HttpClient(), () => address, sp.GetRequiredService<IClock>(), sp.GetRequiredService<ILogger<SimHubSource>>());
+        });
         services.AddSingleton(sp =>
         {
             var bridgeClock = sp.GetRequiredService<IClock>();
-            var broker = new MqttBrokerHost(bridgeClock);
             var radio = new RadioLog();
             var service = new BridgeService(
-                broker, new SharedMemoryReader(), new RaceStateBuilder(bridgeClock, new FuelStrategy()), radio, bridgeClock);
+                new SharedMemoryReader(), new RaceStateBuilder(bridgeClock, new FuelStrategy()), radio, bridgeClock,
+                sp.GetRequiredService<ISimDataSource>());
             return new TelemetryBridge(
-                service, broker, radio, sp.GetRequiredService<AppSettingsStore>(), sp.GetRequiredService<DiagnosticsFolders>(),
-                bridgeClock, sp.GetRequiredService<ILogger<TelemetryBridge>>());
+                service, radio, sp.GetRequiredService<DiagnosticsFolders>(), bridgeClock, sp.GetRequiredService<ILogger<TelemetryBridge>>());
         });
-        services.AddSingleton<DiagnosticsMonitor>();
+        services.AddSingleton(sp => new DiagnosticsMonitor(
+            sp.GetRequiredService<AppState>(), sp.GetRequiredService<TelemetryBridge>(), sp.GetRequiredService<ITelemetryStore>()));
         // The live view reads the race state the bridge folds together (fuel, frame, session). Wrapped so the container
         // does not dispose the bridge's BridgeService a second time (TelemetryBridge owns it).
         services.AddSingleton<IRaceStateStream>(sp => new BridgeRaceStateStream(sp.GetRequiredService<TelemetryBridge>().Service));
@@ -120,22 +145,17 @@ public static class CompositionRoot
             var bridge = sp.GetRequiredService<TelemetryBridge>();
             var profiles = sp.GetRequiredService<ProfileStore>();
 
-            // Without a running broker CrewChief is left as it is: no MQTT config pointing nowhere, no heartbeat.
-            List<IPreLaunchStep> steps = [new ProfileLaunchStep(profiles)];
+            // CrewChief is the spotter only: shared memory on (radio log, heartbeat), MQTT off, the game allowed.
+            List<IPreLaunchStep> steps = [new ProfileLaunchStep(profiles), new SpotterLaunchStep(profiles, sp.GetRequiredService<ControllerDataStore>())];
             IHeartbeatSource heartbeat = NullHeartbeatSource.Instance;
             if (bridge.IsStarted)
             {
-                steps.Add(new BridgeLaunchStep(
-                    new MqttConfigWriter(install.Paths, AppPaths.BackupsFolder),
-                    profiles,
-                    () => bridge.Broker.Port,
-                    () => bridge.DriverTopicName));
                 heartbeat = bridge.Service;
             }
             else
             {
                 sp.GetRequiredService<ILogger<TelemetryBridge>>().LogWarning(
-                    "Supervisor created without the telemetry bridge (broker not running): no MQTT setup, no heartbeat");
+                    "Supervisor created without the telemetry bridge: no heartbeat");
             }
 
             var supervisor = new CrewChiefSupervisor(

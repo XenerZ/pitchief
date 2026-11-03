@@ -25,7 +25,19 @@ public sealed class AppSettingsStoreTests : IDisposable
         File.WriteAllText(TempPath(), "{ nie json");
         var store = new AppSettingsStore(TempPath());
 
-        Assert.Equal(1883, store.Load().BrokerPort);
+        Assert.Equal("http://127.0.0.1:8888", store.Load().SimHubAddress);
+    }
+
+    [Fact]
+    public void Old_settings_file_with_broker_port_still_loads()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(TempPath(), "{\"Language\":\"en\",\"BrokerPort\":1884,\"DriverTopicName\":\"x\"}");
+
+        var loaded = new AppSettingsStore(TempPath()).Load();
+
+        Assert.Equal("en", loaded.Language);
+        Assert.Equal("http://127.0.0.1:8888", loaded.SimHubAddress);
     }
 
     [Fact]
@@ -38,7 +50,7 @@ public sealed class AppSettingsStoreTests : IDisposable
             LastProfile = "Wyścig liga",
             LastGameId = "LMU",
             ReplaceShortcuts = true,
-            BrokerPort = 1884,
+            SimHubAddress = "http://192.168.1.5:8888",
             LastLaunchedPid = 4242,
             LastLaunchedAt = new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero),
             DefaultProfiles = new Dictionary<string, string> { ["ASSETTO_64BIT"] = "Wyścig liga", ["LMU"] = "LMU" },
@@ -48,5 +60,6 @@ public sealed class AppSettingsStoreTests : IDisposable
 
         Assert.Equal(saved, store.Load());
         Assert.NotEqual(saved, saved with { DefaultProfiles = new Dictionary<string, string> { ["LMU"] = "LMU" } });
+        Assert.NotEqual(saved, saved with { SimHubAddress = "http://127.0.0.1:8888" });
     }
 }

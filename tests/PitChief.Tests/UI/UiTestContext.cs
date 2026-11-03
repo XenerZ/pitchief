@@ -5,8 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Core.Input;
@@ -71,6 +70,8 @@ public sealed class UiTestContext : BunitContext
 
     public FakeButtonListener Buttons { get; } = new();
 
+    public FakeKeySender Keys { get; } = new();
+
     public FakeClock Clock { get; } = new();
 
     public FakeWindowChrome WindowChrome { get; } = new();
@@ -84,6 +85,11 @@ public sealed class UiTestContext : BunitContext
 
     /// <summary>The race-state stream the live view subscribes to (a fake: tests push states).</summary>
     public FakeRaceStateStream RaceStream { get; } = new();
+
+    public FakeSimDataSource SimHub { get; } = new();
+
+    /// <summary>What the AC CrewChiefEx check reports (tests never read the real Documents folder).</summary>
+    public bool? AcCrewChiefExActive { get; set; }
 
     public FakeTelemetryService Telemetry { get; } = new();
 
@@ -121,12 +127,11 @@ public sealed class UiTestContext : BunitContext
     public void SaveSettings(AppSettings settings) => SettingsStore.Save(settings);
 
     /// <summary>
-    /// Starts the real bridge (broker on a free port) with <paramref name="snapshot"/> in the fake shared memory, and waits
+    /// Starts the real bridge (fake SimHub source) with <paramref name="snapshot"/> in the fake shared memory, and waits
     /// until the bridge's poll has read it.
     /// </summary>
     public async Task StartBridgeAsync(CrewChiefSharedSnapshot? snapshot)
     {
-        SettingsStore.Save(SettingsStore.Load() with { BrokerPort = 0 });
         SharedMemory.Snapshot = snapshot;
         await Bridge.StartAsync(CancellationToken.None);
         Assert.True(Bridge.IsStarted, Bridge.StartError);
@@ -170,6 +175,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<IFolderPicker>(FolderPicker);
             Services.AddSingleton<IFilePicker>(FilePicker);
             Services.AddSingleton<IButtonListener>(Buttons);
+            Services.AddSingleton<IKeySender>(Keys);
             Services.AddSingleton(sp => new ControllerDataStore(
                 Path.Combine(ProfilesFolder, "ControllerData"), Path.Combine(Root, "backups"), sp.GetRequiredService<IClock>()));
             Services.AddSingleton<SupervisorCrewChiefControl>();
@@ -178,14 +184,15 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton(new DiagnosticsFolders(LogsFolder, RecordingsFolder));
             Services.AddSingleton(sp =>
             {
-                var broker = new MqttBrokerHost(Clock);
                 var radio = new RadioLog();
-                var service = new BridgeService(broker, SharedMemory, new RaceStateBuilder(Clock, new FuelStrategy()), radio, Clock);
+                var service = new BridgeService(SharedMemory, new RaceStateBuilder(Clock, new FuelStrategy()), radio, Clock, SimHub);
                 return new TelemetryBridge(
-                    service, broker, radio, SettingsStore, sp.GetRequiredService<DiagnosticsFolders>(), Clock,
+                    service, radio, sp.GetRequiredService<DiagnosticsFolders>(), Clock,
                     sp.GetRequiredService<ILogger<TelemetryBridge>>());
             });
-            Services.AddSingleton<DiagnosticsMonitor>();
+            Services.AddSingleton(sp => new DiagnosticsMonitor(
+                sp.GetRequiredService<AppState>(), sp.GetRequiredService<TelemetryBridge>(), sp.GetRequiredService<ITelemetryStore>(),
+                () => AcCrewChiefExActive));
             Services.AddSingleton<IRaceStateStream>(RaceStream);
             Services.AddSingleton<ITelemetryService>(Telemetry);
             Services.AddSingleton<ITelemetryStore>(TelemetryStore);

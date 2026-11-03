@@ -131,13 +131,14 @@ public sealed class GlassLayoutTests : IDisposable
     }
 
     [Fact]
-    public void Sidebar_status_card_shows_broker_state()
+    public void Sidebar_status_card_shows_simhub_and_heartbeat()
     {
         var cut = RenderLayout();
 
-        Assert.Contains("nie działa", cut.Find("#side-broker").TextContent);
-        Assert.Equal("0 /s", cut.Find("#side-mqtt-rate").TextContent.Trim());
+        Assert.Contains("Nie działa", cut.Find("#side-simhub").TextContent);
+        Assert.Contains("bad", cut.Find("#side-simhub").ClassList);
         Assert.Contains("stoi", cut.Find("#side-heartbeat").TextContent);
+        Assert.Empty(cut.FindAll("#side-broker"));
     }
 
     [Theory]

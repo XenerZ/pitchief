@@ -1,31 +1,26 @@
 using PitChief.Bridge;
-using PitChief.Bridge.Diagnostics;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
+using PitChief.Core.Race;
 using PitChief.Supervisor;
 using PitChief.Telemetry.Storage;
 
 namespace PitChief.UI;
 
 /// <summary>One poll of everything the diagnostics show.</summary>
-/// <param name="BrokerRunning">The embedded broker listens.</param>
-/// <param name="BrokerPort">Its port; 0 while not running.</param>
-/// <param name="BrokerError">Why the broker did not start; null otherwise.</param>
-/// <param name="Stats">MQTT and heartbeat counters.</param>
-/// <param name="Session">Session of the latest telemetry message; null before the first.</param>
+/// <param name="BridgeRunning">The bridge loops run.</param>
+/// <param name="BridgeError">Why the bridge did not start; null otherwise.</param>
+/// <param name="Stats">SimHub and heartbeat counters.</param>
+/// <param name="Session">Session of the latest SimHub snapshot; null before the first.</param>
 /// <param name="SharedMemory">Latest shared-memory read; null while CrewChief's region is unavailable.</param>
 /// <param name="HeartbeatMoving">CrewChief's <c>TickCount</c> changed since the previous poll.</param>
-/// <param name="WaitingForTelemetry">
-/// <see cref="TelemetryWatch.NoTelemetryWarning"/> while the broker runs; shown as neutral info, since CrewChief also
-/// reports a connected game (status 2) before any game runs. Always false without a broker (its error is shown instead).
-/// </param>
+/// <param name="WaitingForTelemetry">CrewChief runs and SimHub answers without game data (neutral: the game may be in its menu).</param>
 /// <param name="Radio">The newest radio entries, newest first (at most <see cref="DiagnosticsMonitor.RadioEntryLimit"/>).</param>
 /// <param name="TelemetryStore">State of the telemetry database (shown localized; the raw detail is in the log).</param>
 public sealed record DiagnosticsReading(
-    bool BrokerRunning,
-    int BrokerPort,
-    string? BrokerError,
+    bool BridgeRunning,
+    string? BridgeError,
     BridgeStats Stats,
     SessionKey? Session,
     CrewChiefSharedSnapshot? SharedMemory,
@@ -36,11 +31,30 @@ public sealed record DiagnosticsReading(
 {
     /// <summary>CrewChief's shared-memory region exists, i.e. CrewChief runs with shared memory enabled.</summary>
     public bool CrewChiefOnline => SharedMemory is not null;
+
+    public SimSourceState SimHub { get; init; } = SimSourceState.Unavailable;
+
+    /// <summary>How often SimHub's data changes; null until known.</summary>
+    public double? SimHubHz { get; init; }
+
+    public TimeSpan? SimHubLatency { get; init; }
+
+    /// <summary>SimHub's game code (<c>AssettoCorsa</c>, <c>LMU</c>) of the current session; null without one.</summary>
+    public string? SimHubGame { get; init; }
+
+    /// <summary>Cars in the session, the player's included.</summary>
+    public int DriverCount { get; init; }
+
+    /// <summary>AC's CrewChiefEx app (SimHub's source of AC opponents); read only while AC runs, else null.</summary>
+    public bool? AcCrewChiefExActive { get; init; }
+
+    /// <summary>SimHub's data comes slower than 30 Hz: racing lines are approximate (SimHub Free gives 10 Hz).</summary>
+    public bool LowRate => SimHubHz is < 30;
 }
 
 /// <summary>
-/// Polls the bridge and the supervisor once per <see cref="PollInterval"/> (after <see cref="Start"/>), feeds
-/// <see cref="TelemetryWatch"/> and publishes the result in <see cref="Current"/>. Tests call <see cref="Poll"/>
+/// Polls the bridge and the supervisor once per <see cref="PollInterval"/> (after <see cref="Start"/>) and publishes
+/// the result in <see cref="Current"/>. Tests call <see cref="Poll"/>
 /// directly with a fake clock instead of starting the timer.
 /// </summary>
 /// <remarks><see cref="Changed"/> is raised on a thread-pool thread; subscribers marshal with <c>InvokeAsync</c>.</remarks>
@@ -52,7 +66,7 @@ public sealed class DiagnosticsMonitor : IDisposable
 
     private readonly AppState _state;
     private readonly TelemetryBridge _bridge;
-    private readonly TelemetryWatch _watch;
+    private readonly Func<bool?> _acCrewChiefEx;
     private readonly ITelemetryStore _store;
     private readonly Lock _gate = new();
     private Timer? _timer;
@@ -60,18 +74,22 @@ public sealed class DiagnosticsMonitor : IDisposable
     private volatile DiagnosticsReading _current;
     private bool _disposed;
 
-    public DiagnosticsMonitor(AppState state, TelemetryBridge bridge, IClock clock, ITelemetryStore store)
+    /// <param name="acCrewChiefEx">Reads AC's CrewChiefEx switch (<see cref="AcCrewChiefExCheck"/> by default).</param>
+    public DiagnosticsMonitor(AppState state, TelemetryBridge bridge, ITelemetryStore store, Func<bool?>? acCrewChiefEx = null)
     {
         _state = state;
         _bridge = bridge;
         _store = store;
-        _watch = new TelemetryWatch(clock);
+        _acCrewChiefEx = acCrewChiefEx ?? (() => AcCrewChiefExCheck.IsActive(AcCrewChiefExCheck.DefaultPythonIni()));
         lock (_gate) _current = Read();
     }
 
     public event Action? Changed;
 
     public DiagnosticsReading Current => _current;
+
+    /// <summary>Reads AC's CrewChiefEx switch now (onboarding; while driving it is part of <see cref="Current"/>).</summary>
+    public bool? CheckAcCrewChiefEx() => _acCrewChiefEx();
 
     /// <summary>Starts polling every <see cref="PollInterval"/>. Idempotent.</summary>
     public void Start()
@@ -127,22 +145,31 @@ public sealed class DiagnosticsMonitor : IDisposable
         var moving = tick is not null && _previousTick is not null && tick != _previousTick;
         _previousTick = tick;
 
-        _watch.Update(_state.Status.State == SupervisorState.Running, shm, stats.MqttMessagesTotal);
+        var race = service.Current;
+        var simHub = _bridge.SimHubState;
+        var game = simHub == SimSourceState.Live ? race.Info?.Game : null;
 
         var entries = _bridge.Radio.Entries;
         var radio = entries.Skip(Math.Max(0, entries.Count - RadioEntryLimit)).Reverse().ToArray();
 
         return new DiagnosticsReading(
             _bridge.IsStarted,
-            _bridge.IsStarted ? _bridge.Broker.Port : 0,
             _bridge.StartError,
             stats,
-            service.Current.Session,
+            race.Session,
             shm,
             moving,
-            _watch.NoTelemetryWarning && _bridge.IsStarted,
+            _bridge.IsStarted && _state.Status.State == SupervisorState.Running && simHub == SimSourceState.NoGame,
             radio,
-            _store.Problem);
+            _store.Problem)
+        {
+            SimHub = simHub,
+            SimHubHz = _bridge.SimHubHz,
+            SimHubLatency = _bridge.SimHubLatency,
+            SimHubGame = game,
+            DriverCount = game is null ? 0 : race.Drivers.Count,
+            AcCrewChiefExActive = game == "AssettoCorsa" ? _acCrewChiefEx() : null,
+        };
     }
 
     private void RaiseChanged()

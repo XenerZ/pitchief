@@ -1,4 +1,4 @@
-@* Mini status card at the bottom of the sidebar: the embedded broker and CrewChief's heartbeat at a glance. *@
+@* Mini status card at the bottom of the sidebar: SimHub and CrewChief's heartbeat at a glance. *@
 @implements IDisposable
 @inject DiagnosticsMonitor Monitor
 @inject AppState State
@@ -10,16 +10,12 @@
 
 <div class="mini glass-lite" role="status" aria-label="@T["SideStatusLabel"]">
     <div class="mini-row">
-        <span>@T["SideMqtt"]</span>
-        <span id="side-mqtt-rate" class="@(reading.Stats.MqttMessagesPerSecond > 0 ? "ok" : null)">@(reading.Stats.MqttMessagesPerSecond.ToString("0", State.Culture)) /s</span>
+        <span>SimHub</span>
+        <span id="side-simhub" class="@SimHubStatus.Class(reading)">@SimHubStatus.Text(T, reading, State.Culture)</span>
     </div>
     <div class="mini-row">
         <span>@T["SideHeartbeat"]</span>
         <span id="side-heartbeat" class="@(reading.HeartbeatMoving ? "ok" : null)">@(reading.HeartbeatMoving ? T["DiagTicking"] : T["DiagNotTicking"])</span>
-    </div>
-    <div class="mini-row">
-        <span>@T["SideBroker"]</span>
-        <span id="side-broker" class="@(reading.BrokerRunning ? null : "bad")">@(reading.BrokerRunning ? $"127.0.0.1:{reading.BrokerPort.ToString(CultureInfo.InvariantCulture)}" : T["DiagBrokerNotRunning"])</span>
     </div>
 </div>
 

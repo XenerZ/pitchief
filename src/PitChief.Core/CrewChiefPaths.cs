@@ -10,7 +10,6 @@ public sealed record CrewChiefPaths(string InstallFolder, string DocumentsFolder
 
     public string DebugLogsFolder => Path.Combine(DocumentsFolder, "DebugLogs");
 
-    public string MqttConfigPath => Path.Combine(DocumentsFolder, "mqtt_telemetry.json");
 
     public string SoundPackVersionPath => Path.Combine(DocumentsFolder, "Sounds", "sound_pack_version_info.txt");
 

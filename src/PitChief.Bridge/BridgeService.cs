@@ -1,52 +1,54 @@
 using System.Threading.Channels;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
-using PitChief.Bridge.Telemetry;
 using PitChief.Core;
+using PitChief.Core.Race;
+using PitChief.SimHub;
 
 namespace PitChief.Bridge;
 
-/// <summary>Counters for diagnostics and for "no MQTT since CrewChief launched" checks.</summary>
-/// <param name="MqttMessagesPerSecond">Messages received in the last second (sliding window, by <see cref="IClock"/>).</param>
-/// <param name="LastMqttAt">Clock time of the latest MQTT message (valid or not); null before the first.</param>
-/// <param name="LastTickCount">Latest shared-memory <c>TickCount</c>; null while the region is unavailable.</param>
-/// <param name="ParseErrors">MQTT messages the telemetry parser rejected.</param>
-/// <param name="MqttMessagesTotal">All MQTT messages received since the service was created.</param>
+/// <summary>Counters for diagnostics.</summary>
+/// <param name="SnapshotsPerSecond">SimHub updates received in the last second (sliding window, by <see cref="IClock"/>).</param>
+/// <param name="SnapshotsTotal">All SimHub updates received since the service was created.</param>
+/// <param name="LastSnapshotAt">Clock time of the latest SimHub update; null before the first.</param>
+/// <param name="LastTickCount">Latest CrewChief shared-memory <c>TickCount</c>; null while the region is unavailable.</param>
+/// <param name="ParseFailures">SimHub responses the parser did not recognise.</param>
 public sealed record BridgeStats(
-    double MqttMessagesPerSecond,
-    DateTimeOffset? LastMqttAt,
+    double SnapshotsPerSecond,
+    long SnapshotsTotal,
+    DateTimeOffset? LastSnapshotAt,
     long? LastTickCount,
-    int ParseErrors,
-    long MqttMessagesTotal);
+    long ParseFailures);
 
 /// <summary>
-/// Ties the embedded broker, the shared-memory poll, the radio log and the race-state builder together.
+/// Ties the SimHub source, CrewChief's shared-memory poll (the spotter: radio log, heartbeat) and the race-state builder
+/// together.
 /// </summary>
 /// <remarks>
-/// All input (broker callback, 100 ms shared-memory poll, <see cref="IBridgeInput"/> calls) only enqueues onto one
+/// All input (SimHub responses, 100 ms shared-memory poll, <see cref="IBridgeInput"/> calls) only enqueues onto one
 /// channel. A single consumer loop drains it, so <see cref="RaceStateBuilder"/> and <see cref="RadioLog"/> are never
 /// touched concurrently, and delivers states to subscribers (rate-limited per subscriber, latest state wins).
 /// Subscriber callbacks therefore run on that loop: they must be fast and marshal to their own thread.
 /// During a replay (<see cref="BeginReplay"/>) live input is ignored and only the replay input is processed.
 /// </remarks>
 public sealed class BridgeService(
-    MqttBrokerHost broker,
     ISharedMemorySource shm,
     RaceStateBuilder builder,
     RadioLog radio,
-    IClock clock) : IRaceStateStream, IBridgeInput, IHeartbeatSource, IAsyncDisposable
+    IClock clock,
+    ISimDataSource? source = null) : IRaceStateStream, IBridgeInput, IHeartbeatSource, IAsyncDisposable
 {
+    /// <summary>A SimHub update travelling through the queue.</summary>
+    /// <param name="Replayed">From a replay: processed while replaying, never recorded.</param>
+    private sealed record SimHubItem(string GameData, string? Leaderboard, DateTimeOffset ReceivedAt, bool Replayed);
+
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan RateWindow = TimeSpan.FromSeconds(1);
 
     /// <summary>A shared-memory read (null snapshot = region unavailable) travelling through the queue.</summary>
     /// <param name="Replayed">From a replay: processed normally but never fed to the heartbeat.</param>
     private sealed record SharedMemoryItem(CrewChiefSharedSnapshot? Snapshot, bool Replayed);
-
-    /// <summary>A broker message from a replay.</summary>
-    private sealed record ReplayedMqttItem(MqttInbound Inbound);
 
     /// <summary>Marks the start of a replay: the consumer clears race state and radio log when it reaches it.</summary>
     private sealed class ReplayResetItem
@@ -68,11 +70,11 @@ public sealed class BridgeService(
     private Subscriber[] _subscribers = [];
 
     private readonly object _statsGate = new();
-    private readonly Queue<DateTimeOffset> _recentMqtt = new();
-    private DateTimeOffset? _lastMqttAt;
-    private long _mqttTotal;
-    private int _parseErrors;
     private long? _lastTickCount;
+    private readonly Queue<DateTimeOffset> _recentSnapshots = new();
+    private DateTimeOffset? _lastSnapshotAt;
+    private long _snapshotsTotal;
+    private long _parseFailures;
 
     private readonly object _lifecycleGate = new();
     private CancellationTokenSource? _cts;
@@ -98,8 +100,8 @@ public sealed class BridgeService(
     private SessionRecorder? _recorder;
 
     /// <summary>
-    /// When set and recording, every input (MQTT and shared memory, including null snapshots) is also forwarded to it.
-    /// The recorder only enqueues onto its own channel, so this stays cheap on the broker's hot path.
+    /// When set and recording, every input (SimHub and shared memory, including null snapshots) is also forwarded to it.
+    /// The recorder only enqueues onto its own channel, so this stays cheap on the input path.
     /// </summary>
     public SessionRecorder? Recorder
     {
@@ -125,20 +127,28 @@ public sealed class BridgeService(
             {
                 PruneRate(clock.UtcNow);
                 return new BridgeStats(
-                    _recentMqtt.Count / RateWindow.TotalSeconds,
-                    _lastMqttAt,
+                    _recentSnapshots.Count / RateWindow.TotalSeconds,
+                    _snapshotsTotal,
+                    _lastSnapshotAt,
                     _lastTickCount,
-                    Volatile.Read(ref _parseErrors),
-                    _mqttTotal);
+                    Interlocked.Read(ref _parseFailures));
             }
         }
     }
 
+    /// <summary>What the SimHub source can deliver now (Unavailable without a source).</summary>
+    public SimSourceState SourceState => source?.State ?? SimSourceState.Unavailable;
+
+    /// <summary>How often SimHub's data changes, as detected by the source.</summary>
+    public double? SourceHz => source?.UpdateHz;
+
+    public TimeSpan? SourceLatency => source?.LastLatency;
+
     /// <summary>
-    /// Starts the broker, the shared-memory poll and the consumer loop. <paramref name="ct"/> only covers the broker
-    /// start; the loops live until <see cref="DisposeAsync"/>. A failed start leaves the service startable again.
+    /// Starts the SimHub source, the shared-memory poll and the consumer loop; they live until <see cref="DisposeAsync"/>.
+    /// A failed start leaves the service startable again.
     /// </summary>
-    public async Task StartAsync(int preferredPort, CancellationToken ct)
+    public async Task StartAsync(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         CancellationTokenSource cts;
@@ -156,14 +166,14 @@ public sealed class BridgeService(
             ];
         }
 
-        broker.MessageReceived += OnMqtt;
+        if (source is not null) source.RawResponse += OnSimHub;
         try
         {
-            await broker.StartAsync(preferredPort, ct).ConfigureAwait(false);
+            if (source is not null) await source.StartAsync(cts.Token).ConfigureAwait(false);
         }
         catch
         {
-            broker.MessageReceived -= OnMqtt;
+            if (source is not null) source.RawResponse -= OnSimHub;
             Task[] loops;
             lock (_lifecycleGate)
             {
@@ -195,7 +205,7 @@ public sealed class BridgeService(
 
     /// <summary>
     /// Switches the bridge to a replay: clears the race state (including the fuel strategy) and the radio log - so
-    /// replayed phrases are not deduplicated against live ones - and ignores live input (broker messages and the
+    /// replayed phrases are not deduplicated against live ones - and ignores live input (SimHub responses and the
     /// shared-memory poll; neither processed nor recorded) until <see cref="EndReplay"/>. The heartbeat is cleared and
     /// stays fed by live input only, so replayed ticks never reach the watchdog. Returns the input the replay must
     /// feed: it goes through normal processing but never to <see cref="Recorder"/>. Call <see cref="EndReplay"/> in a
@@ -220,16 +230,6 @@ public sealed class BridgeService(
         Interlocked.Exchange(ref _replaying, 0);
     }
 
-    /// <summary>Enqueues a broker message. Cheap and thread-safe; never throws. Ignored while replaying.</summary>
-    public void OnMqtt(MqttInbound inbound)
-    {
-        if (inbound is null || Volatile.Read(ref _disposed) || IsReplaying) return;
-
-        CountMqtt();
-        _queue.Writer.TryWrite(inbound);
-        Recorder?.OnMqtt(inbound);
-    }
-
     /// <summary>Enqueues one shared-memory read. Cheap and thread-safe; never throws. Ignored while replaying.</summary>
     public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
     {
@@ -238,14 +238,24 @@ public sealed class BridgeService(
         Recorder?.OnSharedMemory(snapshot);
     }
 
-    private void CountMqtt()
+    /// <summary>Enqueues one SimHub update. Cheap and thread-safe; never throws. Ignored while replaying.</summary>
+    public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
+    {
+        if (gameData is null || Volatile.Read(ref _disposed) || IsReplaying) return;
+
+        CountSnapshot();
+        _queue.Writer.TryWrite(new SimHubItem(gameData, leaderboard, receivedAt, Replayed: false));
+        Recorder?.OnSimHub(gameData, leaderboard, receivedAt);
+    }
+
+    private void CountSnapshot()
     {
         var now = clock.UtcNow;
         lock (_statsGate)
         {
-            _mqttTotal++;
-            _lastMqttAt = now;
-            _recentMqtt.Enqueue(now);
+            _snapshotsTotal++;
+            _lastSnapshotAt = now;
+            _recentSnapshots.Enqueue(now);
             PruneRate(now);
         }
     }
@@ -253,17 +263,17 @@ public sealed class BridgeService(
     /// <summary>Input handed to the replayer: normal processing, no recorder, accepted only while replaying.</summary>
     private sealed class ReplayInput(BridgeService owner) : IBridgeInput
     {
-        public void OnMqtt(MqttInbound inbound)
-        {
-            if (inbound is null || Volatile.Read(ref owner._disposed) || !owner.IsReplaying) return;
-            owner.CountMqtt();
-            owner._queue.Writer.TryWrite(new ReplayedMqttItem(inbound));
-        }
-
         public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
         {
             if (Volatile.Read(ref owner._disposed) || !owner.IsReplaying) return;
             owner._queue.Writer.TryWrite(new SharedMemoryItem(snapshot, Replayed: true));
+        }
+
+        public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
+        {
+            if (gameData is null || Volatile.Read(ref owner._disposed) || !owner.IsReplaying) return;
+            owner.CountSnapshot();
+            owner._queue.Writer.TryWrite(new SimHubItem(gameData, leaderboard, receivedAt, Replayed: true));
         }
     }
 
@@ -281,7 +291,7 @@ public sealed class BridgeService(
             _loops = [];
         }
 
-        broker.MessageReceived -= OnMqtt;
+        if (source is not null) source.RawResponse -= OnSimHub;
         _queue.Writer.TryComplete();
         if (cts is not null)
         {
@@ -289,8 +299,6 @@ public sealed class BridgeService(
             await Task.WhenAll(loops).ConfigureAwait(false);
             cts.Dispose();
         }
-
-        await broker.DisposeAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -371,11 +379,11 @@ public sealed class BridgeService(
             switch (item)
             {
                 // Live input still queued when a replay began is dropped as well.
-                case MqttInbound inbound when !IsReplaying:
-                    ProcessMqtt(inbound);
+                case SimHubItem { Replayed: true } simHub:
+                    ProcessSimHub(simHub);
                     break;
-                case ReplayedMqttItem replayed:
-                    ProcessMqtt(replayed.Inbound);
+                case SimHubItem simHub when !IsReplaying:
+                    ProcessSimHub(simHub);
                     break;
                 case SharedMemoryItem { Replayed: true } shared:
                     ProcessSharedMemory(shared.Snapshot, live: false);
@@ -394,15 +402,12 @@ public sealed class BridgeService(
         }
     }
 
-    private void ProcessMqtt(MqttInbound inbound)
+    // NoGame changes nothing: InSession ages out by the clock as with any pause in the data.
+    private void ProcessSimHub(SimHubItem item)
     {
-        if (!TelemetryMessageParser.TryParse(inbound, out var message))
-        {
-            Interlocked.Increment(ref _parseErrors);
-            return;
-        }
-
-        Publish(builder.Apply(message));
+        var result = SimHubParser.Parse(item.GameData, item.Leaderboard, item.ReceivedAt);
+        if (result.Kind == SimHubParseKind.Unrecognized) Interlocked.Increment(ref _parseFailures);
+        if (result.Snapshot is { } snapshot) Publish(builder.Apply(snapshot));
     }
 
     private void ResetForReplay()
@@ -464,8 +469,8 @@ public sealed class BridgeService(
 
     private void PruneRate(DateTimeOffset now)
     {
-        while (_recentMqtt.TryPeek(out var oldest) && now - oldest >= RateWindow)
-            _recentMqtt.Dequeue();
+        while (_recentSnapshots.TryPeek(out var oldest) && now - oldest >= RateWindow)
+            _recentSnapshots.Dequeue();
     }
 
     private static TimeSpan IntervalFor(double maxHz)

@@ -94,7 +94,7 @@ public class CornerDetectorTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task Monza_best_lap_has_a_stable_corner_count()
+    public async Task Recorded_best_lap_has_a_stable_corner_map()
     {
         var first = await BestFullLapCornersAsync();
         var second = await BestFullLapCornersAsync();
@@ -106,13 +106,14 @@ public class CornerDetectorTests(Xunit.Abstractions.ITestOutputHelper output)
             output.WriteLine($"Z{c.Number}: apex idx {c.ApexIndex} ({dist:F0} m) entry {c.EntryIndex} exit {c.ExitIndex}");
         }
 
-        Assert.InRange(first.Corners.Count, 6, 9);
+        // AC Monza 66 junior (step 0): the first chicane and the slow corner before the back straight.
+        Assert.Equal(2, first.Corners.Count);
         Assert.Equal(first.Corners, second.Corners);
     }
 
     private static async Task<(RecordedLap Lap, IReadOnlyList<Corner> Corners)> BestFullLapCornersAsync()
     {
-        var (laps, _) = await MonzaRecording.ReplayAsync();
+        var (laps, _) = await SimHubRecording.ReplayAsync(SimHubRecording.Ac);
         var best = laps.Where(l => !l.Pit && l.Coverage >= 0.95).OrderBy(l => l.LapTimeSeconds).First();
         return (best, CornerDetector.Detect(best.Points));
     }

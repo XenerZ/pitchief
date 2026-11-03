@@ -1,8 +1,7 @@
 using System.Text;
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Tests.Fakes;
 
@@ -11,7 +10,6 @@ namespace PitChief.Tests.Bridge;
 /// <summary>Replay mode (R26): replays are isolated from live input and start from a clean state.</summary>
 public sealed class BridgeReplayTests : IDisposable
 {
-    private const string Topic = "crewchief/pitchief/1000/Le Mans Ultimate/Le Mans/Porsche 963/Race";
     private static readonly DateTimeOffset T0 = new(2026, 10, 30, 12, 0, 0, TimeSpan.Zero);
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "PitChiefTests", Guid.NewGuid().ToString("N"));
@@ -23,7 +21,7 @@ public sealed class BridgeReplayTests : IDisposable
     {
         Directory.CreateDirectory(_folder);
         _service = new BridgeService(
-            new MqttBrokerHost(_clock), new NullSharedMemory(), new RaceStateBuilder(_clock, new FuelStrategy()), _radio, _clock);
+            new NullSharedMemory(), new RaceStateBuilder(_clock, new FuelStrategy()), _radio, _clock);
     }
 
     public void Dispose()
@@ -43,8 +41,7 @@ public sealed class BridgeReplayTests : IDisposable
 
     private static CrewChiefSharedSnapshot Snapshot(long ticks, params SharedPhrase[] phrases) => new(2, 40, ticks, 0, phrases, false);
 
-    private MqttInbound Telemetry() => new(
-        Topic, Encoding.UTF8.GetBytes("{\"time\":1761825600000,\"telemetry\":{\"CurrentLap\":3,\"FuelLeft\":30.0}}"), _clock.UtcNow);
+    private string Telemetry() => SimHubJson.Game(3);
 
     private IReadOnlyList<string> RadioTexts() => _radio.Entries.Select(e => e.Text).ToArray();
 
@@ -99,11 +96,11 @@ public sealed class BridgeReplayTests : IDisposable
         _service.Recorder = recorder;
 
         var input = _service.BeginReplay();
-        _service.OnMqtt(Telemetry());
+        _service.OnSimHub(Telemetry(), null, _clock.UtcNow);
         _service.OnSharedMemory(Snapshot(500, Phrase(0, "live phrase")));
         _service.ProcessPending();
 
-        Assert.Equal(0, _service.Stats.MqttMessagesTotal);
+        Assert.Equal(0, _service.Stats.SnapshotsTotal);
         Assert.Empty(_radio.Entries);
         Assert.Null(_service.TickCount);
         Assert.False(_service.TickExpected);
@@ -112,13 +109,13 @@ public sealed class BridgeReplayTests : IDisposable
         // Replayed input is processed, but never feeds the heartbeat nor the recorder.
         var replayed = Snapshot(99, Phrase(1, "replayed phrase"));
         input.OnSharedMemory(replayed);
-        input.OnMqtt(Telemetry());
+        input.OnSimHub(Telemetry(), null, _clock.UtcNow);
         _service.ProcessPending();
 
         Assert.Equal(["replayed phrase"], RadioTexts());
         Assert.Same(replayed, _service.Current.CrewChief);
         Assert.NotNull(_service.Current.Session);
-        Assert.Equal(1, _service.Stats.MqttMessagesTotal);
+        Assert.Equal(1, _service.Stats.SnapshotsTotal);
         Assert.Null(_service.TickCount);
         Assert.False(_service.TickExpected);
         Assert.Null(_service.SharedMemory);
@@ -140,7 +137,7 @@ public sealed class BridgeReplayTests : IDisposable
     [Fact]
     public void Begin_replay_resets_the_race_state()
     {
-        _service.OnMqtt(Telemetry());
+        _service.OnSimHub(Telemetry(), null, _clock.UtcNow);
         _service.OnSharedMemory(Snapshot(10));
         _service.ProcessPending();
         Assert.NotNull(_service.Current.Session);
@@ -150,7 +147,7 @@ public sealed class BridgeReplayTests : IDisposable
         _service.EndReplay();
 
         Assert.Null(_service.Current.Session);
-        Assert.Null(_service.Current.Frame);
+        Assert.Null(_service.Current.Player);
         Assert.Null(_service.Current.CrewChief);
     }
 
@@ -169,7 +166,7 @@ public sealed class BridgeReplayTests : IDisposable
     {
         public int Count { get; private set; }
 
-        public void OnMqtt(MqttInbound inbound) => Count++;
+        public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt) => Count++;
 
         public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot) => Count++;
     }

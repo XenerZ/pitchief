@@ -70,7 +70,7 @@ public sealed class RaceDrivingStatus : IDrivingStatus, IDisposable
 
     public bool InSession => _stream.Current.InSession;
 
-    public bool InPit => _stream.Current.Frame?.InPitlane == true;
+    public bool InPit => _stream.Current.Player?.InPitLane == true;
 
     public DateTimeOffset? LastTelemetryAt => _stream.Current.LastTelemetryAt;
 

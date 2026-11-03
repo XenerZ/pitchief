@@ -2,6 +2,8 @@
 @inject AppSettingsStore Settings
 @inject AppController Controller
 @inject IFolderPicker FolderPicker
+@inject DiagnosticsMonitor Monitor
+@inject AppState State
 @inject Texts T
 @inject ILogger<Onboarding> Logger
 
@@ -35,6 +37,17 @@
         <div class="actions end">
             <button id="onboarding-save" class="primary big" disabled="@_busy" @onclick="SaveAsync">@T["OnboardingSave"]</button>
         </div>
+    </div>
+
+    @* SimHub gives PitChief all race data; it is checked here but never required to finish onboarding. *@
+    <div id="onboarding-simhub" class="card glass">
+        <h2>SimHub</h2>
+        <p class="hint">@T.Format("OnbSimHubText", Settings.Load().SimHubAddress)</p>
+        <p id="onboarding-simhub-state" class="@SimHubStatus.Class(Monitor.Current)">@SimHubStatus.Text(T, Monitor.Current, State.Culture)</p>
+        @if (Monitor.CheckAcCrewChiefEx() == false)
+        {
+            <p id="onboarding-crewchiefex" class="notice warn">@T["BannerAcCrewChiefEx"]</p>
+        }
     </div>
 </section>
 

@@ -1,6 +1,5 @@
 using PitChief.Bridge;
-using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Tests.Fakes;
@@ -15,7 +14,7 @@ public sealed class BridgeHeartbeatTests
     }
 
     private static BridgeService NewService(FakeClock clock) =>
-        new(new MqttBrokerHost(clock), new NoSharedMemory(), new RaceStateBuilder(clock, new FuelStrategy()),
+        new(new NoSharedMemory(), new RaceStateBuilder(clock, new FuelStrategy()),
             new RadioLog(), clock);
 
     private static CrewChiefSharedSnapshot Snapshot(int status, long ticks) => new(status, 40, ticks, 0, [], false);

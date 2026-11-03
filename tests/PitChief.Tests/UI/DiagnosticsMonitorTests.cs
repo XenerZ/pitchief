@@ -1,6 +1,5 @@
 using System.Text;
-using PitChief.Bridge.Mqtt;
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Core;
 using PitChief.Supervisor;
 using PitChief.UI;
@@ -32,8 +31,9 @@ public sealed class DiagnosticsMonitorTests : IDisposable
     }
 
     [Fact]
-    public async Task Waits_for_telemetry_when_game_connected_and_no_mqtt_since_crewchief_started_then_clears_on_first_message()
+    public async Task Waits_for_game_data_while_crewchief_runs_and_simhub_has_none_then_clears()
     {
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.NoGame;   // SimHub answers, the game is in its menu
         Running();
         await _ctx.StartBridgeAsync(Snapshot(2, 10));
         var monitor = _ctx.Monitor;
@@ -50,16 +50,16 @@ public sealed class DiagnosticsMonitorTests : IDisposable
         Assert.True(monitor.Current.WaitingForTelemetry);
         Assert.Equal(17, changes);
 
-        _ctx.Bridge.Service.OnMqtt(new MqttInbound("crewchief/x", Encoding.UTF8.GetBytes("{}"), _ctx.Clock.UtcNow));
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.Live;
         monitor.Poll();
 
         Assert.False(monitor.Current.WaitingForTelemetry);
     }
 
     [Fact]
-    public void Never_waits_for_telemetry_without_a_broker()
+    public void Never_waits_for_game_data_without_a_running_bridge()
     {
-        Running(); // bridge never started, as after a failed broker start
+        Running(); // bridge never started, as after a failed start
         var monitor = _ctx.Monitor;
 
         Feed(Snapshot(2, 10));
@@ -113,19 +113,32 @@ public sealed class DiagnosticsMonitorTests : IDisposable
     }
 
     [Fact]
-    public async Task Reports_broker_port_once_started()
+    public async Task Does_not_say_waiting_while_simhub_is_down()
     {
-        _ctx.SaveSettings(new AppSettings { BrokerPort = 0 });
+        // Review 2 m6: "waiting, normal in the menu" next to "start SimHub" contradicts it; waiting is only for NoGame.
+        Running();
+        await _ctx.StartBridgeAsync(Snapshot(2, 10));
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.Unavailable;
+        _ctx.Monitor.Poll();
+        Assert.False(_ctx.Monitor.Current.WaitingForTelemetry);
+
+        _ctx.SimHub.State = PitChief.Core.Race.SimSourceState.NoGame;
+        _ctx.Monitor.Poll();
+        Assert.True(_ctx.Monitor.Current.WaitingForTelemetry);
+    }
+
+    [Fact]
+    public async Task Reports_the_bridge_once_started()
+    {
         var monitor = _ctx.Monitor;
         monitor.Poll();
-        Assert.False(monitor.Current.BrokerRunning);
+        Assert.False(monitor.Current.BridgeRunning);
 
         await _ctx.Bridge.StartAsync(CancellationToken.None);
         monitor.Poll();
 
-        Assert.True(monitor.Current.BrokerRunning);
-        Assert.True(monitor.Current.BrokerPort > 0);
-        Assert.Null(monitor.Current.BrokerError);
+        Assert.True(monitor.Current.BridgeRunning);
+        Assert.Null(monitor.Current.BridgeError);
     }
 
     [Fact]

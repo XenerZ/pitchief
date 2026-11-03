@@ -1,21 +1,23 @@
-using PitChief.Bridge.SharedMemory;
+using PitChief.Bridge.Spotter;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
+using PitChief.Core.Race;
 
 namespace PitChief.Bridge.State;
 
 /// <summary>
-/// Folds telemetry messages and CrewChief snapshots into the single <see cref="RaceState"/>.
+/// Folds SimHub snapshots and CrewChief shared-memory snapshots into the single <see cref="RaceState"/>.
 /// </summary>
 /// <remarks>
-/// Not thread-safe by design: the consumer (Task 16) serialises all input on one loop. <see cref="Current"/> is
-/// re-evaluated against the clock on every read, so <see cref="RaceState.InSession"/> turns false once telemetry
-/// is older than <see cref="InSessionWindow"/> even when no message arrives. A new session (different
-/// <see cref="SessionKey.SessionStartUnix"/>) resets the fuel strategy; the <c>NewSession</c> marker message and the
-/// messages that follow share the start time, so the pair resets once.
+/// Not thread-safe by design: the bridge's consumer serialises all input on one loop. <see cref="Current"/> is
+/// re-evaluated against the clock on every read, so <see cref="RaceState.InSession"/> turns false once the data is
+/// older than <see cref="InSessionWindow"/> even when nothing arrives. A new session (different
+/// <see cref="SessionKey.SessionStartUnix"/>, from <see cref="SessionTracker"/>) resets the fuel strategy.
 /// </remarks>
-public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel)
+public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel, SessionTracker? sessions = null)
 {
+    private readonly SessionTracker _sessions = sessions ?? new SessionTracker(clock);
+
     /// <summary>Maximum age of the last telemetry for <see cref="RaceState.InSession"/> to be true.</summary>
     public static readonly TimeSpan InSessionWindow = TimeSpan.FromSeconds(2);
 
@@ -28,25 +30,34 @@ public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel)
     public RaceState Reset()
     {
         fuel.Reset();
+        _sessions.Reset();
         _state = RaceState.Empty;
         return Current;
     }
 
-    public RaceState Apply(TelemetryMessage message)
+    /// <summary>A SimHub snapshot: session identity, player, field and fuel (a new session resets the fuel strategy).</summary>
+    public RaceState Apply(SimSnapshot snapshot)
     {
-        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(snapshot);
 
-        if (_state.Session is null || _state.Session.SessionStartUnix != message.Session.SessionStartUnix)
+        var session = _sessions.Track(snapshot);
+        if (_state.Session is null || _state.Session.SessionStartUnix != session.SessionStartUnix)
             fuel.Reset();
 
-        var frame = TelemetryFrame.From(message);
-        fuel.OnFrame(frame);
+        var estimate = FuelEstimate.None;
+        if (snapshot.Player is { } player)
+        {
+            fuel.OnFrame(player);
+            estimate = fuel.Estimate(player, snapshot.Session);
+        }
 
         _state = _state with
         {
-            Session = message.Session,
-            Frame = frame,
-            Fuel = fuel.Estimate(frame),
+            Session = session,
+            Info = snapshot.Session,
+            Player = snapshot.Player,
+            Drivers = snapshot.FieldKnown ? snapshot.Drivers : _state.Drivers,
+            Fuel = estimate,
             LastTelemetryAt = clock.UtcNow,
         };
         return Current;

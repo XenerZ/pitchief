@@ -1,4 +1,4 @@
-using PitChief.Bridge.Telemetry;
+using PitChief.Core.Race;
 
 namespace PitChief.Bridge.State;
 
@@ -6,12 +6,12 @@ namespace PitChief.Bridge.State;
 /// Learns fuel consumption per lap from the telemetry stream and estimates the fuel needed to finish.
 /// </summary>
 /// <remarks>
-/// A lap boundary is a change of <see cref="TelemetryFrame.CurrentLap"/> between two usable frames. The consumption of
+/// A lap boundary is a change of <see cref="PlayerTelemetry.CurrentLap"/> between two usable samples. The consumption of
 /// the finished lap is <c>fuel at its start - fuel at its end</c>, where the boundary frame supplies both the end of
 /// the old lap and the start of the new one. A lap is counted only when both fuel values are known, it is not the first
 /// lap after <see cref="Reset"/> (the lap in progress when observation began is skipped too), no frame of the lap had
-/// <see cref="TelemetryFrame.InPitlane"/> set, and the consumption is strictly positive (negative means refuelling,
-/// zero is what sims report while stationary or paused). Frames without <c>CurrentLap</c> or <c>FuelLeft</c> are
+/// <see cref="PlayerTelemetry.InPitLane"/> set, and the consumption is strictly positive (negative means refuelling,
+/// zero is what sims report while stationary or paused). Samples without <c>CurrentLap</c> or <c>Fuel</c> are
 /// ignored. Not thread-safe: callers must serialise access.
 /// </remarks>
 public sealed class FuelStrategy
@@ -43,13 +43,16 @@ public sealed class FuelStrategy
         _firstLapSkipped = false;
     }
 
-    /// <summary>Feeds one telemetry frame into the consumption bookkeeping.</summary>
-    public void OnFrame(TelemetryFrame frame)
+    /// <summary>Feeds one SimHub sample of the player's car into the consumption bookkeeping.</summary>
+    public void OnFrame(PlayerTelemetry player)
     {
-        ArgumentNullException.ThrowIfNull(frame);
-        if (frame.CurrentLap is not { } lap || frame.FuelLeft is not { } fuel) return;
+        ArgumentNullException.ThrowIfNull(player);
+        OnSample(player.CurrentLap, player.Fuel, player.InPitLane == true);
+    }
 
-        var inPit = frame.InPitlane == true;
+    private void OnSample(int? currentLap, double? fuelLeft, bool inPit)
+    {
+        if (currentLap is not { } lap || fuelLeft is not { } fuel) return;
 
         if (_lap is null)
         {
@@ -82,11 +85,16 @@ public sealed class FuelStrategy
         StartLap(lap, fuel, inPit);
     }
 
-    /// <summary>Computes the estimate for <paramref name="current"/> from the consumption learned so far.</summary>
-    public FuelEstimate Estimate(TelemetryFrame current)
+    /// <summary>Computes the estimate for the player's car from the consumption learned so far.</summary>
+    public FuelEstimate Estimate(PlayerTelemetry player, SessionInfo? session)
     {
-        ArgumentNullException.ThrowIfNull(current);
-        if (current.FuelLeft is not { } fuelLeft) return FuelEstimate.None;
+        ArgumentNullException.ThrowIfNull(player);
+        return Estimate(player.Fuel, LapsToGo(session?.TotalLaps, player.CompletedLaps, session?.TimeLeft, player.LastLapTime));
+    }
+
+    private FuelEstimate Estimate(double? fuelNow, double? lapsToGo)
+    {
+        if (fuelNow is not { } fuelLeft) return FuelEstimate.None;
 
         if (_counted.Count == 0) return new FuelEstimate(fuelLeft, null, null, null, 0);
 
@@ -94,8 +102,8 @@ public sealed class FuelStrategy
         var lapsOfFuel = fuelLeft / average;
 
         double? toFinish = null;
-        if (LapsToGo(current) is { } lapsToGo)
-            toFinish = Math.Max(0, (lapsToGo + _reserveLaps) * average - fuelLeft);
+        if (lapsToGo is { } toGo)
+            toFinish = Math.Max(0, (toGo + _reserveLaps) * average - fuelLeft);
 
         return new FuelEstimate(fuelLeft, average, lapsOfFuel, toFinish, _counted.Count);
     }
@@ -108,12 +116,12 @@ public sealed class FuelStrategy
     }
 
     /// <summary>Laps still to drive: lap race first, otherwise a timed-race estimate; null when unknown.</summary>
-    private static double? LapsToGo(TelemetryFrame frame)
+    private static double? LapsToGo(int? sessionLaps, int? completedLaps, double? timeRemaining, double? lastLapTime)
     {
-        if (frame.SessionNumberOfLaps is > 0 and var total)
-            return frame.CompletedLaps is { } done ? Math.Max(0, total - done) : null;
+        if (sessionLaps is > 0 and var total)
+            return completedLaps is { } done ? Math.Max(0, total - done) : null;
 
-        if (frame.SessionTimeRemaining is > 0 and var remaining && frame.LapTimePrevious is > 0 and var lapTime)
+        if (timeRemaining is > 0 and var remaining && lastLapTime is > 0 and var lapTime)
             return Math.Ceiling(remaining / lapTime) + 1;
 
         return null;
