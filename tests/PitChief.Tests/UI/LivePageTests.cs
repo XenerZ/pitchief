@@ -410,4 +410,48 @@ public sealed class LivePageTests : IDisposable
         cut.WaitForAssertion(() => Assert.DoesNotContain("dim", cut.Find("#delta").ClassList));
         Assert.Equal("+0,420", cut.Find("#delta-value").TextContent.Trim());
     }
+
+    private static PitChief.Telemetry.Field.StandingsView Field(params DriverState[] drivers)
+        => new(Key, [.. drivers.Select(d => new PitChief.Telemetry.Field.StandingsRow(d, SectorTimes.Empty, SectorTimes.Empty, SectorTimes.Empty,
+            (PitChief.Telemetry.Field.SectorShade.None, PitChief.Telemetry.Field.SectorShade.None, PitChief.Telemetry.Field.SectorShade.None),
+            null, 0, []))], SectorTimes.Empty, null);
+
+    private static DriverState Rival(string name, int position, double? gapToPlayer, bool player = false, bool inPit = false) => new()
+    {
+        Key = name, Name = name, Position = position, GapToPlayer = gapToPlayer, IsPlayer = player, LastLap = 100 + position, InPitLane = inPit,
+    };
+
+    [Fact]
+    public void Live_page_lists_every_rival_with_gaps_to_the_player()
+    {
+        // User decision 2026-11-03: every driver, not only the nearest.
+        var drivers = Enumerable.Range(1, 20)
+            .Select(p => p == 10 ? Rival("Bart", p, null, player: true) : Rival($"R{p}", p, (p - 10) * 1.5, inPit: p == 20))
+            .ToArray();
+        _ctx.Field.Current = Field(drivers);
+
+        var cut = RenderLive(Racing(Frame()));
+
+        var rows = cut.FindAll("#field-table tbody tr");
+        Assert.Equal(20, rows.Count);
+        Assert.Equal("R1", rows[0].QuerySelector(".name")!.TextContent.Trim());
+        Assert.Equal("−13,500", rows[0].QuerySelector(".gap")!.TextContent.Trim());   // ahead of the player
+        Assert.Equal("+1,500", rows[10].QuerySelector(".gap")!.TextContent.Trim());
+        Assert.Contains("1:41.000", rows[0].TextContent);
+        Assert.Contains("W boksie", rows[19].TextContent);
+    }
+
+    [Fact]
+    public void Live_rival_table_highlights_the_player()
+    {
+        _ctx.Field.Current = Field(Rival("A", 1, -2), Rival("Bart", 2, null, player: true), Rival("C", 3, 1));
+
+        var cut = RenderLive(Racing(Frame()));
+
+        var me = cut.Find("#field-table tr.me");
+        Assert.Contains("Bart", me.TextContent);
+        Assert.Equal("—", me.QuerySelector(".gap")!.TextContent.Trim());
+        Assert.Equal("−2,000", cut.Find("#field-table tbody tr").QuerySelector(".gap")!.TextContent.Trim());
+        Assert.Single(_ctx.JSInterop.Invocations["pitchiefField.keepInView"]);   // scrolled to once, not on every render
+    }
 }

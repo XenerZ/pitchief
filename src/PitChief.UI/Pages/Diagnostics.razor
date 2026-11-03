@@ -4,6 +4,7 @@
 @inject DiagnosticsMonitor Monitor
 @inject TelemetryBridge Bridge
 @inject DiagnosticsFolders Folders
+@inject ITelemetryStore Store
 @inject AppSettingsStore Settings
 @inject ProfileStore Profiles
 @inject IFilePicker FilePicker
@@ -152,6 +153,23 @@
     </div>
 
     <div class="card glass">
+        <h2>@T["DiagFieldDataTitle"]</h2>
+        <p class="hint">@T["DiagFieldDataHint"]</p>
+        <div class="actions">
+            <label class="inline">
+                <span>@T["DiagFieldDataOlderThan"]</span>
+                <input id="field-days" class="days" type="number" min="0" max="3650" value="@_fieldDays" @key="_fieldDaysVersion" @onchange="OnFieldDaysChanged" />
+                <span>@T["DiagFieldDataDays"]</span>
+            </label>
+            <button id="delete-field-data" class="danger" disabled="@_fieldBusy" @onclick="DeleteFieldDataAsync">@T["DiagFieldDataDelete"]</button>
+        </div>
+        @if (_fieldResult is not null)
+        {
+            <p id="field-data-result" class="@(_fieldFailed ? "error" : "hint")" role="status">@_fieldResult</p>
+        }
+    </div>
+
+    <div class="card glass">
         <h2>@T["DiagLogsTitle"] <button id="refresh-logs" class="small" @onclick="RefreshLogs">@T["LogsRefresh"]</button></h2>
         <h3>@T["PitChiefLogTitle"]</h3>
         <pre id="pitchief-log" class="logbox">@LogText(_pitChiefLog)</pre>
@@ -170,6 +188,12 @@
 
     private bool _recordBusy;
     private string? _recordError;
+
+    private int _fieldDays = 30;
+    private int _fieldDaysVersion;
+    private bool _fieldBusy;
+    private string? _fieldResult;
+    private bool _fieldFailed;
 
     private double _speed = 1;
     private CancellationTokenSource? _replay;
@@ -194,6 +218,36 @@
         State.Changed -= OnChanged;
         Bridge.ReplayChanged -= OnChanged;
         _replay?.Cancel();
+    }
+
+    private void OnFieldDaysChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var days) && days is >= 0 and <= 3650)
+            _fieldDays = days;
+        else
+            _fieldDaysVersion++;   // recreate the box so it shows the value Delete will use, not the rejected text
+    }
+
+    /// <summary>Deletes rival laps older than the chosen number of days; the player's laps are never touched.</summary>
+    private async Task DeleteFieldDataAsync()
+    {
+        _fieldBusy = true;
+        try
+        {
+            var deleted = await Store.DeleteFieldDataOlderThanAsync(TimeSpan.FromDays(_fieldDays), CancellationToken.None);
+            _fieldResult = T.Format("DiagFieldDataDeleted", deleted);
+            _fieldFailed = false;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Microsoft.Data.Sqlite.SqliteException or IOException)
+        {
+            Logger.LogWarning(ex, "Deleting old rival data failed");
+            _fieldResult = T["DiagFieldDataFailed"];
+            _fieldFailed = true;
+        }
+        finally
+        {
+            _fieldBusy = false;
+        }
     }
 
     private void OnChanged() => _ = InvokeAsync(() =>

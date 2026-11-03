@@ -335,6 +335,39 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void Lap_carries_its_sectors_when_they_add_up()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+
+        var lap = rec.OnSample(Session, F(3, 2, 0.1, prevTime: 89.95) with { LastSectors = new SectorTimes(30, 30, 29.95) });
+
+        Assert.Equal(new SectorTimes(30, 30, 29.95), lap!.Sectors);
+    }
+
+    [Fact]
+    public void Stale_sectors_of_the_lap_before_are_dropped()
+    {
+        var rec = NewRecorder();
+        Drive(rec, 1, from: 1000);
+        Drive(rec, 2);
+
+        var lap = rec.OnSample(Session, F(3, 2, 0.1, prevTime: 90) with { LastSectors = new SectorTimes(30, 30, 28) });
+
+        Assert.Equal(SectorTimes.Empty, lap!.Sectors);
+    }
+
+    [Fact]
+    public async Task Ac_recording_laps_have_sectors()
+    {
+        var (laps, _) = await SimHubRecording.ReplayAsync(SimHubRecording.Ac);
+
+        var lap = laps.Single(l => Math.Abs(l.LapTimeSeconds - 62.441) < 0.001);
+        Assert.Equal(new SectorTimes(23.607, 18.897, 19.937), lap.Sectors);
+    }
+
+    [Fact]
     public void Stale_last_lap_time_at_the_line_falls_back_to_the_lap_clock()
     {
         // SimHub switches CurrentLap a packet before LastLapTime: the boundary still reports the lap before.

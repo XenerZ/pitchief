@@ -28,4 +28,10 @@ public sealed record RaceState(
 
     /// <summary>Every car in the session, the player's included; empty when the source gives no field.</summary>
     public IReadOnlyList<DriverState> Drivers { get; init; } = [];
+
+    /// <summary>
+    /// The latest SimHub snapshot as received (its packet time, and whether it carried the field: <see cref="Drivers"/>
+    /// keeps the previous field when it did not); null before the first one.
+    /// </summary>
+    public SimSnapshot? Snapshot { get; init; }
 }

@@ -1,6 +1,7 @@
 using PitChief.Bridge;
 using PitChief.Bridge.State;
 using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
@@ -194,4 +195,59 @@ public sealed class FakeTelemetryStore : ITelemetryStore
 
     public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct)
         => Task.CompletedTask;
+
+    /// <summary>Every batch passed to <see cref="SaveFieldLapsAsync"/>, in order.</summary>
+    public List<IReadOnlyList<FieldLap>> FieldBatches { get; } = [];
+
+    public TimeSpan? DeletedFieldDataOlderThan { get; private set; }
+
+    /// <summary>When set, <see cref="SaveFieldLapsAsync"/> fails with it.</summary>
+    public Func<Exception>? FieldSaveFailure { get; set; }
+
+    public Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct)
+    {
+        if (FieldSaveFailure is { } failure) return Task.FromException(failure());
+        lock (FieldBatches) FieldBatches.Add(laps);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<StoredDriver>>([]);
+
+    public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<StoredFieldLap>>([]);
+
+    public Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<FieldSample>>([]);
+
+    /// <summary>What <see cref="DeleteFieldDataOlderThanAsync"/> reports as deleted.</summary>
+    public int FieldLapsToDelete { get; set; }
+
+    public Task<int> DeleteFieldDataOlderThanAsync(TimeSpan age, CancellationToken ct)
+    {
+        DeletedFieldDataOlderThan = age;
+        return Task.FromResult(FieldLapsToDelete);
+    }
+}
+
+/// <summary>A field service whose standings the test sets.</summary>
+public sealed class FakeFieldService : IFieldService
+{
+    private volatile StandingsView _current = StandingsView.Empty;
+
+    public StandingsView Current
+    {
+        get => _current;
+        set
+        {
+            _current = value;
+            Changed?.Invoke();
+        }
+    }
+
+    public event Action? Changed;
+
+    public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

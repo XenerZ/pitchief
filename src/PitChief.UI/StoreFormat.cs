@@ -10,6 +10,7 @@ public static class StoreFormat
         TelemetryStoreProblem.Recovered => t["TelemetryStoreRecovered"],
         TelemetryStoreProblem.WriteFailed => t["TelemetryStoreWriteFailed"],
         TelemetryStoreProblem.Unavailable => t["TelemetryStoreUnavailable"],
+        TelemetryStoreProblem.MigrationFailed => t["TelemetryStoreMigrationFailed"],
         _ => t["TelemetryStoreOk"],
     };
 }

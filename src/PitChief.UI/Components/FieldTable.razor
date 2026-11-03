@@ -1,0 +1,81 @@
+@* Every driver of the session in position order (user decision 2026-11-03: all rivals, not only the nearest): gap to
+   the player (negative = ahead), last lap, pits. A large field scrolls inside the card; the player's row is kept in view. *@
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IFieldService Field
+@inject AppState State
+@inject Texts T
+@inject IJSRuntime Js
+
+@{
+    var rows = Field.Current.Rows;
+    var culture = State.Culture;
+}
+
+@if (rows.Count > 0)
+{
+    <div class="card glass field-card @(Compact ? "compact" : null)">
+        <h2>@T["FieldTableTitle"]</h2>
+        <div class="field-scroll" id="field-scroll">
+            <table id="field-table" class="field-table">
+                <thead>
+                    <tr>
+                        <th class="num">@T["StandingsPos"]</th>
+                        <th>@T["StandingsDriver"]</th>
+                        <th class="num">@T["FieldGapToMe"]</th>
+                        <th class="num">@T["StandingsLast"]</th>
+                        <th>@T["StandingsPit"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        var d = row.Driver;
+                        <tr class="@(d.IsPlayer ? "me" : null)" @key="d.Key">
+                            <td class="num">@(d.Position?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash)</td>
+                            <td class="name">@d.Name</td>
+                            @{ var toMe = row.GapToPlayer ?? d.GapToPlayer; }
+                            <td class="num gap @(toMe < 0 ? "ahead" : toMe > 0 ? "behind" : null)">@(d.IsPlayer || toMe is not { } gap ? LiveFormat.Dash : LiveFormat.Signed(gap, culture))</td>
+                            <td class="num">@(d.LastLap is > 0 and var last ? LiveFormat.LapTime(last) : LiveFormat.Dash)</td>
+                            <td class="pit">@(d.InPit || d.InPitLane ? T["StandingsInPit"] : null)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>Fewer visible rows (the Live page): the table scrolls.</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private int? _playerPosition;
+    private bool _disposed;
+
+    protected override void OnInitialized() => Field.Changed += OnChanged;
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Field.Changed -= OnChanged;
+    }
+
+    // The field service publishes at most 4 times a second.
+    private void OnChanged() => _ = InvokeAsync(() => { if (!_disposed) StateHasChanged(); });
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var position = Field.Current.Rows.FirstOrDefault(r => r.Driver.IsPlayer)?.Driver.Position;
+        if (position is null || position == _playerPosition) return;
+        _playerPosition = position;
+        try
+        {
+            await Js.InvokeVoidAsync("pitchiefField.keepInView", "field-scroll");
+        }
+        catch (Exception e) when (e is JSException or TaskCanceledException or JSDisconnectedException)
+        {
+            // Cosmetic: while the page goes away the table simply does not scroll.
+        }
+    }
+}

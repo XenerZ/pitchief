@@ -34,6 +34,9 @@ public sealed record PlayerTelemetry
 
     public int? CurrentLap { get; init; }
 
+    /// <summary>The sector the car is in, 1-based (SimHub).</summary>
+    public int? CurrentSectorIndex { get; init; }
+
     public int? CompletedLaps { get; init; }
 
     public int? Position { get; init; }

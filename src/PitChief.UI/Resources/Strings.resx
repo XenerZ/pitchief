@@ -1039,4 +1039,109 @@ No: leave it running and show its window.</value>
   <data name="RadioTestNotBound" xml:space="preserve">
     <value>The radio test key is not set in this profile yet: restart CrewChief from PitChief.</value>
   </data>
+  <data name="TelemetryStoreMigrationFailed" xml:space="preserve">
+    <value>The telemetry database could not be upgraded: it was left as it was and laps are not saved in this run. A copy is next to it (.bak); details are in the log.</value>
+  </data>
+  <data name="NavStandings" xml:space="preserve">
+    <value>Standings</value>
+  </data>
+  <data name="StandingsSubtitle" xml:space="preserve">
+    <value>The whole field live: positions, gaps and sectors.</value>
+  </data>
+  <data name="StandingsNoField" xml:space="preserve">
+    <value>No data about the field yet. In Assetto Corsa the CrewChiefEx app must be on (Diagnostics).</value>
+  </data>
+  <data name="StandingsClass" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="StandingsAllClasses" xml:space="preserve">
+    <value>All classes</value>
+  </data>
+  <data name="StandingsPos" xml:space="preserve">
+    <value>Pos</value>
+  </data>
+  <data name="StandingsGainedHint" xml:space="preserve">
+    <value>Positions gained since the start</value>
+  </data>
+  <data name="StandingsNumber" xml:space="preserve">
+    <value>No.</value>
+  </data>
+  <data name="StandingsDriver" xml:space="preserve">
+    <value>Driver</value>
+  </data>
+  <data name="StandingsCar" xml:space="preserve">
+    <value>Car / class</value>
+  </data>
+  <data name="StandingsLaps" xml:space="preserve">
+    <value>Lap</value>
+  </data>
+  <data name="StandingsToLeader" xml:space="preserve">
+    <value>To leader</value>
+  </data>
+  <data name="StandingsLast" xml:space="preserve">
+    <value>Last</value>
+  </data>
+  <data name="StandingsBest" xml:space="preserve">
+    <value>Best</value>
+  </data>
+  <data name="StandingsPit" xml:space="preserve">
+    <value>Pits</value>
+  </data>
+  <data name="StandingsTyre" xml:space="preserve">
+    <value>Tyres</value>
+  </data>
+  <data name="StandingsInPit" xml:space="preserve">
+    <value>In the pits</value>
+  </data>
+  <data name="StandingsLapsDown" xml:space="preserve">
+    <value>+{0} L</value>
+  </data>
+  <data name="StandingsNoLaps" xml:space="preserve">
+    <value>No laps recorded for this driver yet.</value>
+  </data>
+  <data name="StandingsLapNo" xml:space="preserve">
+    <value>Lap</value>
+  </data>
+  <data name="StandingsLapTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="LapFlagOut" xml:space="preserve">
+    <value>out lap</value>
+  </data>
+  <data name="LapFlagIn" xml:space="preserve">
+    <value>in lap</value>
+  </data>
+  <data name="LapFlagPartial" xml:space="preserve">
+    <value>partial</value>
+  </data>
+  <data name="FieldTableTitle" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="FieldGapToMe" xml:space="preserve">
+    <value>Gap to me</value>
+  </data>
+  <data name="DiagFieldDataTitle" xml:space="preserve">
+    <value>Rival data</value>
+  </data>
+  <data name="DiagFieldDataHint" xml:space="preserve">
+    <value>Rivals' laps are saved for the sector and racing line comparisons. Your own laps are never deleted here.</value>
+  </data>
+  <data name="DiagFieldDataOlderThan" xml:space="preserve">
+    <value>Delete rival laps older than</value>
+  </data>
+  <data name="DiagFieldDataDays" xml:space="preserve">
+    <value>days</value>
+  </data>
+  <data name="DiagFieldDataDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DiagFieldDataDeleted" xml:space="preserve">
+    <value>Deleted {0} rival laps.</value>
+  </data>
+  <data name="DiagFieldDataFailed" xml:space="preserve">
+    <value>Rival data could not be deleted; details are in the log.</value>
+  </data>
+  <data name="StandingsInterval" xml:space="preserve">
+    <value>To car ahead</value>
+  </data>
 </root>

@@ -94,6 +94,17 @@ public sealed class RaceStateFromSimHubTests
     }
 
     [Fact]
+    public void State_carries_the_snapshot_it_was_built_from()
+    {
+        // The field service needs the source's packet time and whether this update carried the field.
+        var unknown = Snap() with { FieldKnown = false };
+        _builder.Apply(Snap(drivers: [Driver("A", 1)]));
+
+        Assert.Same(unknown, _builder.Apply(unknown).Snapshot);
+        Assert.Same(unknown, _builder.Apply(new PitChief.Bridge.Spotter.CrewChiefSharedSnapshot(1, 100, 42, 0, [], false)).Snapshot);
+    }
+
+    [Fact]
     public void Crewchief_snapshot_keeps_the_simhub_state()
     {
         _builder.Apply(Snap());

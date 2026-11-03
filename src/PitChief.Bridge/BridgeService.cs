@@ -57,6 +57,7 @@ public sealed class BridgeService(
     }
 
     private int _replaying;
+    private bool _deliveringReplay;
     private ReplayInput? _replayInput;
 
     private readonly Channel<object> _queue = Channel.CreateUnbounded<object>(
@@ -202,6 +203,13 @@ public sealed class BridgeService(
 
     /// <summary>True between <see cref="BeginReplay"/> and <see cref="EndReplay"/>; live input is ignored meanwhile.</summary>
     public bool IsReplaying => Volatile.Read(ref _replaying) == 1;
+
+    /// <summary>
+    /// True while the consumer processes replayed input, so for every state it delivers from a replay (subscribers with no
+    /// rate limit are called during that processing). Unlike <see cref="IsReplaying"/>, which <see cref="EndReplay"/>
+    /// clears at once, it stays true for replayed input still queued when the replay ended. Read it from a state callback.
+    /// </summary>
+    public bool DeliveringReplay => Volatile.Read(ref _deliveringReplay);
 
     /// <summary>
     /// Switches the bridge to a replay: clears the race state (including the fuel strategy) and the radio log - so
@@ -374,6 +382,7 @@ public sealed class BridgeService(
 
     private void Process(object item)
     {
+        Volatile.Write(ref _deliveringReplay, item is SimHubItem { Replayed: true } or SharedMemoryItem { Replayed: true } or ReplayResetItem);
         try
         {
             switch (item)
@@ -399,6 +408,10 @@ public sealed class BridgeService(
         catch
         {
             // One bad item must not kill the consumer loop.
+        }
+        finally
+        {
+            Volatile.Write(ref _deliveringReplay, false);
         }
     }
 

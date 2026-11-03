@@ -1,4 +1,5 @@
 using PitChief.Bridge.Telemetry;
+using PitChief.Core.Race;
 
 namespace PitChief.Telemetry.Laps;
 
@@ -21,4 +22,7 @@ public sealed record RecordedLap(
     bool Partial = false)
 {
     public const int PointCount = 500;
+
+    /// <summary>The game's sector times of this lap; empty when it gave none that add up to the lap time.</summary>
+    public SectorTimes Sectors { get; init; } = SectorTimes.Empty;
 }

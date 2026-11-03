@@ -1,4 +1,5 @@
 using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
 
@@ -24,6 +25,21 @@ public interface ITelemetryStore
     Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct);
     Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct);
     Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct);
+
+    /// <summary>
+    /// Saves rival laps in one transaction: each under the session its key resolves to (the same rule as the player's
+    /// laps), its driver inserted or updated by <c>(session, driver key)</c>.
+    /// </summary>
+    Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct);
+
+    Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct);
+    Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct);
+
+    /// <summary>Empty when the lap does not exist or was stored without a path.</summary>
+    Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct);
+
+    /// <summary>Deletes rival laps recorded more than <paramref name="age"/> ago and drivers left without laps; returns the number of laps deleted.</summary>
+    Task<int> DeleteFieldDataOlderThanAsync(TimeSpan age, CancellationToken ct);
 
     /// <summary>The store state the UI shows (localized); <see cref="TelemetryStoreProblem.None"/> when healthy.</summary>
     TelemetryStoreProblem Problem { get; }

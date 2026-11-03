@@ -52,7 +52,7 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
         try
         {
             await using var service = new TelemetryService(
-                new PassThroughStream(bridge), () => bridge.IsReplaying, store, new LapAnalyzer(), clock,
+                new PassThroughStream(bridge), () => bridge.DeliveringReplay, store, new LapAnalyzer(), clock,
                 NullLogger<TelemetryService>.Instance);
 
             var summaries = new List<LapSummary>();

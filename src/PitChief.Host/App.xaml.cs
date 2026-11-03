@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.UI;
 
@@ -63,6 +64,14 @@ public partial class App : System.Windows.Application
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Telemetry service failed to start; live analysis is off");
+            }
+            try
+            {
+                await _services.GetRequiredService<IFieldService>().StartAsync(CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Field service failed to start; standings are off");
             }
             _services.GetRequiredService<DiagnosticsMonitor>().Start();
 
