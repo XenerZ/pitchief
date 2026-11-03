@@ -1,7 +1,8 @@
 # PitChief — handoff for the next AI model
 
 Read this first. **Update it after every finished task** (what changed, the state, the next step): the user wants any
-model to be able to pick the work up from this file alone. Last updated: 2026-11-03, after S2 was merged into `master`.
+model to be able to pick the work up from this file alone. Last updated: 2026-11-03, after the S3 spec was written
+(waiting for the user's review).
 
 ## What PitChief is
 
@@ -37,8 +38,15 @@ English**. The user writes in Polish; answer in Polish.
   `docs/superpowers/specs/2026-11-02-pitchief-simhub-design.md`, smoke report
   `docs/superpowers/spikes/2026-11-03-smoke-s2-field.md`, every executor decision and review finding
   `docs/superpowers/spikes/2026-11-03-s2-decisions.md`. Branch deleted.
-- **S3** (next): sector comparison between drivers **and a visual racing-line analysis** (the user stressed this):
-  map with two lines, zoom on a corner, speed and time delta along the lap. Not planned yet: brainstorm → spec → plan.
+- **S3** (next): spec written, **waiting for the user's review**:
+  `docs/superpowers/specs/2026-11-03-pitchief-s3-comparisons-design.md`. Modelled on go-fast.gg and Track Titan.
+  A = player's lap; B = my best / a rival's best / fastest recorded / optimal (stitched from the best of 20
+  mini-sectors) / AI line. Map with two lines, brake/min-speed/throttle markers (from speed), mini-sectors, zoom, cursor
+  shared with charts; sector comparison of up to 4 drivers live (Standings tab) and saved (Telemetry); coach (top 3
+  losses with a tip). Track edges + AI line: AC from `content/tracks/<track>/<layout>/ai/fast_lane.ai` (AC install
+  `F:\Steam\steamapps\common\assettocorsa` on this PC); **LMU (encrypted track files) from driven laps** (corridor of
+  all cars + median AI line), schema v4 `track_models`. Split into two plans: **S3a** comparisons, **S3b** optimal +
+  track data + coach. Next: user review → writing-plans for S3a. Execution mode to ask (S1/S2 were native + reviews).
 
 ## S2 in short (what exists now)
 
@@ -100,4 +108,4 @@ English**. The user writes in Polish; answer in Polish.
    table sticky header translucent; new session with no field shows the old drivers for one update; pending rival laps
    flushed only by a snapshot or on exit; replay round-trip clears the live session's in-view laps; one throwing
    `Changed` handler skips the others.
-6. Then **S3** (see Milestones).
+6. **S3**: spec waiting for review (see Milestones).
