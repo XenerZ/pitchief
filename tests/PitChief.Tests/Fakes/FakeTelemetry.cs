@@ -223,8 +223,18 @@ public sealed class FakeTelemetryStore : ITelemetryStore
     public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<StoredFieldLap>>([]);
 
+    /// <summary>Paths <see cref="GetFieldPathAsync"/> returns, by field lap id; reads are counted in <see cref="FieldPathReads"/>.</summary>
+    public Dictionary<long, IReadOnlyList<FieldSample>> FieldPaths { get; } = [];
+
+    private int _fieldPathReads;
+
+    public int FieldPathReads => Volatile.Read(ref _fieldPathReads);
+
     public Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct)
-        => Task.FromResult<IReadOnlyList<FieldSample>>([]);
+    {
+        Interlocked.Increment(ref _fieldPathReads);
+        return Task.FromResult(FieldPaths.TryGetValue(fieldLapId, out var path) ? path : (IReadOnlyList<FieldSample>)[]);
+    }
 
     /// <summary>What <see cref="DeleteFieldDataOlderThanAsync"/> reports as deleted.</summary>
     public int FieldLapsToDelete { get; set; }

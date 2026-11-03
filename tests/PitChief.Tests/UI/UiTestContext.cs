@@ -17,6 +17,7 @@ using PitChief.Supervisor.Processes;
 using PitChief.Supervisor.Shortcuts;
 using PitChief.Supervisor.Updates;
 using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
@@ -202,6 +203,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<ITelemetryService>(Telemetry);
             Services.AddSingleton<IFieldService>(Field);
             Services.AddSingleton<ITelemetryStore>(TelemetryStore);
+            Services.AddSingleton<IReferenceCatalog>(sp => new ReferenceCatalog(sp.GetRequiredService<ITelemetryStore>()));
             Services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());
             Services.AddSingleton<AppState>();

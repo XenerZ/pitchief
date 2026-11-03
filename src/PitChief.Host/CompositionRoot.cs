@@ -19,6 +19,7 @@ using PitChief.Supervisor.Shortcuts;
 using PitChief.Supervisor.Updates;
 using PitChief.Supervisor.Watchdog;
 using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
@@ -127,6 +128,7 @@ public static class CompositionRoot
             Path.Combine(AppPaths.DataFolder, "sessions.db"), sp.GetRequiredService<IClock>(),
             sp.GetRequiredService<ILogger<SqliteTelemetryStore>>()));
         services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
+        services.AddSingleton<IReferenceCatalog>(sp => new ReferenceCatalog(sp.GetRequiredService<ITelemetryStore>()));
         services.AddSingleton<ITelemetryService>(sp =>
         {
             var bridge = sp.GetRequiredService<TelemetryBridge>().Service;
