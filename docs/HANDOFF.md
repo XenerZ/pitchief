@@ -65,7 +65,9 @@ English**. The user writes in Polish; answer in Polish.
   paths read only on load; registered in CompositionRoot + UiTestContext).
   Task 5 (`Components/RacingLineMap.razor` + `wwwroot/js/racingline.js` `pitchiefMap.toSvg`; shared
   `Components/TrackProjection.cs`, `TrackMap` uses it). Map not yet seen in the real WebView (Task 8 smoke).
-- Review of Tasks 3-4 running/handled (see ledger).
+- Review of Tasks 3-4 done and fixed (7ab982f): signed marker offsets, rival grid = player grid (i × L / 500),
+  `MiniSectors.Compare(a, lapTimeA, b, lapTimeB, trackLength)`, track rival laps ≤ 20 per driver without in/out laps,
+  valid laps first for Fastest. Known flaky (untouched): `RecordingTests.Replay_with_positive_speed_waits_and_honours_cancellation`.
 - Next: Task 6 (`LapComparisonPanel` on the Telemetry page).
 
 ## S2 in short (what exists now)
