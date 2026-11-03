@@ -102,7 +102,7 @@ Nic w modelu nie zależy od SimHub ani CrewChief.
 - **Wyniki** (`/standings`, nowa pozycja menu): tabela wszystkich kierowców, odświeżanie 2–4 Hz. Kolumny: poz., zysk/strata od startu, numer, kierowca, auto/klasa (filtr klasy), okr., odstęp do lidera, interwał, ostatnie, najlepsze, S1–S3 bieżącego okrążenia, boks (w boksie / liczba postojów), opony. Kolory sektorów: fiolet = najlepszy w sesji, zielony = rekord osobisty kierowcy, żółty = wolniej. Wiersz gracza podświetlony. Kliknięcie kierowcy → lista jego okrążeń z sektorami.
 - **Porównanie sektorów** (zakładka w Wynikach; to samo na stronie Telemetria dla zapisanych sesji): do 4 kierowców, domyślnie gracz, najszybszy w sesji, auto przed i za graczem. Najlepsze S1–S3, teoretycznie najlepsze okrążenie, najlepsze okrążenie, ostatnie 5 okrążeń; różnice do gracza.
 - **Linia jazdy** (strona Telemetria): okrążenie gracza + dowolne okrążenie innego kierowcy z tego samego toru. Mapa z dwiema liniami, kliknięcie zakrętu przybliża; pod mapą prędkość obu po dystansie i narastająca różnica czasu; zoom scrollem, przycisk RESET. Bez współrzędnych w danych — komunikat zamiast mapy.
-- **Na żywo:** jak dziś, z nowego modelu; dochodzi mini-tabela „najbliżsi rywale” (2 przed, 2 za, z odstępami).
+- **Na żywo:** jak dziś, z nowego modelu; dochodzi tabela **wszystkich rywali** (decyzja użytkownika 2026-11-03, zamiast „2 przed, 2 za”): pozycja, kierowca, odstęp do gracza, ostatnie okrążenie, boks; wiersz gracza podświetlony, kolejność jak w wynikach.
 - **Diagnostyka:** karta SimHub (stan, adres, wykryte Hz, gra, liczba aut, czas odpowiedzi) zamiast karty MQTT; status spottera osobno.
 - **Pasek boczny:** stan SimHub zamiast stanu MQTT.
 - **Pierwsze uruchomienie:** krok „SimHub” — sprawdzenie API (`http://127.0.0.1:8888`, port z ustawień SimHub), instrukcja („uruchom SimHub”); dla AC sprawdzenie aplikacji `CrewChiefEx` w `python.ini` (D3).
@@ -138,5 +138,5 @@ Nic w modelu nie zależy od SimHub ani CrewChief.
 ## 9. Etapy (osobny plan dla każdego)
 
 1. **S1 — SimHub jako źródło:** krok 0, `PitChief.SimHub`, model neutralny, Bridge na SimHub, usunięcie MQTT, krok startu „spotter”, Na żywo/Telemetria/Diagnostyka/pasek boczny/pierwsze uruchomienie/Ustawienia na nowym źródle, adaptacja do niskiej częstotliwości danych, ostrzeżenia D3/D4.
-2. **S2 — dane pola:** `FieldRecorder`, schemat v2 z migracją, strona Wyniki, mini-tabela na Na żywo, sprzątanie danych rywali.
+2. **S2 — dane pola:** `FieldRecorder`, schemat v2 z migracją, strona Wyniki, tabela wszystkich rywali na Na żywo, sprzątanie danych rywali.
 3. **S3 — porównania:** porównanie sektorów (na żywo i zapisane), linia jazdy z prędkością i różnicą czasu.
