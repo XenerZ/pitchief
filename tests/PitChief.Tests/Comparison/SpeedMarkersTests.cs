@@ -150,4 +150,17 @@ public sealed class SpeedMarkersTests
         Assert.InRange(corner.ThrottlePointDiffMeters!.Value, -1, 1);
         Assert.InRange(corner.ApexSpeedDiffKmh, -1, 1);
     }
+
+    [Fact]
+    public void One_grid_step_of_difference_is_not_a_comment()
+    {
+        // Final review: on a 5.5 km track one grid step is 11 m, over the 8 m threshold: every corner said "brake 11 m earlier".
+        const double longTrack = 5500;
+        List<LapPoint> On(double brakeAt) => [.. Lap(brakeAt).Select(p => p with { Distance = p.Distance * (float)(longTrack / Length) })];
+        var turn = Turn;
+
+        var corner = Assert.Single(new LapAnalyzer().Compare(On(1000), On(1006), [turn]).Corners);   // ≈ one step later on the long track
+
+        Assert.DoesNotContain(corner.Comments, c => c.Kind is CornerCommentKind.BrakesEarlier or CornerCommentKind.LaterOnThrottle);
+    }
 }

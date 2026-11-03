@@ -184,7 +184,8 @@
         }
 
         @* Ruling R13: any lap of the history can become the live delta reference, only for the track/car being driven. *@
-        var liveB = _options.FirstOrDefault(o => o.Value == _bValue) is { Kind: RefKind.Lap } chosenB ? chosenB : null;
+        // Only a B from Mine is a lap of the player's that can be the live reference (a rival's never is).
+        var liveB = _tab == ReferenceTab.Mine && _options.FirstOrDefault(o => o.Value == _bValue) is { Kind: RefKind.Lap } chosenB ? chosenB : null;
         <div class="card glass-lite live-ref-bar">
             <button id="live-ref-a" type="button" disabled="@(_settingLive || !IsLiveTrack(lapA))" title="@LiveRefTitle(lapA)"
                     @onclick="() => UseAsLiveReferenceAsync(lapA)"><b>A</b> @T["UseAsLiveReference"]</button>
@@ -540,6 +541,24 @@
         await LoadSavedComparisonAsync(id);
     }
 
+    /// <summary>
+    /// Rivals and Fastest for A; a failure leaves those tabs empty (disabled) and never the own-lap comparison, which
+    /// worked before S3a.
+    /// </summary>
+    private async Task<ReferenceList> ListReferencesAsync(StoredLap lap, IReadOnlyList<StoredSession> sessions)
+    {
+        if (sessions.FirstOrDefault(s => s.Id == lap.SessionId) is not { } own) return ReferenceList.Empty;
+        try
+        {
+            return await Task.Run(() => Catalog.ListAsync(lap, own, CancellationToken.None));
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "Could not read the rival reference laps for lap {Lap}", lap.Id);
+            return ReferenceList.Empty;
+        }
+    }
+
     // ---------------------------------------------------------------- saved sector comparison
 
     private const string PlayerKey = "\u0001player";
@@ -620,9 +639,7 @@
         try
         {
             var options = await Task.Run(() => BuildOptionsAsync(lap, sessions));
-            var refs = sessions.FirstOrDefault(s => s.Id == lap.SessionId) is { } own
-                ? await Task.Run(() => Catalog.ListAsync(lap, own, CancellationToken.None))
-                : ReferenceList.Empty;
+            var refs = await ListReferencesAsync(lap, sessions);
             if (_lapA?.Id != lap.Id || _disposed) return;
             _options = options;
             _refs = refs;

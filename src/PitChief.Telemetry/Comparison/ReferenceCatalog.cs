@@ -101,7 +101,9 @@ public sealed class ReferenceCatalog(ITelemetryStore store) : IReferenceCatalog
         var rivalBests = rivalLaps.Values.Select(l => l[0]).OrderBy(Invalid).ThenBy(o => o.LapTimeSeconds).ThenBy(o => o.SourceId).ToList();
 
         // The store's best-lap rule: a valid lap beats any invalid one, then the fastest.
+        // Only a lap faster than A is "the fastest": when A is it, there is nothing to show.
         var fastest = mineOptions.Concat(matches ? rivalBests : []).OrderBy(Invalid).ThenBy(o => o.LapTimeSeconds).FirstOrDefault();
+        if (fastest is not null && fastest.LapTimeSeconds >= a.LapTimeSeconds) fastest = null;
 
         return new ReferenceList(mineOptions, rivalBests, rivalLaps, fastest is null ? null : fastest with { Tab = ReferenceTab.Fastest });
     }

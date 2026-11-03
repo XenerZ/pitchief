@@ -1162,9 +1162,6 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="RefTabRivalsEmpty" xml:space="preserve">
     <value>Brak jeszcze okrążeń rywali na tym torze.</value>
   </data>
-  <data name="RefTabFastestEmpty" xml:space="preserve">
-    <value>Brak jeszcze innego okrążenia na tym torze tym autem.</value>
-  </data>
   <data name="RefRivalLap" xml:space="preserve">
     <value>{0} · okr. {1} · {2}</value>
   </data>
@@ -1221,5 +1218,8 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   </data>
   <data name="SectorCompareLastN" xml:space="preserve">
     <value>Okrążenie −{0}</value>
+  </data>
+  <data name="RefTabFastestEmpty" xml:space="preserve">
+    <value>Na tym torze tym autem nie ma jeszcze okrążenia szybszego od A.</value>
   </data>
 </root>

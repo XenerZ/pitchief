@@ -80,9 +80,11 @@ public sealed class LapAnalyzer : ILapAnalyzer
         var apexDiff = ApexSpeed(a, apex, n) - ApexSpeed(b, apex, n);
 
         var comments = new List<CornerComment>();
-        if (brake is >= BrakeEarlierMeters) comments.Add(new CornerComment(CornerCommentKind.BrakesEarlier, brake.Value));
+        // From speed, a point is known to one grid step only: one step of difference is not a remark (11 m on 5.5 km).
+        var minMeters = fromSpeed ? 2 * lengthA / n : 0;
+        if (brake is { } earlier && earlier >= Math.Max(BrakeEarlierMeters, minMeters)) comments.Add(new CornerComment(CornerCommentKind.BrakesEarlier, earlier));
         if (apexDiff <= -ApexSlowerKmh) comments.Add(new CornerComment(CornerCommentKind.SlowerAtApex, -apexDiff));
-        if (throttle is >= ThrottleLaterMeters) comments.Add(new CornerComment(CornerCommentKind.LaterOnThrottle, throttle.Value));
+        if (throttle is { } later && later >= Math.Max(ThrottleLaterMeters, minMeters)) comments.Add(new CornerComment(CornerCommentKind.LaterOnThrottle, later));
         if (comments.Count == 0 && loss > ExitLossSeconds) comments.Add(new CornerComment(CornerCommentKind.LosesOnExit, 0));
 
         return new CornerComparison(corner, loss, brake, throttle, apexDiff, comments);

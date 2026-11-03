@@ -223,8 +223,13 @@ public sealed class FakeTelemetryStore : ITelemetryStore
     /// <summary>What <see cref="GetTrackFieldLapsAsync"/> returns.</summary>
     public List<TrackFieldLap> TrackFieldLaps { get; } = [];
 
+    /// <summary>When set, <see cref="GetTrackFieldLapsAsync"/> fails with it.</summary>
+    public Func<Exception>? TrackFieldLapsFailure { get; set; }
+
     public Task<IReadOnlyList<TrackFieldLap>> GetTrackFieldLapsAsync(string game, string track, CancellationToken ct)
-        => Task.FromResult<IReadOnlyList<TrackFieldLap>>([.. TrackFieldLaps]);
+        => TrackFieldLapsFailure is { } failure
+            ? Task.FromException<IReadOnlyList<TrackFieldLap>>(failure())
+            : Task.FromResult<IReadOnlyList<TrackFieldLap>>([.. TrackFieldLaps]);
 
     public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct)
         => Task.FromResult(SavedFieldLaps.TryGetValue(driverId, out var l) ? l : (IReadOnlyList<StoredFieldLap>)[]);

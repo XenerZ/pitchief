@@ -1162,9 +1162,6 @@ No: leave it running and show its window.</value>
   <data name="RefTabRivalsEmpty" xml:space="preserve">
     <value>No rival laps on this track yet.</value>
   </data>
-  <data name="RefTabFastestEmpty" xml:space="preserve">
-    <value>No other lap on this track and car yet.</value>
-  </data>
   <data name="RefRivalLap" xml:space="preserve">
     <value>{0} · lap {1} · {2}</value>
   </data>
@@ -1221,5 +1218,8 @@ No: leave it running and show its window.</value>
   </data>
   <data name="SectorCompareLastN" xml:space="preserve">
     <value>Lap −{0}</value>
+  </data>
+  <data name="RefTabFastestEmpty" xml:space="preserve">
+    <value>No lap on this track and car is faster than A yet.</value>
   </data>
 </root>

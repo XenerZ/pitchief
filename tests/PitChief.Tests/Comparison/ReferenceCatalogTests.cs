@@ -156,4 +156,15 @@ public sealed class ReferenceCatalogTests
         Assert.Equal(60.8, list.RivalBests.Single().LapTimeSeconds);   // a rival's best is his best valid lap
         Assert.Contains(list.Mine, o => o.SourceId == 9);              // still selectable by hand
     }
+
+    [Fact]
+    public async Task There_is_no_fastest_when_a_is_the_fastest()
+    {
+        // Final review: with A the record, "Fastest" showed the player's second-best lap — slower than A.
+        RivalLap("Frison", "ks_mazda_mx5_cup", 61.4);
+
+        var list = await _catalog.ListAsync(_store.Laps[2], _session, default);   // A = the record, 61.0
+
+        Assert.Null(list.Fastest);
+    }
 }

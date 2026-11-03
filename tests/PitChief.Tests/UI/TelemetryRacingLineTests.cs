@@ -175,4 +175,36 @@ public sealed class TelemetryRacingLineTests : IDisposable
         cut.WaitForElement("#rival-line-note");
         cut.WaitForAssertion(() => Assert.Null(cut.FindComponent<RacingLineMap>().Instance.Range));
     }
+
+    [Fact]
+    public void The_live_reference_b_button_is_only_for_a_b_from_mine()
+    {
+        // Final review: with a rival as B the button still offered (and set) the Mine tab's lap.
+        Seed();
+        _ctx.TelemetryStore.Sessions[0] = _ctx.TelemetryStore.Sessions[0] with { LapCount = 3 };
+        _ctx.TelemetryStore.Laps[12] = new StoredLap(12, 1, 3, 84.5, true, false, 1.0, At);
+        _ctx.TelemetryStore.Points[12] = Points(0.168f);
+        var cut = RenderWithLapA();
+        cut.InvokeAsync(() => cut.Find("#ref-b").Change("lap:12"));
+        cut.WaitForElement("#live-ref-b");
+
+        cut.InvokeAsync(() => cut.Find("#ref-tab-rivals").Click());
+
+        cut.WaitForElement("#rival-line-note");
+        Assert.Empty(cut.FindAll("#live-ref-b"));
+    }
+
+    [Fact]
+    public void A_failing_rival_read_keeps_the_own_lap_comparison()
+    {
+        // Final review: the new reads shared a try with the Mine options; a failure there hid every comparison.
+        Seed();
+        _ctx.TelemetryStore.TrackFieldLapsFailure = () => new InvalidOperationException("database unavailable");
+
+        var cut = RenderWithLapA();
+
+        Assert.NotEmpty(cut.FindAll("#racing-line-card .line-b"));
+        Assert.True(cut.Find("#ref-tab-rivals").HasAttribute("disabled"));
+        Assert.Empty(cut.FindAll("#telemetry-error"));
+    }
 }

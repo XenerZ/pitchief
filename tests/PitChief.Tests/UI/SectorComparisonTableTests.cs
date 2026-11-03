@@ -115,4 +115,16 @@ public sealed class SectorComparisonTableTests : IDisposable
 
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("#sector-comparison thead select").Count));
     }
+
+    [Fact]
+    public void A_faster_rival_is_red_like_in_the_rival_list()
+    {
+        // Final review: the rival list shows a faster rival in red (bad for me); the table showed it green.
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<SectorComparisonTable>(p => p
+            .Add(x => x.Rows, Rows())
+            .Add(x => x.Available, [("Bart", "Bart"), ("Frison", "Frison")]));
+
+        Assert.Contains("loss", cut.FindAll("tr.best-s1 td")[1].QuerySelector(".diff")!.ClassList);   // Frison 22.5 against my 23.3
+    }
 }

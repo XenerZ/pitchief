@@ -1,5 +1,6 @@
 @* The sector comparison (spec §3.2): one column per driver (a select to swap who), rows of best S1-S3, theoretical
-   best, best lap and the last laps; under each number the difference to the player. A rival's lap can be picked
+   best, best lap and the last laps; under each number the difference to the player, coloured from the player's side
+   (a faster rival is red, as in the Telemetry page's rival list). A rival's lap can be picked
    (OnLapClick) to become B on the racing line. *@
 @inject AppState State
 @inject Texts T
@@ -88,7 +89,7 @@
             <span class="value @Css(shade)">@Time(value)</span>
             @if (value is { } v && mine is { } m && Math.Abs(v - m) > 0.0005)
             {
-                <small class="diff @(v > m ? "loss" : "gain")">@LiveFormat.Signed(v - m, culture)</small>
+                <small class="diff @(v < m ? "loss" : "gain")">@LiveFormat.Signed(v - m, culture)</small>
             }
         </td>;
 

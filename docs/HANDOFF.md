@@ -78,8 +78,11 @@ English**. The user writes in Polish; answer in Polish.
 - Review of Tasks 5-7 done and fixed: the player's lap waits for a late LastLapTime (FieldService), the map lays
   out only when corners/markers/sectors change, a click released before the pointer position arrives no longer
   pans, the Standings comparison returns to default drivers on a new session.
+- Final whole-branch review done and fixed: "B → live reference" only for a B from Mine, a failing rival read
+  leaves Rivals/Fastest empty instead of hiding the comparison, faster rival = red in the sector table too,
+  "Fastest" only when faster than A, speed-based comments need ≥ 2 grid steps. Deferred minors are in the ledger.
 - Next: Task 8 (in-game test with the user: Telemetry racing line vs Mine / Rivals / Fastest, mini-sectors, zoom,
-  map ↔ charts cursor, Standings → sector comparison, saved card), final review, merge question.
+  map ↔ charts cursor, Standings → sector comparison, saved card), then the merge question.
 
 ## S2 in short (what exists now)
 
