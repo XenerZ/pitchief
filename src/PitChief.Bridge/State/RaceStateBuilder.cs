@@ -57,6 +57,7 @@ public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel, SessionTra
             Info = snapshot.Session,
             Player = snapshot.Player,
             Drivers = snapshot.FieldKnown ? snapshot.Drivers : _state.Drivers,
+            Snapshot = snapshot,
             Fuel = estimate,
             LastTelemetryAt = clock.UtcNow,
         };

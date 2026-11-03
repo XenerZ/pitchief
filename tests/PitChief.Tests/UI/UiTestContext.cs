@@ -17,6 +17,7 @@ using PitChief.Supervisor.Processes;
 using PitChief.Supervisor.Shortcuts;
 using PitChief.Supervisor.Updates;
 using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
 using PitChief.Tests.Fakes;
@@ -92,6 +93,8 @@ public sealed class UiTestContext : BunitContext
     public bool? AcCrewChiefExActive { get; set; }
 
     public FakeTelemetryService Telemetry { get; } = new();
+
+    public FakeFieldService Field { get; } = new();
 
     public FakeTelemetryStore TelemetryStore { get; } = new();
 
@@ -195,6 +198,7 @@ public sealed class UiTestContext : BunitContext
                 () => AcCrewChiefExActive));
             Services.AddSingleton<IRaceStateStream>(RaceStream);
             Services.AddSingleton<ITelemetryService>(Telemetry);
+            Services.AddSingleton<IFieldService>(Field);
             Services.AddSingleton<ITelemetryStore>(TelemetryStore);
             Services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());

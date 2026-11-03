@@ -129,6 +129,12 @@ public sealed class FieldRecorder(SectorBoundaries boundaries)
         return laps;
     }
 
+    /// <summary>The sector ends this recorder learns from the player and times rivals with.</summary>
+    public SectorBoundaries Boundaries => boundaries;
+
+    /// <summary>Sectors of the lap the rival is on, timed by the sector clock (for games that give none).</summary>
+    public SectorTimes CurrentSectors(string driverKey) => _clock.Current(driverKey);
+
     /// <summary>New session: forget every rival (the sector boundaries are kept unless the track changed).</summary>
     public void Reset()
     {

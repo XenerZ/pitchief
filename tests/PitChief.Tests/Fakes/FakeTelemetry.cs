@@ -222,3 +222,25 @@ public sealed class FakeTelemetryStore : ITelemetryStore
         return Task.FromResult(0);
     }
 }
+
+/// <summary>A field service whose standings the test sets.</summary>
+public sealed class FakeFieldService : IFieldService
+{
+    private volatile StandingsView _current = StandingsView.Empty;
+
+    public StandingsView Current
+    {
+        get => _current;
+        set
+        {
+            _current = value;
+            Changed?.Invoke();
+        }
+    }
+
+    public event Action? Changed;
+
+    public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+}

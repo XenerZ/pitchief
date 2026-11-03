@@ -19,6 +19,7 @@ using PitChief.Supervisor.Shortcuts;
 using PitChief.Supervisor.Updates;
 using PitChief.Supervisor.Watchdog;
 using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
 using PitChief.UI;
@@ -136,6 +137,18 @@ public static class CompositionRoot
                 sp.GetRequiredService<ILapAnalyzer>(),
                 sp.GetRequiredService<IClock>(),
                 sp.GetRequiredService<ILogger<TelemetryService>>());
+        });
+
+        // The whole field: rival laps to the same store, live standings. Started after the telemetry service.
+        services.AddSingleton<IFieldService>(sp =>
+        {
+            var bridge = sp.GetRequiredService<TelemetryBridge>().Service;
+            return new FieldService(
+                bridge,
+                () => bridge.IsReplaying,
+                sp.GetRequiredService<ITelemetryStore>(),
+                sp.GetRequiredService<IClock>(),
+                sp.GetRequiredService<ILogger<FieldService>>());
         });
 
         // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
