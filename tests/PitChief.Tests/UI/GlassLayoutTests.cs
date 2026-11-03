@@ -116,8 +116,8 @@ public sealed class GlassLayoutTests : IDisposable
         var cut = _ctx.RenderWithServices<NavMenu>();
 
         var links = cut.FindAll("a.nav-link");
-        Assert.Equal(["Start", "Na żywo", "Telemetria", "Ustawienia", "Diagnostyka"], links.Select(a => a.GetAttribute("aria-label")));
-        Assert.Equal(["Start", "Na żywo", "Telemetria", "Ustawienia", "Diagnostyka"], links.Select(a => a.GetAttribute("title")));
+        Assert.Equal(["Start", "Na żywo", "Wyniki", "Telemetria", "Ustawienia", "Diagnostyka"], links.Select(a => a.GetAttribute("aria-label")));
+        Assert.Equal(["Start", "Na żywo", "Wyniki", "Telemetria", "Ustawienia", "Diagnostyka"], links.Select(a => a.GetAttribute("title")));
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class GlassLayoutTests : IDisposable
         var cut = _ctx.RenderWithServices<NavMenu>();
 
         Assert.Empty(cut.FindAll(".nav-link.soon"));
-        Assert.Equal(["", "live", "telemetry", "settings", "diagnostics"], cut.FindAll("a").Select(a => a.GetAttribute("href")));
+        Assert.Equal(["", "live", "standings", "telemetry", "settings", "diagnostics"], cut.FindAll("a").Select(a => a.GetAttribute("href")));
     }
 
     [Fact]

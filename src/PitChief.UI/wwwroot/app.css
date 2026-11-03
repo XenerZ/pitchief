@@ -724,3 +724,26 @@ details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size:
     .settings-groups-sep { display: none; }
     .settings-group { gap: 8px; }
 }
+
+/* ---------------------------------------------------------------- standings */
+.standings-card { padding: 16px; min-width: 0; }
+.standings-card .class-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--ink-2); font-size: 13px; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+.standings-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.standings-table th { text-align: left; color: var(--ink-3); font-weight: 600; padding: 4px 8px 8px; white-space: nowrap; }
+.standings-table td { padding: 7px 8px; border-top: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; }
+.standings-table .num { font-variant-numeric: tabular-nums; text-align: right; }
+.standings-table .driver-row { cursor: pointer; }
+.standings-table .driver-row:hover td { background: rgba(255, 255, 255, 0.04); }
+.standings-table .driver-row.me td { background: rgba(var(--orb), 0.08); font-weight: 600; }
+.standings-table .gained.gain { color: var(--green); }
+.standings-table .gained.loss { color: var(--red); }
+.standings-table .car-class { margin-left: 6px; color: var(--ink-3); }
+.standings-table .pit { color: var(--amber); }
+.sector-session-best { color: var(--violet); font-weight: 600; }
+.sector-personal-best { color: var(--green); }
+.sector-slower { color: var(--amber); }
+.standings-table .laps-row td { border-top: 0; padding: 0 8px 12px 32px; }
+.laps-table { border-collapse: collapse; font-size: 12.5px; color: var(--ink-2); }
+.laps-table th, .laps-table td { padding: 3px 10px; }
+.laps-table .flags { color: var(--ink-3); }

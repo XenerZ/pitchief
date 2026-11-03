@@ -20,6 +20,10 @@
         @LiveIcon
         <span>@T["NavLive"]</span>
     </NavLink>
+    <NavLink class="nav-link" href="standings" title="@T["NavStandings"]" aria-label="@T["NavStandings"]">
+        @StandingsIcon
+        <span>@T["NavStandings"]</span>
+    </NavLink>
     <NavLink class="nav-link" href="telemetry" title="@T["NavTelemetry"]" aria-label="@T["NavTelemetry"]">
         @TelemetryIcon
         <span>@T["NavTelemetry"]</span>
@@ -37,6 +41,10 @@
 @code {
     private static readonly RenderFragment LiveIcon =
         @<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="6.5" /><path d="M10 11V7.5M8 2.5h4" /></svg>;
+
+    // A chequered flag on its pole.
+    private static readonly RenderFragment StandingsIcon =
+        @<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 18V2.5M4 3h12v8H4" /><path class="fill" d="M4 3h4v4H4zM12 3h4v4h-4zM8 7h4v4H8z" /></svg>;
 
     private static readonly RenderFragment TelemetryIcon =
         @<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 12c2.5 0 2.5-6 5-6s2.5 8 5 8 2.5-6 6-6" /></svg>;

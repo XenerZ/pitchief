@@ -1042,4 +1042,79 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="TelemetryStoreMigrationFailed" xml:space="preserve">
     <value>Nie udało się zaktualizować bazy telemetrii: zostawiono ją bez zmian, a okrążenia nie są zapisywane w tym uruchomieniu. Obok leży kopia (.bak); szczegóły są w logu.</value>
   </data>
+  <data name="NavStandings" xml:space="preserve">
+    <value>Wyniki</value>
+  </data>
+  <data name="StandingsSubtitle" xml:space="preserve">
+    <value>Cała stawka na żywo: pozycje, odstępy i sektory.</value>
+  </data>
+  <data name="StandingsNoField" xml:space="preserve">
+    <value>Brak jeszcze danych o stawce. W Assetto Corsa musi działać aplikacja CrewChiefEx (Diagnostyka).</value>
+  </data>
+  <data name="StandingsClass" xml:space="preserve">
+    <value>Klasa</value>
+  </data>
+  <data name="StandingsAllClasses" xml:space="preserve">
+    <value>Wszystkie klasy</value>
+  </data>
+  <data name="StandingsPos" xml:space="preserve">
+    <value>Poz.</value>
+  </data>
+  <data name="StandingsGainedHint" xml:space="preserve">
+    <value>Pozycje zyskane od startu</value>
+  </data>
+  <data name="StandingsNumber" xml:space="preserve">
+    <value>Nr</value>
+  </data>
+  <data name="StandingsDriver" xml:space="preserve">
+    <value>Kierowca</value>
+  </data>
+  <data name="StandingsCar" xml:space="preserve">
+    <value>Auto / klasa</value>
+  </data>
+  <data name="StandingsLaps" xml:space="preserve">
+    <value>Okr.</value>
+  </data>
+  <data name="StandingsToLeader" xml:space="preserve">
+    <value>Do lidera</value>
+  </data>
+  <data name="StandingsInterval" xml:space="preserve">
+    <value>Interwał</value>
+  </data>
+  <data name="StandingsLast" xml:space="preserve">
+    <value>Ostatnie</value>
+  </data>
+  <data name="StandingsBest" xml:space="preserve">
+    <value>Najlepsze</value>
+  </data>
+  <data name="StandingsPit" xml:space="preserve">
+    <value>Boks</value>
+  </data>
+  <data name="StandingsTyre" xml:space="preserve">
+    <value>Opony</value>
+  </data>
+  <data name="StandingsInPit" xml:space="preserve">
+    <value>W boksie</value>
+  </data>
+  <data name="StandingsLapsDown" xml:space="preserve">
+    <value>+{0} okr.</value>
+  </data>
+  <data name="StandingsNoLaps" xml:space="preserve">
+    <value>Nie zapisano jeszcze okrążeń tego kierowcy.</value>
+  </data>
+  <data name="StandingsLapNo" xml:space="preserve">
+    <value>Okr.</value>
+  </data>
+  <data name="StandingsLapTime" xml:space="preserve">
+    <value>Czas</value>
+  </data>
+  <data name="LapFlagOut" xml:space="preserve">
+    <value>wyjazdowe</value>
+  </data>
+  <data name="LapFlagIn" xml:space="preserve">
+    <value>zjazdowe</value>
+  </data>
+  <data name="LapFlagPartial" xml:space="preserve">
+    <value>niepełne</value>
+  </data>
 </root>

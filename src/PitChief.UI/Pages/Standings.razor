@@ -1,0 +1,220 @@
+@page "/standings"
+@implements IDisposable
+@inject IFieldService Field
+@inject IRaceStateStream Stream
+@inject DiagnosticsMonitor Monitor
+@inject AppState State
+@inject Texts T
+
+@{
+    var view = Field.Current;
+    var culture = State.Culture;
+    var classes = view.Rows.Select(r => r.Driver.CarClass).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+    var rows = _class is null || classes.Count < 2 ? view.Rows : view.Rows.Where(r => r.Driver.CarClass == _class).ToList();
+}
+
+<section class="standings page">
+    <header class="page-head">
+        <h1>@T["NavStandings"]</h1>
+        <p class="sub">@T["StandingsSubtitle"]</p>
+    </header>
+
+    @if (view.Rows.Count == 0)
+    {
+        <div id="standings-waiting" class="notice info" role="status">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="notice-text">@(Stream.Current.InSession ? T["StandingsNoField"] : T["WaitingForTelemetry"])</span>
+        </div>
+    }
+    else
+    {
+        <div class="card glass standings-card">
+            @if (classes.Count > 1)
+            {
+                <label class="class-filter">
+                    <span>@T["StandingsClass"]</span>
+                    <select id="class-filter" @onchange="OnClassChanged">
+                        <option value="" selected="@(_class is null)">@T["StandingsAllClasses"]</option>
+                        @foreach (var c in classes)
+                        {
+                            <option value="@c" selected="@(_class == c)">@c</option>
+                        }
+                    </select>
+                </label>
+            }
+
+            @* Scrolls sideways inside the card in a narrow window instead of overflowing it. *@
+            <div class="table-scroll">
+                <table id="standings" class="standings-table">
+                    <thead>
+                        <tr>
+                            <th class="num">@T["StandingsPos"]</th>
+                            <th class="num" title="@T["StandingsGainedHint"]">±</th>
+                            <th class="num">@T["StandingsNumber"]</th>
+                            <th>@T["StandingsDriver"]</th>
+                            <th>@T["StandingsCar"]</th>
+                            <th class="num">@T["StandingsLaps"]</th>
+                            <th class="num">@T["StandingsToLeader"]</th>
+                            <th class="num">@T["StandingsInterval"]</th>
+                            <th class="num">@T["StandingsLast"]</th>
+                            <th class="num">@T["StandingsBest"]</th>
+                            <th class="num">S1</th>
+                            <th class="num">S2</th>
+                            <th class="num">S3</th>
+                            <th>@T["StandingsPit"]</th>
+                            <th>@T["StandingsTyre"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in rows)
+                        {
+                            var d = row.Driver;
+                            var (s1, s2, s3) = Shown(row, view.SessionBestSectors);
+                            <tr class="driver-row @(d.IsPlayer ? "me" : null) @(_open == d.Key ? "open" : null)" @key="d.Key" @onclick="() => Toggle(d.Key)">
+                                <td class="num pos">@(d.Position?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash)</td>
+                                <td class="num gained @(row.PositionsGained > 0 ? "gain" : row.PositionsGained < 0 ? "loss" : null)">@Gained(row.PositionsGained)</td>
+                                <td class="num">@(d.Number ?? LiveFormat.Dash)</td>
+                                <td class="name">@d.Name</td>
+                                <td class="car">@d.Car @if (!string.IsNullOrEmpty(d.CarClass)) {<small class="car-class">@d.CarClass</small>}</td>
+                                <td class="num">@(d.Lap?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash)</td>
+                                <td class="num to-leader">@ToLeader(d, culture)</td>
+                                <td class="num">@(row.Interval is { } interval ? "+" + interval.ToString("0.000", culture) : LiveFormat.Dash)</td>
+                                <td class="num">@LapOrDash(d.LastLap)</td>
+                                <td class="num @(d.BestLap is { } best && view.SessionBestLap is { } sb && Math.Abs(best - sb) < 0.0005 ? "sector-session-best" : null)">@LapOrDash(d.BestLap)</td>
+                                <td class="num sector @Css(s1.Shade)">@SectorText(s1.Time)</td>
+                                <td class="num sector @Css(s2.Shade)">@SectorText(s2.Time)</td>
+                                <td class="num sector @Css(s3.Shade)">@SectorText(s3.Time)</td>
+                                <td class="pit">@(d.InPit || d.InPitLane ? T["StandingsInPit"] : d.PitStops?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash)</td>
+                                <td>@(d.Tyre ?? LiveFormat.Dash)</td>
+                            </tr>
+                            @if (_open == d.Key)
+                            {
+                                <tr class="laps-row" @key="d.Key + LapsSuffix">
+                                    <td colspan="15">
+                                        <div class="driver-laps">
+                                            @if (row.Laps.Count == 0)
+                                            {
+                                                <p class="hint">@T["StandingsNoLaps"]</p>
+                                            }
+                                            else
+                                            {
+                                                <table class="laps-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="num">@T["StandingsLapNo"]</th>
+                                                            <th class="num">@T["StandingsLapTime"]</th>
+                                                            <th class="num">S1</th>
+                                                            <th class="num">S2</th>
+                                                            <th class="num">S3</th>
+                                                            <th></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var lap in row.Laps.Reverse())
+                                                        {
+                                                            <tr>
+                                                                <td class="num">@lap.Number.ToString(CultureInfo.InvariantCulture)</td>
+                                                                <td class="num">@LapOrDash(lap.LapTimeSeconds)</td>
+                                                                <td class="num">@SectorText(lap.Sectors.S1)</td>
+                                                                <td class="num">@SectorText(lap.Sectors.S2)</td>
+                                                                <td class="num">@SectorText(lap.Sectors.S3)</td>
+                                                                <td class="flags">@Flags(lap.Flags)</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private const string LapsSuffix = "#laps";
+    private const double SameTime = 0.0005;
+
+    private string? _class;
+    private string? _open;
+
+    protected override void OnInitialized()
+    {
+        Field.Changed += OnChanged;
+        Monitor.Changed += OnChanged;   // 1 Hz: InSession turns false by the clock
+        State.Changed += OnChanged;     // e.g. a language switch
+    }
+
+    public void Dispose()
+    {
+        Field.Changed -= OnChanged;
+        Monitor.Changed -= OnChanged;
+        State.Changed -= OnChanged;
+    }
+
+    // The field service publishes at most 4 times a second.
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnClassChanged(ChangeEventArgs e) => _class = e.Value as string is { Length: > 0 } c ? c : null;
+
+    private void Toggle(string key) => _open = _open == key ? null : key;
+
+    /// <summary>The current lap's sectors while it has any, else the last lap's (with their shades).</summary>
+    private static ((double? Time, SectorShade Shade) S1, (double? Time, SectorShade Shade) S2, (double? Time, SectorShade Shade) S3) Shown(
+        StandingsRow row, SectorTimes sessionBest)
+    {
+        var c = row.CurrentSectors;
+        if (c.S1 is not null || c.S2 is not null || c.S3 is not null)
+            return ((c.S1, Shade(c.S1, row.BestSectors.S1, sessionBest.S1)), (c.S2, Shade(c.S2, row.BestSectors.S2, sessionBest.S2)),
+                (c.S3, Shade(c.S3, row.BestSectors.S3, sessionBest.S3)));
+        var l = row.LastSectors;
+        return ((l.S1, row.LastShades.S1), (l.S2, row.LastShades.S2), (l.S3, row.LastShades.S3));
+    }
+
+    /// <summary>A sector of the lap in progress: it may already beat the bests it is compared with.</summary>
+    private static SectorShade Shade(double? time, double? personalBest, double? sessionBest)
+        => time is not { } t ? SectorShade.None
+            : sessionBest is not { } sb || t <= sb + SameTime ? SectorShade.SessionBest
+            : personalBest is not { } pb || t <= pb + SameTime ? SectorShade.PersonalBest
+            : SectorShade.Slower;
+
+    private static string? Css(SectorShade shade) => shade switch
+    {
+        SectorShade.SessionBest => "sector-session-best",
+        SectorShade.PersonalBest => "sector-personal-best",
+        SectorShade.Slower => "sector-slower",
+        _ => null,
+    };
+
+    private static string SectorText(double? seconds)
+        => seconds is not { } s ? LiveFormat.Dash
+            : s >= 60 ? LiveFormat.LapTime(s)
+            : s.ToString("0.000", CultureInfo.InvariantCulture);
+
+    private static string LapOrDash(double? seconds) => seconds is > 0 and var s ? LiveFormat.LapTime(s) : LiveFormat.Dash;
+
+    private static string Gained(int gained)
+        => gained > 0 ? "▲" + gained.ToString(CultureInfo.InvariantCulture)
+            : gained < 0 ? "▼" + (-gained).ToString(CultureInfo.InvariantCulture)
+            : LiveFormat.Dash;
+
+    private string ToLeader(DriverState d, CultureInfo culture)
+        => d.Position == 1 ? LiveFormat.Dash
+            : d.LapsDown is > 0 and var down ? T.Format("StandingsLapsDown", down)
+            : d.GapToLeader is { } gap ? "+" + gap.ToString("0.000", culture)
+            : LiveFormat.Dash;
+
+    private string Flags(FieldLapFlags flags)
+    {
+        var names = new List<string>();
+        if (flags.HasFlag(FieldLapFlags.OutLap)) names.Add(T["LapFlagOut"]);
+        if (flags.HasFlag(FieldLapFlags.InLap)) names.Add(T["LapFlagIn"]);
+        if (flags.HasFlag(FieldLapFlags.Partial)) names.Add(T["LapFlagPartial"]);
+        return string.Join(", ", names);
+    }
+}
