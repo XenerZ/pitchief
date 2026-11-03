@@ -24,7 +24,11 @@ public sealed record StandingsRow(
     (SectorShade S1, SectorShade S2, SectorShade S3) LastShades,
     double? Interval,
     int PositionsGained,
-    IReadOnlyList<FieldLap> Laps);
+    IReadOnlyList<FieldLap> Laps)
+{
+    /// <summary>Seconds to the leader: the game's, else from the gaps to the player (AC gives only those); null for the leader or when unknown.</summary>
+    public double? GapToLeader { get; init; }
+}
 
 /// <summary>The live standings: rows in position order (cars without a position last).</summary>
 public sealed record StandingsView(

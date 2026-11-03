@@ -155,6 +155,8 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
                     recorded_at INTEGER NOT NULL, points BLOB NOT NULL);
                 INSERT INTO sessions(game, track, car, session_type, driver, started_at, last_lap_at)
                 VALUES ('AC', 'Monza', 'GT3', 'Practice', 'Bart', 1000000, 1000000);
+                INSERT INTO laps(session_id, number, time_ms, valid, pit, coverage, recorded_at, points)
+                VALUES (1, 1, 90000, 1, 0, 0.9, 1000000, X'00');
                 """;
             cmd.ExecuteNonQuery();
         }
@@ -795,6 +797,7 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
     public async Task Field_lap_path_round_trips()
     {
         await using var store = NewStore();
+        await store.SaveLapAsync(Lap(), _ct);   // only sessions with player laps are listed
         var path = Enumerable.Range(0, 120).Select(i => new FieldSample(i * 40f, i * 0.75f, i, -i, i == 5 ? float.NaN : 50f)).ToList();
         await store.SaveFieldLapsAsync([RivalLap(path: path)], _ct);
 
@@ -827,5 +830,64 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         var driver = Assert.Single(drivers);   // Nowak had no laps left
         Assert.Equal("Kowalski#7", driver.Key);
         Assert.Equal(3, Assert.Single(await store.GetFieldLapsAsync(driver.Id, _ct)).Number);
+    }
+
+    private long Scalar(string sql)
+    {
+        using var c = new SqliteConnection($"Data Source={DbPath};Pooling=False");
+        c.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        return (long)cmd.ExecuteScalar()!;
+    }
+
+    [Fact]
+    public async Task Sessions_with_only_rival_laps_are_not_listed()
+    {
+        // Final review: the player sat in the garage through qualifying while the AI drove.
+        await using var store = NewStore();
+        await store.SaveFieldLapsAsync([RivalLap() with { Session = Key(type: "Qualify") }], _ct);
+        await store.SaveLapAsync(Lap(), _ct);
+
+        Assert.Equal("Practice", Assert.Single(await store.GetSessionsAsync(_ct)).SessionType);
+    }
+
+    [Fact]
+    public async Task Deleting_rival_data_removes_sessions_left_empty()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(), _ct);
+        await store.SaveFieldLapsAsync([RivalLap(), RivalLap() with { Session = Key(type: "Qualify") }], _ct);
+        _clock.Advance(TimeSpan.FromDays(10));
+
+        await store.DeleteFieldDataOlderThanAsync(TimeSpan.FromDays(7), _ct);
+
+        Assert.Equal(0, Scalar("SELECT COUNT(*) FROM sessions WHERE session_type = 'Qualify'"));
+        Assert.Equal(1, Scalar("SELECT COUNT(*) FROM sessions WHERE session_type = 'Practice'"));   // has the player's lap
+    }
+
+    [Fact]
+    public async Task A_rival_save_does_not_hide_a_failed_player_save()
+    {
+        // Final review: rival batches succeed every 2 s; they must not turn a failed player save back to "OK".
+        await using (var seed = NewStore()) { await seed.SaveLapAsync(Lap(), _ct); }
+        SqliteConnection.ClearAllPools();
+        foreach (var f in Directory.GetFiles(_dir)) File.SetAttributes(f, FileAttributes.ReadOnly);
+        await using var store = NewStore();
+        try
+        {
+            await Assert.ThrowsAsync<SqliteException>(() => store.SaveLapAsync(Lap(number: 2), _ct));
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            foreach (var f in Directory.GetFiles(_dir)) File.SetAttributes(f, FileAttributes.Normal);
+        }
+
+        await store.SaveFieldLapsAsync([RivalLap()], _ct);
+        Assert.Equal(TelemetryStoreProblem.WriteFailed, store.Problem);
+
+        await store.SaveLapAsync(Lap(number: 3), _ct);
+        Assert.Equal(TelemetryStoreProblem.None, store.Problem);
     }
 }

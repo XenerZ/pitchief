@@ -41,6 +41,9 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     private readonly Lazy<Task> _init;
     private string? _recoveryError;
     private string? _writeError;
+
+    // Rival writes keep their own error: their frequent successes must not hide a failed player write.
+    private string? _fieldWriteError;
     private string? _unavailableError;
     private const int SqliteCorrupt = 11;
     private const int SqliteNotADatabase = 26;
@@ -70,11 +73,11 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     public TelemetryStoreProblem Problem
         => Volatile.Read(ref _migrationFailed) ? TelemetryStoreProblem.MigrationFailed
             : Volatile.Read(ref _unavailableError) is not null ? TelemetryStoreProblem.Unavailable
-            : Volatile.Read(ref _writeError) is not null ? TelemetryStoreProblem.WriteFailed
+            : Volatile.Read(ref _writeError) is not null || Volatile.Read(ref _fieldWriteError) is not null ? TelemetryStoreProblem.WriteFailed
             : Volatile.Read(ref _recoveryError) is not null ? TelemetryStoreProblem.Recovered
             : TelemetryStoreProblem.None;
 
-    public string? LastError => Volatile.Read(ref _unavailableError) ?? Volatile.Read(ref _writeError) ?? Volatile.Read(ref _recoveryError);
+    public string? LastError => Volatile.Read(ref _unavailableError) ?? Volatile.Read(ref _writeError) ?? Volatile.Read(ref _fieldWriteError) ?? Volatile.Read(ref _recoveryError);
 
     /// <summary>Opens (creates, migrates or recovers) the database off the caller's thread. Idempotent; never throws.</summary>
     public Task InitializeAsync() => _init.Value;
@@ -651,11 +654,11 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             }
 
             await tx.CommitAsync(ct).ConfigureAwait(false);
-            Volatile.Write(ref _writeError, null);
+            Volatile.Write(ref _fieldWriteError, null);
         }
         catch (Exception ex) when (ex is SqliteException or IOException)
         {
-            Volatile.Write(ref _writeError, ex.Message);
+            Volatile.Write(ref _fieldWriteError, ex.Message);
             throw;
         }
         finally
@@ -680,13 +683,20 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             }
             await using (var drivers = Cmd(c, tx, "DELETE FROM drivers WHERE NOT EXISTS (SELECT 1 FROM field_laps WHERE driver_id = drivers.id)"))
                 await drivers.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+
+            // Sessions created only for rival laps go with them (never one with player laps or a lap a reference points to).
+            await using (var sessions = Cmd(c, tx, """
+                DELETE FROM sessions WHERE NOT EXISTS (SELECT 1 FROM laps WHERE session_id = sessions.id)
+                  AND NOT EXISTS (SELECT 1 FROM drivers WHERE session_id = sessions.id)
+                """))
+                await sessions.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
             await tx.CommitAsync(ct).ConfigureAwait(false);
-            Volatile.Write(ref _writeError, null);
+            Volatile.Write(ref _fieldWriteError, null);
             return deleted;
         }
         catch (Exception ex) when (ex is SqliteException or IOException)
         {
-            Volatile.Write(ref _writeError, ex.Message);
+            Volatile.Write(ref _fieldWriteError, ex.Message);
             throw;
         }
         finally
@@ -748,7 +758,9 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
                    COALESCE((SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0 AND partial = 0 AND valid = 1),
                             (SELECT MIN(time_ms) FROM laps WHERE session_id = s.id AND pit = 0 AND partial = 0)),
                    s.last_start_unix
-            FROM sessions s ORDER BY s.last_lap_at DESC, s.id DESC
+            FROM sessions s
+            WHERE EXISTS (SELECT 1 FROM laps WHERE session_id = s.id)   -- the player's sessions only (rival laps create sessions too)
+            ORDER BY s.last_lap_at DESC, s.id DESC
             """);
         var list = new List<StoredSession>();
         await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);

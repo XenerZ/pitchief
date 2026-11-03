@@ -217,11 +217,14 @@ public sealed class FieldService(
         {
             var d = ordered[i];
             var (current, last, best) = sectors[i];
-            double? interval = i > 0 && d.GapToLeader is { } gap && ordered[i - 1].GapToLeader is { } ahead ? gap - ahead : null;
+            var toLeader = ToLeader(ordered, i);
+            double? interval = i == 0 || toLeader is not { } gap ? null
+                : i == 1 ? gap
+                : ToLeader(ordered, i - 1) is { } ahead ? gap - ahead : null;
             var gained = d.StartPosition is { } start && d.Position is { } position ? start - position : 0;
             rows.Add(new StandingsRow(d, current, last, best,
                 (Shade(last.S1, best.S1, sessionBest.S1), Shade(last.S2, best.S2, sessionBest.S2), Shade(last.S3, best.S3, sessionBest.S3)),
-                interval, gained, _laps.TryGetValue(d.Key, out var laps) ? [.. laps] : []));
+                interval, gained, _laps.TryGetValue(d.Key, out var laps) ? [.. laps] : []) { GapToLeader = toLeader });
         }
 
         return new StandingsView(key, rows, sessionBest == SectorTimes.Empty ? SectorTimes.Empty : sessionBest, bestLap);
@@ -250,6 +253,15 @@ public sealed class FieldService(
         static double? One(double? x, double? y) => x is { } p && y is { } q ? Math.Min(p, q) : x ?? y;
         var s = new SectorTimes(One(a.S1, b.S1), One(a.S2, b.S2), One(a.S3, b.S3));
         return s == SectorTimes.Empty ? SectorTimes.Empty : s;
+    }
+
+    /// <summary>The game's gap to the leader, else the difference of the gaps to the player (AC gives only those); null for the leader.</summary>
+    private static double? ToLeader(IReadOnlyList<DriverState> ordered, int i)
+    {
+        if (i == 0) return null;
+        if (ordered[i].GapToLeader is { } gap) return gap;
+        static double? ToPlayer(DriverState d) => d.IsPlayer ? 0 : d.GapToPlayer;
+        return ToPlayer(ordered[i]) is { } mine && ToPlayer(ordered[0]) is { } leader ? mine - leader : null;
     }
 
     private static SectorTimes Or(SectorTimes first, SectorTimes fallback)

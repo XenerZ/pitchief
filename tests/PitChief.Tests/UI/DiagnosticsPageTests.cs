@@ -323,4 +323,38 @@ public sealed class DiagnosticsPageTests : IDisposable
         cut.WaitForAssertion(() => Assert.Contains("7", cut.Find("#field-data-result").TextContent));
         Assert.Equal(TimeSpan.Zero, _ctx.TelemetryStore.DeletedFieldDataOlderThan);   // 0 days: every rival lap
     }
+
+    [Fact]
+    public void Rejected_day_counts_are_not_used_and_not_left_on_screen()
+    {
+        // Final review: "-1" stayed in the box while Delete used the last valid value (possibly 0 = everything).
+        _ctx.Activate();
+        var cut = _ctx.RenderWithServices<Diagnostics>();
+
+        cut.Find("#field-days").Change("-1");
+        Assert.Equal("30", cut.Find("#field-days").GetAttribute("value"));
+        cut.Find("#field-days").Change("");
+        Assert.Equal("30", cut.Find("#field-days").GetAttribute("value"));
+        cut.Find("#delete-field-data").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(TimeSpan.FromDays(30), _ctx.TelemetryStore.DeletedFieldDataOlderThan));
+    }
+
+    [Fact]
+    public void Player_rows_are_tinted_with_a_colour_that_exists_outside_the_orb()
+    {
+        // Final review: rgba(var(--orb), …) is undefined outside .orb, so the highlight was transparent.
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PitChief.sln"))) dir = dir.Parent;
+        var css = File.ReadAllText(Path.Combine(dir!.FullName, "src", "PitChief.UI", "wwwroot", "app.css"));
+
+        foreach (var selector in new[] { ".standings-table .driver-row.me td", ".field-table tr.me td" })
+        {
+            var start = css.IndexOf(selector + " {", StringComparison.Ordinal);
+            Assert.True(start >= 0, selector);
+            var rule = css[start..css.IndexOf('}', start)];
+            Assert.Contains("background", rule);
+            Assert.DoesNotContain("var(--orb)", rule);
+        }
+    }
 }

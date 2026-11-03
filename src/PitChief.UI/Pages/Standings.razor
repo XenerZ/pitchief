@@ -77,7 +77,7 @@
                                 <td class="name">@d.Name</td>
                                 <td class="car">@d.Car @if (!string.IsNullOrEmpty(d.CarClass)) {<small class="car-class">@d.CarClass</small>}</td>
                                 <td class="num">@(d.Lap?.ToString(CultureInfo.InvariantCulture) ?? LiveFormat.Dash)</td>
-                                <td class="num to-leader">@ToLeader(d, culture)</td>
+                                <td class="num to-leader">@ToLeader(row, culture)</td>
                                 <td class="num">@(row.Interval is { } interval ? "+" + interval.ToString("0.000", culture) : LiveFormat.Dash)</td>
                                 <td class="num">@LapOrDash(d.LastLap)</td>
                                 <td class="num @(d.BestLap is { } best && view.SessionBestLap is { } sb && Math.Abs(best - sb) < 0.0005 ? "sector-session-best" : null)">@LapOrDash(d.BestLap)</td>
@@ -203,10 +203,10 @@
             : gained < 0 ? "▼" + (-gained).ToString(CultureInfo.InvariantCulture)
             : LiveFormat.Dash;
 
-    private string ToLeader(DriverState d, CultureInfo culture)
-        => d.Position == 1 ? LiveFormat.Dash
-            : d.LapsDown is > 0 and var down ? T.Format("StandingsLapsDown", down)
-            : d.GapToLeader is { } gap ? "+" + gap.ToString("0.000", culture)
+    private string ToLeader(StandingsRow row, CultureInfo culture)
+        => row.Driver.Position == 1 ? LiveFormat.Dash
+            : row.Driver.LapsDown is > 0 and var down ? T.Format("StandingsLapsDown", down)
+            : (row.GapToLeader ?? row.Driver.GapToLeader) is { } gap ? "+" + gap.ToString("0.000", culture)
             : LiveFormat.Dash;
 
     private string Flags(FieldLapFlags flags)

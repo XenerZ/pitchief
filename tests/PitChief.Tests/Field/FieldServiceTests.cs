@@ -267,4 +267,21 @@ public sealed class FieldServiceTests : IAsyncDisposable
         Assert.InRange(_changes, 1, simulated.TotalSeconds * 4 + 2);
         Assert.NotEmpty(_store.FieldBatches);
     }
+
+    [Fact]
+    public async Task Gaps_come_from_the_gaps_to_the_player_when_the_game_gives_none_to_the_leader()
+    {
+        // Final review: AC gives no gap to the leader, only to the player (negative = ahead).
+        Publish(Key1,
+        [
+            Car("A", 1) with { GapToPlayer = -3 },
+            Car("Bart", 2) with { IsPlayer = true },
+            Car("C", 3) with { GapToPlayer = 2.5 },
+        ]);
+        await _service.DrainAsync();
+
+        var rows = _service.Current.Rows;
+        Assert.Equal(new double?[] { null, 3, 5.5 }, rows.Select(r => r.GapToLeader is { } g ? Math.Round(g, 3) : (double?)null));
+        Assert.Equal(new double?[] { null, 3, 2.5 }, rows.Select(r => r.Interval is { } i ? Math.Round(i, 3) : (double?)null));
+    }
 }
