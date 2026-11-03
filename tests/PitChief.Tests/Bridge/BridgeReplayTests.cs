@@ -162,6 +162,23 @@ public sealed class BridgeReplayTests : IDisposable
         Assert.False(_service.IsReplaying);
     }
 
+    [Fact]
+    public void Replayed_input_still_queued_after_the_replay_ended_is_delivered_as_replayed()
+    {
+        // The replayer finishes feeding long before a busy consumer catches up: its tail must not pass for live data
+        // (the telemetry service would reset the lap in progress, or save replayed laps).
+        var seen = new List<bool>();
+        using var subscription = _service.Subscribe(s => { if (s.Session is not null) seen.Add(_service.DeliveringReplay); }, 0);
+        var input = _service.BeginReplay();
+        input.OnSimHub(Telemetry(), null, _clock.UtcNow);
+        _service.EndReplay();
+        _service.OnSimHub(SimHubJson.Game(4), null, _clock.UtcNow);
+        _service.ProcessPending();
+
+        Assert.Equal([true, false], seen);
+        Assert.False(_service.DeliveringReplay);
+    }
+
     private sealed class CountingInput : IBridgeInput
     {
         public int Count { get; private set; }

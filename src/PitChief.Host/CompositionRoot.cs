@@ -132,7 +132,7 @@ public static class CompositionRoot
             var bridge = sp.GetRequiredService<TelemetryBridge>().Service;
             return new TelemetryService(
                 bridge,
-                () => bridge.IsReplaying,
+                () => bridge.DeliveringReplay,
                 sp.GetRequiredService<ITelemetryStore>(),
                 sp.GetRequiredService<ILapAnalyzer>(),
                 sp.GetRequiredService<IClock>(),
@@ -145,7 +145,7 @@ public static class CompositionRoot
             var bridge = sp.GetRequiredService<TelemetryBridge>().Service;
             return new FieldService(
                 bridge,
-                () => bridge.IsReplaying,
+                () => bridge.DeliveringReplay,
                 sp.GetRequiredService<ITelemetryStore>(),
                 sp.GetRequiredService<IClock>(),
                 sp.GetRequiredService<ILogger<FieldService>>());
