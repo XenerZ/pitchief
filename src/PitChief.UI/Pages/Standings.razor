@@ -28,6 +28,19 @@
     }
     else
     {
+        <div class="standings-tabs" role="tablist">
+            <button id="standings-tab-table" type="button" role="tab" class="ref-tab @(_compare ? null : "active")" @onclick="() => _compare = false">@T["StandingsTabTable"]</button>
+            <button id="standings-tab-compare" type="button" role="tab" class="ref-tab @(_compare ? "active" : null)" @onclick="() => _compare = true">@T["StandingsTabCompare"]</button>
+        </div>
+    }
+    @if (view.Rows.Count > 0 && _compare)
+    {
+        <div class="card glass standings-card">
+            <SectorComparisonTable Rows="CompareRows(view)" Available="@([.. view.Rows.Select(r => (r.Driver.Key, r.Driver.Name))])" OnPick="PickDriver" />
+        </div>
+    }
+    else if (view.Rows.Count > 0)
+    {
         <div class="card glass standings-card">
             @if (classes.Count > 1)
             {
@@ -142,6 +155,23 @@
 
     private string? _class;
     private string? _open;
+    private bool _compare;
+    private List<string>? _keys;   // the drivers picked for the comparison; null = the defaults
+
+    private IReadOnlyList<SectorComparisonRow> CompareRows(StandingsView view)
+    {
+        var keys = _keys ?? [.. SectorComparison.DefaultKeys(view)];
+        return SectorComparison.Build([.. keys
+            .Select(k => view.Rows.FirstOrDefault(r => r.Driver.Key == k))
+            .Where(r => r is not null)
+            .Select(r => SectorComparison.FromRow(r!))]);
+    }
+
+    private void PickDriver((int Slot, string Key) pick)
+    {
+        _keys ??= [.. SectorComparison.DefaultKeys(Field.Current)];
+        if (pick.Slot >= 0 && pick.Slot < _keys.Count) _keys[pick.Slot] = pick.Key;
+    }
 
     protected override void OnInitialized()
     {

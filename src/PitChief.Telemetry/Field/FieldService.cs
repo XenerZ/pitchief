@@ -57,6 +57,7 @@ public sealed class FieldService(
     private Item? _unpublished;
     private SectorTimes _playerBest = SectorTimes.Empty;
     private readonly GapTimer _gaps = new();
+    private int? _playerCompleted;
 
     private sealed record Item(SessionKey Key, SimSnapshot Snapshot, bool Replaying);
 
@@ -143,6 +144,7 @@ public sealed class FieldService(
                 _laps.Clear();
                 _playerBest = SectorTimes.Empty;
                 _gaps.Reset();
+                _playerCompleted = null;
                 _session = item.Key;
             }
 
@@ -165,6 +167,7 @@ public sealed class FieldService(
                 _pendingSince ??= clock.UtcNow;
             }
 
+            TrackPlayerLap(item);
             await FlushAsync(all: false, ct).ConfigureAwait(false);
 
             if (item.Snapshot.FieldKnown || newSession) _unpublished = item;
@@ -182,6 +185,25 @@ public sealed class FieldService(
             // A store timeout surfaces as TaskCanceledException too: only our own shutdown may end the consumer.
             logger.LogError(ex, "Field update failed");
         }
+    }
+
+    /// <summary>
+    /// The player's finished laps join their row (time, sectors) for the view and the sector comparison; they are never
+    /// saved here (the player's laps are TelemetryService's, with all channels).
+    /// </summary>
+    private void TrackPlayerLap(Item item)
+    {
+        if (item.Snapshot.Player is not { CompletedLaps: { } done } p) return;
+        if (_playerCompleted is { } before && done == before + 1 && p.LastLapTime is > 0 and var time
+            && item.Snapshot.Drivers.FirstOrDefault(d => d.IsPlayer) is { } me)
+        {
+            var sectors = p.LastSectors.Total is { } total && Math.Abs(total - time) <= FieldRecorder.SectorTolerance
+                ? p.LastSectors
+                : SectorTimes.Empty;
+            if (!_laps.TryGetValue(me.Key, out var list)) _laps[me.Key] = list = [];
+            list.Add(new FieldLap(item.Key, me, done, time, sectors, null, p.InPitLane == true ? FieldLapFlags.InLap : FieldLapFlags.None, []));
+        }
+        _playerCompleted = done;
     }
 
     /// <summary>Saves full batches now, the rest when <see cref="BatchInterval"/> has passed (or everything, <paramref name="all"/>).</summary>

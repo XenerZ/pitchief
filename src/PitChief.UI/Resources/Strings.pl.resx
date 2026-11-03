@@ -1189,4 +1189,37 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="MarkerThrottle" xml:space="preserve">
     <value>gaz</value>
   </data>
+  <data name="StandingsTabTable" xml:space="preserve">
+    <value>Tabela</value>
+  </data>
+  <data name="StandingsTabCompare" xml:space="preserve">
+    <value>Porównanie sektorów</value>
+  </data>
+  <data name="SectorCompareTitle" xml:space="preserve">
+    <value>Porównanie sektorów</value>
+  </data>
+  <data name="SectorCompareDriver" xml:space="preserve">
+    <value>Kierowca do porównania</value>
+  </data>
+  <data name="SectorComparePlayer" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="SectorCompareBestS1" xml:space="preserve">
+    <value>Najlepszy S1</value>
+  </data>
+  <data name="SectorCompareBestS2" xml:space="preserve">
+    <value>Najlepszy S2</value>
+  </data>
+  <data name="SectorCompareBestS3" xml:space="preserve">
+    <value>Najlepszy S3</value>
+  </data>
+  <data name="SectorCompareTheoretical" xml:space="preserve">
+    <value>Teoretycznie najlepsze</value>
+  </data>
+  <data name="SectorCompareBestLap" xml:space="preserve">
+    <value>Najlepsze okrążenie</value>
+  </data>
+  <data name="SectorCompareLastN" xml:space="preserve">
+    <value>Okrążenie −{0}</value>
+  </data>
 </root>

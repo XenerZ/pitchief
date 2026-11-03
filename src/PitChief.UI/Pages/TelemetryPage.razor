@@ -108,6 +108,15 @@
         </div>
     </div>
 
+    @if (_saved is { Count: > 1 } saved)
+    {
+        <div id="saved-sector-comparison-card" class="card glass">
+            <h2>@T["SectorCompareTitle"]</h2>
+            <SectorComparisonTable Id="saved-sector-comparison" Rows="SavedRows(saved)" Available="@([.. saved.Select(d => (d.Key, d.Name))])"
+                                   OnPick="PickSavedDriver" OnLapClick="PickSavedLapAsync" />
+        </div>
+    }
+
     @if (_lapA is { } lapA)
     {
         <div class="card glass-lite compare-bar">
@@ -338,6 +347,9 @@
     private ReferenceOption? _rivalChoice;
     private (double From, double To)? _range;
     private (long A, ComparableSource? Source, long B)? _compareKey;
+    private IReadOnlyList<DriverLaps>? _saved;
+    private Dictionary<string, (StoredDriver Driver, IReadOnlyList<StoredFieldLap> Laps)> _savedLaps = [];
+    private List<string>? _savedKeys;
 
     protected override void OnInitialized()
     {
@@ -521,8 +533,74 @@
         _optionsLoaded = false;
         _bValue = null;
         _laps = [];
+        _saved = null;
+        _savedKeys = null;
         ClearComparison();
         await RefreshAsync();
+        await LoadSavedComparisonAsync(id);
+    }
+
+    // ---------------------------------------------------------------- saved sector comparison
+
+    private const string PlayerKey = "\u0001player";
+
+    /// <summary>The session's player laps and rivals' laps for the sector comparison (spec §3.2); never throws.</summary>
+    private async Task LoadSavedComparisonAsync(long sessionId)
+    {
+        try
+        {
+            var session = _allSessions.FirstOrDefault(s => s.Id == sessionId);
+            var (drivers, laps) = await Task.Run(async () =>
+            {
+                var ct = CancellationToken.None;
+                var list = new List<DriverLaps>();
+                var byKey = new Dictionary<string, (StoredDriver Driver, IReadOnlyList<StoredFieldLap> Laps)>();
+                var mine = await Store.GetLapsAsync(sessionId, ct).ConfigureAwait(false);
+                list.Add(new DriverLaps(PlayerKey, session?.Driver ?? T["SectorComparePlayer"], true,
+                    [.. mine.Select(l => new DriverLap(l.Number, l.LapTimeSeconds, l.Sectors,
+                        (l.Partial ? FieldLapFlags.Partial : FieldLapFlags.None) | (l.Pit ? FieldLapFlags.InLap : FieldLapFlags.None)))]));
+                foreach (var d in await Store.GetDriversAsync(sessionId, ct).ConfigureAwait(false))
+                {
+                    var fieldLaps = await Store.GetFieldLapsAsync(d.Id, ct).ConfigureAwait(false);
+                    byKey[d.Key] = (d, fieldLaps);
+                    list.Add(new DriverLaps(d.Key, d.Name, false, [.. fieldLaps.Select(l => new DriverLap(l.Number, l.LapTimeSeconds, l.Sectors, l.Flags))]));
+                }
+                return (list, byKey);
+            });
+            if (_sessionId != sessionId || _disposed) return;
+            _saved = drivers;
+            _savedLaps = laps;
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "Could not read the sector comparison of session {Session}", sessionId);
+        }
+        StateHasChanged();
+    }
+
+    /// <summary>The player and the three fastest rivals unless the user picked others.</summary>
+    private IReadOnlyList<SectorComparisonRow> SavedRows(IReadOnlyList<DriverLaps> saved)
+    {
+        _savedKeys ??= [.. saved.Take(1).Select(d => d.Key)
+            .Concat(SectorComparison.Build(saved.Skip(1).ToList()).Where(r => r.BestLap is not null).OrderBy(r => r.BestLap).Take(SectorComparison.MaxDrivers - 1).Select(r => r.Key))];
+        return SectorComparison.Build([.. _savedKeys.Select(k => saved.FirstOrDefault(d => d.Key == k)).Where(d => d is not null).Select(d => d!)]);
+    }
+
+    private void PickSavedDriver((int Slot, string Key) pick)
+    {
+        if (_savedKeys is { } keys && pick.Slot >= 0 && pick.Slot < keys.Count) keys[pick.Slot] = pick.Key;
+    }
+
+    /// <summary>A rival's lap in the saved comparison becomes B on the racing line.</summary>
+    private async Task PickSavedLapAsync((string Key, int Number) pick)
+    {
+        if (_lapA is null || _savedLaps.GetValueOrDefault(pick.Key) is not { Driver: { } driver } entry) return;
+        if (entry.Laps.FirstOrDefault(l => l.Number == pick.Number) is not { LapTimeSeconds: { } time } lap) return;
+        var session = _allSessions.FirstOrDefault(s => s.Id == driver.SessionId);
+        _tab = ReferenceTab.Rivals;
+        _rivalChoice = new ReferenceOption(ReferenceTab.Rivals, ComparableSource.FieldLap, lap.Id, driver.Name, driver.Car ?? "", lap.Number, time,
+            CarNames.Same(driver.Car, session?.Car), true) { FieldLap = new TrackFieldLap(driver, lap, session?.StartedAt ?? DateTimeOffset.MinValue) };
+        await CompareAsync();
     }
 
     private async Task SelectLapAsync(StoredLap lap)

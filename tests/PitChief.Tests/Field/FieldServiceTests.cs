@@ -329,4 +329,26 @@ public sealed class FieldServiceTests : IAsyncDisposable
 
         Assert.Equal(2, _service.Current.Rows[1].GapToLeader!.Value, 1);
     }
+
+    [Fact]
+    public async Task The_players_laps_are_in_the_view_but_never_saved()
+    {
+        // S3a: the sector comparison and the Standings row need the player's laps; they stay out of field_laps.
+        PlayerTelemetry Player(int completed, double? last, SectorTimes sectors)
+            => new() { Name = "Bart", LapDistance = 100, CompletedLaps = completed, LastLapTime = last, LastSectors = sectors };
+        var me = Car("Bart", 1) with { IsPlayer = true };
+        Publish(Key1, [me], Player(1, 63.0, new SectorTimes(24, 19, 20)));          // first sighting: lap 1 is not seen whole
+        Publish(Key1, [me], Player(2, 61.9, new SectorTimes(23.3, 18.6, 20.0)));
+        Publish(Key1, [me], Player(2, 61.9, new SectorTimes(23.3, 18.6, 20.0)));    // repeats add nothing
+        _clock.Advance(FieldService.ViewInterval);
+        Publish(Key1, [me], Player(3, 62.4, new SectorTimes(23.1, 18.9, 20.4)));
+        _clock.Advance(FieldService.BatchInterval);
+        Publish(Key1, [me], Player(3, 62.4, new SectorTimes(23.1, 18.9, 20.4)));
+        await _service.DrainAsync();
+
+        var laps = _service.Current.Rows.Single().Laps;
+        Assert.Equal([2, 3], laps.Select(l => l.Number));
+        Assert.Equal(new SectorTimes(23.3, 18.6, 20.0), laps[0].Sectors);
+        Assert.Empty(_store.FieldBatches.SelectMany(b => b));
+    }
 }

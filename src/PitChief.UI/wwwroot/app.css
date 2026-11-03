@@ -790,3 +790,15 @@ details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size:
 .rival-lap { margin: 2px 0 6px 10px; max-width: 100%; }
 .map-legend .legend-marks { margin-left: 12px; }
 .mini-sectors-card { min-width: 0; overflow-x: auto; }
+.standings-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.sector-comparison { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sector-comparison th, .sector-comparison td { padding: 6px 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; }
+.sector-comparison thead th { border-top: 0; }
+.sector-comparison tbody th { text-align: left; color: var(--ink-3); font-weight: 600; }
+.sector-comparison .num { text-align: right; font-variant-numeric: tabular-nums; }
+.sector-comparison .diff { display: block; font-size: 11.5px; }
+.sector-comparison .diff.loss { color: var(--red); }
+.sector-comparison .diff.gain { color: var(--green); }
+.sector-comparison .sectors { display: block; color: var(--ink-3); font-size: 11px; }
+.sector-comparison th.me select { border-color: rgba(255, 200, 61, 0.6); }
+.sector-comparison .lap-pick { background: none; border: 0; padding: 0; color: var(--amber); cursor: pointer; font: inherit; }

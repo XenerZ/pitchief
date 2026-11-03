@@ -1,0 +1,107 @@
+@* The sector comparison (spec §3.2): one column per driver (a select to swap who), rows of best S1-S3, theoretical
+   best, best lap and the last laps; under each number the difference to the player. A rival's lap can be picked
+   (OnLapClick) to become B on the racing line. *@
+@inject AppState State
+@inject Texts T
+
+@{
+    var culture = State.Culture;
+    var me = Rows.FirstOrDefault(r => r.IsPlayer);
+}
+
+<div class="table-scroll">
+    <table id="@Id" class="sector-comparison">
+        <thead>
+            <tr>
+                <th></th>
+                @for (var slot = 0; slot < Rows.Count; slot++)
+                {
+                    var current = slot;
+                    var row = Rows[slot];
+                    <th class="@(row.IsPlayer ? "me" : null)">
+                        <select aria-label="@T["SectorCompareDriver"]" @onchange="e => PickAsync(current, e)">
+                            @foreach (var (key, name) in Available)
+                            {
+                                <option value="@key" selected="@(key == row.Key)">@name</option>
+                            }
+                        </select>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="best-s1"><th>@T["SectorCompareBestS1"]</th>@foreach (var r in Rows) { @Cell(r.Best.S1, me?.Best.S1, r.BestShades.S1, culture) }</tr>
+            <tr class="best-s2"><th>@T["SectorCompareBestS2"]</th>@foreach (var r in Rows) { @Cell(r.Best.S2, me?.Best.S2, r.BestShades.S2, culture) }</tr>
+            <tr class="best-s3"><th>@T["SectorCompareBestS3"]</th>@foreach (var r in Rows) { @Cell(r.Best.S3, me?.Best.S3, r.BestShades.S3, culture) }</tr>
+            <tr class="theoretical"><th>@T["SectorCompareTheoretical"]</th>@foreach (var r in Rows) { @Cell(r.TheoreticalBest, me?.TheoreticalBest, SectorShade.None, culture) }</tr>
+            <tr class="best-lap"><th>@T["SectorCompareBestLap"]</th>@foreach (var r in Rows) { @Cell(r.BestLap, me?.BestLap, SectorShade.None, culture) }</tr>
+            @for (var i = 0; i < SectorComparison.LastCount; i++)
+            {
+                var index = i;
+                <tr class="last-lap">
+                    <th>@T.Format("SectorCompareLastN", index + 1)</th>
+                    @foreach (var r in Rows)
+                    {
+                        if (index >= r.Last.Count)
+                        {
+                            <td class="num">@LiveFormat.Dash</td>
+                            continue;
+                        }
+                        var lap = r.Last[index];
+                        var key = r.Key;
+                        <td class="num">
+                            @if (!r.IsPlayer && OnLapClick.HasDelegate)
+                            {
+                                <button type="button" class="lap-pick link" data-lap="@lap.Number" @onclick="() => OnLapClick.InvokeAsync((key, lap.Number))">@Time(lap.LapTime)</button>
+                            }
+                            else
+                            {
+                                <span>@Time(lap.LapTime)</span>
+                            }
+                            <small class="sectors">@Short(lap.Sectors.S1) · @Short(lap.Sectors.S2) · @Short(lap.Sectors.S3)</small>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "sector-comparison";
+
+    [Parameter, EditorRequired] public IReadOnlyList<SectorComparisonRow> Rows { get; set; } = [];
+
+    /// <summary>Every driver that can be put in a column: (key, name).</summary>
+    [Parameter] public IReadOnlyList<(string Key, string Name)> Available { get; set; } = [];
+
+    [Parameter] public EventCallback<(int Slot, string Key)> OnPick { get; set; }
+
+    /// <summary>A rival's lap clicked: (driver key, lap number).</summary>
+    [Parameter] public EventCallback<(string Key, int Number)> OnLapClick { get; set; }
+
+    private Task PickAsync(int slot, ChangeEventArgs e)
+        => e.Value is string key && key.Length > 0 ? OnPick.InvokeAsync((slot, key)) : Task.CompletedTask;
+
+    private RenderFragment Cell(double? value, double? mine, SectorShade shade, CultureInfo culture) =>
+        @<td class="num">
+            <span class="value @Css(shade)">@Time(value)</span>
+            @if (value is { } v && mine is { } m && Math.Abs(v - m) > 0.0005)
+            {
+                <small class="diff @(v > m ? "loss" : "gain")">@LiveFormat.Signed(v - m, culture)</small>
+            }
+        </td>;
+
+    private static string? Css(SectorShade shade) => shade switch
+    {
+        SectorShade.SessionBest => "sector-session-best",
+        SectorShade.PersonalBest => "sector-personal-best",
+        SectorShade.Slower => "sector-slower",
+        _ => null,
+    };
+
+    private static string Time(double? seconds)
+        => seconds is not { } s ? LiveFormat.Dash : s >= 60 ? LiveFormat.LapTime(s) : s.ToString("0.000", CultureInfo.InvariantCulture);
+
+    private static string Short(double? seconds) => seconds is { } s ? s.ToString("0.0", CultureInfo.InvariantCulture) : LiveFormat.Dash;
+}

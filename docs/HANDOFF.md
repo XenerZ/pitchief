@@ -72,7 +72,10 @@ English**. The user writes in Polish; answer in Polish.
   map, mini-sector table, map ↔ charts range and cursor sync — `charts.js` `setRange` + `OnChartCursor`). The logic
   stayed in `TelemetryPage.razor` (no `LapComparisonPanel`, see ledger). Colours: A blue #5AC8FA, B orange #FF9F0A
   (the charts' colours).
-- Next: Task 7 (sector comparison: Standings tab + saved card on Telemetry), then review of Tasks 6-7.
+  Task 7 (`SectorComparison` + `Components/SectorComparisonTable.razor`; Standings tab "Porównanie sektorów";
+  Telemetry card `#saved-sector-comparison` — a rival's lap click becomes B; `FieldService` now adds the player's own
+  finished laps (time, sectors) to their row in memory, never saved).
+- Next: review of Tasks 5-7, then Task 8 (in-game test with the user), final review, merge question.
 
 ## S2 in short (what exists now)
 

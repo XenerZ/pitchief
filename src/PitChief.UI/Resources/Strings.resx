@@ -1189,4 +1189,37 @@ No: leave it running and show its window.</value>
   <data name="MarkerThrottle" xml:space="preserve">
     <value>throttle</value>
   </data>
+  <data name="StandingsTabTable" xml:space="preserve">
+    <value>Standings</value>
+  </data>
+  <data name="StandingsTabCompare" xml:space="preserve">
+    <value>Sector comparison</value>
+  </data>
+  <data name="SectorCompareTitle" xml:space="preserve">
+    <value>Sector comparison</value>
+  </data>
+  <data name="SectorCompareDriver" xml:space="preserve">
+    <value>Driver to compare</value>
+  </data>
+  <data name="SectorComparePlayer" xml:space="preserve">
+    <value>Me</value>
+  </data>
+  <data name="SectorCompareBestS1" xml:space="preserve">
+    <value>Best S1</value>
+  </data>
+  <data name="SectorCompareBestS2" xml:space="preserve">
+    <value>Best S2</value>
+  </data>
+  <data name="SectorCompareBestS3" xml:space="preserve">
+    <value>Best S3</value>
+  </data>
+  <data name="SectorCompareTheoretical" xml:space="preserve">
+    <value>Theoretical best</value>
+  </data>
+  <data name="SectorCompareBestLap" xml:space="preserve">
+    <value>Best lap</value>
+  </data>
+  <data name="SectorCompareLastN" xml:space="preserve">
+    <value>Lap −{0}</value>
+  </data>
 </root>

@@ -211,8 +211,14 @@ public sealed class FakeTelemetryStore : ITelemetryStore
         return Task.CompletedTask;
     }
 
+    /// <summary>Rivals <see cref="GetDriversAsync"/> returns, by session id.</summary>
+    public Dictionary<long, IReadOnlyList<StoredDriver>> SavedDrivers { get; } = [];
+
+    /// <summary>Laps <see cref="GetFieldLapsAsync"/> returns, by driver id.</summary>
+    public Dictionary<long, IReadOnlyList<StoredFieldLap>> SavedFieldLaps { get; } = [];
+
     public Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct)
-        => Task.FromResult<IReadOnlyList<StoredDriver>>([]);
+        => Task.FromResult(SavedDrivers.TryGetValue(sessionId, out var d) ? d : (IReadOnlyList<StoredDriver>)[]);
 
     /// <summary>What <see cref="GetTrackFieldLapsAsync"/> returns.</summary>
     public List<TrackFieldLap> TrackFieldLaps { get; } = [];
@@ -221,7 +227,7 @@ public sealed class FakeTelemetryStore : ITelemetryStore
         => Task.FromResult<IReadOnlyList<TrackFieldLap>>([.. TrackFieldLaps]);
 
     public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct)
-        => Task.FromResult<IReadOnlyList<StoredFieldLap>>([]);
+        => Task.FromResult(SavedFieldLaps.TryGetValue(driverId, out var l) ? l : (IReadOnlyList<StoredFieldLap>)[]);
 
     /// <summary>Paths <see cref="GetFieldPathAsync"/> returns, by field lap id; reads are counted in <see cref="FieldPathReads"/>.</summary>
     public Dictionary<long, IReadOnlyList<FieldSample>> FieldPaths { get; } = [];
