@@ -1,8 +1,8 @@
 # PitChief — handoff for the next AI model
 
 Read this first. **Update it after every finished task** (what changed, the state, the next step): the user wants any
-model to be able to pick the work up from this file alone. Last updated: 2026-11-03, after the S3 spec was written
-(waiting for the user's review).
+model to be able to pick the work up from this file alone. Last updated: 2026-11-03, after the S3a plan was written
+(waiting for the user's review and choice of execution mode).
 
 ## What PitChief is
 
@@ -46,7 +46,11 @@ English**. The user writes in Polish; answer in Polish.
   losses with a tip). Track edges + AI line: AC from `content/tracks/<track>/<layout>/ai/fast_lane.ai` (AC install
   `F:\Steam\steamapps\common\assettocorsa` on this PC); **LMU (encrypted track files) from driven laps** (corridor of
   all cars + median AI line), schema v4 `track_models`. Split into two plans: **S3a** comparisons, **S3b** optimal +
-  track data + coach. Next: user review → writing-plans for S3a. Execution mode to ask (S1/S2 were native + reviews).
+  track data + coach. Spec accepted by the user. **S3a plan:** `docs/superpowers/plans/2026-11-03-pitchief-s3a-comparisons.md`
+  (8 tasks, branch `feat/s3a-comparisons`), waiting for the user's review + execution mode (S1/S2 were native +
+  reviews). Car names differ between player and rivals (AC display name vs `ks_` id; LMU livery names) → normalised
+  name match, else all rivals of the track. The rival laps from the 2026-11-03 AC test were deleted by the user's
+  0-day cleanup; tests use the `ac-field`/`lmu-field` fixtures.
 
 ## S2 in short (what exists now)
 
@@ -108,4 +112,4 @@ English**. The user writes in Polish; answer in Polish.
    table sticky header translucent; new session with no field shows the old drivers for one update; pending rival laps
    flushed only by a snapshot or on exit; replay round-trip clears the live session's in-view laps; one throwing
    `Changed` handler skips the others.
-6. **S3**: spec waiting for review (see Milestones).
+6. **S3a**: plan waiting for review (see Milestones); S3b plan after S3a.
