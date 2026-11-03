@@ -1039,4 +1039,7 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="RadioTestNotBound" xml:space="preserve">
     <value>Klawisz testu radia nie jest jeszcze ustawiony w tym profilu: uruchom CrewChief ponownie z PitChief.</value>
   </data>
+  <data name="TelemetryStoreMigrationFailed" xml:space="preserve">
+    <value>Nie udało się zaktualizować bazy telemetrii: zostawiono ją bez zmian, a okrążenia nie są zapisywane w tym uruchomieniu. Obok leży kopia (.bak); szczegóły są w logu.</value>
+  </data>
 </root>

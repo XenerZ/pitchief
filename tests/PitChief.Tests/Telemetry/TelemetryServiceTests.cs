@@ -7,6 +7,7 @@ using PitChief.Bridge.State;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core.Race;
 using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
@@ -802,6 +803,11 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct) => throw failure();
         public Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct) => throw failure();
         public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct) => throw failure();
+        public Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct) => throw failure();
+        public Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct) => throw failure();
+        public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct) => throw failure();
+        public Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct) => throw failure();
+        public Task<int> DeleteFieldDataOlderThanAsync(TimeSpan age, CancellationToken ct) => throw failure();
     }
 
     /// <summary>Blocks the calling thread in <see cref="SaveLapAsync"/> until the gate opens.</summary>
@@ -832,5 +838,10 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct)
             => track == FailReferenceForTrack ? throw new IOException("reference unreadable") : inner.GetReferenceAsync(game, track, car, ct);
         public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct) => inner.SetReferenceAsync(game, track, car, choice, ct);
+        public Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct) => inner.SaveFieldLapsAsync(laps, ct);
+        public Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct) => inner.GetDriversAsync(sessionId, ct);
+        public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct) => inner.GetFieldLapsAsync(driverId, ct);
+        public Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct) => inner.GetFieldPathAsync(fieldLapId, ct);
+        public Task<int> DeleteFieldDataOlderThanAsync(TimeSpan age, CancellationToken ct) => inner.DeleteFieldDataOlderThanAsync(age, ct);
     }
 }

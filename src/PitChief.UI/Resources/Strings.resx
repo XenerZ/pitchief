@@ -1039,4 +1039,7 @@ No: leave it running and show its window.</value>
   <data name="RadioTestNotBound" xml:space="preserve">
     <value>The radio test key is not set in this profile yet: restart CrewChief from PitChief.</value>
   </data>
+  <data name="TelemetryStoreMigrationFailed" xml:space="preserve">
+    <value>The telemetry database could not be upgraded: it was left as it was and laps are not saved in this run. A copy is next to it (.bak); details are in the log.</value>
+  </data>
 </root>

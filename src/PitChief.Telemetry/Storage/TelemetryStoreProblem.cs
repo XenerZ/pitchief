@@ -14,4 +14,7 @@ public enum TelemetryStoreProblem
 
     /// <summary>The database cannot be used (locked, newer schema, cannot open); nothing is saved this run.</summary>
     Unavailable,
+
+    /// <summary>Upgrading an older database failed; the file is left as it was and nothing is saved until restart.</summary>
+    MigrationFailed,
 }

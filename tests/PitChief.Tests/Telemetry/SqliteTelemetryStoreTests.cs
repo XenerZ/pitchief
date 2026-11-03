@@ -4,7 +4,9 @@ using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
-using PitChief.Tests.Fakes;
+using PitChief.Tests.Fakes;
+using PitChief.Core.Race;
+using PitChief.Telemetry.Field;
 
 namespace PitChief.Tests.Telemetry;
 
@@ -621,5 +623,209 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
         }));
         await Task.WhenAll(readers.Append(writer));
         Assert.Equal(39, (await store.GetSessionsAsync(_ct)).Single().LapCount);
+    }
+
+    // ---------------------------------------------------------------- schema v3 (S2)
+
+    private const string V2Schema = """
+        PRAGMA journal_mode=WAL;
+        CREATE TABLE schema_version (version INTEGER NOT NULL);
+        INSERT INTO schema_version VALUES (2);
+        CREATE TABLE sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
+            session_type TEXT NOT NULL, driver TEXT NOT NULL,
+            started_at INTEGER NOT NULL, last_lap_at INTEGER NOT NULL, last_start_unix INTEGER);
+        CREATE INDEX ix_sessions_key ON sessions(game, track, car, last_lap_at);
+        CREATE TABLE laps (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id INTEGER NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            number INTEGER NOT NULL, time_ms INTEGER NOT NULL,
+            valid INTEGER NOT NULL, pit INTEGER NOT NULL, coverage REAL NOT NULL,
+            recorded_at INTEGER NOT NULL, points BLOB NOT NULL, partial INTEGER NOT NULL DEFAULT 0);
+        CREATE INDEX ix_laps_session ON laps(session_id, id);
+        CREATE TABLE track_cars (
+            game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
+            length_m REAL, corners TEXT, record_lap_id INTEGER,
+            PRIMARY KEY (game, track, car));
+        CREATE TABLE "references" (
+            game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
+            kind TEXT NOT NULL, lap_id INTEGER,
+            PRIMARY KEY (game, track, car));
+        """;
+
+    private void ExecRaw(string sql, params (string Name, object Value)[] args)
+    {
+        using var c = new SqliteConnection($"Data Source={DbPath};Pooling=False");
+        c.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = sql;
+        foreach (var (name, value) in args) cmd.Parameters.AddWithValue(name, value);
+        cmd.ExecuteNonQuery();
+    }
+
+    private void SeedV2WithThreeLaps()
+    {
+        ExecRaw(V2Schema);
+        ExecRaw("""
+            INSERT INTO sessions(game, track, car, session_type, driver, started_at, last_lap_at, last_start_unix)
+            VALUES ('AC', 'Monza', 'GT3', 'Practice', 'Bart', 1000000, 1000000, 1000);
+            INSERT INTO laps(session_id, number, time_ms, valid, pit, coverage, recorded_at, points, partial) VALUES
+                (1, 1, 91000, 1, 0, 0.9, 1000000, $pts, 0),
+                (1, 2, 89500, 1, 0, 0.9, 1000000, $pts, 0),
+                (1, 3, 90200, 0, 0, 0.9, 1000000, $pts, 0);
+            INSERT INTO track_cars(game, track, car, record_lap_id) VALUES ('AC', 'Monza', 'GT3', 2);
+            INSERT INTO "references"(game, track, car, kind, lap_id) VALUES ('AC', 'Monza', 'GT3', 'lap', 3);
+            """, ("$pts", LapPointsCodec.Encode(Lap().Points)));
+        SqliteConnection.ClearAllPools();
+    }
+
+    [Fact]
+    public async Task Migration_from_v2_keeps_player_laps_and_makes_a_backup()
+    {
+        SeedV2WithThreeLaps();
+
+        await using var store = NewStore();
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+
+        Assert.Equal(TelemetryStoreProblem.None, store.Problem);
+        var laps = await store.GetLapsAsync(s.Id, _ct);
+        Assert.Equal(new[] { 1, 2, 3 }, laps.Select(l => l.Number));
+        Assert.All(laps, l => Assert.Equal(SectorTimes.Empty, l.Sectors));
+        Assert.Equal(2, (await store.GetRecordAsync("AC", "Monza", "GT3", _ct))!.Number);
+        Assert.Equal(new ReferenceChoice(ReferenceKind.Lap, 3), await store.GetReferenceAsync("AC", "Monza", "GT3", _ct));
+        Assert.Empty(await store.GetDriversAsync(s.Id, _ct));
+        Assert.True(File.Exists(DbPath + ".v2.bak"));
+        using var bak = new SqliteConnection($"Data Source={DbPath}.v2.bak;Pooling=False");
+        bak.Open();
+        using var cmd = bak.CreateCommand();
+        cmd.CommandText = "SELECT (SELECT version FROM schema_version) * 10 + (SELECT COUNT(*) FROM laps)";
+        Assert.Equal(23L, cmd.ExecuteScalar());   // the copy is the v2 database with its 3 laps
+    }
+
+    [Fact]
+    public async Task Backup_is_made_once()
+    {
+        SeedV2WithThreeLaps();
+        File.WriteAllText(DbPath + ".v2.bak", "an older copy");
+
+        await using (var store = NewStore()) await store.InitializeAsync();
+        await using (var again = NewStore()) await again.SaveLapAsync(Lap(number: 4), _ct);
+
+        Assert.Equal("an older copy", File.ReadAllText(DbPath + ".v2.bak"));
+    }
+
+    [Fact]
+    public async Task Failed_migration_leaves_the_file_and_reports_it()
+    {
+        ExecRaw("""
+            PRAGMA journal_mode=WAL;
+            CREATE TABLE schema_version (version INTEGER NOT NULL);
+            INSERT INTO schema_version VALUES (2);
+            CREATE TABLE laps (id INTEGER PRIMARY KEY);
+            """);
+        SqliteConnection.ClearAllPools();
+        var before = File.ReadAllBytes(DbPath);
+
+        await using var store = NewStore();
+        await store.InitializeAsync();
+
+        Assert.Equal(TelemetryStoreProblem.MigrationFailed, store.Problem);
+        Assert.False(string.IsNullOrEmpty(store.LastError));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.SaveLapAsync(Lap(), _ct));
+        SqliteConnection.ClearAllPools();
+        Assert.Equal(before, File.ReadAllBytes(DbPath));
+        Assert.Empty(Directory.GetFiles(_dir, "*.broken-*"));
+    }
+
+    [Fact]
+    public async Task Player_lap_sectors_round_trip()
+    {
+        await using var store = NewStore();
+        var id = await store.SaveLapAsync(Lap(time: 62.441) with { Sectors = new SectorTimes(23.607, 18.897, 19.937) }, _ct);
+        var noSectors = await store.SaveLapAsync(Lap(number: 2), _ct);
+
+        Assert.Equal(new SectorTimes(23.607, 18.897, 19.937), (await store.GetLapAsync(id, _ct))!.Sectors);
+        Assert.Equal(SectorTimes.Empty, (await store.GetLapAsync(noSectors, _ct))!.Sectors);
+    }
+
+    private static DriverState Rival(string key = "Kowalski#7", string name = "Jan Kowalski")
+        => new() { Key = key, Name = name, Number = "7", Car = "BMW M4 GT3", CarClass = "GT3" };
+
+    private static FieldLap RivalLap(
+        DriverState? driver = null, int number = 1, double? time = 91.5, SectorTimes? sectors = null,
+        bool? valid = true, FieldLapFlags flags = FieldLapFlags.None, IReadOnlyList<FieldSample>? path = null)
+        => new(Key(), driver ?? Rival(), number, time, sectors ?? new SectorTimes(30.1, 30.2, 31.2), valid, flags, path ?? []);
+
+    [Fact]
+    public async Task Field_laps_are_saved_under_the_player_session_and_drivers_upserted()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(), _ct);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+
+        await store.SaveFieldLapsAsync(
+            [RivalLap(number: 1), RivalLap(Rival("Nowak#3", "Anna Nowak"), 1, null, SectorTimes.Empty, null, FieldLapFlags.OutLap)], _ct);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        await store.SaveFieldLapsAsync([RivalLap(Rival() with { Car = "BMW M4 GT3 Evo" }, number: 2, time: 90.25, valid: false)], _ct);
+
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+        Assert.Equal(1, s.LapCount);   // the player's laps only
+        var drivers = await store.GetDriversAsync(s.Id, _ct);
+        Assert.Equal(2, drivers.Count);
+        var kowalski = Assert.Single(drivers, d => d.Key == "Kowalski#7");
+        Assert.Equal(("Jan Kowalski", "7", "BMW M4 GT3 Evo", "GT3"), (kowalski.Name, kowalski.Number, kowalski.Car, kowalski.CarClass));
+
+        var laps = await store.GetFieldLapsAsync(kowalski.Id, _ct);
+        Assert.Equal(new[] { 1, 2 }, laps.Select(l => l.Number));
+        Assert.Equal(91.5, laps[0].LapTimeSeconds);
+        Assert.Equal(new SectorTimes(30.1, 30.2, 31.2), laps[0].Sectors);
+        Assert.True(laps[0].Valid);
+        Assert.Equal((90.25, false), (laps[1].LapTimeSeconds!.Value, laps[1].Valid!.Value));
+        Assert.Equal(_clock.UtcNow, laps[1].RecordedAt);
+
+        var nowak = Assert.Single(await store.GetFieldLapsAsync(drivers.Single(d => d.Key == "Nowak#3").Id, _ct));
+        Assert.Null(nowak.LapTimeSeconds);
+        Assert.Null(nowak.Valid);
+        Assert.Equal(SectorTimes.Empty, nowak.Sectors);
+        Assert.Equal(FieldLapFlags.OutLap, nowak.Flags);
+    }
+
+    [Fact]
+    public async Task Field_lap_path_round_trips()
+    {
+        await using var store = NewStore();
+        var path = Enumerable.Range(0, 120).Select(i => new FieldSample(i * 40f, i * 0.75f, i, -i, i == 5 ? float.NaN : 50f)).ToList();
+        await store.SaveFieldLapsAsync([RivalLap(path: path)], _ct);
+
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+        var lap = Assert.Single(await store.GetFieldLapsAsync(Assert.Single(await store.GetDriversAsync(s.Id, _ct)).Id, _ct));
+        var back = await store.GetFieldPathAsync(lap.Id, _ct);
+
+        Assert.Equal(120, back.Count);
+        Assert.Equal(path[7], back[7]);
+        Assert.True(float.IsNaN(back[5].SpeedMs));
+        Assert.Empty(await store.GetFieldPathAsync(lap.Id + 99, _ct));
+    }
+
+    [Fact]
+    public async Task Old_field_data_is_deleted_and_player_laps_kept()
+    {
+        await using var store = NewStore();
+        await store.SaveLapAsync(Lap(), _ct);
+        await store.SaveFieldLapsAsync([RivalLap(number: 1), RivalLap(number: 2), RivalLap(Rival("Nowak#3", "Anna Nowak"))], _ct);
+        _clock.Advance(TimeSpan.FromDays(10));
+        await store.SaveFieldLapsAsync([RivalLap(number: 3)], _ct);
+        _clock.Advance(TimeSpan.FromDays(1));
+
+        var deleted = await store.DeleteFieldDataOlderThanAsync(TimeSpan.FromDays(7), _ct);
+
+        Assert.Equal(3, deleted);
+        var sessions = await store.GetSessionsAsync(_ct);
+        Assert.Equal(1, sessions.Sum(x => x.LapCount));   // the player's lap stays
+        var drivers = (await Task.WhenAll(sessions.Select(x => store.GetDriversAsync(x.Id, _ct)))).SelectMany(d => d).ToList();
+        var driver = Assert.Single(drivers);   // Nowak had no laps left
+        Assert.Equal("Kowalski#7", driver.Key);
+        Assert.Equal(3, Assert.Single(await store.GetFieldLapsAsync(driver.Id, _ct)).Number);
     }
 }

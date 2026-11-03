@@ -1,6 +1,7 @@
 using PitChief.Bridge;
 using PitChief.Bridge.State;
 using PitChief.Telemetry.Analysis;
+using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
@@ -194,4 +195,30 @@ public sealed class FakeTelemetryStore : ITelemetryStore
 
     public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct)
         => Task.CompletedTask;
+
+    /// <summary>Every batch passed to <see cref="SaveFieldLapsAsync"/>, in order.</summary>
+    public List<IReadOnlyList<FieldLap>> FieldBatches { get; } = [];
+
+    public TimeSpan? DeletedFieldDataOlderThan { get; private set; }
+
+    public Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct)
+    {
+        lock (FieldBatches) FieldBatches.Add(laps);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<StoredDriver>> GetDriversAsync(long sessionId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<StoredDriver>>([]);
+
+    public Task<IReadOnlyList<StoredFieldLap>> GetFieldLapsAsync(long driverId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<StoredFieldLap>>([]);
+
+    public Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct)
+        => Task.FromResult<IReadOnlyList<FieldSample>>([]);
+
+    public Task<int> DeleteFieldDataOlderThanAsync(TimeSpan age, CancellationToken ct)
+    {
+        DeletedFieldDataOlderThan = age;
+        return Task.FromResult(0);
+    }
 }
