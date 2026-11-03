@@ -1,8 +1,7 @@
 # PitChief — handoff for the next AI model
 
 Read this first. **Update it after every finished task** (what changed, the state, the next step): the user wants any
-model to be able to pick the work up from this file alone. Last updated: 2026-11-03, after S2 Task 8 (smoke test) and
-the gap fix.
+model to be able to pick the work up from this file alone. Last updated: 2026-11-03, after S2 was merged into `master`.
 
 ## What PitChief is
 
@@ -33,10 +32,11 @@ English**. The user writes in Polish; answer in Polish.
 
 - M0–M5, M3 Settings: done, merged.
 - **S1** (SimHub as the data source): done, merged to `master` (66efbae).
-- **S2** (the whole field): done on branch **`feat/s2-field`**, **not merged yet** — waits for the user's OK after an
-  in-game re-check of the gaps. Plan `docs/superpowers/plans/2026-11-03-pitchief-s2-field.md`, spec
+- **S2** (the whole field): done, **merged to `master` (d46e18f)** at the user's request without the in-game re-check
+  of the gaps (see Open items). Plan `docs/superpowers/plans/2026-11-03-pitchief-s2-field.md`, spec
   `docs/superpowers/specs/2026-11-02-pitchief-simhub-design.md`, smoke report
-  `docs/superpowers/spikes/2026-11-03-smoke-s2-field.md`.
+  `docs/superpowers/spikes/2026-11-03-smoke-s2-field.md`, every executor decision and review finding
+  `docs/superpowers/spikes/2026-11-03-s2-decisions.md`. Branch deleted.
 - **S3** (next): sector comparison between drivers **and a visual racing-line analysis** (the user stressed this):
   map with two lines, zoom on a corner, speed and time delta along the lap. Not planned yet: brainstorm → spec → plan.
 
@@ -88,9 +88,10 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Open items
 
-1. **Re-check gaps in AC** with the build that has `33b367e` (gaps timed from positions; "Do auta przed" before
-   "Do lidera"). PitChief currently runs an older build — restart only with the user's OK.
-2. **Merge `feat/s2-field` → `master`** after the user agrees.
+1. **Gaps not re-checked in game**: `33b367e` times gaps from positions and shows "Do auta przed" before "Do lidera";
+   the user merged without checking. Check them at the next AC session. PitChief was still running a build from
+   before that fix — rebuild and restart only with the user's OK.
+2. ~~Merge S2~~ — done (d46e18f).
 3. **Radio test on Start does not make CrewChief speak** (F15 bound to `press_to_replay_the_last_message`, SendInput
    scan code, 150 ms hold). The user set it aside for now.
 4. LMU not tested in S2 (the user is not testing LMU for now).
