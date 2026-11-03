@@ -747,3 +747,15 @@ details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size:
 .laps-table { border-collapse: collapse; font-size: 12.5px; color: var(--ink-2); }
 .laps-table th, .laps-table td { padding: 3px 10px; }
 .laps-table .flags { color: var(--ink-3); }
+
+/* ---------------------------------------------------------------- field table (Live) */
+.field-card { padding: 14px 16px; min-width: 0; }
+.field-scroll { position: relative; overflow: auto; max-width: 100%; }
+.field-card.compact .field-scroll { max-height: calc(12 * 31px + 30px); }
+.field-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.field-table th { position: sticky; top: 0; background: var(--well); text-align: left; color: var(--ink-3); font-weight: 600; padding: 4px 8px 6px; white-space: nowrap; }
+.field-table td { padding: 6px 8px; border-top: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; }
+.field-table .num { font-variant-numeric: tabular-nums; text-align: right; }
+.field-table tr.me td { background: rgba(var(--orb), 0.08); font-weight: 600; }
+.field-table .gap.ahead { color: var(--ink-2); }
+.field-table .pit { color: var(--amber); }

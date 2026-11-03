@@ -1117,4 +1117,31 @@ No: leave it running and show its window.</value>
   <data name="LapFlagPartial" xml:space="preserve">
     <value>partial</value>
   </data>
+  <data name="FieldTableTitle" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="FieldGapToMe" xml:space="preserve">
+    <value>Gap to me</value>
+  </data>
+  <data name="DiagFieldDataTitle" xml:space="preserve">
+    <value>Rival data</value>
+  </data>
+  <data name="DiagFieldDataHint" xml:space="preserve">
+    <value>Rivals' laps are saved for the sector and racing line comparisons. Your own laps are never deleted here.</value>
+  </data>
+  <data name="DiagFieldDataOlderThan" xml:space="preserve">
+    <value>Delete rival laps older than</value>
+  </data>
+  <data name="DiagFieldDataDays" xml:space="preserve">
+    <value>days</value>
+  </data>
+  <data name="DiagFieldDataDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DiagFieldDataDeleted" xml:space="preserve">
+    <value>Deleted {0} rival laps.</value>
+  </data>
+  <data name="DiagFieldDataFailed" xml:space="preserve">
+    <value>Rival data could not be deleted; details are in the log.</value>
+  </data>
 </root>

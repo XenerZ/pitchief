@@ -220,10 +220,13 @@ public sealed class FakeTelemetryStore : ITelemetryStore
     public Task<IReadOnlyList<FieldSample>> GetFieldPathAsync(long fieldLapId, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<FieldSample>>([]);
 
+    /// <summary>What <see cref="DeleteFieldDataOlderThanAsync"/> reports as deleted.</summary>
+    public int FieldLapsToDelete { get; set; }
+
     public Task<int> DeleteFieldDataOlderThanAsync(TimeSpan age, CancellationToken ct)
     {
         DeletedFieldDataOlderThan = age;
-        return Task.FromResult(0);
+        return Task.FromResult(FieldLapsToDelete);
     }
 }
 

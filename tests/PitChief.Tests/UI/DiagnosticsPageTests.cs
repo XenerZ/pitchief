@@ -308,4 +308,19 @@ public sealed class DiagnosticsPageTests : IDisposable
         Assert.True(cut.Find("#telemetry-store").ClassList.Contains("error"));
         Assert.DoesNotContain("SQLite Error", cut.Markup);
     }
+
+    [Fact]
+    public void Diagnostics_deletes_old_rival_data_and_reports_the_count()
+    {
+        _ctx.Activate();
+        _ctx.TelemetryStore.FieldLapsToDelete = 7;
+        var cut = _ctx.RenderWithServices<Diagnostics>();
+        Assert.Equal("30", cut.Find("#field-days").GetAttribute("value"));
+
+        cut.Find("#field-days").Change("10");
+        cut.Find("#delete-field-data").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("7", cut.Find("#field-data-result").TextContent));
+        Assert.Equal(TimeSpan.FromDays(10), _ctx.TelemetryStore.DeletedFieldDataOlderThan);
+    }
 }

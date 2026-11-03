@@ -1117,4 +1117,31 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="LapFlagPartial" xml:space="preserve">
     <value>niepełne</value>
   </data>
+  <data name="FieldTableTitle" xml:space="preserve">
+    <value>Stawka</value>
+  </data>
+  <data name="FieldGapToMe" xml:space="preserve">
+    <value>Do mnie</value>
+  </data>
+  <data name="DiagFieldDataTitle" xml:space="preserve">
+    <value>Dane rywali</value>
+  </data>
+  <data name="DiagFieldDataHint" xml:space="preserve">
+    <value>Okrążenia rywali są zapisywane do porównań sektorów i linii jazdy. Twoje okrążenia nie są tu usuwane.</value>
+  </data>
+  <data name="DiagFieldDataOlderThan" xml:space="preserve">
+    <value>Usuń okrążenia rywali starsze niż</value>
+  </data>
+  <data name="DiagFieldDataDays" xml:space="preserve">
+    <value>dni</value>
+  </data>
+  <data name="DiagFieldDataDelete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="DiagFieldDataDeleted" xml:space="preserve">
+    <value>Usunięto okrążeń rywali: {0}.</value>
+  </data>
+  <data name="DiagFieldDataFailed" xml:space="preserve">
+    <value>Nie udało się usunąć danych rywali; szczegóły są w logu.</value>
+  </data>
 </root>

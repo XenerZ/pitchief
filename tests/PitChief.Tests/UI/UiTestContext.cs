@@ -36,6 +36,8 @@ public sealed class UiTestContext : BunitContext
 
     public UiTestContext()
     {
+        // FieldTable keeps the player's row in view (Live page).
+        JSInterop.SetupVoid("pitchiefField.keepInView", _ => true).SetVoidResult();
         Directory.CreateDirectory(ProfilesFolder);
         Directory.CreateDirectory(CrewChiefFolder);
         Directory.CreateDirectory(ShortcutSearchFolder);
