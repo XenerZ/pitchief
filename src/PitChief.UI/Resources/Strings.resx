@@ -556,9 +556,6 @@ No: leave it running and show its window.</value>
   <data name="CornerColumnApex" xml:space="preserve">
     <value>Apex speed</value>
   </data>
-  <data name="CornerColumnComments" xml:space="preserve">
-    <value>Comments</value>
-  </data>
   <data name="TelemetryLapOption" xml:space="preserve">
     <value>{0} · lap {1} · {2}</value>
   </data>

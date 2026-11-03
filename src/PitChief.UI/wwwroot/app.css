@@ -603,7 +603,7 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 .corner-table th { text-align: left; color: var(--ink-3); font-weight: 600; padding: 4px 8px 8px; }
 
-.corner-table td { padding: 8px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.corner-table td { padding: 8px; }
 
 .corner-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -612,6 +612,10 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .corner-table .num.gain { color: var(--green); }
 
 .corner-row { cursor: pointer; }
+
+.corner-table .corner-row td { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+.corner-table .corner-comments td { border-top: 0; padding: 0 8px 10px; color: var(--ink-2); font-size: 12.5px; }
 
 .corner-row:hover, .corner-row:focus { background: rgba(255, 255, 255, 0.07); outline: none; }
 

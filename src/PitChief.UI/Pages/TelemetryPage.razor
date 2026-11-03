@@ -189,7 +189,6 @@
                                 <th>@T["CornerColumnBrake"]</th>
                                 <th>@T["CornerColumnThrottle"]</th>
                                 <th>@T["CornerColumnApex"]</th>
-                                <th>@T["CornerColumnComments"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -204,7 +203,10 @@
                                     <td class="num">@Meters(row.BrakePointDiffMeters, culture)</td>
                                     <td class="num">@Meters(row.ThrottlePointDiffMeters, culture)</td>
                                     <td class="num">@Signed1(row.ApexSpeedDiffKmh, culture) km/h</td>
-                                    <td class="loss-comments">@T.CornerComments(row)</td>
+                                </tr>
+                                @* Under its corner on the full width: a column was pushed out of the narrow card (smoke test). *@
+                                <tr class="corner-comments">
+                                    <td colspan="5" class="loss-comments">@T.CornerComments(row)</td>
                                 </tr>
                             }
                         </tbody>

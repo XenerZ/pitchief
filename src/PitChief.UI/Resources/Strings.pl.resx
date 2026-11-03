@@ -556,9 +556,6 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="CornerColumnApex" xml:space="preserve">
     <value>Prędkość na szczycie</value>
   </data>
-  <data name="CornerColumnComments" xml:space="preserve">
-    <value>Uwagi</value>
-  </data>
   <data name="TelemetryLapOption" xml:space="preserve">
     <value>{0} · okr. {1} · {2}</value>
   </data>
