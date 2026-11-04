@@ -139,6 +139,24 @@ Od góry, pod wyborem sesji i okrążenia A:
   track))` (float32 LE jak ścieżki). Migracja v3 → v4 jak v2 → v3: raz kopia `sessions.db.v3.bak`, jedna transakcja,
   nieudana → `MigrationFailed`, plik nietknięty. Okrążenia i retencja bez zmian.
 
+### 4.3a Ustalenia z kroku 0 (2026-11-04, na danych użytkownika — obowiązują zamiast §4.2/§4.3 tam, gdzie się różnią)
+
+- `fast_lane.ai` (Monza 66 junior): wersja 7; nagłówek `int version, int count, int lapTime, int sampleCount`; potem
+  `count` × `(float x, y, z, float length, int id)`; potem `int extraCount` (= count) × 18 float. Reszta pliku (siatka
+  AI) nieużywana. Współrzędne X/Z i kierunek dystansu **takie same jak w SimHub** (różnica 1–3 m = inna linia; długość
+  2394 m w pliku vs 2391 m SimHub) — bez przekształcenia.
+- Szerokości: extra[6] leży po stronie normalnej `(-tz, tx)` (t = kierunek jazdy w X/Z), extra[5] po przeciwnej
+  (99 % punktów 4 okrążeń gracza w korytarzu ±0,5 m; odwrotnie 88 %).
+- extra[0] (prędkość AI) **nie nadaje się na czas**: 43–100 km/h tam, gdzie gracz jedzie 79–186 km/h; czas z niej
+  125 s zamiast ~62 s. Dlatego z pliku AC tylko **geometria** (krawędzie + linia AI na mapie); **czasowy wzorzec
+  „Linia AI”** w każdej grze z przejazdów rywali (§4.3).
+- SimHub nie oznacza AI (brak pola w leaderboardzie AC ani LMU, `GameSpecificData` bez takiej informacji) — AI =
+  wszyscy rywale (gra offline).
+- Linia AI z przejazdów zależy od auta A (ta sama reguła aut co „Rywale”), więc liczona przy porównaniu, nie zapisywana;
+  `track_models` trzyma tylko korytarz toru.
+- Fixture `fast_lane.ai` w testach: plik syntetyczny w tym formacie (pliki gry nie trafiają do repozytorium).
+- Identyfikator gry AC w bazie: `AssettoCorsa`; `TrackId` dzielony na `-` (i `:` ze starszych sesji).
+
 ### 4.4 Trener
 
 - Karta na górze Telemetrii: 3 największe straty A względem B (zakręt albo mini-sektor), każda z przyczyną i

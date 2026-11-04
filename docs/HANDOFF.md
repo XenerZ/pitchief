@@ -100,8 +100,14 @@ English**. The user writes in Polish; answer in Polish.
   from `Outward`), corner numbers outside the corner (`LabelOffset` 64, leader line `.corner-leader`, view box widened
   by `LabelMargin`), min/throttle marks only when zoomed (`svg.overview` + CSS). The marker legend moved into the
   component (`MarkerZoomHint`). Checked visually on a real Monza lap (bUnit markup + app CSS, headless Edge).
-- Next: rebuild, re-test with the user (gaps after a race start from the grid, 4 corners at Monza junior, the map),
-  then the merge question.
+- Rebuilt and restarted for the re-test (PID 12300, 2026-11-04). Next: the user's re-test (gaps from the grid start,
+  4 corners at Monza junior, the map), then the merge question.
+- **S3b plan written** (2026-11-04): `docs/superpowers/plans/2026-11-04-pitchief-s3b-optimal-track-coach.md`, 9 tasks
+  (fast_lane.ai + AC folder, learned corridor + AI line, schema v4 `track_models`, optimal lap, `TrackDataService`,
+  Optimal/AI references, UI, coach, smoke). Step-0 findings added to the spec as §4.3a: `fast_lane.ai` v7 layout,
+  coordinates equal SimHub's (no transform), extra[6] on the `(-tz, tx)` side, AI speeds in the file unusable for
+  time (125 s vs 62 s) → file gives geometry only, timed AI line from rivals' laps; SimHub has no AI flag. S3b starts
+  on `feat/s3b-optimal` from `feat/s3a-comparisons` after the user approves the plan and picks the execution mode.
 
 ## S2 in short (what exists now)
 
