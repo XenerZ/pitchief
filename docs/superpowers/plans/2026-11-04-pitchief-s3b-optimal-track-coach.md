@@ -274,3 +274,21 @@ public void Track_id_maps_to_the_fast_lane_folder(string trackId, string folder)
 - [ ] **Step 1:** Zbuduj, poproś o zgodę na zamknięcie i ponowne uruchomienie PitChief; AC Monza 66 junior: B = Optymalne (czas, potencjał, źródła), B = Linia AI, krawędzie z pliku, przełącznik linii AI, trener (3 wskazówki, klik → zoom), Ustawienia → folder AC. LMU, jeśli użytkownik zechce: krawędzie z przejazdów i dopisek przy < 3 okrążeniach.
 - [ ] **Step 2:** Raport (tabela sprawdzeń, wyniki, znalezione problemy); poprawki znalezionych problemów TDD jak w S3a.
 - [ ] **Step 3: Commit** `test: S3b smoke results` (+ `docs/HANDOFF.md`); pytanie o scalenie.
+
+---
+
+### Task 10: Mapa linii jazdy na górze, na całą szerokość (prośba użytkownika 2026-11-04; wykonywane jako pierwsze)
+
+**Files:** `src/PitChief.UI/Pages/TelemetryPage.razor`, `wwwroot/app.css`; test `tests/PitChief.Tests/UI/TelemetryRacingLineTests.cs`
+
+**Interfaces:**
+- Produces: w widoku porównania `#racing-line-card` jest pierwszą kartą (przed `#lap-charts`), poza `.telemetry-grid`, z klasą `wide` (`grid-column: 1 / -1`, szerokość 100 %); mapa w tej karcie: `max-height: 78vh`. Pod nią wykresy, potem siatka z mini-sektorami i zakrętami (bez zmian).
+
+- [ ] **Step 1: Write failing test**
+
+```csharp
+[Fact] public void Racing_line_card_is_first_and_spans_the_full_width()   // pierwsza .card po pasku wzorców = #racing-line-card, ma klasę wide, nie leży w .telemetry-grid
+```
+
+- [ ] **Step 2: Run, expect FAIL.** **Step 3: Implement.** **Step 4: Run, expect PASS; full suite green.** Wizualnie: podgląd strony (headless Edge).
+- [ ] **Step 5: Commit** `feat: racing line map on top at full width` (+ `docs/HANDOFF.md`)
