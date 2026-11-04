@@ -1,0 +1,2465 @@
+{
+  "version": 1,
+  "language": "pl",
+  "voice": "pl_PL-mc_speech-medium",
+  "sampleRate": 22050,
+  "phrases": [
+    {
+      "id": "flags/black_flag",
+      "text": "pokazuj\u0105 nam czarn\u0105 flag\u0119",
+      "file": "flags__black_flag__1.wav",
+      "durationMs": 1500,
+      "hash": "D7133B917D1D1C24C2A0726BDB4A1110EF6D18C920328443440230843E50C288"
+    },
+    {
+      "id": "flags/black_flag",
+      "text": "czarna flaga, pokazuj\u0105 nam czarn\u0105 flag\u0119",
+      "file": "flags__black_flag__2.wav",
+      "durationMs": 2237,
+      "hash": "0E65BDA662B8AA0F0D7663180DC20F568BA61ACA9FC0CDF25A5E032DD406EB49"
+    },
+    {
+      "id": "flags/black_flag",
+      "text": "czarna flaga",
+      "file": "flags__black_flag__3.wav",
+      "durationMs": 829,
+      "hash": "2FEC686C6CE2BEF29B845DC9E3254CF08F662646FD7B0F812D9C9A1353FBEE5E"
+    },
+    {
+      "id": "flags/blue_flag",
+      "text": "niebieska flaga",
+      "file": "flags__blue_flag__1.wav",
+      "durationMs": 941,
+      "hash": "6FA048CB54DB146CF7D6FAA1CF88D439C5535EB99E3C5D2414A9A96C4AC368AF"
+    },
+    {
+      "id": "flags/yellow_flag",
+      "text": "\u017C\u00F3\u0142ta flaga",
+      "file": "flags__yellow_flag__1.wav",
+      "durationMs": 873,
+      "hash": "5DDAEC160B5A62B3A076F06C9B1B37DC108919B8979E523938A0CF1A74995FEB"
+    },
+    {
+      "id": "flags/yellow_flag",
+      "text": "\u017C\u00F3\u0142ta flaga, uwa\u017Caj",
+      "file": "flags__yellow_flag__2.wav",
+      "durationMs": 1379,
+      "hash": "4A74E0AA96A8DA375CFAAF94AD9461CF13519130CBBBAA27EE4E5BDAC7673156"
+    },
+    {
+      "id": "flags/yellow_flag",
+      "text": "\u017C\u00F3\u0142ta flaga, miej oczy szeroko otwarte",
+      "file": "flags__yellow_flag__3.wav",
+      "durationMs": 2123,
+      "hash": "CD8155289ED2D7D61845CEA60687EB4BAE39CF677816AEFEF72DA4C09D0CF3DE"
+    },
+    {
+      "id": "fuel/four_laps_fuel",
+      "text": "masz paliwa na oko\u0142o 4 okr\u0105\u017Cenia",
+      "file": "fuel__four_laps_fuel__1.wav",
+      "durationMs": 2058,
+      "hash": "E9B8F231A9E213AEFB3AB3D46869DE8C4EE80C07E4157E147D870587AC71CAED"
+    },
+    {
+      "id": "fuel/four_laps_fuel",
+      "text": "szacujemy paliwo na 4 okr\u0105\u017Cenia",
+      "file": "fuel__four_laps_fuel__2.wav",
+      "durationMs": 1985,
+      "hash": "E564171F4C536DA51272A9111F87B8BD5DBD4BF3B6FBE066B62FD1437A25A24C"
+    },
+    {
+      "id": "fuel/one_lap_fuel",
+      "text": "paliwa wystarczy ci tylko na to okr\u0105\u017Cenie",
+      "file": "fuel__one_lap_fuel__1.wav",
+      "durationMs": 1990,
+      "hash": "62A63C165E0CF86D301A332E9CDB91DCDD9E464E183D44022352647E60E77CAE"
+    },
+    {
+      "id": "fuel/one_lap_fuel",
+      "text": "to ostatnie okr\u0105\u017Cenie paliwa",
+      "file": "fuel__one_lap_fuel__2.wav",
+      "durationMs": 1489,
+      "hash": "508B945E7C89B1F8395A0AC8DA0260574604401BC2844787DF659FD549874920"
+    },
+    {
+      "id": "fuel/one_lap_fuel",
+      "text": "my\u015Blimy, \u017Ce w nast\u0119pnym okr\u0105\u017Ceniu sko\u0144czy ci si\u0119 paliwo",
+      "file": "fuel__one_lap_fuel__3.wav",
+      "durationMs": 2985,
+      "hash": "34359D92F71D4946664E077C08170C1A1D8D3A379EA707AD21854DE0B4DE8440"
+    },
+    {
+      "id": "fuel/two_laps_fuel",
+      "text": "paliwa ju\u017C tylko na 2 okr\u0105\u017Cenia",
+      "file": "fuel__two_laps_fuel__1.wav",
+      "durationMs": 1623,
+      "hash": "94BD4975994CC29FBE9662EFE23B8192A125C1021D63E7A51497793A54F8ED2B"
+    },
+    {
+      "id": "fuel/two_laps_fuel",
+      "text": "paliwa na 2 okr\u0105\u017Cenia",
+      "file": "fuel__two_laps_fuel__2.wav",
+      "durationMs": 1333,
+      "hash": "3DCB7A97802E99882DA8C326D29C3086054EDB707D0E10252A1E16450209DE16"
+    },
+    {
+      "id": "fuel/two_laps_fuel",
+      "text": "paliwa jeszcze tylko na 2 okr\u0105\u017Cenia",
+      "file": "fuel__two_laps_fuel__3.wav",
+      "durationMs": 1756,
+      "hash": "FD9B2EE5E1D24EBC8C422302D80AEC4D700F40F3F1F7CD71037140B02384730D"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "okej, koniec",
+      "file": "lap_counter__finished_race__1.wav",
+      "durationMs": 1059,
+      "hash": "9376DF1D11C5481852627CEB006EFBBFF5B839595FBE83E23D5E04A555989AC1"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "jest szachownica",
+      "file": "lap_counter__finished_race__2.wav",
+      "durationMs": 931,
+      "hash": "E8D15BAE48D6D835E3437F3E1622ED1E6BB29C0F5F268472D5772144DE0C02F9"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "to tyle, sko\u0144czone",
+      "file": "lap_counter__finished_race__3.wav",
+      "durationMs": 1274,
+      "hash": "5D4E6817C59D3640A45826AF3F9382995A4E25E73A8B1DB797745A0EF2E7D623"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "to koniec wy\u015Bcigu, nast\u0119pnym razem ich dorwiemy",
+      "file": "lap_counter__finished_race__4.wav",
+      "durationMs": 2646,
+      "hash": "8D14D7741C90A5F0A00F34DE3F0B0B1F70C263D3401D28822355D23E6698DB0A"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "no i koniec, przyprowad\u017A auto",
+      "file": "lap_counter__finished_race__5.wav",
+      "durationMs": 1519,
+      "hash": "EE2859A318E8D8BA85CE53930D589ED03C1FA939457C47EDE610FACD9A8C9D49"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "okej, sko\u0144czone",
+      "file": "lap_counter__finished_race__6.wav",
+      "durationMs": 1121,
+      "hash": "FDBA871B1FDDCDB10EB7DD1805E077173EB41C3DC1C0359026063E3AB05567E0"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "to koniec wy\u015Bcigu, nie przejmuj si\u0119",
+      "file": "lap_counter__finished_race__7.wav",
+      "durationMs": 1843,
+      "hash": "1389713263B4D8AF2DEFBB016CAA53F5FBF7CE53E5D554A7ADE35D221240F751"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "to koniec wy\u015Bcigu, pech",
+      "file": "lap_counter__finished_race__8.wav",
+      "durationMs": 1486,
+      "hash": "77B3CAAD13126C814495BCC53DD3D4E397A03FA3A4F5C57E21AD60A197A6492E"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "jazda, jazda, jazda",
+      "file": "lap_counter__green_green_green__1.wav",
+      "durationMs": 1505,
+      "hash": "5BEE6BCF8C4451771D701BA91F95E967B9502945E48D7FC71612831DCF559005"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "gaz do dechy, zielone, zielone, zielone",
+      "file": "lap_counter__green_green_green__2.wav",
+      "durationMs": 2786,
+      "hash": "0E7B68055520DEABD604F341FAA632BBF9AD85B0690EA0BA43FED8A047A71511"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "jazda, dawaj",
+      "file": "lap_counter__green_green_green__3.wav",
+      "durationMs": 959,
+      "hash": "C6D150C4509FB9719CFFB13E3B6A1EC02A76E6910C3DE7F8261B79855D9010AF"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "jazda",
+      "file": "lap_counter__green_green_green__4.wav",
+      "durationMs": 521,
+      "hash": "4DFF7202CB149317DAC57A63C1DE01E097D466B8BE4F3CF9877F7C1722D65F57"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "zielone, zielone, zielone",
+      "file": "lap_counter__green_green_green__5.wav",
+      "durationMs": 1847,
+      "hash": "D001AF3FD0598C8E16CFF5697D63AEB6EB4F9DD8A99CE67D39F98D0CA42BC679"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "jedziemy",
+      "file": "lap_counter__green_green_green__6.wav",
+      "durationMs": 520,
+      "hash": "6BB564DD9A8F0953B3FF66BF7CA4F0FFBC64D8FB5C70A83B701DC8D12CA8493B"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "gaz do dechy",
+      "file": "lap_counter__green_green_green__7.wav",
+      "durationMs": 813,
+      "hash": "FDEFDF0C0DF68CE77772395203D4284E15DCB14E0C5794E3E9D27AF1224506AA"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "zielone, jedziemy, jedziemy",
+      "file": "lap_counter__green_green_green__8.wav",
+      "durationMs": 1808,
+      "hash": "30F06103105160B213A23D3A6A980753B9083794DB53C067BBEC3BAB5E9D4F1E"
+    },
+    {
+      "id": "lap_counter/last_lap",
+      "text": "jeszcze jedno okr\u0105\u017Cenie",
+      "file": "lap_counter__last_lap__1.wav",
+      "durationMs": 1222,
+      "hash": "7DA70ABA865D074F3336BB6EBC2A2E7749D93E28ABFA71239D0D7E7A040B65A5"
+    },
+    {
+      "id": "lap_counter/last_lap",
+      "text": "jeszcze jedno",
+      "file": "lap_counter__last_lap__2.wav",
+      "durationMs": 803,
+      "hash": "29EA2625FF96519C4A1A7DD5EB50920C5681522C0DFCDB842A2E437739F9E993"
+    },
+    {
+      "id": "lap_counter/last_lap",
+      "text": "ostatnie okr\u0105\u017Cenie",
+      "file": "lap_counter__last_lap__3.wav",
+      "durationMs": 1090,
+      "hash": "76F177FEE7BBC9BA42533FA10BE8D29BFB3B360B14CAF8F09A322F15A192EA1F"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "to twoje najszybsze okr\u0105\u017Cenie dzisiaj",
+      "file": "lap_times__personal_best__1.wav",
+      "durationMs": 1727,
+      "hash": "B67F007662D3A3A9E37FC2381846850C4B733B2A22E6F14055FA422023F1EC68"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "dobre okr\u0105\u017Cenie, najszybsze do tej pory",
+      "file": "lap_times__personal_best__2.wav",
+      "durationMs": 2152,
+      "hash": "EE6CE91A928527BB3D1528C6A0886551EA1DD083B5FBBB0BFA8A8083C0401997"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "to twoje najlepsze okr\u0105\u017Cenie w tej sesji",
+      "file": "lap_times__personal_best__3.wav",
+      "durationMs": 1866,
+      "hash": "6E9B829DD4924FB818CD054ABCE610253EF7F5E4222DD56CDFDDB207293CF701"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "dobre okr\u0105\u017Cenie, najlepsze w sesji",
+      "file": "lap_times__personal_best__4.wav",
+      "durationMs": 1943,
+      "hash": "56FA946E3F24180DEE9F574F003E482ADCA8023387E88EFB516A9329BF643060"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "dobre okr\u0105\u017Cenie, najszybsze dzisiaj",
+      "file": "lap_times__personal_best__5.wav",
+      "durationMs": 1788,
+      "hash": "4ACC22089D53D5B8B9ACF819D7BE31EE579F5528B4FEE2246440377CF28B663C"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "to twoje najszybsze okr\u0105\u017Cenie",
+      "file": "lap_times__personal_best__6.wav",
+      "durationMs": 1453,
+      "hash": "7933540EBC096E69D480FDE131ED9739FA48396FA3A85D30E035D5EEA7C2F62E"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "to twoje najszybsze okr\u0105\u017Cenie w tej sesji",
+      "file": "lap_times__personal_best__7.wav",
+      "durationMs": 1938,
+      "hash": "954C10DF982770E0101879D3DC4B46BA0C2DC36444DB12A537CE3265E895E050"
+    },
+    {
+      "id": "spotter/car_left",
+      "text": "lewa",
+      "file": "spotter__car_left__1.wav",
+      "durationMs": 478,
+      "hash": "C4710C6ED3A15626272B0974879470224E3B8185032E312D563AF25BB67E4759"
+    },
+    {
+      "id": "spotter/car_left",
+      "text": "z lewej",
+      "file": "spotter__car_left__2.wav",
+      "durationMs": 596,
+      "hash": "7DC89992E3A2CB177AF333BBD111C6921D298C04C592B8D81A8D139A32291491"
+    },
+    {
+      "id": "spotter/car_left",
+      "text": "po twojej lewej",
+      "file": "spotter__car_left__3.wav",
+      "durationMs": 847,
+      "hash": "2BE5B8262845309668BA87E25DC14D26A7D588410F0FE6CADC0EB9E9698DBE45"
+    },
+    {
+      "id": "spotter/car_right",
+      "text": "prawa",
+      "file": "spotter__car_right__1.wav",
+      "durationMs": 390,
+      "hash": "148DDAA6C4D4995758E90C7751B053D5EFB97E2B1EEF5E54CE1F464C62CF3715"
+    },
+    {
+      "id": "spotter/car_right",
+      "text": "po twojej prawej",
+      "file": "spotter__car_right__2.wav",
+      "durationMs": 797,
+      "hash": "2F3CFF274E8EB08CD22B58B6853CFE800EC2A44729E77F70FA967DE16F746B81"
+    },
+    {
+      "id": "spotter/car_right",
+      "text": "z prawej",
+      "file": "spotter__car_right__3.wav",
+      "durationMs": 580,
+      "hash": "97B0D745766498AF1C39A57002C5C15F04ED5B51FD917E91C0C52D036F8A2902"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "czysto",
+      "file": "spotter__clear__1.wav",
+      "durationMs": 464,
+      "hash": "0B2D4A19C9936175E1EC0D0F09A0280302C0B722C3632F96CC680743F6B33F4C"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "okej, wszystko czysto",
+      "file": "spotter__clear__2.wav",
+      "durationMs": 1319,
+      "hash": "083A886B5B9E03B7E8B6A85E57307F7C0075F81DDF84F81FE13BDCBDABF9187F"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "wszystko czysto",
+      "file": "spotter__clear__3.wav",
+      "durationMs": 935,
+      "hash": "7BAC480CED5BCB62E2BAEAD38EA32365A9DB51272714FE098CFB70CAAF44E049"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "jeste\u015B czysty",
+      "file": "spotter__clear__4.wav",
+      "durationMs": 820,
+      "hash": "7BC132DB3E1410BF2ECE747CDF92447C885D24E1421910C8812241513223344F"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "okej, jeste\u015B czysty",
+      "file": "spotter__clear__5.wav",
+      "durationMs": 1270,
+      "hash": "34823FFF42AE3F725AADF3DB92EA6AC061D0073653C1A220531A6DCC5C3E7A2D"
+    },
+    {
+      "id": "spotter/clear_left",
+      "text": "czysto z lewej",
+      "file": "spotter__clear_left__1.wav",
+      "durationMs": 788,
+      "hash": "F2AFADB8F695B7714CAE41A0ACA306673E7BEDFB88F86926291639CEB5862C55"
+    },
+    {
+      "id": "spotter/clear_right",
+      "text": "czysto z prawej",
+      "file": "spotter__clear_right__1.wav",
+      "durationMs": 763,
+      "hash": "ADF2DA3A1F13AA3642A456AB87EB4B3DD73955978D143387D6B7224EA8B65497"
+    },
+    {
+      "id": "spotter/clear_right",
+      "text": "prawa strona czysta",
+      "file": "spotter__clear_right__2.wav",
+      "durationMs": 1083,
+      "hash": "B56F813306174BA4005704E86EF6E19AC7989709053891446FC6E8CBC98A1C1A"
+    },
+    {
+      "id": "spotter/in_the_middle",
+      "text": "jeste\u015B w \u015Brodku, trzy szeroko",
+      "file": "spotter__in_the_middle__1.wav",
+      "durationMs": 1660,
+      "hash": "ED7A8F6F240D78CF7701AAC250B336CE2D17154A0C0EF106254FF6CF004ACAB2"
+    },
+    {
+      "id": "spotter/in_the_middle",
+      "text": "jeste\u015B w \u015Brodku",
+      "file": "spotter__in_the_middle__2.wav",
+      "durationMs": 942,
+      "hash": "E173CF41D6636A1C154F77A55641B8C431FE4DD0B2DFE1754375D4DDEED027D8"
+    },
+    {
+      "id": "spotter/in_the_middle",
+      "text": "trzy szeroko, jeste\u015B w \u015Brodku",
+      "file": "spotter__in_the_middle__3.wav",
+      "durationMs": 1654,
+      "hash": "10248ACECEF324E1464EE38341C8C683079A1260C8A8D9F414CD21E221DDBF3D"
+    },
+    {
+      "id": "spotter/still_there",
+      "text": "wci\u0105\u017C jest",
+      "file": "spotter__still_there__1.wav",
+      "durationMs": 644,
+      "hash": "9C55345707ACD5EE53BB50E7F767233CD5F78AE152F45107A41EFBF9CB9D3202"
+    },
+    {
+      "id": "spotter/still_there",
+      "text": "wci\u0105\u017C tam jest",
+      "file": "spotter__still_there__2.wav",
+      "durationMs": 872,
+      "hash": "968520B8AB4573E3B11970AF366A92B4942C5E6495D00A73C17343E731DC0F27"
+    },
+    {
+      "id": "spotter/still_there",
+      "text": "trzymaj swoj\u0105 lini\u0119",
+      "file": "spotter__still_there__3.wav",
+      "durationMs": 1016,
+      "hash": "C595E76AB92E07F1620C8089864FE68CF8D34757C81D8BA831CD3D3B48D5F7B6"
+    },
+    {
+      "id": "timings/gap_behind_is_now",
+      "text": "odst\u0119p do auta za tob\u0105 to teraz",
+      "file": "timings__gap_behind_is_now__1.wav",
+      "durationMs": 1763,
+      "hash": "91ED5459264468B20F087760EC428280EE8412EF2BD21B62936D581E6DD285B2"
+    },
+    {
+      "id": "timings/gap_in_front_is_now",
+      "text": "odst\u0119p do auta przed tob\u0105 to teraz",
+      "file": "timings__gap_in_front_is_now__1.wav",
+      "durationMs": 1838,
+      "hash": "F25F9A89DB550964FDF46070176CA46EB47F2F0FE551078A734AED4D671F4A7E"
+    },
+    {
+      "id": "gap_0_1",
+      "text": "zero przecinek jeden",
+      "file": "gap_0_1__1.wav",
+      "durationMs": 1115,
+      "hash": "5A45786E9FBFD2C0C22E8EF23CB89EC6DFCEFE0B7788A783073242A7396F5C1F"
+    },
+    {
+      "id": "gap_0_2",
+      "text": "zero przecinek dwa",
+      "file": "gap_0_2__1.wav",
+      "durationMs": 1076,
+      "hash": "70347BE3BA7EEC4ADDDFAFDCF7679E1998CA2CBF65CDBDE4FA242F8056E8C081"
+    },
+    {
+      "id": "gap_0_3",
+      "text": "zero przecinek trzy",
+      "file": "gap_0_3__1.wav",
+      "durationMs": 1100,
+      "hash": "44A23B19B3197E010E857DBB62B50E630CE363BFB666336881854E5876E6EA49"
+    },
+    {
+      "id": "gap_0_4",
+      "text": "zero przecinek cztery",
+      "file": "gap_0_4__1.wav",
+      "durationMs": 1162,
+      "hash": "F55BDA67E74FCB2402060C450531617F0AA6B8F12ABC34434F7B6D7EE8360032"
+    },
+    {
+      "id": "gap_0_5",
+      "text": "zero przecinek pi\u0119\u0107",
+      "file": "gap_0_5__1.wav",
+      "durationMs": 1087,
+      "hash": "6A49C4E33750AB5EC61FD67108D4C61E0A1E33F20237B6925D30AD9C25B9E919"
+    },
+    {
+      "id": "gap_0_6",
+      "text": "zero przecinek sze\u015B\u0107",
+      "file": "gap_0_6__1.wav",
+      "durationMs": 1133,
+      "hash": "40F73774A4E1792AFE97A64CC0794F219ADF5E523B65D9BF2EFCBA898E03EF7A"
+    },
+    {
+      "id": "gap_0_7",
+      "text": "zero przecinek siedem",
+      "file": "gap_0_7__1.wav",
+      "durationMs": 1193,
+      "hash": "0E145E5F08AA76D8D8926E856932B46B6A6ABD4826847B09EC3BCCE484366D7D"
+    },
+    {
+      "id": "gap_0_8",
+      "text": "zero przecinek osiem",
+      "file": "gap_0_8__1.wav",
+      "durationMs": 1141,
+      "hash": "8470BA6BBC0C4FC4FBB727B804D7C9B330082BE51281D75EDE5163BFED0F57D7"
+    },
+    {
+      "id": "gap_0_9",
+      "text": "zero przecinek dziewi\u0119\u0107",
+      "file": "gap_0_9__1.wav",
+      "durationMs": 1211,
+      "hash": "8E4FA101AED83CD152A066AE8513E36620C35BF0B8E8FDAADC58D40A991E09CC"
+    },
+    {
+      "id": "gap_1_0",
+      "text": "jeden przecinek zero",
+      "file": "gap_1_0__1.wav",
+      "durationMs": 1111,
+      "hash": "D7752984EAF4608BBA81565A7DE1785AF2B0B3610A5E2C5289BA0256D6EDD559"
+    },
+    {
+      "id": "gap_1_1",
+      "text": "jeden przecinek jeden",
+      "file": "gap_1_1__1.wav",
+      "durationMs": 1139,
+      "hash": "6EA6D6300D631509A1949DD8CB75E180AA8EE6450298DBCF3BB687CCA4B0BA58"
+    },
+    {
+      "id": "gap_1_2",
+      "text": "jeden przecinek dwa",
+      "file": "gap_1_2__1.wav",
+      "durationMs": 1077,
+      "hash": "6970B0C0C0B2100A3462D878793140AC54E1C6D620BEFF3904807C970ECD022B"
+    },
+    {
+      "id": "gap_1_3",
+      "text": "jeden przecinek trzy",
+      "file": "gap_1_3__1.wav",
+      "durationMs": 1145,
+      "hash": "38A5D6888652D4903DB9E6D5F8C47EC5C69F3B2DA6E09BB1EDB300ACE7224200"
+    },
+    {
+      "id": "gap_1_4",
+      "text": "jeden przecinek cztery",
+      "file": "gap_1_4__1.wav",
+      "durationMs": 1215,
+      "hash": "18441E72EFDE0C303BA8E5D5DCB81D1306252E086E34C524C6B721B576568A78"
+    },
+    {
+      "id": "gap_1_5",
+      "text": "jeden przecinek pi\u0119\u0107",
+      "file": "gap_1_5__1.wav",
+      "durationMs": 1118,
+      "hash": "055005187108DAFEF8480369FFBCA959C7B48BAB41F5B4ED2CFF2CD6C88E2F6C"
+    },
+    {
+      "id": "gap_1_6",
+      "text": "jeden przecinek sze\u015B\u0107",
+      "file": "gap_1_6__1.wav",
+      "durationMs": 1153,
+      "hash": "B6BE3E16699EA948FC0E687A7B9A9C5C72F54D9A59C5F9F388BF77E248B5708E"
+    },
+    {
+      "id": "gap_1_7",
+      "text": "jeden przecinek siedem",
+      "file": "gap_1_7__1.wav",
+      "durationMs": 1166,
+      "hash": "E2B6F95C00BC432D0E52C909955196CA7FFCC015532B30F1D786AEAA3672A711"
+    },
+    {
+      "id": "gap_1_8",
+      "text": "jeden przecinek osiem",
+      "file": "gap_1_8__1.wav",
+      "durationMs": 1122,
+      "hash": "7614DEDC8DC92127F4C541E088E7B9053C375CE7952FEB3525461B1E72C37113"
+    },
+    {
+      "id": "gap_1_9",
+      "text": "jeden przecinek dziewi\u0119\u0107",
+      "file": "gap_1_9__1.wav",
+      "durationMs": 1181,
+      "hash": "DDF27B270F62E464FF7B3A9A08E769C73C8940CAA5BA307918DE57EBBC1A5E3C"
+    },
+    {
+      "id": "gap_2_0",
+      "text": "dwa przecinek zero",
+      "file": "gap_2_0__1.wav",
+      "durationMs": 1038,
+      "hash": "80F19BDBA2310987266D0C2CF58469AF9CDB1767BE514720E0C3555F8409651A"
+    },
+    {
+      "id": "gap_2_1",
+      "text": "dwa przecinek jeden",
+      "file": "gap_2_1__1.wav",
+      "durationMs": 1079,
+      "hash": "EF645C46F5F52EEC04F3BA5DEBFF76450C3EDCAF6CC47346642EE5AD1F993563"
+    },
+    {
+      "id": "gap_2_2",
+      "text": "dwa przecinek dwa",
+      "file": "gap_2_2__1.wav",
+      "durationMs": 983,
+      "hash": "105BFD0DAF632740E608DE6EB93DA8B4CEEB5FB5C1CB335A0A5AE4EC9B7CE589"
+    },
+    {
+      "id": "gap_2_3",
+      "text": "dwa przecinek trzy",
+      "file": "gap_2_3__1.wav",
+      "durationMs": 1019,
+      "hash": "5230E351CDF3E4F0E1A5A9AEC666202BC4A13D72F67853322A1345630006D271"
+    },
+    {
+      "id": "gap_2_4",
+      "text": "dwa przecinek cztery",
+      "file": "gap_2_4__1.wav",
+      "durationMs": 1051,
+      "hash": "B7DE1A046FE8AA06D0E458CF6259AF5CC0CFA920D16448B9437E60E5803CB049"
+    },
+    {
+      "id": "gap_2_5",
+      "text": "dwa przecinek pi\u0119\u0107",
+      "file": "gap_2_5__1.wav",
+      "durationMs": 1105,
+      "hash": "1022AF12CB176D7160D951078F9B50AADB6C88EDD62E6B705CFE6125BC968C70"
+    },
+    {
+      "id": "gap_2_6",
+      "text": "dwa przecinek sze\u015B\u0107",
+      "file": "gap_2_6__1.wav",
+      "durationMs": 1090,
+      "hash": "417E2D27A097113BAF9614535E1DFCEF5371C027C5888AE899161994411FBD7D"
+    },
+    {
+      "id": "gap_2_7",
+      "text": "dwa przecinek siedem",
+      "file": "gap_2_7__1.wav",
+      "durationMs": 1098,
+      "hash": "E457ED078605E1EE711469510DF0587B834393FC4864145083CBF647DD6B69B1"
+    },
+    {
+      "id": "gap_2_8",
+      "text": "dwa przecinek osiem",
+      "file": "gap_2_8__1.wav",
+      "durationMs": 1219,
+      "hash": "FE56C82A25DDED83DDAA5624994DCC35405AD07E13D9476D4B291E0915EDDCEA"
+    },
+    {
+      "id": "gap_2_9",
+      "text": "dwa przecinek dziewi\u0119\u0107",
+      "file": "gap_2_9__1.wav",
+      "durationMs": 1173,
+      "hash": "551DD6AD2F013F60363044732EA37C7269346850343BAF698475B26BD83B897A"
+    },
+    {
+      "id": "gap_3_0",
+      "text": "trzy przecinek zero",
+      "file": "gap_3_0__1.wav",
+      "durationMs": 972,
+      "hash": "448E126B033B863E51BB6B085DA034D4B38789177C8284857A2FA535F98ACE07"
+    },
+    {
+      "id": "gap_3_1",
+      "text": "trzy przecinek jeden",
+      "file": "gap_3_1__1.wav",
+      "durationMs": 977,
+      "hash": "2EDBD2398E6138C33BAE241B7D1444E86182D9ADF0A709BC12B0F1F1F55E59C5"
+    },
+    {
+      "id": "gap_3_2",
+      "text": "trzy przecinek dwa",
+      "file": "gap_3_2__1.wav",
+      "durationMs": 999,
+      "hash": "014DF3CAE0AC4282CB659BB86DA208EBF194C20F2F9BA68E2521D3E02A767E11"
+    },
+    {
+      "id": "gap_3_3",
+      "text": "trzy przecinek trzy",
+      "file": "gap_3_3__1.wav",
+      "durationMs": 970,
+      "hash": "011605CDE925C89FDB6352F21020BEE69EA42B4F0FF687C0895CD5F1A67D1173"
+    },
+    {
+      "id": "gap_3_4",
+      "text": "trzy przecinek cztery",
+      "file": "gap_3_4__1.wav",
+      "durationMs": 1106,
+      "hash": "7BE3FBD6A889005F7D92F688208E609D2039D76156EBBA566065275F9B0CA92C"
+    },
+    {
+      "id": "gap_3_5",
+      "text": "trzy przecinek pi\u0119\u0107",
+      "file": "gap_3_5__1.wav",
+      "durationMs": 1083,
+      "hash": "5E85709EC9AD2553D8C0D326930A1E72D76043B6E8B2DB1DF37EE8C306646746"
+    },
+    {
+      "id": "gap_3_6",
+      "text": "trzy przecinek sze\u015B\u0107",
+      "file": "gap_3_6__1.wav",
+      "durationMs": 1032,
+      "hash": "83B30D2C91373A51A16C61D7460DB4FD4EC8B40FC42A82DE5FA013A543774B1E"
+    },
+    {
+      "id": "gap_3_7",
+      "text": "trzy przecinek siedem",
+      "file": "gap_3_7__1.wav",
+      "durationMs": 1042,
+      "hash": "8AF9294BAE5276AC6A8F0186731D87DB2C92BC168C68821AC0141363A1238C8F"
+    },
+    {
+      "id": "gap_3_8",
+      "text": "trzy przecinek osiem",
+      "file": "gap_3_8__1.wav",
+      "durationMs": 1032,
+      "hash": "B38C2B338ACE5A2EFE8590B64115772F8ADDB7A620C0754FCA93207C5C43EC47"
+    },
+    {
+      "id": "gap_3_9",
+      "text": "trzy przecinek dziewi\u0119\u0107",
+      "file": "gap_3_9__1.wav",
+      "durationMs": 1115,
+      "hash": "B9A2154039F05EBE124FD455BBF6D393BE2A08DABBAAB26FAA290D2B80705346"
+    },
+    {
+      "id": "gap_4_0",
+      "text": "cztery przecinek zero",
+      "file": "gap_4_0__1.wav",
+      "durationMs": 992,
+      "hash": "0686950400C0637529EC1261C8643267FC8A9280594D844403E2C70CC2BD5B34"
+    },
+    {
+      "id": "gap_4_1",
+      "text": "cztery przecinek jeden",
+      "file": "gap_4_1__1.wav",
+      "durationMs": 1113,
+      "hash": "A4CCE9F6B0B72342CFE1C77BC8EA237394A1006702D2AF1414E66F0595BED467"
+    },
+    {
+      "id": "gap_4_2",
+      "text": "cztery przecinek dwa",
+      "file": "gap_4_2__1.wav",
+      "durationMs": 1043,
+      "hash": "24ED3472D2724ADED7E6DF5F75266D9735D986F8F76C300F3B0643EE0B8FC644"
+    },
+    {
+      "id": "gap_4_3",
+      "text": "cztery przecinek trzy",
+      "file": "gap_4_3__1.wav",
+      "durationMs": 1141,
+      "hash": "8665E11E9B57315B02AF81F94CD3FE5E6FC2517891E7949A4A27CA3C287A8A20"
+    },
+    {
+      "id": "gap_4_4",
+      "text": "cztery przecinek cztery",
+      "file": "gap_4_4__1.wav",
+      "durationMs": 1267,
+      "hash": "D6988B4CB6BDD5C7EAB417C26434F8E84F2EC5FFB33B6FB6108F440F935A8E55"
+    },
+    {
+      "id": "gap_4_5",
+      "text": "cztery przecinek pi\u0119\u0107",
+      "file": "gap_4_5__1.wav",
+      "durationMs": 1125,
+      "hash": "92ACE76A9290E0A0B05CD084792F5732869C761551116B3732280DB25E5B9B6D"
+    },
+    {
+      "id": "gap_4_6",
+      "text": "cztery przecinek sze\u015B\u0107",
+      "file": "gap_4_6__1.wav",
+      "durationMs": 1052,
+      "hash": "2164BD3D03243D9A02B081906E18BFEADE16D91A92D6D2A9FC07A9C5F8942C8E"
+    },
+    {
+      "id": "gap_4_7",
+      "text": "cztery przecinek siedem",
+      "file": "gap_4_7__1.wav",
+      "durationMs": 1117,
+      "hash": "A10D13F30312CEF98E0B7386834192A327A2B7A02BD9B741F764E1C75C7EF9ED"
+    },
+    {
+      "id": "gap_4_8",
+      "text": "cztery przecinek osiem",
+      "file": "gap_4_8__1.wav",
+      "durationMs": 1187,
+      "hash": "73EECEF3F0ABFFBB9EFC59E5CAFC34E7B667D0CAC6CCBA09DC9E00ECC03CD118"
+    },
+    {
+      "id": "gap_4_9",
+      "text": "cztery przecinek dziewi\u0119\u0107",
+      "file": "gap_4_9__1.wav",
+      "durationMs": 1170,
+      "hash": "4E49944961BC68216605F535326CAA1C92CBE7E58460E8A04FE2A005A6682227"
+    },
+    {
+      "id": "gap_5_0",
+      "text": "pi\u0119\u0107 przecinek zero",
+      "file": "gap_5_0__1.wav",
+      "durationMs": 1047,
+      "hash": "0485F21E15E28BC46032240445D57317B16DF9E2973009D72D84D80FA65F218A"
+    },
+    {
+      "id": "gap_5_1",
+      "text": "pi\u0119\u0107 przecinek jeden",
+      "file": "gap_5_1__1.wav",
+      "durationMs": 1061,
+      "hash": "7565215B55144F7EEF2646C92EB6AA14DA545DC578B5AC088AE3C864B0F211D0"
+    },
+    {
+      "id": "gap_5_2",
+      "text": "pi\u0119\u0107 przecinek dwa",
+      "file": "gap_5_2__1.wav",
+      "durationMs": 982,
+      "hash": "8798F514265820DFC0F6CEE0DBAE0DD2FA8E116E597A7AD6FDAE8232D4DCCCB5"
+    },
+    {
+      "id": "gap_5_3",
+      "text": "pi\u0119\u0107 przecinek trzy",
+      "file": "gap_5_3__1.wav",
+      "durationMs": 990,
+      "hash": "B8BC6E1D4285CDC2E74F1CACC99CE4E1A12EC2580B115CC051F97189D70D7D87"
+    },
+    {
+      "id": "gap_5_4",
+      "text": "pi\u0119\u0107 przecinek cztery",
+      "file": "gap_5_4__1.wav",
+      "durationMs": 1111,
+      "hash": "9B358706F3655D5FB4E5E581040EFC8EB56C5E3AF066C0C27C70C99186D28C06"
+    },
+    {
+      "id": "gap_5_5",
+      "text": "pi\u0119\u0107 przecinek pi\u0119\u0107",
+      "file": "gap_5_5__1.wav",
+      "durationMs": 1068,
+      "hash": "51D71355BD7EF85F71CA86B781BD27571731287A6218891AE4B6850F0486B50E"
+    },
+    {
+      "id": "gap_5_6",
+      "text": "pi\u0119\u0107 przecinek sze\u015B\u0107",
+      "file": "gap_5_6__1.wav",
+      "durationMs": 1105,
+      "hash": "E6CB66D2CE722563BEFCD259725CA83B978BD0A216D538F2393B99E83DC0D805"
+    },
+    {
+      "id": "gap_5_7",
+      "text": "pi\u0119\u0107 przecinek siedem",
+      "file": "gap_5_7__1.wav",
+      "durationMs": 1074,
+      "hash": "1BBF786772B8AEBBA0BA80173BC69D31A56CD333F8582380EF5E788E0D93BC9B"
+    },
+    {
+      "id": "gap_5_8",
+      "text": "pi\u0119\u0107 przecinek osiem",
+      "file": "gap_5_8__1.wav",
+      "durationMs": 1216,
+      "hash": "C4CED0CC9DDB282A38C46B060B62649CE0E886AC41954C6A2F864507D8D22DDC"
+    },
+    {
+      "id": "gap_5_9",
+      "text": "pi\u0119\u0107 przecinek dziewi\u0119\u0107",
+      "file": "gap_5_9__1.wav",
+      "durationMs": 1212,
+      "hash": "3968ADABE3B5141330522038CA604FB0C751BA6D36D16E42F7E56C45CCE96DA7"
+    },
+    {
+      "id": "gap_6_0",
+      "text": "sze\u015B\u0107 przecinek zero",
+      "file": "gap_6_0__1.wav",
+      "durationMs": 1216,
+      "hash": "FD62EACFA9C61ACCC531B2FB65CDBD4F45702CDD957DD1FD35238807FE21FAFD"
+    },
+    {
+      "id": "gap_6_1",
+      "text": "sze\u015B\u0107 przecinek jeden",
+      "file": "gap_6_1__1.wav",
+      "durationMs": 1206,
+      "hash": "55D3F57599FEE8E8BCC88822A2CC19DCFE171B6871E44073BA23156FCE90CEBF"
+    },
+    {
+      "id": "gap_6_2",
+      "text": "sze\u015B\u0107 przecinek dwa",
+      "file": "gap_6_2__1.wav",
+      "durationMs": 1136,
+      "hash": "96BF104C2B83D38EDE71AE9EA949289CE349EDF78D83EA28E58F6A5BB6D889EE"
+    },
+    {
+      "id": "gap_6_3",
+      "text": "sze\u015B\u0107 przecinek trzy",
+      "file": "gap_6_3__1.wav",
+      "durationMs": 1092,
+      "hash": "A765E6219F554526CEFCEECFC9D9EC4E70EF9DF9A59963AA8673DE86542D35AC"
+    },
+    {
+      "id": "gap_6_4",
+      "text": "sze\u015B\u0107 przecinek cztery",
+      "file": "gap_6_4__1.wav",
+      "durationMs": 1179,
+      "hash": "EC433AE1EBD2839FE3A789CBA811862D64B75FB53269A557C93C35B50422C70A"
+    },
+    {
+      "id": "gap_6_5",
+      "text": "sze\u015B\u0107 przecinek pi\u0119\u0107",
+      "file": "gap_6_5__1.wav",
+      "durationMs": 1179,
+      "hash": "5FD9818EFF0A04CD3540A847F754E4D89586504B24F03CD49D049849D740C2D1"
+    },
+    {
+      "id": "gap_6_6",
+      "text": "sze\u015B\u0107 przecinek sze\u015B\u0107",
+      "file": "gap_6_6__1.wav",
+      "durationMs": 1198,
+      "hash": "5F0D74DE0711054C9E722BD6F5F23FBDDF856C19AF1BA29903C10E8F5A42FB2E"
+    },
+    {
+      "id": "gap_6_7",
+      "text": "sze\u015B\u0107 przecinek siedem",
+      "file": "gap_6_7__1.wav",
+      "durationMs": 1227,
+      "hash": "442C80EF8613026F693EEE6E12C263D5D560F26C4F8E35F9853AB1A920B01A71"
+    },
+    {
+      "id": "gap_6_8",
+      "text": "sze\u015B\u0107 przecinek osiem",
+      "file": "gap_6_8__1.wav",
+      "durationMs": 1240,
+      "hash": "3C0E62DFE3A2F1E3FA044FA95DB0EE9D55E5D0C940512F22B491E0645606B2F2"
+    },
+    {
+      "id": "gap_6_9",
+      "text": "sze\u015B\u0107 przecinek dziewi\u0119\u0107",
+      "file": "gap_6_9__1.wav",
+      "durationMs": 1350,
+      "hash": "AFBCA239882BE879EE43D0DD3970C284FE9D80A820DBC5829C1C0CC33DD270A6"
+    },
+    {
+      "id": "gap_7_0",
+      "text": "siedem przecinek zero",
+      "file": "gap_7_0__1.wav",
+      "durationMs": 1068,
+      "hash": "4D14B6F4BB6672F502C197838C6667A1F95A95ED89314B5CDAA744EE57BCD733"
+    },
+    {
+      "id": "gap_7_1",
+      "text": "siedem przecinek jeden",
+      "file": "gap_7_1__1.wav",
+      "durationMs": 1219,
+      "hash": "1FABF4DEFA9AE6C936AA067AF643B52FF9231060E3DE3CA5B2A6363795712116"
+    },
+    {
+      "id": "gap_7_2",
+      "text": "siedem przecinek dwa",
+      "file": "gap_7_2__1.wav",
+      "durationMs": 1076,
+      "hash": "0147DEBF374188064A0DB233B37DD69AEC6B89C21BCBA1855614ECE9FC0E2CDA"
+    },
+    {
+      "id": "gap_7_3",
+      "text": "siedem przecinek trzy",
+      "file": "gap_7_3__1.wav",
+      "durationMs": 1074,
+      "hash": "9487E170FC7CFD514409B46E5B8491CDE1974AD6A8560FE877900E112875172C"
+    },
+    {
+      "id": "gap_7_4",
+      "text": "siedem przecinek cztery",
+      "file": "gap_7_4__1.wav",
+      "durationMs": 1081,
+      "hash": "D41429A77E457942C323463B8152C342437E5DF07D1ED8CD029B35E7E3046893"
+    },
+    {
+      "id": "gap_7_5",
+      "text": "siedem przecinek pi\u0119\u0107",
+      "file": "gap_7_5__1.wav",
+      "durationMs": 1183,
+      "hash": "0B841A73236C044B17349D11B2BDB346B22609E20635B3ECDE76AF26D51E6232"
+    },
+    {
+      "id": "gap_7_6",
+      "text": "siedem przecinek sze\u015B\u0107",
+      "file": "gap_7_6__1.wav",
+      "durationMs": 1158,
+      "hash": "EC9087E3B249A66AA8B454EC0D1EB5B85AFC91E0FEB0A64BB73C5E612E4CC336"
+    },
+    {
+      "id": "gap_7_7",
+      "text": "siedem przecinek siedem",
+      "file": "gap_7_7__1.wav",
+      "durationMs": 1098,
+      "hash": "90AA2067332F09E511426890A86346268570B837B9484BA00460444908FB8F99"
+    },
+    {
+      "id": "gap_7_8",
+      "text": "siedem przecinek osiem",
+      "file": "gap_7_8__1.wav",
+      "durationMs": 1242,
+      "hash": "50465D5690E5FAF26B3C22AAC312B01BEB994798CDC25E27A1F301ED0E3DA5AB"
+    },
+    {
+      "id": "gap_7_9",
+      "text": "siedem przecinek dziewi\u0119\u0107",
+      "file": "gap_7_9__1.wav",
+      "durationMs": 1267,
+      "hash": "A5EDC4C8267BEDF91AFABB7AE337BA60704747AFDFC8B7FCF5D0C9D9D9BDF792"
+    },
+    {
+      "id": "gap_8_0",
+      "text": "osiem przecinek zero",
+      "file": "gap_8_0__1.wav",
+      "durationMs": 1107,
+      "hash": "A24AB7FDF1D2F8C1DC7E5E6DE62B314C11887C51C559C7A0186BAEF0DC39EDB0"
+    },
+    {
+      "id": "gap_8_1",
+      "text": "osiem przecinek jeden",
+      "file": "gap_8_1__1.wav",
+      "durationMs": 1158,
+      "hash": "5C656F1C9271CD97AF00B54A44E980C21EACE8A3156418D1CE5409B7E42F6E18"
+    },
+    {
+      "id": "gap_8_2",
+      "text": "osiem przecinek dwa",
+      "file": "gap_8_2__1.wav",
+      "durationMs": 1050,
+      "hash": "FC73D9BCB35620E0BFA2BF1EF45C5A4E8C55F32C40D2AC83D990FD44A3EA72E2"
+    },
+    {
+      "id": "gap_8_3",
+      "text": "osiem przecinek trzy",
+      "file": "gap_8_3__1.wav",
+      "durationMs": 1012,
+      "hash": "43565C36271ECB4C74AE58764F237494EB313D56DF1E8057977FE91D456E6166"
+    },
+    {
+      "id": "gap_8_4",
+      "text": "osiem przecinek cztery",
+      "file": "gap_8_4__1.wav",
+      "durationMs": 1147,
+      "hash": "9F4D9290B51D84C31626169E5ECC43861BDDB5B37EDDC19A025BAD3F9DA235DB"
+    },
+    {
+      "id": "gap_8_5",
+      "text": "osiem przecinek pi\u0119\u0107",
+      "file": "gap_8_5__1.wav",
+      "durationMs": 1115,
+      "hash": "42EC1BD6DCB7BB9EAB37FEAA6975BFF8456AFECF31DEEFD5F9E98A88BCBD9A17"
+    },
+    {
+      "id": "gap_8_6",
+      "text": "osiem przecinek sze\u015B\u0107",
+      "file": "gap_8_6__1.wav",
+      "durationMs": 1047,
+      "hash": "099880DA32C99BA737621CC98880532AD43A1052A15CE595843ACCF2F66B9539"
+    },
+    {
+      "id": "gap_8_7",
+      "text": "osiem przecinek siedem",
+      "file": "gap_8_7__1.wav",
+      "durationMs": 1067,
+      "hash": "6F7694D6130512A7E264045EF53D22AFE5D0BDD429FCFF09D14A35F985BAB70F"
+    },
+    {
+      "id": "gap_8_8",
+      "text": "osiem przecinek osiem",
+      "file": "gap_8_8__1.wav",
+      "durationMs": 1164,
+      "hash": "174092B03536899809D13EF20802F953B42D20CA6DEC39B88C765E6DD650C2BF"
+    },
+    {
+      "id": "gap_8_9",
+      "text": "osiem przecinek dziewi\u0119\u0107",
+      "file": "gap_8_9__1.wav",
+      "durationMs": 1206,
+      "hash": "691A31AECA50193B48B051EBE8D90A035259A76D4A815040CEDCF57F356DBCD1"
+    },
+    {
+      "id": "gap_9_0",
+      "text": "dziewi\u0119\u0107 przecinek zero",
+      "file": "gap_9_0__1.wav",
+      "durationMs": 1195,
+      "hash": "A1EC92AD4D322852B0590D7B1F6586BF05C621EBB9FF8C9326F4CA532B011801"
+    },
+    {
+      "id": "gap_9_1",
+      "text": "dziewi\u0119\u0107 przecinek jeden",
+      "file": "gap_9_1__1.wav",
+      "durationMs": 1205,
+      "hash": "5C8E90146BFFF78986E17D8416FEFC427AFDD94F72846C573DD278F09CB936E9"
+    },
+    {
+      "id": "gap_9_2",
+      "text": "dziewi\u0119\u0107 przecinek dwa",
+      "file": "gap_9_2__1.wav",
+      "durationMs": 1149,
+      "hash": "9FC1F7E976B31D57C74BEDB51DF2E8F245FCB47BFD38652E4F57B9954CA13662"
+    },
+    {
+      "id": "gap_9_3",
+      "text": "dziewi\u0119\u0107 przecinek trzy",
+      "file": "gap_9_3__1.wav",
+      "durationMs": 1109,
+      "hash": "06BAE86B6B6F20AD47029A720F7F16965016696639130AD3CAC844FC1B1AC782"
+    },
+    {
+      "id": "gap_9_4",
+      "text": "dziewi\u0119\u0107 przecinek cztery",
+      "file": "gap_9_4__1.wav",
+      "durationMs": 1289,
+      "hash": "95C3FAEB3798A958E8A6F93F95A857D6942E830C7696E12F44D68DD80435347D"
+    },
+    {
+      "id": "gap_9_5",
+      "text": "dziewi\u0119\u0107 przecinek pi\u0119\u0107",
+      "file": "gap_9_5__1.wav",
+      "durationMs": 1182,
+      "hash": "26688840B4F2064AA29182572AE85217481CC9DCC3898BB2A8EAC3BB7B497E4A"
+    },
+    {
+      "id": "gap_9_6",
+      "text": "dziewi\u0119\u0107 przecinek sze\u015B\u0107",
+      "file": "gap_9_6__1.wav",
+      "durationMs": 1268,
+      "hash": "172FEDCF3824E43B5D773336D0CEA91AFE9D6F943A362B27AF3F7C36AA268DDB"
+    },
+    {
+      "id": "gap_9_7",
+      "text": "dziewi\u0119\u0107 przecinek siedem",
+      "file": "gap_9_7__1.wav",
+      "durationMs": 1174,
+      "hash": "8AFA70E0F2028CB5490AF40724862A529DF95264A3AAD5B43BAE11A98902116A"
+    },
+    {
+      "id": "gap_9_8",
+      "text": "dziewi\u0119\u0107 przecinek osiem",
+      "file": "gap_9_8__1.wav",
+      "durationMs": 1279,
+      "hash": "9237896F32C7DB2F97A7DE1E4B4DB948D6DC75D0C68BE1363A44EE802CA57C72"
+    },
+    {
+      "id": "gap_9_9",
+      "text": "dziewi\u0119\u0107 przecinek dziewi\u0119\u0107",
+      "file": "gap_9_9__1.wav",
+      "durationMs": 1345,
+      "hash": "6608B3529A1CA1C56EB364934384DA7761DD000B73B38DBB1486A871DE7F650F"
+    },
+    {
+      "id": "num_10",
+      "text": "dziesi\u0119\u0107",
+      "file": "num_10__1.wav",
+      "durationMs": 524,
+      "hash": "DC012F29F2ED985B5C26C1E66CA6AF6CB7BB39340F68B3C84F6BD74B8FD9A01C"
+    },
+    {
+      "id": "num_11",
+      "text": "jedena\u015Bcie",
+      "file": "num_11__1.wav",
+      "durationMs": 696,
+      "hash": "EC7B4CAC778C63866877D24D6A2B50114BB27313FF66B720AA62B9961BC9F463"
+    },
+    {
+      "id": "num_12",
+      "text": "dwana\u015Bcie",
+      "file": "num_12__1.wav",
+      "durationMs": 675,
+      "hash": "5EC0F2A3F477D519A74BB4382321BAD80B32AC61AAEA76E80107E4681B18D421"
+    },
+    {
+      "id": "num_13",
+      "text": "trzyna\u015Bcie",
+      "file": "num_13__1.wav",
+      "durationMs": 612,
+      "hash": "04449F716532394983FFBC88D644AAF0522BA181D7F5721A4754A55DAFB06C15"
+    },
+    {
+      "id": "num_14",
+      "text": "czterna\u015Bcie",
+      "file": "num_14__1.wav",
+      "durationMs": 623,
+      "hash": "E24ACE5268F7D7ED735FAE31C6FBC4926B0F4BCA94ACFA26979B78B9E0D8C5B7"
+    },
+    {
+      "id": "num_15",
+      "text": "pi\u0119tna\u015Bcie",
+      "file": "num_15__1.wav",
+      "durationMs": 614,
+      "hash": "64EBF5A0941CA9585FEC5C5B502F1B8116FE699AFC73B8C37BED417176BD860D"
+    },
+    {
+      "id": "num_16",
+      "text": "szesna\u015Bcie",
+      "file": "num_16__1.wav",
+      "durationMs": 711,
+      "hash": "9F1EB5B986D293274A09A1CFCA254803CEFC42C7EFF4D8001906D5528549B0F5"
+    },
+    {
+      "id": "num_17",
+      "text": "siedemna\u015Bcie",
+      "file": "num_17__1.wav",
+      "durationMs": 756,
+      "hash": "1DFF213182BB716F94F7EC9F7AEC94AD649744A6CAA3CD45B9DB178F8CC1BE59"
+    },
+    {
+      "id": "num_18",
+      "text": "osiemna\u015Bcie",
+      "file": "num_18__1.wav",
+      "durationMs": 766,
+      "hash": "1305CF15BB8D77FDAC583841C35C0A075CB987FA37B2468954631DB224427FE1"
+    },
+    {
+      "id": "num_19",
+      "text": "dziewi\u0119tna\u015Bcie",
+      "file": "num_19__1.wav",
+      "durationMs": 809,
+      "hash": "DB29FDAAAC530780E4E6D5279990D1151A027B096DAD566EB1413F0243902065"
+    },
+    {
+      "id": "num_20",
+      "text": "dwadzie\u015Bcia",
+      "file": "num_20__1.wav",
+      "durationMs": 644,
+      "hash": "AD4B729406014B1CF78C6AEDA5D59ECC95BEF980DF698CFE807E4C8FFB4551A8"
+    },
+    {
+      "id": "num_21",
+      "text": "dwadzie\u015Bcia jeden",
+      "file": "num_21__1.wav",
+      "durationMs": 1046,
+      "hash": "40A349199E2EC5419FC92845D52DCB9B3A4A5F165064213086AE61A0349F8EC4"
+    },
+    {
+      "id": "num_22",
+      "text": "dwadzie\u015Bcia dwie",
+      "file": "num_22__1.wav",
+      "durationMs": 910,
+      "hash": "D115127D9D023C33CB8408E9F521ACBB649942C97632C85DC5A96C207536A314"
+    },
+    {
+      "id": "num_23",
+      "text": "dwadzie\u015Bcia trzy",
+      "file": "num_23__1.wav",
+      "durationMs": 953,
+      "hash": "4B9C312F3D7384FD344D2CEC64B8190FC4B27ACCAADD7A2B4E2648D5784B1572"
+    },
+    {
+      "id": "num_24",
+      "text": "dwadzie\u015Bcia cztery",
+      "file": "num_24__1.wav",
+      "durationMs": 946,
+      "hash": "B506806D90D1C68DE12DD74D6F27F0AB2514C7ADE74819D6E58339F18A9E51B0"
+    },
+    {
+      "id": "num_25",
+      "text": "dwadzie\u015Bcia pi\u0119\u0107",
+      "file": "num_25__1.wav",
+      "durationMs": 901,
+      "hash": "E6EA01FA54944BA57EA1CA95F4DC1668F062FC01ABD24C5BD5F775765D86C582"
+    },
+    {
+      "id": "num_26",
+      "text": "dwadzie\u015Bcia sze\u015B\u0107",
+      "file": "num_26__1.wav",
+      "durationMs": 944,
+      "hash": "896ECEB7B6B42299661095D6D70BE27E464DE7E60A8009978412431D54FE06CD"
+    },
+    {
+      "id": "num_27",
+      "text": "dwadzie\u015Bcia siedem",
+      "file": "num_27__1.wav",
+      "durationMs": 1022,
+      "hash": "B5613C171A1770E1B28B3D7D4F2EC52897FC0C49F3D0D7E33E8F21C27AD8F286"
+    },
+    {
+      "id": "num_28",
+      "text": "dwadzie\u015Bcia osiem",
+      "file": "num_28__1.wav",
+      "durationMs": 994,
+      "hash": "678B4E513489C818FB730020513B87050AB7855E89FAF2F5CDFE63CCBE2EDE9E"
+    },
+    {
+      "id": "num_29",
+      "text": "dwadzie\u015Bcia dziewi\u0119\u0107",
+      "file": "num_29__1.wav",
+      "durationMs": 980,
+      "hash": "4C788F4D284666CBBA138FD07AFB9767854BB50DA1D7B17F41EF3A6AED0E16B3"
+    },
+    {
+      "id": "num_30",
+      "text": "trzydzie\u015Bci",
+      "file": "num_30__1.wav",
+      "durationMs": 585,
+      "hash": "D7A19B0A18F4E693E9EEE84C93D2D524C6CF743026D6BD3EB2B80E9CC61912BC"
+    },
+    {
+      "id": "num_31",
+      "text": "trzydzie\u015Bci jeden",
+      "file": "num_31__1.wav",
+      "durationMs": 840,
+      "hash": "38826E327B4D3AC066CB1F72B5909E1E6E52EE32A6CAF96959490AE9351F5B06"
+    },
+    {
+      "id": "num_32",
+      "text": "trzydzie\u015Bci dwie",
+      "file": "num_32__1.wav",
+      "durationMs": 748,
+      "hash": "842DDAAA62B853F30D75ACE9911B2A23DD82AE4DCD154942B2D2388097122E3C"
+    },
+    {
+      "id": "num_33",
+      "text": "trzydzie\u015Bci trzy",
+      "file": "num_33__1.wav",
+      "durationMs": 769,
+      "hash": "C80192D85DDC3F483F3523D62FE074DDBEB5ADFE74CD03F72D8FD1395E1C5014"
+    },
+    {
+      "id": "num_34",
+      "text": "trzydzie\u015Bci cztery",
+      "file": "num_34__1.wav",
+      "durationMs": 791,
+      "hash": "8B7DBADBA147BEF9481DA045DBD1B469EFC0F028D6B2B36053DD714E9E01578A"
+    },
+    {
+      "id": "num_35",
+      "text": "trzydzie\u015Bci pi\u0119\u0107",
+      "file": "num_35__1.wav",
+      "durationMs": 869,
+      "hash": "5C2A816C8F27ACC05F9F2FCC3A017152B1C25F658BAABBDD940682E959CA260B"
+    },
+    {
+      "id": "num_36",
+      "text": "trzydzie\u015Bci sze\u015B\u0107",
+      "file": "num_36__1.wav",
+      "durationMs": 864,
+      "hash": "F4F8BC5E093B1F21B63BB6076DC86A70A9FC1D56D6971D273FEF9FF32C84F55A"
+    },
+    {
+      "id": "num_37",
+      "text": "trzydzie\u015Bci siedem",
+      "file": "num_37__1.wav",
+      "durationMs": 905,
+      "hash": "66062A2F456023A7ABDB12910AA5D5605D0618F8D6480AF6716A1A540DCACC75"
+    },
+    {
+      "id": "num_38",
+      "text": "trzydzie\u015Bci osiem",
+      "file": "num_38__1.wav",
+      "durationMs": 916,
+      "hash": "F0F8580B77DA4F6BD7630EADF223EC85F098DBE536B11D3CC8284D07BB3484D1"
+    },
+    {
+      "id": "num_39",
+      "text": "trzydzie\u015Bci dziewi\u0119\u0107",
+      "file": "num_39__1.wav",
+      "durationMs": 895,
+      "hash": "1F7D0091DE45FEB96152165205D678D748B699890A66830BA51C0ECE70FB38AA"
+    },
+    {
+      "id": "num_40",
+      "text": "czterdzie\u015Bci",
+      "file": "num_40__1.wav",
+      "durationMs": 688,
+      "hash": "FA84476E5FA23B3F9EB37BAD96CC66B90374409538FF2F7E7086FF3761D364E1"
+    },
+    {
+      "id": "num_41",
+      "text": "czterdzie\u015Bci jeden",
+      "file": "num_41__1.wav",
+      "durationMs": 954,
+      "hash": "F3EA4F94B7D012BD51E8E042F739797B7C604DD883F8AA4141AA3D38A153203E"
+    },
+    {
+      "id": "num_42",
+      "text": "czterdzie\u015Bci dwie",
+      "file": "num_42__1.wav",
+      "durationMs": 917,
+      "hash": "AFC8BF4F49AF6E2D8D7CEFE7F90034885A3748389B4910470B15F4B0ED28C3F5"
+    },
+    {
+      "id": "num_43",
+      "text": "czterdzie\u015Bci trzy",
+      "file": "num_43__1.wav",
+      "durationMs": 920,
+      "hash": "F795BDECA71632F32A7D3BE922B8074707EFB221EF57DA280D55D7EBAFEF50E2"
+    },
+    {
+      "id": "num_44",
+      "text": "czterdzie\u015Bci cztery",
+      "file": "num_44__1.wav",
+      "durationMs": 1050,
+      "hash": "5A294F9E7CED9ED3D2988FF4803965E7BE04677A887EF4BF5E4F00D5DD6D52F2"
+    },
+    {
+      "id": "num_45",
+      "text": "czterdzie\u015Bci pi\u0119\u0107",
+      "file": "num_45__1.wav",
+      "durationMs": 1008,
+      "hash": "8840F75936A2E0AA854789D08C90EC122DBE914A52A0E1F9014B91E1216FE462"
+    },
+    {
+      "id": "num_46",
+      "text": "czterdzie\u015Bci sze\u015B\u0107",
+      "file": "num_46__1.wav",
+      "durationMs": 1049,
+      "hash": "59E7FED2B73B425BAEB71BD52A83725E3607D15C60DAC265235AA0C47C3129C7"
+    },
+    {
+      "id": "num_47",
+      "text": "czterdzie\u015Bci siedem",
+      "file": "num_47__1.wav",
+      "durationMs": 978,
+      "hash": "A825FD9250D17BB1117B9006266DA69933E1A440D87745836E6A8AA68E0AC925"
+    },
+    {
+      "id": "num_48",
+      "text": "czterdzie\u015Bci osiem",
+      "file": "num_48__1.wav",
+      "durationMs": 1096,
+      "hash": "919673EA79130842E1FA42B085B54DDA34A3AA0CB4960E88F5D01364D91A8542"
+    },
+    {
+      "id": "num_49",
+      "text": "czterdzie\u015Bci dziewi\u0119\u0107",
+      "file": "num_49__1.wav",
+      "durationMs": 1024,
+      "hash": "C0F6DFB4C8899973B5986C6F1023CBF7930D70A404FAD256E36B554DA8EC9C73"
+    },
+    {
+      "id": "num_50",
+      "text": "pi\u0119\u0107dziesi\u0105t",
+      "file": "num_50__1.wav",
+      "durationMs": 609,
+      "hash": "2586BAFE6C851B8208261305D4079B6E31AAB412022812E81C01BE203B4630CA"
+    },
+    {
+      "id": "num_51",
+      "text": "pi\u0119\u0107dziesi\u0105t jeden",
+      "file": "num_51__1.wav",
+      "durationMs": 952,
+      "hash": "3CFBB70A9374DEED846EE3CAAA75AD9AE50FF3EA22B4A8CD9A6EE7F8EAFD42DB"
+    },
+    {
+      "id": "num_52",
+      "text": "pi\u0119\u0107dziesi\u0105t dwie",
+      "file": "num_52__1.wav",
+      "durationMs": 956,
+      "hash": "302E2CDF752608D47D2F8D4EADD33851769481D56607219D855651F571FC2AE8"
+    },
+    {
+      "id": "num_53",
+      "text": "pi\u0119\u0107dziesi\u0105t trzy",
+      "file": "num_53__1.wav",
+      "durationMs": 916,
+      "hash": "1363CC6BAA6BB381DA7A10060461AEE85060FB28744E24859A901A20829DF3F6"
+    },
+    {
+      "id": "num_54",
+      "text": "pi\u0119\u0107dziesi\u0105t cztery",
+      "file": "num_54__1.wav",
+      "durationMs": 916,
+      "hash": "B505C798769F22378A81F2DC33BA69CDA0C6130547AEC0C2CEC3D79E510023A1"
+    },
+    {
+      "id": "num_55",
+      "text": "pi\u0119\u0107dziesi\u0105t pi\u0119\u0107",
+      "file": "num_55__1.wav",
+      "durationMs": 890,
+      "hash": "82F8BA996CDAB31D733C530CCA1BB984B9E9449C961F4DCFC84D7A6A2071CA8B"
+    },
+    {
+      "id": "num_56",
+      "text": "pi\u0119\u0107dziesi\u0105t sze\u015B\u0107",
+      "file": "num_56__1.wav",
+      "durationMs": 863,
+      "hash": "0C9A338CDFCE4C202FBD2E902FA8CA3F0D4E884B1F8B0BAA61748B5E0749F544"
+    },
+    {
+      "id": "num_57",
+      "text": "pi\u0119\u0107dziesi\u0105t siedem",
+      "file": "num_57__1.wav",
+      "durationMs": 910,
+      "hash": "51BACA57BE499B92886BF10401A8CFCB9BE87FF461DDE32775DC063BB73AD1C5"
+    },
+    {
+      "id": "num_58",
+      "text": "pi\u0119\u0107dziesi\u0105t osiem",
+      "file": "num_58__1.wav",
+      "durationMs": 886,
+      "hash": "99CD18CBB26F22D7718AFDABD25B19BBF8B41E3DA3BEF69EFDB4A04BE4AB2E15"
+    },
+    {
+      "id": "num_59",
+      "text": "pi\u0119\u0107dziesi\u0105t dziewi\u0119\u0107",
+      "file": "num_59__1.wav",
+      "durationMs": 974,
+      "hash": "67FC583D0F94C13C7E584708DF6F9F57D2FAE21875BE4C633000D125E2033F66"
+    },
+    {
+      "id": "num_60",
+      "text": "sze\u015B\u0107dziesi\u0105t",
+      "file": "num_60__1.wav",
+      "durationMs": 716,
+      "hash": "B5C7463028E214E1926D2C579B2133028AE58932A66CC7E797A075B7B3F9AD11"
+    },
+    {
+      "id": "unit_s_one",
+      "text": "sekunda",
+      "file": "unit_s_one__1.wav",
+      "durationMs": 651,
+      "hash": "62EF65473E76BA3FA128229CB114CAAA32E42ECC243A73309F765E8A0C948170"
+    },
+    {
+      "id": "unit_s_few",
+      "text": "sekundy",
+      "file": "unit_s_few__1.wav",
+      "durationMs": 645,
+      "hash": "1AF861B7391F904A90A994150452D1BAD972818A6ABE74ED644AD5D8722DFB06"
+    },
+    {
+      "id": "unit_s_many",
+      "text": "sekund",
+      "file": "unit_s_many__1.wav",
+      "durationMs": 483,
+      "hash": "C29E61D86EEA1793EF2C82D5D0F5B081663CA33FDE381199799AECA970618DFE"
+    },
+    {
+      "id": "position/p1",
+      "text": "pozycja pierwsza",
+      "file": "position__p1__1.wav",
+      "durationMs": 875,
+      "hash": "027BF717F52ED63F481AB357588990C8497B46CEF041D39B2BEB0A20D9B89092"
+    },
+    {
+      "id": "position/p2",
+      "text": "pozycja druga",
+      "file": "position__p2__1.wav",
+      "durationMs": 857,
+      "hash": "9683E04E92529C144E147F6866920A70551F21F2DCB69E1C3D55B2B163653A38"
+    },
+    {
+      "id": "position/p3",
+      "text": "pozycja trzecia",
+      "file": "position__p3__1.wav",
+      "durationMs": 903,
+      "hash": "A3995C16D077A5EFDFF24BB2550F9C1A7C7CFA955C20A618957348DDE7292336"
+    },
+    {
+      "id": "position/p4",
+      "text": "pozycja czwarta",
+      "file": "position__p4__1.wav",
+      "durationMs": 910,
+      "hash": "5E32BA9BD56401FA4D616BD2E300EB15B9C8E30188E83CB7F2AAEB41B6B1A049"
+    },
+    {
+      "id": "position/p5",
+      "text": "pozycja pi\u0105ta",
+      "file": "position__p5__1.wav",
+      "durationMs": 872,
+      "hash": "988D23BCC6229882A694D7314C26A7D04BA3314A1B0DE52EA81D074F973AF7B8"
+    },
+    {
+      "id": "position/p6",
+      "text": "pozycja sz\u00F3sta",
+      "file": "position__p6__1.wav",
+      "durationMs": 882,
+      "hash": "D29E2C86D7F824F093710A9F375DAB1D7856A49C5E9E67F2A72284C38B1E60A1"
+    },
+    {
+      "id": "position/p7",
+      "text": "pozycja si\u00F3dma",
+      "file": "position__p7__1.wav",
+      "durationMs": 895,
+      "hash": "D0E01F0214F2125622C100265E199A42A504A9BAAF7842B9F2D51ACD5A074265"
+    },
+    {
+      "id": "position/p8",
+      "text": "pozycja \u00F3sma",
+      "file": "position__p8__1.wav",
+      "durationMs": 940,
+      "hash": "F4CD3D76F24D2965785E7EBF2943E7DA6AACCD570F797C902442E56313E5C610"
+    },
+    {
+      "id": "position/p9",
+      "text": "pozycja dziewi\u0105ta",
+      "file": "position__p9__1.wav",
+      "durationMs": 890,
+      "hash": "E275FA8EECE34B43B3AD1A1E39A6AFCBB4CA5A8A361798EE532FF011B4C849A4"
+    },
+    {
+      "id": "position/p10",
+      "text": "pozycja dziesi\u0105ta",
+      "file": "position__p10__1.wav",
+      "durationMs": 1005,
+      "hash": "904F74E0651FF499AC38DD013818DB67613A601A292268B7E3E46947595CAFF7"
+    },
+    {
+      "id": "position/p11",
+      "text": "pozycja jedenasta",
+      "file": "position__p11__1.wav",
+      "durationMs": 1102,
+      "hash": "49907184774B78CA02CFB1721C51283CFC5C31348CA8C0FB32016E1661D2311F"
+    },
+    {
+      "id": "position/p12",
+      "text": "pozycja dwunasta",
+      "file": "position__p12__1.wav",
+      "durationMs": 928,
+      "hash": "25FCE4D97A4484D502D43B16AB8A3AB60D85150226BE4253EFC35D0103A2E62E"
+    },
+    {
+      "id": "position/p13",
+      "text": "pozycja trzynasta",
+      "file": "position__p13__1.wav",
+      "durationMs": 959,
+      "hash": "9D5CAEFAB8DFD8A3081044A4DFDA1CE76A4E754CAE90613B01D1BC17C4DC1A17"
+    },
+    {
+      "id": "position/p14",
+      "text": "pozycja czternasta",
+      "file": "position__p14__1.wav",
+      "durationMs": 1032,
+      "hash": "8681D655B4BFA6E2827DEEEE1D8BD296D55BDBB708E2B479A90143C4F31D312C"
+    },
+    {
+      "id": "position/p15",
+      "text": "pozycja pi\u0119tnasta",
+      "file": "position__p15__1.wav",
+      "durationMs": 1097,
+      "hash": "573563FFB87CF0B95412967256A3EF3A83A834E3E02C056FB08FD21F88C0EE78"
+    },
+    {
+      "id": "position/p16",
+      "text": "pozycja szesnasta",
+      "file": "position__p16__1.wav",
+      "durationMs": 1054,
+      "hash": "15FB8C549EAFFBFD52C756B8545028BC7874932FC6E60F5B7FD5475BB0A76872"
+    },
+    {
+      "id": "position/p17",
+      "text": "pozycja siedemnasta",
+      "file": "position__p17__1.wav",
+      "durationMs": 1159,
+      "hash": "77541E0E7C29422AFE3E3B3D9CA577A04BBB0BADDC58513BC96C7F0B955374BD"
+    },
+    {
+      "id": "position/p18",
+      "text": "pozycja osiemnasta",
+      "file": "position__p18__1.wav",
+      "durationMs": 1044,
+      "hash": "0ACFC7F5E4C0216F591AB37792D9513CAE5F35916946897203370B6218C3D9B6"
+    },
+    {
+      "id": "position/p19",
+      "text": "pozycja dziewi\u0119tnasta",
+      "file": "position__p19__1.wav",
+      "durationMs": 1147,
+      "hash": "7AEA4E1F6645EE2B21ABC8C4CEFFE6902916E676DEA018806D8E001C0C70AD0A"
+    },
+    {
+      "id": "position/p20",
+      "text": "pozycja dwudziesta",
+      "file": "position__p20__1.wav",
+      "durationMs": 999,
+      "hash": "A5C1FA3260905E32783A79311BC73616E404DE1B484C48E02C725E679876DB5A"
+    },
+    {
+      "id": "position/p21",
+      "text": "pozycja dwudziesta pierwsza",
+      "file": "position__p21__1.wav",
+      "durationMs": 1295,
+      "hash": "C6993994FE7CC0A2428359A9F239E33C0A60202814EA7BD8C01CA7668AEDBCCC"
+    },
+    {
+      "id": "position/p22",
+      "text": "pozycja dwudziesta druga",
+      "file": "position__p22__1.wav",
+      "durationMs": 1262,
+      "hash": "7499AB40CA81C6E119D1979D978DB4C17762DDBC9613752DD4231E1D93F4C30C"
+    },
+    {
+      "id": "position/p23",
+      "text": "pozycja dwudziesta trzecia",
+      "file": "position__p23__1.wav",
+      "durationMs": 1358,
+      "hash": "45180D9E20CE3AA6E80686E837618140A707FE2EAAC71C986259862AC1D2D920"
+    },
+    {
+      "id": "position/p24",
+      "text": "pozycja dwudziesta czwarta",
+      "file": "position__p24__1.wav",
+      "durationMs": 1384,
+      "hash": "6CF53563C4E8A3A6CAC3902C1846BD8CFAB847FC4F66673CE159B4B350C6EF5B"
+    },
+    {
+      "id": "position/p25",
+      "text": "pozycja dwudziesta pi\u0105ta",
+      "file": "position__p25__1.wav",
+      "durationMs": 1312,
+      "hash": "020CAAB0AA26D14E93AED60928234F395447942C21E4E9783DD3B568FA47BDFA"
+    },
+    {
+      "id": "position/p26",
+      "text": "pozycja dwudziesta sz\u00F3sta",
+      "file": "position__p26__1.wav",
+      "durationMs": 1239,
+      "hash": "8376D304B94ACCDE9B67CC900F37611CE31618CD75C379B93F87BDD7942CFABF"
+    },
+    {
+      "id": "position/p27",
+      "text": "pozycja dwudziesta si\u00F3dma",
+      "file": "position__p27__1.wav",
+      "durationMs": 1299,
+      "hash": "BDC24FEB5C0010BC521FF71A0E2D900AEA75E52D3D2A6FEC19013010A8A75EDE"
+    },
+    {
+      "id": "position/p28",
+      "text": "pozycja dwudziesta \u00F3sma",
+      "file": "position__p28__1.wav",
+      "durationMs": 1314,
+      "hash": "19285B4BE0B6C496E27C27BF7E263772395FF449082E7EC368C9ED830DA25A94"
+    },
+    {
+      "id": "position/p29",
+      "text": "pozycja dwudziesta dziewi\u0105ta",
+      "file": "position__p29__1.wav",
+      "durationMs": 1436,
+      "hash": "5778F5320EAEAC81AE0E07DBD8595244BDCD243D431D402C7CBAFA670FFFB790"
+    },
+    {
+      "id": "position/p30",
+      "text": "pozycja trzydziesta",
+      "file": "position__p30__1.wav",
+      "durationMs": 978,
+      "hash": "7EAAC1CA86450476BC96CD6D89F9914E4BFDF0904EDD06BF392853AD977496F0"
+    },
+    {
+      "id": "position/p31",
+      "text": "pozycja trzydziesta pierwsza",
+      "file": "position__p31__1.wav",
+      "durationMs": 1325,
+      "hash": "8E246210063BB94996B020279332EC9818C7C4BC42D147C29A4E48F5FF80B215"
+    },
+    {
+      "id": "position/p32",
+      "text": "pozycja trzydziesta druga",
+      "file": "position__p32__1.wav",
+      "durationMs": 1234,
+      "hash": "BB263F5269983BEF0A19592E40FCB5731CDAFEB44E899D3E6D0BF67C50C154B9"
+    },
+    {
+      "id": "position/p33",
+      "text": "pozycja trzydziesta trzecia",
+      "file": "position__p33__1.wav",
+      "durationMs": 1325,
+      "hash": "B61552F28A61CFA5413B5693173B204803FCF9D37A4BFE63F1188CBEF281BA02"
+    },
+    {
+      "id": "position/p34",
+      "text": "pozycja trzydziesta czwarta",
+      "file": "position__p34__1.wav",
+      "durationMs": 1414,
+      "hash": "92144D13DED9EA0B1735002531107B6986CC032900C5EA3A62A46070AAC8345D"
+    },
+    {
+      "id": "position/p35",
+      "text": "pozycja trzydziesta pi\u0105ta",
+      "file": "position__p35__1.wav",
+      "durationMs": 1308,
+      "hash": "0B36E351D9F008BF7B9BBE28CA735A76DB18995DDB79C0028D9DA567037BC53F"
+    },
+    {
+      "id": "position/p36",
+      "text": "pozycja trzydziesta sz\u00F3sta",
+      "file": "position__p36__1.wav",
+      "durationMs": 1344,
+      "hash": "BDC894C3201B49DB162E6F65DA830C8909B401A3A052D754310B944595DE1F28"
+    },
+    {
+      "id": "position/p37",
+      "text": "pozycja trzydziesta si\u00F3dma",
+      "file": "position__p37__1.wav",
+      "durationMs": 1322,
+      "hash": "CF4F77F0124B5C492946B6C5DE0112AF25A43EA3B0485AD09235DBD68D2EEDBE"
+    },
+    {
+      "id": "position/p38",
+      "text": "pozycja trzydziesta \u00F3sma",
+      "file": "position__p38__1.wav",
+      "durationMs": 1448,
+      "hash": "D53EEF4F82D8E2443AE7230757EC6195346171AF3309055FFF16BA090B7FCE13"
+    },
+    {
+      "id": "position/p39",
+      "text": "pozycja trzydziesta dziewi\u0105ta",
+      "file": "position__p39__1.wav",
+      "durationMs": 1356,
+      "hash": "7D4288FAF9C3E93978A9247758EE8D0FBD3114A71E4D540730C76A8EA40C71F8"
+    },
+    {
+      "id": "position/p40",
+      "text": "pozycja czterdziesta",
+      "file": "position__p40__1.wav",
+      "durationMs": 1037,
+      "hash": "8DFF12F139C131741909E1CDE060FC97D620410336B77EF4F021CF4E83B4166D"
+    },
+    {
+      "id": "position/p41",
+      "text": "pozycja czterdziesta pierwsza",
+      "file": "position__p41__1.wav",
+      "durationMs": 1370,
+      "hash": "0D6D0C73B0810AF67E087DC7503E8A685EC535B85514CD912EC4B814BD2AF527"
+    },
+    {
+      "id": "position/p42",
+      "text": "pozycja czterdziesta druga",
+      "file": "position__p42__1.wav",
+      "durationMs": 1286,
+      "hash": "143669F8AB46E22D2A0FD055841526718DA9E729DD0796BECEC3209763D7D393"
+    },
+    {
+      "id": "position/p43",
+      "text": "pozycja czterdziesta trzecia",
+      "file": "position__p43__1.wav",
+      "durationMs": 1365,
+      "hash": "8B3A5B42C74DE572BEF8A42D9ED228FAFE2FB4D661265F283BDD26AD00102481"
+    },
+    {
+      "id": "position/p44",
+      "text": "pozycja czterdziesta czwarta",
+      "file": "position__p44__1.wav",
+      "durationMs": 1374,
+      "hash": "68EDCB11810CCB335FD535032A4C3AC41A77C5B15FC4A0160B85B37761C9BF47"
+    },
+    {
+      "id": "position/p45",
+      "text": "pozycja czterdziesta pi\u0105ta",
+      "file": "position__p45__1.wav",
+      "durationMs": 1394,
+      "hash": "B996C7763A2C0A9CCF68556758579B7D8A538D7B1C1B1E0FE4F45D91FFCA89A8"
+    },
+    {
+      "id": "position/p46",
+      "text": "pozycja czterdziesta sz\u00F3sta",
+      "file": "position__p46__1.wav",
+      "durationMs": 1413,
+      "hash": "1C973A87BD5BA7C9C8F02F1B4DEE9DEC18D65503DC5C2FF53E654C520AA10427"
+    },
+    {
+      "id": "position/p47",
+      "text": "pozycja czterdziesta si\u00F3dma",
+      "file": "position__p47__1.wav",
+      "durationMs": 1416,
+      "hash": "9C9C27172C7E9C0E3EA2E9919195F8D3088F81BA65063C71A5D1ADFED8B55D04"
+    },
+    {
+      "id": "position/p48",
+      "text": "pozycja czterdziesta \u00F3sma",
+      "file": "position__p48__1.wav",
+      "durationMs": 1370,
+      "hash": "D26C689921D0915F9FC399073A6170C64D885CB05AEA3A7FD923E33097E22411"
+    },
+    {
+      "id": "position/p49",
+      "text": "pozycja czterdziesta dziewi\u0105ta",
+      "file": "position__p49__1.wav",
+      "durationMs": 1448,
+      "hash": "6F8C580B57A73FF8A7031BAE78DDA4E7F845F4A22F6A803A46E37567B9204E4E"
+    },
+    {
+      "id": "position/p50",
+      "text": "pozycja pi\u0119\u0107dziesi\u0105ta",
+      "file": "position__p50__1.wav",
+      "durationMs": 1108,
+      "hash": "12EC24DDE0134989F7CAB95DE8FBD94554C9836994686A499BBDE90BEE7BDDF7"
+    },
+    {
+      "id": "position/p51",
+      "text": "pozycja pi\u0119\u0107dziesi\u0105ta pierwsza",
+      "file": "position__p51__1.wav",
+      "durationMs": 1449,
+      "hash": "5194F21F980369FDF24E7EAE2BE0D1B7C21B217DB125B5527BD327FC27F463FD"
+    },
+    {
+      "id": "position/p52",
+      "text": "pozycja pi\u0119\u0107dziesi\u0105ta druga",
+      "file": "position__p52__1.wav",
+      "durationMs": 1349,
+      "hash": "D3F67381AC72ECE5A7156766E92F3FC63C71EFCFF2F5C040196E95D7923D74A6"
+    },
+    {
+      "id": "position/p53",
+      "text": "pozycja pi\u0119\u0107dziesi\u0105ta trzecia",
+      "file": "position__p53__1.wav",
+      "durationMs": 1474,
+      "hash": "0C4F212B6835A361EC7081EA4A0B325920531BD17EC3EB597C1231327DD014D4"
+    },
+    {
+      "id": "position/p54",
+      "text": "pozycja pi\u0119\u0107dziesi\u0105ta czwarta",
+      "file": "position__p54__1.wav",
+      "durationMs": 1461,
+      "hash": "02265A94D51EF061031ADAAC19D91E3F0443A482B94A5B95945C56BDF4966B16"
+    },
+    {
+      "id": "position/p55",
+      "text": "pozycja pi\u0119\u0107dziesi\u0105ta pi\u0105ta",
+      "file": "position__p55__1.wav",
+      "durationMs": 1432,
+      "hash": "EF332F26BE210DE0AA25E1C1DCA13F463332211F279402006F8BECC4373B4B41"
+    },
+    {
+      "id": "position/p56",
+      "text": "pozycja pi\u0119\u0107dziesi\u0105ta sz\u00F3sta",
+      "file": "position__p56__1.wav",
+      "durationMs": 1458,
+      "hash": "A568C214EAA958CA0AB1C849C3B99FC307B75CBAB3A4C65546354284486707CB"
+    },
+    {
+      "id": "lt_m_1",
+      "text": "jeden",
+      "file": "lt_m_1__1.wav",
+      "durationMs": 507,
+      "hash": "D7B2C9FFC656500041BAB82021E6EE4E217D35022FA684E2B85C3F02AC53DF2F"
+    },
+    {
+      "id": "lt_m_2",
+      "text": "dwa",
+      "file": "lt_m_2__1.wav",
+      "durationMs": 449,
+      "hash": "6A65CEDD93076504B7FF9C82C4DC98B3C1DA82A9CC6531A22EA0581A80784C28"
+    },
+    {
+      "id": "lt_m_3",
+      "text": "trzy",
+      "file": "lt_m_3__1.wav",
+      "durationMs": 260,
+      "hash": "7D178A0DC97DD4B16B0CA8C5FF84C6D4618F587FF05F540DF32424F10645EC37"
+    },
+    {
+      "id": "lt_m_4",
+      "text": "cztery",
+      "file": "lt_m_4__1.wav",
+      "durationMs": 479,
+      "hash": "C76C45AA2823A3B7FC3B452352750E26C583750623968F65C9DE45DA3F025B74"
+    },
+    {
+      "id": "lt_m_5",
+      "text": "pi\u0119\u0107",
+      "file": "lt_m_5__1.wav",
+      "durationMs": 388,
+      "hash": "777CA331D9BB5DDBE6CA76A350DCA3143B93CF4E3A0BEDDE3023AB5C2D890B87"
+    },
+    {
+      "id": "lt_m_6",
+      "text": "sze\u015B\u0107",
+      "file": "lt_m_6__1.wav",
+      "durationMs": 444,
+      "hash": "64FD22A2FD33B7893B17AA5E7E2EF03143B9B39CDA8582B13C39805597CED10E"
+    },
+    {
+      "id": "lt_m_7",
+      "text": "siedem",
+      "file": "lt_m_7__1.wav",
+      "durationMs": 525,
+      "hash": "FEDBF24F38D02F49C5B8CA4D93088DEF4842FCA077344DFEAFA8C86545E57160"
+    },
+    {
+      "id": "lt_m_8",
+      "text": "osiem",
+      "file": "lt_m_8__1.wav",
+      "durationMs": 458,
+      "hash": "A4234072021B00721A75E1CC6426CE2F981D97EF77DD3ABC56A32638450737E2"
+    },
+    {
+      "id": "lt_m_9",
+      "text": "dziewi\u0119\u0107",
+      "file": "lt_m_9__1.wav",
+      "durationMs": 599,
+      "hash": "8E3F2B837CB088A218318563096BD2FB433B583842CB89E36855770187715850"
+    },
+    {
+      "id": "lt_s_00",
+      "text": "zero zero",
+      "file": "lt_s_00__1.wav",
+      "durationMs": 634,
+      "hash": "472CAB57A89E38D2F4254FB5160FE600BA02DCBCC15AF990181E8F39CBCE238F"
+    },
+    {
+      "id": "lt_s_01",
+      "text": "zero jeden",
+      "file": "lt_s_01__1.wav",
+      "durationMs": 737,
+      "hash": "5441A0300E29A0891029AA12D9C784413490535562F7BC664245730231DCE8EB"
+    },
+    {
+      "id": "lt_s_02",
+      "text": "zero dwa",
+      "file": "lt_s_02__1.wav",
+      "durationMs": 680,
+      "hash": "A5E3B37C2A07F03C3318DB5DB916355C85B43C203F9453ADC4A0CDDAA1A459B0"
+    },
+    {
+      "id": "lt_s_03",
+      "text": "zero trzy",
+      "file": "lt_s_03__1.wav",
+      "durationMs": 651,
+      "hash": "1B836D097ED73124B8D7910BB2646244C0F833EFF4FA9B3E324B1B6066B4E8F4"
+    },
+    {
+      "id": "lt_s_04",
+      "text": "zero cztery",
+      "file": "lt_s_04__1.wav",
+      "durationMs": 769,
+      "hash": "AC91AD5F940428B7D17F6BED089DCE0440CB428B8199F6791C0BDA2E828AA0FB"
+    },
+    {
+      "id": "lt_s_05",
+      "text": "zero pi\u0119\u0107",
+      "file": "lt_s_05__1.wav",
+      "durationMs": 756,
+      "hash": "74B3EDABC15792762300889FF14486C16F7FD380796C835781D4B705FC4BD83B"
+    },
+    {
+      "id": "lt_s_06",
+      "text": "zero sze\u015B\u0107",
+      "file": "lt_s_06__1.wav",
+      "durationMs": 767,
+      "hash": "B63BFCCA5A645E6BCDB3942FAE3B57A028DCD5AFB4B08468E12DE23B55F9CA1E"
+    },
+    {
+      "id": "lt_s_07",
+      "text": "zero siedem",
+      "file": "lt_s_07__1.wav",
+      "durationMs": 770,
+      "hash": "42B6FF22DA17DCD51B7BABB10A425EEA5CBC062067A2C6C1078D140C0D5016DA"
+    },
+    {
+      "id": "lt_s_08",
+      "text": "zero osiem",
+      "file": "lt_s_08__1.wav",
+      "durationMs": 815,
+      "hash": "7E098FECE893202340E80D99EA9F79B0A808702720A749D8D122907E9398725E"
+    },
+    {
+      "id": "lt_s_09",
+      "text": "zero dziewi\u0119\u0107",
+      "file": "lt_s_09__1.wav",
+      "durationMs": 822,
+      "hash": "355B3715A9D8283C5CBE4ED01258119FA5D3937D0172A9055198C0906E0538A4"
+    },
+    {
+      "id": "lt_s_10",
+      "text": "dziesi\u0119\u0107",
+      "file": "lt_s_10__1.wav",
+      "durationMs": 603,
+      "hash": "DC012F29F2ED985B5C26C1E66CA6AF6CB7BB39340F68B3C84F6BD74B8FD9A01C"
+    },
+    {
+      "id": "lt_s_11",
+      "text": "jedena\u015Bcie",
+      "file": "lt_s_11__1.wav",
+      "durationMs": 733,
+      "hash": "EC7B4CAC778C63866877D24D6A2B50114BB27313FF66B720AA62B9961BC9F463"
+    },
+    {
+      "id": "lt_s_12",
+      "text": "dwana\u015Bcie",
+      "file": "lt_s_12__1.wav",
+      "durationMs": 694,
+      "hash": "5EC0F2A3F477D519A74BB4382321BAD80B32AC61AAEA76E80107E4681B18D421"
+    },
+    {
+      "id": "lt_s_13",
+      "text": "trzyna\u015Bcie",
+      "file": "lt_s_13__1.wav",
+      "durationMs": 596,
+      "hash": "04449F716532394983FFBC88D644AAF0522BA181D7F5721A4754A55DAFB06C15"
+    },
+    {
+      "id": "lt_s_14",
+      "text": "czterna\u015Bcie",
+      "file": "lt_s_14__1.wav",
+      "durationMs": 612,
+      "hash": "E24ACE5268F7D7ED735FAE31C6FBC4926B0F4BCA94ACFA26979B78B9E0D8C5B7"
+    },
+    {
+      "id": "lt_s_15",
+      "text": "pi\u0119tna\u015Bcie",
+      "file": "lt_s_15__1.wav",
+      "durationMs": 667,
+      "hash": "64EBF5A0941CA9585FEC5C5B502F1B8116FE699AFC73B8C37BED417176BD860D"
+    },
+    {
+      "id": "lt_s_16",
+      "text": "szesna\u015Bcie",
+      "file": "lt_s_16__1.wav",
+      "durationMs": 668,
+      "hash": "9F1EB5B986D293274A09A1CFCA254803CEFC42C7EFF4D8001906D5528549B0F5"
+    },
+    {
+      "id": "lt_s_17",
+      "text": "siedemna\u015Bcie",
+      "file": "lt_s_17__1.wav",
+      "durationMs": 820,
+      "hash": "1DFF213182BB716F94F7EC9F7AEC94AD649744A6CAA3CD45B9DB178F8CC1BE59"
+    },
+    {
+      "id": "lt_s_18",
+      "text": "osiemna\u015Bcie",
+      "file": "lt_s_18__1.wav",
+      "durationMs": 780,
+      "hash": "1305CF15BB8D77FDAC583841C35C0A075CB987FA37B2468954631DB224427FE1"
+    },
+    {
+      "id": "lt_s_19",
+      "text": "dziewi\u0119tna\u015Bcie",
+      "file": "lt_s_19__1.wav",
+      "durationMs": 800,
+      "hash": "DB29FDAAAC530780E4E6D5279990D1151A027B096DAD566EB1413F0243902065"
+    },
+    {
+      "id": "lt_s_20",
+      "text": "dwadzie\u015Bcia",
+      "file": "lt_s_20__1.wav",
+      "durationMs": 680,
+      "hash": "AD4B729406014B1CF78C6AEDA5D59ECC95BEF980DF698CFE807E4C8FFB4551A8"
+    },
+    {
+      "id": "lt_s_21",
+      "text": "dwadzie\u015Bcia jeden",
+      "file": "lt_s_21__1.wav",
+      "durationMs": 985,
+      "hash": "40A349199E2EC5419FC92845D52DCB9B3A4A5F165064213086AE61A0349F8EC4"
+    },
+    {
+      "id": "lt_s_22",
+      "text": "dwadzie\u015Bcia dwa",
+      "file": "lt_s_22__1.wav",
+      "durationMs": 937,
+      "hash": "D5FA1874318ED72D130C381B9D3B785ED41D7987F62831CCCC67CEAD7FF67F85"
+    },
+    {
+      "id": "lt_s_23",
+      "text": "dwadzie\u015Bcia trzy",
+      "file": "lt_s_23__1.wav",
+      "durationMs": 858,
+      "hash": "4B9C312F3D7384FD344D2CEC64B8190FC4B27ACCAADD7A2B4E2648D5784B1572"
+    },
+    {
+      "id": "lt_s_24",
+      "text": "dwadzie\u015Bcia cztery",
+      "file": "lt_s_24__1.wav",
+      "durationMs": 960,
+      "hash": "B506806D90D1C68DE12DD74D6F27F0AB2514C7ADE74819D6E58339F18A9E51B0"
+    },
+    {
+      "id": "lt_s_25",
+      "text": "dwadzie\u015Bcia pi\u0119\u0107",
+      "file": "lt_s_25__1.wav",
+      "durationMs": 986,
+      "hash": "E6EA01FA54944BA57EA1CA95F4DC1668F062FC01ABD24C5BD5F775765D86C582"
+    },
+    {
+      "id": "lt_s_26",
+      "text": "dwadzie\u015Bcia sze\u015B\u0107",
+      "file": "lt_s_26__1.wav",
+      "durationMs": 960,
+      "hash": "896ECEB7B6B42299661095D6D70BE27E464DE7E60A8009978412431D54FE06CD"
+    },
+    {
+      "id": "lt_s_27",
+      "text": "dwadzie\u015Bcia siedem",
+      "file": "lt_s_27__1.wav",
+      "durationMs": 950,
+      "hash": "B5613C171A1770E1B28B3D7D4F2EC52897FC0C49F3D0D7E33E8F21C27AD8F286"
+    },
+    {
+      "id": "lt_s_28",
+      "text": "dwadzie\u015Bcia osiem",
+      "file": "lt_s_28__1.wav",
+      "durationMs": 1012,
+      "hash": "678B4E513489C818FB730020513B87050AB7855E89FAF2F5CDFE63CCBE2EDE9E"
+    },
+    {
+      "id": "lt_s_29",
+      "text": "dwadzie\u015Bcia dziewi\u0119\u0107",
+      "file": "lt_s_29__1.wav",
+      "durationMs": 992,
+      "hash": "4C788F4D284666CBBA138FD07AFB9767854BB50DA1D7B17F41EF3A6AED0E16B3"
+    },
+    {
+      "id": "lt_s_30",
+      "text": "trzydzie\u015Bci",
+      "file": "lt_s_30__1.wav",
+      "durationMs": 589,
+      "hash": "D7A19B0A18F4E693E9EEE84C93D2D524C6CF743026D6BD3EB2B80E9CC61912BC"
+    },
+    {
+      "id": "lt_s_31",
+      "text": "trzydzie\u015Bci jeden",
+      "file": "lt_s_31__1.wav",
+      "durationMs": 916,
+      "hash": "38826E327B4D3AC066CB1F72B5909E1E6E52EE32A6CAF96959490AE9351F5B06"
+    },
+    {
+      "id": "lt_s_32",
+      "text": "trzydzie\u015Bci dwa",
+      "file": "lt_s_32__1.wav",
+      "durationMs": 782,
+      "hash": "3B60640B7F3457D7D67099801679DCCBACE1089144866B4DFF57D43A57CE759F"
+    },
+    {
+      "id": "lt_s_33",
+      "text": "trzydzie\u015Bci trzy",
+      "file": "lt_s_33__1.wav",
+      "durationMs": 770,
+      "hash": "C80192D85DDC3F483F3523D62FE074DDBEB5ADFE74CD03F72D8FD1395E1C5014"
+    },
+    {
+      "id": "lt_s_34",
+      "text": "trzydzie\u015Bci cztery",
+      "file": "lt_s_34__1.wav",
+      "durationMs": 826,
+      "hash": "8B7DBADBA147BEF9481DA045DBD1B469EFC0F028D6B2B36053DD714E9E01578A"
+    },
+    {
+      "id": "lt_s_35",
+      "text": "trzydzie\u015Bci pi\u0119\u0107",
+      "file": "lt_s_35__1.wav",
+      "durationMs": 865,
+      "hash": "5C2A816C8F27ACC05F9F2FCC3A017152B1C25F658BAABBDD940682E959CA260B"
+    },
+    {
+      "id": "lt_s_36",
+      "text": "trzydzie\u015Bci sze\u015B\u0107",
+      "file": "lt_s_36__1.wav",
+      "durationMs": 878,
+      "hash": "F4F8BC5E093B1F21B63BB6076DC86A70A9FC1D56D6971D273FEF9FF32C84F55A"
+    },
+    {
+      "id": "lt_s_37",
+      "text": "trzydzie\u015Bci siedem",
+      "file": "lt_s_37__1.wav",
+      "durationMs": 904,
+      "hash": "66062A2F456023A7ABDB12910AA5D5605D0618F8D6480AF6716A1A540DCACC75"
+    },
+    {
+      "id": "lt_s_38",
+      "text": "trzydzie\u015Bci osiem",
+      "file": "lt_s_38__1.wav",
+      "durationMs": 912,
+      "hash": "F0F8580B77DA4F6BD7630EADF223EC85F098DBE536B11D3CC8284D07BB3484D1"
+    },
+    {
+      "id": "lt_s_39",
+      "text": "trzydzie\u015Bci dziewi\u0119\u0107",
+      "file": "lt_s_39__1.wav",
+      "durationMs": 960,
+      "hash": "1F7D0091DE45FEB96152165205D678D748B699890A66830BA51C0ECE70FB38AA"
+    },
+    {
+      "id": "lt_s_40",
+      "text": "czterdzie\u015Bci",
+      "file": "lt_s_40__1.wav",
+      "durationMs": 700,
+      "hash": "FA84476E5FA23B3F9EB37BAD96CC66B90374409538FF2F7E7086FF3761D364E1"
+    },
+    {
+      "id": "lt_s_41",
+      "text": "czterdzie\u015Bci jeden",
+      "file": "lt_s_41__1.wav",
+      "durationMs": 992,
+      "hash": "F3EA4F94B7D012BD51E8E042F739797B7C604DD883F8AA4141AA3D38A153203E"
+    },
+    {
+      "id": "lt_s_42",
+      "text": "czterdzie\u015Bci dwa",
+      "file": "lt_s_42__1.wav",
+      "durationMs": 930,
+      "hash": "C4AC0FF98F7E1B7CBCAD980F95704B943B7EE1A1CAC029D2DD2ED99557765F71"
+    },
+    {
+      "id": "lt_s_43",
+      "text": "czterdzie\u015Bci trzy",
+      "file": "lt_s_43__1.wav",
+      "durationMs": 947,
+      "hash": "F795BDECA71632F32A7D3BE922B8074707EFB221EF57DA280D55D7EBAFEF50E2"
+    },
+    {
+      "id": "lt_s_44",
+      "text": "czterdzie\u015Bci cztery",
+      "file": "lt_s_44__1.wav",
+      "durationMs": 1048,
+      "hash": "5A294F9E7CED9ED3D2988FF4803965E7BE04677A887EF4BF5E4F00D5DD6D52F2"
+    },
+    {
+      "id": "lt_s_45",
+      "text": "czterdzie\u015Bci pi\u0119\u0107",
+      "file": "lt_s_45__1.wav",
+      "durationMs": 982,
+      "hash": "8840F75936A2E0AA854789D08C90EC122DBE914A52A0E1F9014B91E1216FE462"
+    },
+    {
+      "id": "lt_s_46",
+      "text": "czterdzie\u015Bci sze\u015B\u0107",
+      "file": "lt_s_46__1.wav",
+      "durationMs": 1014,
+      "hash": "59E7FED2B73B425BAEB71BD52A83725E3607D15C60DAC265235AA0C47C3129C7"
+    },
+    {
+      "id": "lt_s_47",
+      "text": "czterdzie\u015Bci siedem",
+      "file": "lt_s_47__1.wav",
+      "durationMs": 1036,
+      "hash": "A825FD9250D17BB1117B9006266DA69933E1A440D87745836E6A8AA68E0AC925"
+    },
+    {
+      "id": "lt_s_48",
+      "text": "czterdzie\u015Bci osiem",
+      "file": "lt_s_48__1.wav",
+      "durationMs": 1012,
+      "hash": "919673EA79130842E1FA42B085B54DDA34A3AA0CB4960E88F5D01364D91A8542"
+    },
+    {
+      "id": "lt_s_49",
+      "text": "czterdzie\u015Bci dziewi\u0119\u0107",
+      "file": "lt_s_49__1.wav",
+      "durationMs": 1082,
+      "hash": "C0F6DFB4C8899973B5986C6F1023CBF7930D70A404FAD256E36B554DA8EC9C73"
+    },
+    {
+      "id": "lt_s_50",
+      "text": "pi\u0119\u0107dziesi\u0105t",
+      "file": "lt_s_50__1.wav",
+      "durationMs": 650,
+      "hash": "2586BAFE6C851B8208261305D4079B6E31AAB412022812E81C01BE203B4630CA"
+    },
+    {
+      "id": "lt_s_51",
+      "text": "pi\u0119\u0107dziesi\u0105t jeden",
+      "file": "lt_s_51__1.wav",
+      "durationMs": 799,
+      "hash": "3CFBB70A9374DEED846EE3CAAA75AD9AE50FF3EA22B4A8CD9A6EE7F8EAFD42DB"
+    },
+    {
+      "id": "lt_s_52",
+      "text": "pi\u0119\u0107dziesi\u0105t dwa",
+      "file": "lt_s_52__1.wav",
+      "durationMs": 899,
+      "hash": "74A2FF1DE95EE8C49E2EC177B3F13B86EF19E56DC4DBD42E2A195F1A79BC4F4F"
+    },
+    {
+      "id": "lt_s_53",
+      "text": "pi\u0119\u0107dziesi\u0105t trzy",
+      "file": "lt_s_53__1.wav",
+      "durationMs": 923,
+      "hash": "1363CC6BAA6BB381DA7A10060461AEE85060FB28744E24859A901A20829DF3F6"
+    },
+    {
+      "id": "lt_s_54",
+      "text": "pi\u0119\u0107dziesi\u0105t cztery",
+      "file": "lt_s_54__1.wav",
+      "durationMs": 876,
+      "hash": "B505C798769F22378A81F2DC33BA69CDA0C6130547AEC0C2CEC3D79E510023A1"
+    },
+    {
+      "id": "lt_s_55",
+      "text": "pi\u0119\u0107dziesi\u0105t pi\u0119\u0107",
+      "file": "lt_s_55__1.wav",
+      "durationMs": 931,
+      "hash": "82F8BA996CDAB31D733C530CCA1BB984B9E9449C961F4DCFC84D7A6A2071CA8B"
+    },
+    {
+      "id": "lt_s_56",
+      "text": "pi\u0119\u0107dziesi\u0105t sze\u015B\u0107",
+      "file": "lt_s_56__1.wav",
+      "durationMs": 871,
+      "hash": "0C9A338CDFCE4C202FBD2E902FA8CA3F0D4E884B1F8B0BAA61748B5E0749F544"
+    },
+    {
+      "id": "lt_s_57",
+      "text": "pi\u0119\u0107dziesi\u0105t siedem",
+      "file": "lt_s_57__1.wav",
+      "durationMs": 906,
+      "hash": "51BACA57BE499B92886BF10401A8CFCB9BE87FF461DDE32775DC063BB73AD1C5"
+    },
+    {
+      "id": "lt_s_58",
+      "text": "pi\u0119\u0107dziesi\u0105t osiem",
+      "file": "lt_s_58__1.wav",
+      "durationMs": 949,
+      "hash": "99CD18CBB26F22D7718AFDABD25B19BBF8B41E3DA3BEF69EFDB4A04BE4AB2E15"
+    },
+    {
+      "id": "lt_s_59",
+      "text": "pi\u0119\u0107dziesi\u0105t dziewi\u0119\u0107",
+      "file": "lt_s_59__1.wav",
+      "durationMs": 984,
+      "hash": "67FC583D0F94C13C7E584708DF6F9F57D2FAE21875BE4C633000D125E2033F66"
+    },
+    {
+      "id": "lt_t_0",
+      "text": "i zero",
+      "file": "lt_t_0__1.wav",
+      "durationMs": 493,
+      "hash": "1240BFF915662D2A3C574282D645AAD6BE7985934BDEAB800BFF50E1B242B8AF"
+    },
+    {
+      "id": "lt_t_1",
+      "text": "i jeden",
+      "file": "lt_t_1__1.wav",
+      "durationMs": 631,
+      "hash": "6F78C2D583DB712F173ABF95FBE54CB635BEB9D6977AD2A26542621930CBDBD4"
+    },
+    {
+      "id": "lt_t_2",
+      "text": "i dwa",
+      "file": "lt_t_2__1.wav",
+      "durationMs": 509,
+      "hash": "4C99D9275C58F42DF3BF9256108BAC22E45C323101AF7ECB990C17435CA1C764"
+    },
+    {
+      "id": "lt_t_3",
+      "text": "i trzy",
+      "file": "lt_t_3__1.wav",
+      "durationMs": 525,
+      "hash": "9C61BAF971BC4ECAD928780633165ADC54C5DDD0BE8A76E5DC8F34BC189C0686"
+    },
+    {
+      "id": "lt_t_4",
+      "text": "i cztery",
+      "file": "lt_t_4__1.wav",
+      "durationMs": 567,
+      "hash": "0569646EE6FDC4862477D8C293D69CA409A0C9F20626C68BD995CA1A9E0D90A5"
+    },
+    {
+      "id": "lt_t_5",
+      "text": "i pi\u0119\u0107",
+      "file": "lt_t_5__1.wav",
+      "durationMs": 583,
+      "hash": "C0B5675EC9A28313DE6439278EB5D90BD0CCE39982F9B9FAB2C81F5093E22AC1"
+    },
+    {
+      "id": "lt_t_6",
+      "text": "i sze\u015B\u0107",
+      "file": "lt_t_6__1.wav",
+      "durationMs": 543,
+      "hash": "2D36D2594FC877778BE3AF2801C09B18EDE99CCC6FCE78CB2240875CC2143C09"
+    },
+    {
+      "id": "lt_t_7",
+      "text": "i siedem",
+      "file": "lt_t_7__1.wav",
+      "durationMs": 626,
+      "hash": "51039F0A805AB06071F36CCB97920CFDA7F621C795724ED938B3784E14404A70"
+    },
+    {
+      "id": "lt_t_8",
+      "text": "i osiem",
+      "file": "lt_t_8__1.wav",
+      "durationMs": 611,
+      "hash": "3D4BF6ECC67EA2D1D70833835BF3F43245BE8DB2CFFAF3C0958659AB80007619"
+    },
+    {
+      "id": "lt_t_9",
+      "text": "i dziewi\u0119\u0107",
+      "file": "lt_t_9__1.wav",
+      "durationMs": 625,
+      "hash": "7029E03CD8417D0F6ACC1887A0E6990CE773FFEA19C1DC74FCD60060B9A29449"
+    }
+  ]
+}

@@ -1,0 +1,2577 @@
+{
+  "version": 1,
+  "language": "en",
+  "voice": "en_GB-alan-medium",
+  "sampleRate": 22050,
+  "phrases": [
+    {
+      "id": "flags/black_flag",
+      "text": "we\u0027re shown the black flag",
+      "file": "flags__black_flag__1.wav",
+      "durationMs": 1524,
+      "hash": "A867A22BB2411F43E6A1259A3FF3A86A70FA2E804BB7E516C1F0E6959BB73EF7"
+    },
+    {
+      "id": "flags/black_flag",
+      "text": "black flag, we\u0027re being shown the black flag",
+      "file": "flags__black_flag__2.wav",
+      "durationMs": 2798,
+      "hash": "2CF810D4AED0804A4559E2804BCD9A722905E271A323978463E6931A82CFC27B"
+    },
+    {
+      "id": "flags/black_flag",
+      "text": "black flag",
+      "file": "flags__black_flag__3.wav",
+      "durationMs": 848,
+      "hash": "D8E1301697DC0B12C55928D1F3B016D968EAE01CFD1B1A3C396CD2FCA3E85B7A"
+    },
+    {
+      "id": "flags/blue_flag",
+      "text": "blue flag",
+      "file": "flags__blue_flag__1.wav",
+      "durationMs": 821,
+      "hash": "1E9D6B2AC0DD9020B56A4894D0E7EAED7D5D429386047189AB7E947976EE3158"
+    },
+    {
+      "id": "flags/yellow_flag",
+      "text": "yellow flag",
+      "file": "flags__yellow_flag__1.wav",
+      "durationMs": 880,
+      "hash": "EA025C01E6C64580284E3F965D94C1E7D5BC422647EEA101FF87A10EBA564F70"
+    },
+    {
+      "id": "flags/yellow_flag",
+      "text": "yellow flag, watch out",
+      "file": "flags__yellow_flag__2.wav",
+      "durationMs": 1739,
+      "hash": "73548119E85C854F9B59877F2ECBD0D8FFAE489F54AD760DC4B58244C8640CA0"
+    },
+    {
+      "id": "flags/yellow_flag",
+      "text": "yellow flag, keep your wits about you, mate",
+      "file": "flags__yellow_flag__3.wav",
+      "durationMs": 2874,
+      "hash": "3AEA8190351196D78C45235F6F265C945962BB56E929FBFAE8363E0934B3C2A1"
+    },
+    {
+      "id": "fuel/four_laps_fuel",
+      "text": "you got about 4 laps of fuel left",
+      "file": "fuel__four_laps_fuel__1.wav",
+      "durationMs": 2403,
+      "hash": "7EE2FE9ED7B7566093F74CE4CA70AB589FA4A41B3E6E7F3D8FF02EDCF63F8444"
+    },
+    {
+      "id": "fuel/four_laps_fuel",
+      "text": "we estimate 4 laps fuel remaining",
+      "file": "fuel__four_laps_fuel__2.wav",
+      "durationMs": 2579,
+      "hash": "076BC6F6C758C5FC3605B20EC359BCD5CE31B9E7B055E87486C5D071E422A6DE"
+    },
+    {
+      "id": "fuel/one_lap_fuel",
+      "text": "you\u0027ve only got enough fuel for this lap",
+      "file": "fuel__one_lap_fuel__1.wav",
+      "durationMs": 2189,
+      "hash": "8D9FEF6793F1D397C6372EA9BB827D6706DD5067DF2DD5B711F9DDDA58E70E57"
+    },
+    {
+      "id": "fuel/one_lap_fuel",
+      "text": "this is the last lap of fuel",
+      "file": "fuel__one_lap_fuel__2.wav",
+      "durationMs": 1744,
+      "hash": "DFB5B5678648ECAB19E2B58810AD57C87CBE74D11A6B7717AD4AA53B3FAC381A"
+    },
+    {
+      "id": "fuel/one_lap_fuel",
+      "text": "we think you\u0027ll be out of fuel on the next lap",
+      "file": "fuel__one_lap_fuel__3.wav",
+      "durationMs": 2566,
+      "hash": "50C37FB3E40918B62090C5A905A2D9AAB157B08A542965270027FFCBBA3F1FEF"
+    },
+    {
+      "id": "fuel/two_laps_fuel",
+      "text": "only 2 laps of fuel left",
+      "file": "fuel__two_laps_fuel__1.wav",
+      "durationMs": 2171,
+      "hash": "11F7F8DA2ABF4DBDCA65E06B687410D3059DF21222C94C376E68860F04248441"
+    },
+    {
+      "id": "fuel/two_laps_fuel",
+      "text": "2 laps of fuel remaining",
+      "file": "fuel__two_laps_fuel__2.wav",
+      "durationMs": 1868,
+      "hash": "7B53B0582FC2E9FC85BC1F22A97A108B69A13F6EE15925BA6DD5DAB7AF30C075"
+    },
+    {
+      "id": "fuel/two_laps_fuel",
+      "text": "only 2 more laps of fuel",
+      "file": "fuel__two_laps_fuel__3.wav",
+      "durationMs": 1905,
+      "hash": "96B864CFEB54107A35DA029637853A375F3736F876C895C8705897CE88C29B09"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "okay, it\u0027s over",
+      "file": "lap_counter__finished_race__1.wav",
+      "durationMs": 1465,
+      "hash": "82336C5BB706315FE8F8715D237D187C887ED6A154B5FD50D6401752E2696AE5"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "there\u0027s the checkered flag",
+      "file": "lap_counter__finished_race__2.wav",
+      "durationMs": 1406,
+      "hash": "E0B1081BE03A3B9DB55E903CE01E973DE5104310C7ABF2D9EA4B7527CB2B6FA4"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "that\u0027s it, we\u0027re done",
+      "file": "lap_counter__finished_race__3.wav",
+      "durationMs": 1447,
+      "hash": "77A60D04DBADDECC5158EFC700C0F97D2E3401753A53D10DCDC0C4683230D3B0"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "that\u0027s the end of the race, we\u0027ll get \u0027em next time",
+      "file": "lap_counter__finished_race__4.wav",
+      "durationMs": 3333,
+      "hash": "1980DF9AAB1EFEA801D2F5618D7793A274B5D61CF50B27AF39EF320504084221"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "there we go, it\u0027s over, bring it back round",
+      "file": "lap_counter__finished_race__5.wav",
+      "durationMs": 2937,
+      "hash": "63F7FDBAD562382A41732BA60763E6B39CA4019F0094B48A22387A85B4125B83"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "okay, we\u0027re done",
+      "file": "lap_counter__finished_race__6.wav",
+      "durationMs": 1417,
+      "hash": "31839FEE93B198274E0CAB69D55EBE60785CB3454C053EE9201A792C3377925F"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "that\u0027s the end of the race, never mind",
+      "file": "lap_counter__finished_race__7.wav",
+      "durationMs": 2603,
+      "hash": "7478AB16DB56C5C4F55D8B9A7BAC0ACCB1C7DC1F9C18C029B26AEEF1A1AA4E2F"
+    },
+    {
+      "id": "lap_counter/finished_race",
+      "text": "that\u0027s the end of the race, bad luck, mate",
+      "file": "lap_counter__finished_race__8.wav",
+      "durationMs": 2803,
+      "hash": "A6076432C57D64F7D22ABAA1DCBA39E85507582524AF07B7D54DEFD6A0320342"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "go, go, go",
+      "file": "lap_counter__green_green_green__1.wav",
+      "durationMs": 1295,
+      "hash": "62B802F1B394A5EF234D3A5E178031E81BAD0422949A3FB4A993E632FFB013A6"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "floor it, green, green, green",
+      "file": "lap_counter__green_green_green__2.wav",
+      "durationMs": 2139,
+      "hash": "3596898D61F27FCE9414F7BE88A5178FBC478B51785C9978F84622FC0B114CC2"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "go, nail it",
+      "file": "lap_counter__green_green_green__3.wav",
+      "durationMs": 1210,
+      "hash": "1C6586E9873111DEC994620A596649BCDEE9B34CDEB4664916214B9BA056E1EB"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "go",
+      "file": "lap_counter__green_green_green__4.wav",
+      "durationMs": 365,
+      "hash": "50BD0EA11A28B3D8B5C0300C880535CF47BBE5362AB6412DEBFE208BA0B64CD0"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "green, green, green",
+      "file": "lap_counter__green_green_green__5.wav",
+      "durationMs": 1677,
+      "hash": "F9979E5F31D88388582A21E61ADF2318304BB77F5BABBD3AEE7C220B4ECE00BB"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "let\u0027s go",
+      "file": "lap_counter__green_green_green__6.wav",
+      "durationMs": 797,
+      "hash": "65B2D914E2791CAAC06BC26D21AF9B161D98850D683EDFF19E3D9AD0B36A4E84"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "floor it",
+      "file": "lap_counter__green_green_green__7.wav",
+      "durationMs": 652,
+      "hash": "62A9F40DF51D16AF4DEAA41E492D3F8BA55C70DE22EDD21E36439BD7E987182F"
+    },
+    {
+      "id": "lap_counter/green_green_green",
+      "text": "green, let\u0027s go, let\u0027s go",
+      "file": "lap_counter__green_green_green__8.wav",
+      "durationMs": 2316,
+      "hash": "25D0BC78E145F40440B965D1F27959BAD3F8A565F299B764ED6C11EA0305A105"
+    },
+    {
+      "id": "lap_counter/last_lap",
+      "text": "one more lap to go",
+      "file": "lap_counter__last_lap__1.wav",
+      "durationMs": 1439,
+      "hash": "18CDB2F3E8A406AD488C1CFB9162F4434628D7AB5A3BE29174F956FFF7823024"
+    },
+    {
+      "id": "lap_counter/last_lap",
+      "text": "one more to go",
+      "file": "lap_counter__last_lap__2.wav",
+      "durationMs": 1080,
+      "hash": "835A8A9F1A794E2BC28D471B64642EAC1E31337106565CE206725D341ECE0F18"
+    },
+    {
+      "id": "lap_counter/last_lap",
+      "text": "last lap",
+      "file": "lap_counter__last_lap__3.wav",
+      "durationMs": 727,
+      "hash": "6757A4058370DB996DF8850609D195EA0292923C0172AEE2AB13E2E842F9EE72"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "that\u0027s your fastest lap today",
+      "file": "lap_times__personal_best__1.wav",
+      "durationMs": 1906,
+      "hash": "D746C086A58E61B5E2B020CC896F2199B74379F288918E0BC9088CB55B68B364"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "good lap, that\u0027s your quickest so far",
+      "file": "lap_times__personal_best__2.wav",
+      "durationMs": 2381,
+      "hash": "026091E6092669A54D3F9E57E35758FDDA0E15103F0803888866EE2AD83CF255"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "that\u0027s your best lap in this session",
+      "file": "lap_times__personal_best__3.wav",
+      "durationMs": 2028,
+      "hash": "AC4667F8CF7D9F63000C55E2773C03DA28075E1D87053BCF908D0E9A3EEFF2BA"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "good lap, that\u0027s your best in the session",
+      "file": "lap_times__personal_best__4.wav",
+      "durationMs": 2536,
+      "hash": "2FFDA01F170B7C01B957BCE2B9653D461D5428AF9485A1B56441D7A3F09D0670"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "good lap, that\u0027s your quickest today",
+      "file": "lap_times__personal_best__5.wav",
+      "durationMs": 2265,
+      "hash": "970237E4586C3D854B20697D5753489AF30547D6FAC058208B4683B462C660C0"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "that\u0027s your fastest lap",
+      "file": "lap_times__personal_best__6.wav",
+      "durationMs": 1367,
+      "hash": "9DFD1C83A7C8E7F1D08D3421513EDE4F5EE165DFE3D6B90EBA0D9B4828972F5B"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "that\u0027s your quickest lap",
+      "file": "lap_times__personal_best__7.wav",
+      "durationMs": 1306,
+      "hash": "D6B63A309972623893E1E1667484EC086DD35667C4AD6C5D6C8901EEB7062A6C"
+    },
+    {
+      "id": "lap_times/personal_best",
+      "text": "that\u0027s your quickest lap in this session",
+      "file": "lap_times__personal_best__8.wav",
+      "durationMs": 2254,
+      "hash": "56780C07C7E09684ECAF877E79A2D77528B3AD4BECF9747396AA1580463EEA7B"
+    },
+    {
+      "id": "position/p1",
+      "text": "P1",
+      "file": "position__p1__1.wav",
+      "durationMs": 593,
+      "hash": "808E1626935327A9936CF9EB9275EBBD4699E050629C6184FDE3D940A74460A7"
+    },
+    {
+      "id": "position/p10",
+      "text": "P10",
+      "file": "position__p10__1.wav",
+      "durationMs": 689,
+      "hash": "A34BEB5866BEDDA102563753D503B077C16777FB6583D55EB52A1C7C94F5CE66"
+    },
+    {
+      "id": "position/p10",
+      "text": "10th position",
+      "file": "position__p10__2.wav",
+      "durationMs": 1016,
+      "hash": "0332130858F95D610170E16456BB29743E03C9FD8C19D6990C0BC6BEF8C8C052"
+    },
+    {
+      "id": "position/p11",
+      "text": "P11",
+      "file": "position__p11__1.wav",
+      "durationMs": 859,
+      "hash": "142B7BAF54BC58CF1B85C9952530D47589D2CA2C44B7AB8399D424F9912E20BF"
+    },
+    {
+      "id": "position/p12",
+      "text": "P12",
+      "file": "position__p12__1.wav",
+      "durationMs": 669,
+      "hash": "CA6D4D0B41C9CA9A4FB5F88A3D4E1F789B304D53FC8890F1127CA1DFFDBEAB69"
+    },
+    {
+      "id": "position/p13",
+      "text": "P13",
+      "file": "position__p13__1.wav",
+      "durationMs": 942,
+      "hash": "FCBA87BAD670B69FE71D2CDF82EFCE5D66DA1FA2265CDBD4B047C7C5DC048EAC"
+    },
+    {
+      "id": "position/p13",
+      "text": "13th place",
+      "file": "position__p13__2.wav",
+      "durationMs": 1168,
+      "hash": "1C518B7E6A999BA91E8C2EFEA88CCDEEFDB352BDB9121BD2D4123E48140CE0D3"
+    },
+    {
+      "id": "position/p14",
+      "text": "14th",
+      "file": "position__p14__1.wav",
+      "durationMs": 770,
+      "hash": "4E6072DCF73C871C63F151563D59EF8A974FCC6FC76171599B025EB018EE232A"
+    },
+    {
+      "id": "position/p14",
+      "text": "P14",
+      "file": "position__p14__2.wav",
+      "durationMs": 957,
+      "hash": "4915FD1DF21683AC1BE3C944E24AB0FD59AF659EE2AB2BF1F488255DAA9A4B07"
+    },
+    {
+      "id": "position/p15",
+      "text": "P15",
+      "file": "position__p15__1.wav",
+      "durationMs": 1012,
+      "hash": "80C776B0F6E3B1A9ABED1130697130233B0D190D81A5FD7F1B712CB1C664E75E"
+    },
+    {
+      "id": "position/p15",
+      "text": "15th place",
+      "file": "position__p15__2.wav",
+      "durationMs": 1236,
+      "hash": "4BD5AC0F80451F1EC702C7FAB2BEC42F30E5A4FD590DE40A4C2F7DF9E3025A77"
+    },
+    {
+      "id": "position/p16",
+      "text": "P16",
+      "file": "position__p16__1.wav",
+      "durationMs": 969,
+      "hash": "1664DB4557A9DE3160A2E7DB65A30615947771017463E427A45AC27EBEE3B428"
+    },
+    {
+      "id": "position/p16",
+      "text": "16th place",
+      "file": "position__p16__2.wav",
+      "durationMs": 1232,
+      "hash": "75C04E6650D03C8377A9705317B26D90039D540D879C2F770B3EF27CA9BAF6A8"
+    },
+    {
+      "id": "position/p17",
+      "text": "P17",
+      "file": "position__p17__1.wav",
+      "durationMs": 1064,
+      "hash": "E3EEA2095BA655D2A42B08187DDE04AE2EF7BBA2542B207E18F098621DF42D4E"
+    },
+    {
+      "id": "position/p17",
+      "text": "17th place",
+      "file": "position__p17__2.wav",
+      "durationMs": 1271,
+      "hash": "41C0E7CE7CC3213903F5D1B350FCC190ADED7C2D81C08C5F3343620683811251"
+    },
+    {
+      "id": "position/p18",
+      "text": "18th",
+      "file": "position__p18__1.wav",
+      "durationMs": 650,
+      "hash": "66823B7491F01E7C0205B8EBB2AAE4DFAFCBA7C0704D47405BDA372C6718E2C4"
+    },
+    {
+      "id": "position/p18",
+      "text": "P18",
+      "file": "position__p18__2.wav",
+      "durationMs": 882,
+      "hash": "0D0A63BC489F4463349410CECDD1F72C37705317176AAEB5691A7EA1CF814622"
+    },
+    {
+      "id": "position/p19",
+      "text": "P19",
+      "file": "position__p19__1.wav",
+      "durationMs": 1103,
+      "hash": "00D9C732977B6E8E375EDEA04F1010AD7F58C23F431BB8AF3C41785DC274DC96"
+    },
+    {
+      "id": "position/p2",
+      "text": "P2",
+      "file": "position__p2__1.wav",
+      "durationMs": 650,
+      "hash": "3600B797D70760305315FD3242F4C903489BCB5206C3B17A0D27795CC05B6A1D"
+    },
+    {
+      "id": "position/p20",
+      "text": "P20",
+      "file": "position__p20__1.wav",
+      "durationMs": 816,
+      "hash": "753CD10E20B0C50B8BD0A6E9FF88411C95CBC5E57F37DD65CF1F251B88266DCF"
+    },
+    {
+      "id": "position/p20",
+      "text": "20th place",
+      "file": "position__p20__2.wav",
+      "durationMs": 1178,
+      "hash": "BA01A6B2DBFAC96711363C92BDB0FE46BDB785913081B88C5003ED28ED589EF5"
+    },
+    {
+      "id": "position/p21",
+      "text": "P21",
+      "file": "position__p21__1.wav",
+      "durationMs": 1019,
+      "hash": "D39D4005DD7060C655CE107C81E7FB2162650781C9387D189B652253296449D8"
+    },
+    {
+      "id": "position/p21",
+      "text": "21st",
+      "file": "position__p21__2.wav",
+      "durationMs": 1090,
+      "hash": "B23F4DDB191C21D15A5C7EF6BB4AF913F45FA6DDA32FB04A36AB7B61BEAD883F"
+    },
+    {
+      "id": "position/p22",
+      "text": "P22",
+      "file": "position__p22__1.wav",
+      "durationMs": 1089,
+      "hash": "EA6AC2EF7FE97AE76C3DEAB2A659BE2B4E5BFFA5054215C840DE15308ED2D2BC"
+    },
+    {
+      "id": "position/p22",
+      "text": "22nd place",
+      "file": "position__p22__2.wav",
+      "durationMs": 1513,
+      "hash": "274ECB22A48F0E0C2900DA8477D76EB928E12B2B73F10120E3031C4F2B532414"
+    },
+    {
+      "id": "position/p23",
+      "text": "P23",
+      "file": "position__p23__1.wav",
+      "durationMs": 1128,
+      "hash": "A0E27C9359EB8696F2B9B21642FC86B5889FAFD13F85C583D8D4C840674791FD"
+    },
+    {
+      "id": "position/p23",
+      "text": "23rd place",
+      "file": "position__p23__2.wav",
+      "durationMs": 1440,
+      "hash": "17718BFA2DCEAF51421F7BCE1688309F765FE93A3D4FA3FD359778F89945A6F5"
+    },
+    {
+      "id": "position/p24",
+      "text": "P24",
+      "file": "position__p24__1.wav",
+      "durationMs": 1164,
+      "hash": "E0D69804DAD6294670BE60D7418EF11A5A80FDDDB3C598B28056313EB86F8762"
+    },
+    {
+      "id": "position/p25",
+      "text": "P25",
+      "file": "position__p25__1.wav",
+      "durationMs": 1152,
+      "hash": "DAF9E6222479FFDF5CABFC940F1AE720A0CB50FCFE958164A32FD34D313CB92D"
+    },
+    {
+      "id": "position/p26",
+      "text": "P26",
+      "file": "position__p26__1.wav",
+      "durationMs": 1316,
+      "hash": "76D318490328F431F6387BE41C29DD99D610806DDF6F882D74FE1DCBE14CC67A"
+    },
+    {
+      "id": "position/p27",
+      "text": "P27",
+      "file": "position__p27__1.wav",
+      "durationMs": 1178,
+      "hash": "ABCF9317762D55AE8E5B41E5B578A08FC061E35B1420F1323B75128F4461BEA1"
+    },
+    {
+      "id": "position/p28",
+      "text": "P28",
+      "file": "position__p28__1.wav",
+      "durationMs": 1182,
+      "hash": "008222F05658F4A20683AC16CCFCAAF99014C541D0F8DE051D12475AFC09B313"
+    },
+    {
+      "id": "position/p29",
+      "text": "P29",
+      "file": "position__p29__1.wav",
+      "durationMs": 1138,
+      "hash": "F0780139975FC1D90C8EC5B97FC13C7CBCC40F5566DFDEE21E40B7B4654E2FEC"
+    },
+    {
+      "id": "position/p3",
+      "text": "P3",
+      "file": "position__p3__1.wav",
+      "durationMs": 708,
+      "hash": "56901D6FAED50C1A148B94A91C28DA3C032948FEC66F211B3C5FE3F9586B5D79"
+    },
+    {
+      "id": "position/p30",
+      "text": "P30",
+      "file": "position__p30__1.wav",
+      "durationMs": 914,
+      "hash": "832F0D736CFD5010DD178CA38A2F78D24CA63C2FC6572BEE55DCE2944075D75D"
+    },
+    {
+      "id": "position/p31",
+      "text": "P31",
+      "file": "position__p31__1.wav",
+      "durationMs": 1035,
+      "hash": "71AB7C0FD5832FE005DECE8529BA89707D82368315210E5AB9C21A5DCF397F43"
+    },
+    {
+      "id": "position/p32",
+      "text": "P32",
+      "file": "position__p32__1.wav",
+      "durationMs": 1060,
+      "hash": "4AEE4A13997B0C9BC87E83BA1359720CD14CCA3ACDC7E064C253ED475F3E1094"
+    },
+    {
+      "id": "position/p33",
+      "text": "P33",
+      "file": "position__p33__1.wav",
+      "durationMs": 1200,
+      "hash": "A526E98D5B86AC71D4B1A22D17EE258EA84F84D968D4DAE96260BA39D17FB46D"
+    },
+    {
+      "id": "position/p34",
+      "text": "P34",
+      "file": "position__p34__1.wav",
+      "durationMs": 1143,
+      "hash": "38F988440F0FC5B3CC339B39155809B3D675E8573536B99EEF28697D6B702BE2"
+    },
+    {
+      "id": "position/p35",
+      "text": "P35",
+      "file": "position__p35__1.wav",
+      "durationMs": 1236,
+      "hash": "849101E61C032A284786DAE629C2184B9AC5245D2E92E1BC3C3987E6A4E92A3B"
+    },
+    {
+      "id": "position/p36",
+      "text": "P36",
+      "file": "position__p36__1.wav",
+      "durationMs": 1292,
+      "hash": "C488C16C698AD5668E00D26D173F943A2283B97B939B748CEC2E6EE45525ACAC"
+    },
+    {
+      "id": "position/p37",
+      "text": "P37",
+      "file": "position__p37__1.wav",
+      "durationMs": 1204,
+      "hash": "9BED068F10FC5E9214400D047C4C2B1D08E3C02547F47539F5CC31B14B330469"
+    },
+    {
+      "id": "position/p38",
+      "text": "P38",
+      "file": "position__p38__1.wav",
+      "durationMs": 1207,
+      "hash": "F77A27BC2EF20BBE88BE7E1DDA0679EB4D0B467484DF211F36F40E0CCF7CA8F6"
+    },
+    {
+      "id": "position/p39",
+      "text": "P39",
+      "file": "position__p39__1.wav",
+      "durationMs": 1170,
+      "hash": "1571CC39D2B700D77902B961C5ED64A47BEBA88EC3E2F0D875B624DEABAE2B1E"
+    },
+    {
+      "id": "position/p4",
+      "text": "P4",
+      "file": "position__p4__1.wav",
+      "durationMs": 686,
+      "hash": "97628DDABE1D64CD86C8F92B2DFF584E9B28C288D19EDB69BC41A39191C3484D"
+    },
+    {
+      "id": "position/p40",
+      "text": "P40",
+      "file": "position__p40__1.wav",
+      "durationMs": 851,
+      "hash": "78F17E39350EE8452B9CAEE34F35A8B09D443646BA13F7DE96ADE244CBF08517"
+    },
+    {
+      "id": "position/p41",
+      "text": "P41",
+      "file": "position__p41__1.wav",
+      "durationMs": 1017,
+      "hash": "5979F2D82460F88D217E6530095000E25ED28CE3415D10B94DB0C03D7E55B46B"
+    },
+    {
+      "id": "position/p42",
+      "text": "P42",
+      "file": "position__p42__1.wav",
+      "durationMs": 1131,
+      "hash": "65C8930F6A570EDF3E34C753B522DDB516235E3FF5B396C89A56E963449DE5BF"
+    },
+    {
+      "id": "position/p43",
+      "text": "P43",
+      "file": "position__p43__1.wav",
+      "durationMs": 1169,
+      "hash": "E870376D72AD7DDD860CB1B0BC9E2872BE358F4FB3E401027A624420221BDFDA"
+    },
+    {
+      "id": "position/p44",
+      "text": "P44",
+      "file": "position__p44__1.wav",
+      "durationMs": 1112,
+      "hash": "CB7DA36E7B578FD7ADA8A02D9A73FA4097EBED1EBC137EB689101C8A033C58B4"
+    },
+    {
+      "id": "position/p45",
+      "text": "P45",
+      "file": "position__p45__1.wav",
+      "durationMs": 1167,
+      "hash": "A2D5E309E034B8C49E49402F2FC5024E6128C2D170599FA7BC71BBF4D210A9B2"
+    },
+    {
+      "id": "position/p46",
+      "text": "P46",
+      "file": "position__p46__1.wav",
+      "durationMs": 1182,
+      "hash": "C15361B75753D404A1F7545CEF9D9FBE51F85C6D6347BC94C0C5EF097F5E1D05"
+    },
+    {
+      "id": "position/p47",
+      "text": "P47",
+      "file": "position__p47__1.wav",
+      "durationMs": 1161,
+      "hash": "61E393ED321E65489C45AB3EA4D496B52B48130931146CB395F394C0041B072D"
+    },
+    {
+      "id": "position/p48",
+      "text": "P48",
+      "file": "position__p48__1.wav",
+      "durationMs": 1169,
+      "hash": "E3C5A945654429067EA007E4EBEF2A552D1EA62BA31E1FC93399DA91D83EEB12"
+    },
+    {
+      "id": "position/p49",
+      "text": "P49",
+      "file": "position__p49__1.wav",
+      "durationMs": 1156,
+      "hash": "0F594A5E51A1921FB9A63392958CDC71A5CEB27121FDB0347B2688900AD8210F"
+    },
+    {
+      "id": "position/p5",
+      "text": "P5",
+      "file": "position__p5__1.wav",
+      "durationMs": 699,
+      "hash": "4A8255F82B22013915BA773C87A6F2135EB05D8B60C35A6DBFA874F0DE16D808"
+    },
+    {
+      "id": "position/p50",
+      "text": "P50",
+      "file": "position__p50__1.wav",
+      "durationMs": 800,
+      "hash": "3670F211869053028861ABE4F9B57025E660907AEAC558D53D118B99283CA301"
+    },
+    {
+      "id": "position/p51",
+      "text": "P51",
+      "file": "position__p51__1.wav",
+      "durationMs": 1067,
+      "hash": "64D0FDE0BB1E94D57F401B037CD2E73B0A59700B96A1E128897C3501A8AEE308"
+    },
+    {
+      "id": "position/p52",
+      "text": "P52",
+      "file": "position__p52__1.wav",
+      "durationMs": 1074,
+      "hash": "BA1EB66EB87796FC8DE78115F41CE20C4628AD5E9676BD795E6C5931F521E0E7"
+    },
+    {
+      "id": "position/p53",
+      "text": "P53",
+      "file": "position__p53__1.wav",
+      "durationMs": 1143,
+      "hash": "E3485A9EF2D1A77AB363B526556FA6CF1F4A059D2A322A4AFD234D628D0F284A"
+    },
+    {
+      "id": "position/p54",
+      "text": "P54",
+      "file": "position__p54__1.wav",
+      "durationMs": 1104,
+      "hash": "F9D2E74F165968DAA827D1CC4F5C942748209827D1DB099B3B14228CB498F7C9"
+    },
+    {
+      "id": "position/p55",
+      "text": "P55",
+      "file": "position__p55__1.wav",
+      "durationMs": 1174,
+      "hash": "0687126021FE8C058165B89FCDE4E206926C2C5D6755BB01E8F4055676A1845E"
+    },
+    {
+      "id": "position/p56",
+      "text": "P56",
+      "file": "position__p56__1.wav",
+      "durationMs": 1186,
+      "hash": "ECA5CF2EE385AE328FB7445230C5AC17521FB5B937A948412F545CE9F509A4DD"
+    },
+    {
+      "id": "position/p6",
+      "text": "6th place",
+      "file": "position__p6__1.wav",
+      "durationMs": 997,
+      "hash": "9A20B91E80ADADFC0959F95D66B647EC3E255E791D2C08EE95E7F0C18D0E4DC1"
+    },
+    {
+      "id": "position/p6",
+      "text": "P6",
+      "file": "position__p6__2.wav",
+      "durationMs": 804,
+      "hash": "3D8059CE217F87BBFF7DF8F7434A3AC83A7CF13756647E4C2389E25A058ABB63"
+    },
+    {
+      "id": "position/p7",
+      "text": "P7",
+      "file": "position__p7__1.wav",
+      "durationMs": 746,
+      "hash": "6D8C4FA3903D486E85641AC3F2000E61928AFC85F38A7A724DADA22BF05A7E5C"
+    },
+    {
+      "id": "position/p7",
+      "text": "7th position",
+      "file": "position__p7__2.wav",
+      "durationMs": 1153,
+      "hash": "C09BE3783DE585391429FD1BC818A886985C720A57EFF172F9097ECC69258966"
+    },
+    {
+      "id": "position/p8",
+      "text": "P8",
+      "file": "position__p8__1.wav",
+      "durationMs": 722,
+      "hash": "138AAE5ABDB41F182D5CF5B44D77F19F7D55298FAFDCEE70FF2CC79A15408BB6"
+    },
+    {
+      "id": "position/p8",
+      "text": "8th place",
+      "file": "position__p8__2.wav",
+      "durationMs": 930,
+      "hash": "60303E13BE8A10417D7B9A2C53D15D6BCC68DC6434D9C4AF747EC1C7552F673C"
+    },
+    {
+      "id": "position/p9",
+      "text": "P9",
+      "file": "position__p9__1.wav",
+      "durationMs": 814,
+      "hash": "3B22EB7626D2A27443A42224703A3A0B80C3FEC10C907480E2E3C461CF1242B0"
+    },
+    {
+      "id": "spotter/car_left",
+      "text": "car left",
+      "file": "spotter__car_left__1.wav",
+      "durationMs": 759,
+      "hash": "94BB0BF5E4D6B72B0141D7BFDEA089E2D5140B2DD51AEAC7333FAF69AB7F525E"
+    },
+    {
+      "id": "spotter/car_left",
+      "text": "left side",
+      "file": "spotter__car_left__2.wav",
+      "durationMs": 965,
+      "hash": "3F61FCAC3AB54E209D65B4BCE33DD0F732D5D4800CA0C1F905782B76731DBDC0"
+    },
+    {
+      "id": "spotter/car_left",
+      "text": "on your left",
+      "file": "spotter__car_left__3.wav",
+      "durationMs": 1024,
+      "hash": "1781ADBEA1E053FE5DC9B1B779EF45D406FF1E6B85EEC864C6AC4F9D2EA34A48"
+    },
+    {
+      "id": "spotter/car_right",
+      "text": "car right",
+      "file": "spotter__car_right__1.wav",
+      "durationMs": 734,
+      "hash": "451204BC73D63876B9139EB19F15E0C051FD3279756720F11616B197F96008D1"
+    },
+    {
+      "id": "spotter/car_right",
+      "text": "on your right",
+      "file": "spotter__car_right__2.wav",
+      "durationMs": 1028,
+      "hash": "0328FF8678A68E2FB965DB7891D5E418DC88196DD310DB3912FC8A6C370988B2"
+    },
+    {
+      "id": "spotter/car_right",
+      "text": "right side",
+      "file": "spotter__car_right__3.wav",
+      "durationMs": 904,
+      "hash": "7106546C844EEB2A913CDBB66E2E301761E4C9828AA4175AA5CA0983FE6AE92C"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "clear",
+      "file": "spotter__clear__1.wav",
+      "durationMs": 507,
+      "hash": "11C3ACBA51D060E3C25C0AB56142A238F340A32D3AA3BC6EA72F4F185528BDE0"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "okay, all clear",
+      "file": "spotter__clear__2.wav",
+      "durationMs": 1449,
+      "hash": "5F8312DF44706F9F9BF38C95150167DC25318211740E03086152B900A523F390"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "all clear",
+      "file": "spotter__clear__3.wav",
+      "durationMs": 800,
+      "hash": "F3D9F50282615AEB805CBD125F81EBB22DEF340003F12CB9E3C22C4460393CF7"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "you\u0027re clear",
+      "file": "spotter__clear__4.wav",
+      "durationMs": 718,
+      "hash": "9A58DFCD06D020D0919AE8A8293BA40F77CE348AAF0FA4828188A027EA8054F2"
+    },
+    {
+      "id": "spotter/clear",
+      "text": "okay, you\u0027re clear",
+      "file": "spotter__clear__5.wav",
+      "durationMs": 1399,
+      "hash": "A55FF28EEE97C050AFBE9D911B83C1371FA8A17D41ACF34579B39527D9FAF2C2"
+    },
+    {
+      "id": "spotter/clear_left",
+      "text": "clear left",
+      "file": "spotter__clear_left__1.wav",
+      "durationMs": 813,
+      "hash": "0659A08C8098BC47C0173B1E888E2E639212126F413030E2CBF9B5F4D541FE42"
+    },
+    {
+      "id": "spotter/clear_right",
+      "text": "clear right",
+      "file": "spotter__clear_right__1.wav",
+      "durationMs": 848,
+      "hash": "37669480271772FAE62FD1EE061CCD29B1FCCF71E77E30B0EA511C2F8E0DD5E2"
+    },
+    {
+      "id": "spotter/clear_right",
+      "text": "right side\u0027s clear",
+      "file": "spotter__clear_right__2.wav",
+      "durationMs": 1308,
+      "hash": "80711E8676D74D14441D197507DED279B88854D567F2F21BE3658997A9392994"
+    },
+    {
+      "id": "spotter/in_the_middle",
+      "text": "you\u0027re in the middle, 3 wide",
+      "file": "spotter__in_the_middle__1.wav",
+      "durationMs": 1912,
+      "hash": "C309E7AA053ED4DAE1D64FE67870BE7795E2AFABB9AD2A2C9E026AD7F6F3BEED"
+    },
+    {
+      "id": "spotter/in_the_middle",
+      "text": "you\u0027re in the middle",
+      "file": "spotter__in_the_middle__2.wav",
+      "durationMs": 921,
+      "hash": "23970B80EFFFCF28DC4DC4DF9FE8ED8472DBA0E56E9B00EFFDF61611554788E3"
+    },
+    {
+      "id": "spotter/in_the_middle",
+      "text": "3 wide, you\u0027re in the middle",
+      "file": "spotter__in_the_middle__3.wav",
+      "durationMs": 1844,
+      "hash": "7AA33170BF7E4F7D8B99A0F2B99F37A1F32C4C45E7F51A6DEB669D8F320F257A"
+    },
+    {
+      "id": "spotter/still_there",
+      "text": "still there",
+      "file": "spotter__still_there__1.wav",
+      "durationMs": 866,
+      "hash": "4241841826274B0A704CBBB7E0710422CDFF509C04BC8560F57C696C8BD57750"
+    },
+    {
+      "id": "spotter/still_there",
+      "text": "he\u0027s still there",
+      "file": "spotter__still_there__2.wav",
+      "durationMs": 1037,
+      "hash": "069BA695A77ECEDE376B50986FA38151FD777C83F64B3CA78188B4E012545F40"
+    },
+    {
+      "id": "spotter/still_there",
+      "text": "hold your line",
+      "file": "spotter__still_there__3.wav",
+      "durationMs": 1036,
+      "hash": "7168AE84A3EFB06617191CEA9590C82E6317B88FD6AC23D61C2C71217477ACE6"
+    },
+    {
+      "id": "timings/gap_behind_is_now",
+      "text": "the gap behind is now",
+      "file": "timings__gap_behind_is_now__1.wav",
+      "durationMs": 1523,
+      "hash": "86CA6F899193FA829F3D977FCD98F948F319918671B621FA1AF0D984B5C5336B"
+    },
+    {
+      "id": "timings/gap_in_front_is_now",
+      "text": "the gap in front is now",
+      "file": "timings__gap_in_front_is_now__1.wav",
+      "durationMs": 1668,
+      "hash": "2F32F1E2B75165FE655B44D2E34821DED3F200D269393AA5E4F0E318C34C01EB"
+    },
+    {
+      "id": "timings/gap_in_front_is_now",
+      "text": "the gap ahead is now",
+      "file": "timings__gap_in_front_is_now__2.wav",
+      "durationMs": 1390,
+      "hash": "5D168DB31EAAB1D5F53AD875A6BCD66A462C4E4ADBA70AC9D1C92E841DA748C1"
+    },
+    {
+      "id": "gap_0_1",
+      "text": "zero point one",
+      "file": "gap_0_1__1.wav",
+      "durationMs": 1172,
+      "hash": "AB47E29294FB0B8910970C1776E25A9F53A03CCB5CE6921BFB42B9FDD714DD3F"
+    },
+    {
+      "id": "gap_0_2",
+      "text": "zero point two",
+      "file": "gap_0_2__1.wav",
+      "durationMs": 1173,
+      "hash": "FEB2DC43A35F8DE1BA336EEE50BA9C520F4D865208E3E42A2E49A690F4953330"
+    },
+    {
+      "id": "gap_0_3",
+      "text": "zero point three",
+      "file": "gap_0_3__1.wav",
+      "durationMs": 1221,
+      "hash": "4F066889C755F3F6345AD99F348F7653EBE26E219416FB5DD1ABE18EA1A13DEC"
+    },
+    {
+      "id": "gap_0_4",
+      "text": "zero point four",
+      "file": "gap_0_4__1.wav",
+      "durationMs": 1301,
+      "hash": "626164DA79B34A95A5B22E0DEE9656B202C25C5F68015582A5FD8D33E2FB24AD"
+    },
+    {
+      "id": "gap_0_5",
+      "text": "zero point five",
+      "file": "gap_0_5__1.wav",
+      "durationMs": 1470,
+      "hash": "A8CF6BC29C5F0CA2DFC182AD9D8F6EF1C240FEE1EA2697B0ADFE7E8ABCB62444"
+    },
+    {
+      "id": "gap_0_6",
+      "text": "zero point six",
+      "file": "gap_0_6__1.wav",
+      "durationMs": 1388,
+      "hash": "06934149BE781F23FCEDCD39277A118C880197F2DD3CFD91AD3228F34683CF3C"
+    },
+    {
+      "id": "gap_0_7",
+      "text": "zero point seven",
+      "file": "gap_0_7__1.wav",
+      "durationMs": 1320,
+      "hash": "F05BCCA3202B14E9C3387555D9D8AD201CE19D587E8BE4B311483C3D1888A713"
+    },
+    {
+      "id": "gap_0_8",
+      "text": "zero point eight",
+      "file": "gap_0_8__1.wav",
+      "durationMs": 1198,
+      "hash": "23557005ADD3B5CD640BD2607AED67468196A25C554DE1EB7831FF1A284B519C"
+    },
+    {
+      "id": "gap_0_9",
+      "text": "zero point nine",
+      "file": "gap_0_9__1.wav",
+      "durationMs": 1226,
+      "hash": "A6FDC572F3ACA17A6A2ED0A8FCE8F7C47C8642906E682AE461E110BD62553C12"
+    },
+    {
+      "id": "gap_1_0",
+      "text": "one point zero",
+      "file": "gap_1_0__1.wav",
+      "durationMs": 1330,
+      "hash": "CD5D27C79ADDB24AFECA348B6110CCBCF2339BDCBE177C488E6EC9EF5DA6DC15"
+    },
+    {
+      "id": "gap_1_1",
+      "text": "one point one",
+      "file": "gap_1_1__1.wav",
+      "durationMs": 1087,
+      "hash": "2ED74B7F1B459B3408E2264850179A62C35013B6096D6DF6565E337015194502"
+    },
+    {
+      "id": "gap_1_2",
+      "text": "one point two",
+      "file": "gap_1_2__1.wav",
+      "durationMs": 1190,
+      "hash": "8AC6AD19A8E2C9C14B7EE7C47BDFCF340903FB7B0E47E51E941CFDE02A01B773"
+    },
+    {
+      "id": "gap_1_3",
+      "text": "one point three",
+      "file": "gap_1_3__1.wav",
+      "durationMs": 1186,
+      "hash": "8B70E21CE8605C83E18AD7563F62DD1DD33BABEEA2BCD09B32D461BF70C20799"
+    },
+    {
+      "id": "gap_1_4",
+      "text": "one point four",
+      "file": "gap_1_4__1.wav",
+      "durationMs": 1221,
+      "hash": "AF7CD37549D40B7E4BEA089FC514650BDDBE141C5162996B34EB9D6059C94E7D"
+    },
+    {
+      "id": "gap_1_5",
+      "text": "one point five",
+      "file": "gap_1_5__1.wav",
+      "durationMs": 1308,
+      "hash": "CA071D8B82805D785C63BDC8669FB0E877C4F02D4A2DB29404AE1D3BA28BE771"
+    },
+    {
+      "id": "gap_1_6",
+      "text": "one point six",
+      "file": "gap_1_6__1.wav",
+      "durationMs": 1342,
+      "hash": "E36DA34F2B9F764EB6436B8CFBC5E3B9AAC87B775F7EF846FABD1DC4EE66ADDC"
+    },
+    {
+      "id": "gap_1_7",
+      "text": "one point seven",
+      "file": "gap_1_7__1.wav",
+      "durationMs": 1208,
+      "hash": "290C0C417246394784FCB461C116EAFE006A2D14BB17365C657D4A255C9B6130"
+    },
+    {
+      "id": "gap_1_8",
+      "text": "one point eight",
+      "file": "gap_1_8__1.wav",
+      "durationMs": 1175,
+      "hash": "3C29462780282685FC4F78DDF0A9D706362E6F52835B7DBD8AFF804F78EC36A5"
+    },
+    {
+      "id": "gap_1_9",
+      "text": "one point nine",
+      "file": "gap_1_9__1.wav",
+      "durationMs": 1223,
+      "hash": "B1881978C3758050F94816ABC2C6FFAB4378260FDA6358C6A96549F246DF61FD"
+    },
+    {
+      "id": "gap_2_0",
+      "text": "two point zero",
+      "file": "gap_2_0__1.wav",
+      "durationMs": 1265,
+      "hash": "CF53A61E447AB2EE971F950D18BDE6CCCE89D53E5F1EB7AB0E1C7E50123F0F60"
+    },
+    {
+      "id": "gap_2_1",
+      "text": "two point one",
+      "file": "gap_2_1__1.wav",
+      "durationMs": 1031,
+      "hash": "F6DEDF30BEAA611D2A6539F6A80A74F8BCC44ACAA9BACB8C70B585FD3DB490C2"
+    },
+    {
+      "id": "gap_2_2",
+      "text": "two point two",
+      "file": "gap_2_2__1.wav",
+      "durationMs": 1049,
+      "hash": "69EACC5A9E4466A0EBFDE6FF32DEEE2C0F37DB916C23B319E60186FAC666EDC7"
+    },
+    {
+      "id": "gap_2_3",
+      "text": "two point three",
+      "file": "gap_2_3__1.wav",
+      "durationMs": 1098,
+      "hash": "95CBD918B2517913CDEBD890C1402D2665C7A2E7FB926212CA5D1CDF05D039EC"
+    },
+    {
+      "id": "gap_2_4",
+      "text": "two point four",
+      "file": "gap_2_4__1.wav",
+      "durationMs": 1104,
+      "hash": "F20ECAF588667BCED2488DC626B1E1E3337EC08215D9BD1CFB96B0DF3DCC29BB"
+    },
+    {
+      "id": "gap_2_5",
+      "text": "two point five",
+      "file": "gap_2_5__1.wav",
+      "durationMs": 1221,
+      "hash": "C2F315A360DF673FD2D52B0994CA4B9AF0F0D7741EA18CF1CC1F920B81F4B557"
+    },
+    {
+      "id": "gap_2_6",
+      "text": "two point six",
+      "file": "gap_2_6__1.wav",
+      "durationMs": 1305,
+      "hash": "8E66CB61C8A6700E4FDC781DC824B0A3F3191E108DCE159A68BB90AA1DD31BEF"
+    },
+    {
+      "id": "gap_2_7",
+      "text": "two point seven",
+      "file": "gap_2_7__1.wav",
+      "durationMs": 1171,
+      "hash": "5458BC21B842AFF65111896192B85AE0289D3E4D509A2E6335EC93ACD37491EE"
+    },
+    {
+      "id": "gap_2_8",
+      "text": "two point eight",
+      "file": "gap_2_8__1.wav",
+      "durationMs": 1122,
+      "hash": "206FE14521BA117D4CE4B9680E7E59F1A77F4C42F52F413DDACE3F7E286655B7"
+    },
+    {
+      "id": "gap_2_9",
+      "text": "two point nine",
+      "file": "gap_2_9__1.wav",
+      "durationMs": 1097,
+      "hash": "B2AE9DF94942BA601AD29181F3937DEE34E016EB43C6768C29BAF71363C1826F"
+    },
+    {
+      "id": "gap_3_0",
+      "text": "three point zero",
+      "file": "gap_3_0__1.wav",
+      "durationMs": 1231,
+      "hash": "A18963B6824DC64D49383551B9F056285891405273E829370E06633404BA09D6"
+    },
+    {
+      "id": "gap_3_1",
+      "text": "three point one",
+      "file": "gap_3_1__1.wav",
+      "durationMs": 1029,
+      "hash": "6E5B477337B7934CF1A32E91E453E1BC2F58BB2FD0D623E0FCD14698BD962A89"
+    },
+    {
+      "id": "gap_3_2",
+      "text": "three point two",
+      "file": "gap_3_2__1.wav",
+      "durationMs": 1074,
+      "hash": "C6064A7E0B27875377B81DCF23A31B004C2271A5CCD226D7574EE7792E646D4F"
+    },
+    {
+      "id": "gap_3_3",
+      "text": "three point three",
+      "file": "gap_3_3__1.wav",
+      "durationMs": 1045,
+      "hash": "3EF26F8580D32892158FE487377F62302C69CF242B1E571A95ED9A262EC75D03"
+    },
+    {
+      "id": "gap_3_4",
+      "text": "three point four",
+      "file": "gap_3_4__1.wav",
+      "durationMs": 1125,
+      "hash": "E1C4F87994C626F89344BE8F48174D557F6633281D17644D4DF90F04243D0595"
+    },
+    {
+      "id": "gap_3_5",
+      "text": "three point five",
+      "file": "gap_3_5__1.wav",
+      "durationMs": 1242,
+      "hash": "0E3EDCBC69359AD339D65A35C26B2421D66A3DBB47B90AB0F6FDAD535BEF5ACC"
+    },
+    {
+      "id": "gap_3_6",
+      "text": "three point six",
+      "file": "gap_3_6__1.wav",
+      "durationMs": 1260,
+      "hash": "FB1BE38106A0460441EFDE42ED50F5C42207CA572A16EB26BEB38D7A696908CC"
+    },
+    {
+      "id": "gap_3_7",
+      "text": "three point seven",
+      "file": "gap_3_7__1.wav",
+      "durationMs": 1181,
+      "hash": "4399112C6431735D5EA4551A8F27C004AAE3ECB44C25BD0EF1727936BF859AF1"
+    },
+    {
+      "id": "gap_3_8",
+      "text": "three point eight",
+      "file": "gap_3_8__1.wav",
+      "durationMs": 1053,
+      "hash": "1218519FFCF0A4722AF105591F9346A4CAE858F08BC456F311F94E5CEF6DC5F8"
+    },
+    {
+      "id": "gap_3_9",
+      "text": "three point nine",
+      "file": "gap_3_9__1.wav",
+      "durationMs": 1120,
+      "hash": "4FB103AB0126BE826D106D89F900631F8BD35D0796E028E72F29F2DE4E1CD254"
+    },
+    {
+      "id": "gap_4_0",
+      "text": "four point zero",
+      "file": "gap_4_0__1.wav",
+      "durationMs": 1253,
+      "hash": "F6C1BB8ADD63704797D35F65870535759FD00ABFF81990831FD26ED9F49A2353"
+    },
+    {
+      "id": "gap_4_1",
+      "text": "four point one",
+      "file": "gap_4_1__1.wav",
+      "durationMs": 1065,
+      "hash": "D54D1867C0B4B0DD022CFF241CAA86600DAA277B13631A41808CFD34E87E85D4"
+    },
+    {
+      "id": "gap_4_2",
+      "text": "four point two",
+      "file": "gap_4_2__1.wav",
+      "durationMs": 1082,
+      "hash": "1AB95AB8CC5E864A4672A087906CB8D71510B6E9536A1EBF663016505D2980F9"
+    },
+    {
+      "id": "gap_4_3",
+      "text": "four point three",
+      "file": "gap_4_3__1.wav",
+      "durationMs": 1082,
+      "hash": "8BD142C25FFFDE76D837046BE9C7691AD2AC3655EBA9608879F3605C476F7665"
+    },
+    {
+      "id": "gap_4_4",
+      "text": "four point four",
+      "file": "gap_4_4__1.wav",
+      "durationMs": 1191,
+      "hash": "D6B45C5CA7AA6405D10AE00DBC2D76A01CC69095E80F02F6C7875194CEA49436"
+    },
+    {
+      "id": "gap_4_5",
+      "text": "four point five",
+      "file": "gap_4_5__1.wav",
+      "durationMs": 1272,
+      "hash": "A0DCD6E37EDB1BA91734E74DD3F7C61414864258F6A4DD72DACBCB2615DF4962"
+    },
+    {
+      "id": "gap_4_6",
+      "text": "four point six",
+      "file": "gap_4_6__1.wav",
+      "durationMs": 1252,
+      "hash": "26A810A7554780CEA5149336E18D9115239BDEC9C50626C46FFD432BE9146B42"
+    },
+    {
+      "id": "gap_4_7",
+      "text": "four point seven",
+      "file": "gap_4_7__1.wav",
+      "durationMs": 1110,
+      "hash": "A8033C3E8FDC4F88472C8EDDBCEC94334B0D0DFD8A6A076A8E75C74FF1BBCFDF"
+    },
+    {
+      "id": "gap_4_8",
+      "text": "four point eight",
+      "file": "gap_4_8__1.wav",
+      "durationMs": 1068,
+      "hash": "3E6335C2C40391C9FBD4E885B81D1F5F50879D9BBF62D8718D91B8678B301B56"
+    },
+    {
+      "id": "gap_4_9",
+      "text": "four point nine",
+      "file": "gap_4_9__1.wav",
+      "durationMs": 1138,
+      "hash": "D6993E969864152D3C520A3A228FDC9850D0C51A6AE0C5E1F686039210B4E85F"
+    },
+    {
+      "id": "gap_5_0",
+      "text": "five point zero",
+      "file": "gap_5_0__1.wav",
+      "durationMs": 1413,
+      "hash": "CB6D3E87609D9D24505ABFE854ADF95FBA6A56939534DA5646367DE5DF9A2518"
+    },
+    {
+      "id": "gap_5_1",
+      "text": "five point one",
+      "file": "gap_5_1__1.wav",
+      "durationMs": 1127,
+      "hash": "59AEDA7E2393F89CDA480CCAD08F4AEC287341A44138206506F658DDC89E299D"
+    },
+    {
+      "id": "gap_5_2",
+      "text": "five point two",
+      "file": "gap_5_2__1.wav",
+      "durationMs": 1268,
+      "hash": "7558533E33FA24480247E70B7E8E1A896000138C6FE4C1B1B62A7089313CDE70"
+    },
+    {
+      "id": "gap_5_3",
+      "text": "five point three",
+      "file": "gap_5_3__1.wav",
+      "durationMs": 1243,
+      "hash": "090DD5AC9CA5F9A4DCAA2141FA35EFCF826B5A38723A142098651E4BBF18453E"
+    },
+    {
+      "id": "gap_5_4",
+      "text": "five point four",
+      "file": "gap_5_4__1.wav",
+      "durationMs": 1271,
+      "hash": "B289B9EF3D7645D4EE6F934A4165FF64ECE6310CFCC5F2AACB93946C0A761665"
+    },
+    {
+      "id": "gap_5_5",
+      "text": "five point five",
+      "file": "gap_5_5__1.wav",
+      "durationMs": 1352,
+      "hash": "C2AAAEED0C4FD10541F627047B8520D2E43CF837B988FA18DC8C0C84007FC54E"
+    },
+    {
+      "id": "gap_5_6",
+      "text": "five point six",
+      "file": "gap_5_6__1.wav",
+      "durationMs": 1381,
+      "hash": "AB6F74FA39553B38A4A7E83AA8414A1BA95FF81BA9F58A730C35B8B6C42B3479"
+    },
+    {
+      "id": "gap_5_7",
+      "text": "five point seven",
+      "file": "gap_5_7__1.wav",
+      "durationMs": 1380,
+      "hash": "A4300F248D81D3172D0BF427FA27FCAF5C9D69CAF93328C232B87545DD62799E"
+    },
+    {
+      "id": "gap_5_8",
+      "text": "five point eight",
+      "file": "gap_5_8__1.wav",
+      "durationMs": 1203,
+      "hash": "ED91D2C38DF81633CF0F5D9ED308E005B60CA45E74FE2D079AC46819B4AA66C8"
+    },
+    {
+      "id": "gap_5_9",
+      "text": "five point nine",
+      "file": "gap_5_9__1.wav",
+      "durationMs": 1237,
+      "hash": "7DC4C307CD4027CEEEEFFE4ACFE33A7F2CBA08EEF07C1E83EBDA6F883238FFDD"
+    },
+    {
+      "id": "gap_6_0",
+      "text": "six point zero",
+      "file": "gap_6_0__1.wav",
+      "durationMs": 1303,
+      "hash": "4560CB2ED84DA869EA63DA15FA445DE4C54CCA783F454D7E3B964EDEBC38F1AF"
+    },
+    {
+      "id": "gap_6_1",
+      "text": "six point one",
+      "file": "gap_6_1__1.wav",
+      "durationMs": 1057,
+      "hash": "1FC4B74FCB0A78CE2961F100B80A8D79E6548888864284874D6785B41C59CF8D"
+    },
+    {
+      "id": "gap_6_2",
+      "text": "six point two",
+      "file": "gap_6_2__1.wav",
+      "durationMs": 1140,
+      "hash": "B875F18761599E457A27130B11565665B8710DCDF7B37AF1AE2A1EFA9641FBFA"
+    },
+    {
+      "id": "gap_6_3",
+      "text": "six point three",
+      "file": "gap_6_3__1.wav",
+      "durationMs": 1158,
+      "hash": "89A85F7396AEE50A914C75932E030BFF4D5CC826A9008463D4EB9964469FF075"
+    },
+    {
+      "id": "gap_6_4",
+      "text": "six point four",
+      "file": "gap_6_4__1.wav",
+      "durationMs": 1220,
+      "hash": "32E4CC4F016F094B41D17AA87FF89FE9DBEB8A0F06828DA29A58B7A3CAA43A40"
+    },
+    {
+      "id": "gap_6_5",
+      "text": "six point five",
+      "file": "gap_6_5__1.wav",
+      "durationMs": 1273,
+      "hash": "0AEB10EED725F9476FBBC5A897509EEA9BC21D85626CA232500E24633B1B7910"
+    },
+    {
+      "id": "gap_6_6",
+      "text": "six point six",
+      "file": "gap_6_6__1.wav",
+      "durationMs": 1278,
+      "hash": "F143F7D96CFE392E851BABCFC3CAD41E2CA538155E5AF75A1A382D41F11169E5"
+    },
+    {
+      "id": "gap_6_7",
+      "text": "six point seven",
+      "file": "gap_6_7__1.wav",
+      "durationMs": 1195,
+      "hash": "BE4DDF80B8015843004895478CBCEE1E9EF112D28CAAD704567BDFD12B10E4D8"
+    },
+    {
+      "id": "gap_6_8",
+      "text": "six point eight",
+      "file": "gap_6_8__1.wav",
+      "durationMs": 1104,
+      "hash": "355C9809D2502E32036EB99FFB1015C5BCA80752AD03A86A7CC55DC0875B687E"
+    },
+    {
+      "id": "gap_6_9",
+      "text": "six point nine",
+      "file": "gap_6_9__1.wav",
+      "durationMs": 1185,
+      "hash": "5DF54F2E426312B761BB8DB4471488E06EC3F3B0D3132A12FDEF03A003CF5C4F"
+    },
+    {
+      "id": "gap_7_0",
+      "text": "seven point zero",
+      "file": "gap_7_0__1.wav",
+      "durationMs": 1379,
+      "hash": "4B7491744847D8FF243F5F08E87355D766C9A2A62D0A89C26F3796FABC14FE61"
+    },
+    {
+      "id": "gap_7_1",
+      "text": "seven point one",
+      "file": "gap_7_1__1.wav",
+      "durationMs": 1171,
+      "hash": "555D4028DCE405738D8A000DEBCC29BFDE2E792A852AB08215F0926803A0CC21"
+    },
+    {
+      "id": "gap_7_2",
+      "text": "seven point two",
+      "file": "gap_7_2__1.wav",
+      "durationMs": 1201,
+      "hash": "F360042F00B66EF1F7DDA69548B69ED4D4B3ABC6E5B0A56442E26D781EF5F3C9"
+    },
+    {
+      "id": "gap_7_3",
+      "text": "seven point three",
+      "file": "gap_7_3__1.wav",
+      "durationMs": 1181,
+      "hash": "72A2795D991A4EA8563856F3AFE2719F25F7F45ECC3E17B296B0DE5105A74CC2"
+    },
+    {
+      "id": "gap_7_4",
+      "text": "seven point four",
+      "file": "gap_7_4__1.wav",
+      "durationMs": 1266,
+      "hash": "CDF645B684CF6CBC0FE3FDCBE98BF2982D73B090C6A54C3E987AC0077FC3A649"
+    },
+    {
+      "id": "gap_7_5",
+      "text": "seven point five",
+      "file": "gap_7_5__1.wav",
+      "durationMs": 1341,
+      "hash": "767B2951E7FE4E77D1CA937A98B55705E209509F6638B6E7378CD2A7214EB648"
+    },
+    {
+      "id": "gap_7_6",
+      "text": "seven point six",
+      "file": "gap_7_6__1.wav",
+      "durationMs": 1389,
+      "hash": "17027F7CC1D32D6F17DAC26B62DA7807D1BFB7D2C7DE9D68292BD549F0A9E0D8"
+    },
+    {
+      "id": "gap_7_7",
+      "text": "seven point seven",
+      "file": "gap_7_7__1.wav",
+      "durationMs": 1270,
+      "hash": "11C6BF4748216B0F66878EF66DA831921BC96557CBAAEBAC8559D72A2A8C8FB8"
+    },
+    {
+      "id": "gap_7_8",
+      "text": "seven point eight",
+      "file": "gap_7_8__1.wav",
+      "durationMs": 1220,
+      "hash": "FC53C65DFD2DE9E8778B06270186A76E728AAD4671467BDA4476F64AFAB3D1DB"
+    },
+    {
+      "id": "gap_7_9",
+      "text": "seven point nine",
+      "file": "gap_7_9__1.wav",
+      "durationMs": 1203,
+      "hash": "E6CC707FFA12C0B7A58251D89561B075588FE85C48A696E5FC366950EAD0BEC6"
+    },
+    {
+      "id": "gap_8_0",
+      "text": "eight point zero",
+      "file": "gap_8_0__1.wav",
+      "durationMs": 1336,
+      "hash": "7536D95512FB824880E7458B2A1F5A6D5C22064D6DCFBC4B22C69A7EEB2F8EBC"
+    },
+    {
+      "id": "gap_8_1",
+      "text": "eight point one",
+      "file": "gap_8_1__1.wav",
+      "durationMs": 1113,
+      "hash": "291825C37F987076364C003E44772F0916A82CED858C5D2A562A5FD7C94B6319"
+    },
+    {
+      "id": "gap_8_2",
+      "text": "eight point two",
+      "file": "gap_8_2__1.wav",
+      "durationMs": 1065,
+      "hash": "A22E5BB636E868ABFEEC7676A26A074A5A5E10F241C269B11799D6D13460E220"
+    },
+    {
+      "id": "gap_8_3",
+      "text": "eight point three",
+      "file": "gap_8_3__1.wav",
+      "durationMs": 1178,
+      "hash": "3A05125738776817747C8BABAB1E9A0222B06577446E57B7696064A1A280A23A"
+    },
+    {
+      "id": "gap_8_4",
+      "text": "eight point four",
+      "file": "gap_8_4__1.wav",
+      "durationMs": 1212,
+      "hash": "1E3FA7DEB3E4F68D553A726ECCADC6C4CD1A0CDA84A7C8ED7EA067718FBFFBDC"
+    },
+    {
+      "id": "gap_8_5",
+      "text": "eight point five",
+      "file": "gap_8_5__1.wav",
+      "durationMs": 1245,
+      "hash": "8F50218321CC6923BBFA5EFDE76B7BA48D263202CD38F30492B45D91AEC65E4F"
+    },
+    {
+      "id": "gap_8_6",
+      "text": "eight point six",
+      "file": "gap_8_6__1.wav",
+      "durationMs": 1272,
+      "hash": "196A586C5CE0FF91EA989710A49A73660A47A4CCF60CD10610F212D4E08322AA"
+    },
+    {
+      "id": "gap_8_7",
+      "text": "eight point seven",
+      "file": "gap_8_7__1.wav",
+      "durationMs": 1160,
+      "hash": "0309DBA8C623D9EEC37354E62A2AD00B5860A000AC8A9FF208C4D9B74C2E63AB"
+    },
+    {
+      "id": "gap_8_8",
+      "text": "eight point eight",
+      "file": "gap_8_8__1.wav",
+      "durationMs": 1123,
+      "hash": "9ACB2D0E347FB23B355AEE66CBB0A7B4D3B48982AC7678FC99A94C005C345993"
+    },
+    {
+      "id": "gap_8_9",
+      "text": "eight point nine",
+      "file": "gap_8_9__1.wav",
+      "durationMs": 1188,
+      "hash": "EBE1A3BDEA9FE2863BD14FC8095737E9AD9EBBCCF8956928E1AB81CA2931E53A"
+    },
+    {
+      "id": "gap_9_0",
+      "text": "nine point zero",
+      "file": "gap_9_0__1.wav",
+      "durationMs": 1434,
+      "hash": "84B3AE44671E02E2D8658DE7B4B6A5A4A11838A117D540261441B3AA22E2B3D7"
+    },
+    {
+      "id": "gap_9_1",
+      "text": "nine point one",
+      "file": "gap_9_1__1.wav",
+      "durationMs": 1213,
+      "hash": "DB40C75ABFDDBA70009E3DAFA86B21D9900BF1BFF5C93520CE00558FCA276A4B"
+    },
+    {
+      "id": "gap_9_2",
+      "text": "nine point two",
+      "file": "gap_9_2__1.wav",
+      "durationMs": 1296,
+      "hash": "59520D3591A99271DCE77E8B219286E65A38DC95CCB8BB448C89D136E9A5B0D6"
+    },
+    {
+      "id": "gap_9_3",
+      "text": "nine point three",
+      "file": "gap_9_3__1.wav",
+      "durationMs": 1323,
+      "hash": "FE65D0B6A5BF8B325E87A7F3EDF17C6E6BCB9A00A6311C44937B375106BFE643"
+    },
+    {
+      "id": "gap_9_4",
+      "text": "nine point four",
+      "file": "gap_9_4__1.wav",
+      "durationMs": 1386,
+      "hash": "17110FFF7E15E12DB08FBF6F37340E9D8F6F6A5C369E39FB51F076DBEA635BBB"
+    },
+    {
+      "id": "gap_9_5",
+      "text": "nine point five",
+      "file": "gap_9_5__1.wav",
+      "durationMs": 1443,
+      "hash": "9A4C6B032D45FB5F82793EE6C47763DF69AEEEC07747088AA60441C2DBAA8796"
+    },
+    {
+      "id": "gap_9_6",
+      "text": "nine point six",
+      "file": "gap_9_6__1.wav",
+      "durationMs": 1418,
+      "hash": "39F54F403E14B4A4B8C19608C5FC83B380084EF0CB488722E9EE777AF4532383"
+    },
+    {
+      "id": "gap_9_7",
+      "text": "nine point seven",
+      "file": "gap_9_7__1.wav",
+      "durationMs": 1422,
+      "hash": "0FFE20B0A2D636E7234CA6AD88ED3166331EF84200A1311AAF4DBA6D5BD1531A"
+    },
+    {
+      "id": "gap_9_8",
+      "text": "nine point eight",
+      "file": "gap_9_8__1.wav",
+      "durationMs": 1287,
+      "hash": "4E92DA21B3728FE5D217E6C4C5EA10D35A565C48507A25230F88CAA23C65B282"
+    },
+    {
+      "id": "gap_9_9",
+      "text": "nine point nine",
+      "file": "gap_9_9__1.wav",
+      "durationMs": 1315,
+      "hash": "3924779F20ECD2CCE5F9EEBD3EB3F58FAC3F1C30D6322AB77271D0582B337A4C"
+    },
+    {
+      "id": "num_10",
+      "text": "ten",
+      "file": "num_10__1.wav",
+      "durationMs": 399,
+      "hash": "C2BE4C9C03DB6B3FC9F9ED382C8CC6CDA006DE60213D08B86AE558FCE3A3214D"
+    },
+    {
+      "id": "num_11",
+      "text": "eleven",
+      "file": "num_11__1.wav",
+      "durationMs": 601,
+      "hash": "B75A1E60F4B1512D604910E27967A0AC954AE760DE7D99D069CA1EC12A1FBCE0"
+    },
+    {
+      "id": "num_12",
+      "text": "twelve",
+      "file": "num_12__1.wav",
+      "durationMs": 485,
+      "hash": "54F9FD72446921C3EFABA198F663872900E1032B430045BEB1A2D29E17B12707"
+    },
+    {
+      "id": "num_13",
+      "text": "thirteen",
+      "file": "num_13__1.wav",
+      "durationMs": 674,
+      "hash": "00AE93C929DF246B31A00B6638F20959EFB0E60A1D0D4F2DAA19E81D27B58984"
+    },
+    {
+      "id": "num_14",
+      "text": "fourteen",
+      "file": "num_14__1.wav",
+      "durationMs": 749,
+      "hash": "4B107807A1CE47611F88782F23F75E56CEECBD9A5368186B5B43B80D91369EA9"
+    },
+    {
+      "id": "num_15",
+      "text": "fifteen",
+      "file": "num_15__1.wav",
+      "durationMs": 797,
+      "hash": "EF510C6ABC98D0718DD90E8EA7DB642BECD9C96624704EC145AF211E15D744B8"
+    },
+    {
+      "id": "num_16",
+      "text": "sixteen",
+      "file": "num_16__1.wav",
+      "durationMs": 737,
+      "hash": "F98D55071EA4B24B89724D0958981ADB4D24A7D78DC2B37EE71863BBC6B4DB8D"
+    },
+    {
+      "id": "num_17",
+      "text": "seventeen",
+      "file": "num_17__1.wav",
+      "durationMs": 814,
+      "hash": "067BAB2C4C1D65CF42AED000C0B5E5C8C9E73DF69E5102D6A007F58C966A14E4"
+    },
+    {
+      "id": "num_18",
+      "text": "eighteen",
+      "file": "num_18__1.wav",
+      "durationMs": 626,
+      "hash": "59C92D17ED450A7118B2EDC894F9B932524720D294D2D26A309D7A9348F0A6B1"
+    },
+    {
+      "id": "num_19",
+      "text": "nineteen",
+      "file": "num_19__1.wav",
+      "durationMs": 837,
+      "hash": "4FB76559DE27B31F56A327186A7A8BC6D9F95DA963BAAD01A19983DF0930C167"
+    },
+    {
+      "id": "num_20",
+      "text": "twenty",
+      "file": "num_20__1.wav",
+      "durationMs": 588,
+      "hash": "C58910429D05E51FBC655EFC21BB161B9783CF5122DD52BB3BB61C43A7610AA8"
+    },
+    {
+      "id": "num_21",
+      "text": "twenty-one",
+      "file": "num_21__1.wav",
+      "durationMs": 817,
+      "hash": "5D3AC0D2D4474BD57EE241F82DF424ED1203FD492948FE2F9D2A7E97969FF069"
+    },
+    {
+      "id": "num_22",
+      "text": "twenty-two",
+      "file": "num_22__1.wav",
+      "durationMs": 882,
+      "hash": "326E8C6B95F5B09C630FF81F2BD8D529D0A41D5B24AE1F8AAAA6398D4B0F3DDE"
+    },
+    {
+      "id": "num_23",
+      "text": "twenty-three",
+      "file": "num_23__1.wav",
+      "durationMs": 860,
+      "hash": "72C52D67283156CEC56DCCB6BA429BA2A4454D9F8D2DA7AE4CCBAFF1C3142E40"
+    },
+    {
+      "id": "num_24",
+      "text": "twenty-four",
+      "file": "num_24__1.wav",
+      "durationMs": 860,
+      "hash": "A4AFEA50D7E8CEABA99668E37E9D0C0B5C2996545AB30E28F40FB1FD696B042C"
+    },
+    {
+      "id": "num_25",
+      "text": "twenty-five",
+      "file": "num_25__1.wav",
+      "durationMs": 994,
+      "hash": "45C9021D97BFE9C6AFF08B66C3792A1C9678E0A4B6E57687D2F44521A0F3C7D8"
+    },
+    {
+      "id": "num_26",
+      "text": "twenty-six",
+      "file": "num_26__1.wav",
+      "durationMs": 970,
+      "hash": "ADBFD30A0E90EB9C486FB9CF277DE4844F8A722A216791CF9F927BB3A1BA17F6"
+    },
+    {
+      "id": "num_27",
+      "text": "twenty-seven",
+      "file": "num_27__1.wav",
+      "durationMs": 913,
+      "hash": "432523CCA8BADFE132911F1D11C0BB73566351BA5BAE0B5EFD1EB8F5E9E38369"
+    },
+    {
+      "id": "num_28",
+      "text": "twenty-eight",
+      "file": "num_28__1.wav",
+      "durationMs": 849,
+      "hash": "BDB8CD79A38C277CD1A479A39F2127824B7691DD2C023E6658B1C1E241ADCBE6"
+    },
+    {
+      "id": "num_29",
+      "text": "twenty-nine",
+      "file": "num_29__1.wav",
+      "durationMs": 894,
+      "hash": "CFB886785A01669E9C4E204CA0B47E31352B39BEC2DC27AE69B14C04B15F99F0"
+    },
+    {
+      "id": "num_30",
+      "text": "thirty",
+      "file": "num_30__1.wav",
+      "durationMs": 570,
+      "hash": "5048583D4D96B9F157009B0B1CE273F0E9AC98016AC827CE081C830032CEB514"
+    },
+    {
+      "id": "num_31",
+      "text": "thirty-one",
+      "file": "num_31__1.wav",
+      "durationMs": 788,
+      "hash": "1BA35EA784A765261BDB0A2321775FBEB9CE08FBB5B948D522EB430E6839687C"
+    },
+    {
+      "id": "num_32",
+      "text": "thirty-two",
+      "file": "num_32__1.wav",
+      "durationMs": 801,
+      "hash": "61048058EF74B75F87AC74B0724FCE97A339712AC0C649044F2689D29E16A3A7"
+    },
+    {
+      "id": "num_33",
+      "text": "thirty-three",
+      "file": "num_33__1.wav",
+      "durationMs": 816,
+      "hash": "BACE1C3297EBA349A81C5E452A1237C3DE33D8782C5C414E78ACD4622352B527"
+    },
+    {
+      "id": "num_34",
+      "text": "thirty-four",
+      "file": "num_34__1.wav",
+      "durationMs": 810,
+      "hash": "605AFBF239B1C8697A8D58C5C70D94C5DDBF51F3EE82B36563122907F6537EB3"
+    },
+    {
+      "id": "num_35",
+      "text": "thirty-five",
+      "file": "num_35__1.wav",
+      "durationMs": 990,
+      "hash": "4C4D8213D592F95564B77AE953F8BAB226EC8D5784359A9D27F2B3344DE766F7"
+    },
+    {
+      "id": "num_36",
+      "text": "thirty-six",
+      "file": "num_36__1.wav",
+      "durationMs": 935,
+      "hash": "D21E10AF23602F31D575BD7FEDF8A3C6F46E704D2B22AF07FA53AE26F0B79207"
+    },
+    {
+      "id": "num_37",
+      "text": "thirty-seven",
+      "file": "num_37__1.wav",
+      "durationMs": 886,
+      "hash": "71DCD7CD3E86490FEBAA151542F5E83419EB2A3DDBB13D287B6316171FCB5793"
+    },
+    {
+      "id": "num_38",
+      "text": "thirty-eight",
+      "file": "num_38__1.wav",
+      "durationMs": 863,
+      "hash": "79FA4F9F5459669D9F3C8E9B7C7F17A216A0CE51D3FB9258D3DE1CC66511BC35"
+    },
+    {
+      "id": "num_39",
+      "text": "thirty-nine",
+      "file": "num_39__1.wav",
+      "durationMs": 869,
+      "hash": "14104D4A3F371A834E2AA123F5092687D21F2DC2104346C9B8C02027529D6294"
+    },
+    {
+      "id": "num_40",
+      "text": "forty",
+      "file": "num_40__1.wav",
+      "durationMs": 559,
+      "hash": "6C8DE9B7041091B624578EF338BAAA3144B71B075D93ABE853A8A4A76EA31C03"
+    },
+    {
+      "id": "num_41",
+      "text": "forty-one",
+      "file": "num_41__1.wav",
+      "durationMs": 738,
+      "hash": "B00F79788FF96685C21DA340FFC6F8AC8F65C8A0D26E36DEA042D07A92C14AE6"
+    },
+    {
+      "id": "num_42",
+      "text": "forty-two",
+      "file": "num_42__1.wav",
+      "durationMs": 816,
+      "hash": "EEDD072E28D867A99F475EE2650661E11359FC1A1BD9EA57E09E2649D83D8825"
+    },
+    {
+      "id": "num_43",
+      "text": "forty-three",
+      "file": "num_43__1.wav",
+      "durationMs": 839,
+      "hash": "68C3ADA23859F0EEB86DC73430F53157D9676124E9D80B3EA023C6E7FA2CAACA"
+    },
+    {
+      "id": "num_44",
+      "text": "forty-four",
+      "file": "num_44__1.wav",
+      "durationMs": 829,
+      "hash": "F428C7C95E12127B18A6E366807F6690DE927A67FD9D2C61A2AFBE25C4FB3C52"
+    },
+    {
+      "id": "num_45",
+      "text": "forty-five",
+      "file": "num_45__1.wav",
+      "durationMs": 896,
+      "hash": "40919A76F6696A512923C75BF3A6A5388B3DE929955B43EB3FDFC94BC41E04EA"
+    },
+    {
+      "id": "num_46",
+      "text": "forty-six",
+      "file": "num_46__1.wav",
+      "durationMs": 938,
+      "hash": "8704BB3B17856F0BE60537E018D22BC22BC8DB1A7BB9CCAFD90D8723CD9380DD"
+    },
+    {
+      "id": "num_47",
+      "text": "forty-seven",
+      "file": "num_47__1.wav",
+      "durationMs": 870,
+      "hash": "819D96A85474AD37FE42A8E59A33A3B2AD17C2D3120D6DC7EA784A868C7E12CD"
+    },
+    {
+      "id": "num_48",
+      "text": "forty-eight",
+      "file": "num_48__1.wav",
+      "durationMs": 774,
+      "hash": "12D697A0BF4F2F991167B04F6A85E0A9A48790D755D383BBF4D936142A62E381"
+    },
+    {
+      "id": "num_49",
+      "text": "forty-nine",
+      "file": "num_49__1.wav",
+      "durationMs": 815,
+      "hash": "B07274E62ACB3D394B55A2C0B7CAF304B3442A31584691539AA14FB83A610F54"
+    },
+    {
+      "id": "num_50",
+      "text": "fifty",
+      "file": "num_50__1.wav",
+      "durationMs": 540,
+      "hash": "33462CCE0B767C1EE4D4D19A84B398E14064B92B47EAD65E1BAD47DA7593A5FC"
+    },
+    {
+      "id": "num_51",
+      "text": "fifty-one",
+      "file": "num_51__1.wav",
+      "durationMs": 654,
+      "hash": "46220CC4A70C80EE1CDF3C69DED40054CAE79ACD53A790F037C6AAE4337EE2A1"
+    },
+    {
+      "id": "num_52",
+      "text": "fifty-two",
+      "file": "num_52__1.wav",
+      "durationMs": 746,
+      "hash": "5DD9C9A18B319250A2253BE377C59DE3627969F879A5DFAB34573E8C97617850"
+    },
+    {
+      "id": "num_53",
+      "text": "fifty-three",
+      "file": "num_53__1.wav",
+      "durationMs": 861,
+      "hash": "B30E8C3E510B346EC5BADFE4767D3294224247CFB71FE49D9D2BA87014B300F7"
+    },
+    {
+      "id": "num_54",
+      "text": "fifty-four",
+      "file": "num_54__1.wav",
+      "durationMs": 791,
+      "hash": "D8BEC49A9F748B0E52B14180FCDFB2ECBA73A3A1CA536504FC7E00ADE23C1801"
+    },
+    {
+      "id": "num_55",
+      "text": "fifty-five",
+      "file": "num_55__1.wav",
+      "durationMs": 831,
+      "hash": "A6AD8AE9B79908A7436F0A78EEE3CAB80CC3157BB7FBC66C9F424BBE520EE44E"
+    },
+    {
+      "id": "num_56",
+      "text": "fifty-six",
+      "file": "num_56__1.wav",
+      "durationMs": 1007,
+      "hash": "C60D2D09456D613D526B61DEC4845A608A60476BE31866D018E4C0883D6947A4"
+    },
+    {
+      "id": "num_57",
+      "text": "fifty-seven",
+      "file": "num_57__1.wav",
+      "durationMs": 933,
+      "hash": "2ABCE259D42CCC80B6396B2AEAC6F1D868D0810491BFC7DB82C11C3BE381B24E"
+    },
+    {
+      "id": "num_58",
+      "text": "fifty-eight",
+      "file": "num_58__1.wav",
+      "durationMs": 779,
+      "hash": "D7CEEE8BCB596AE828302BE640B27F1B96FC2D4C5C28399B92CCC1C234B63D0D"
+    },
+    {
+      "id": "num_59",
+      "text": "fifty-nine",
+      "file": "num_59__1.wav",
+      "durationMs": 826,
+      "hash": "A58A38681B5A828527686E88A4EBEB87941A42209C74FBE1AAA4DC332742E313"
+    },
+    {
+      "id": "num_60",
+      "text": "sixty",
+      "file": "num_60__1.wav",
+      "durationMs": 635,
+      "hash": "B9ACF086EC05FBC15382D17E912D7A5DD8B510AD7C5E32015B391D4ABD90572C"
+    },
+    {
+      "id": "unit_s_one",
+      "text": "second",
+      "file": "unit_s_one__1.wav",
+      "durationMs": 564,
+      "hash": "4E0977DECCFD3B0BA63A5064B8141B0EEAF9DAF68139538C920D3D647E2881A2"
+    },
+    {
+      "id": "unit_s_few",
+      "text": "seconds",
+      "file": "unit_s_few__1.wav",
+      "durationMs": 670,
+      "hash": "C900CE7DBE812F3B77A80314AC2E3C4805E38CF6B84E57165808E696355907E5"
+    },
+    {
+      "id": "unit_s_many",
+      "text": "seconds",
+      "file": "unit_s_many__1.wav",
+      "durationMs": 663,
+      "hash": "C900CE7DBE812F3B77A80314AC2E3C4805E38CF6B84E57165808E696355907E5"
+    },
+    {
+      "id": "lt_m_1",
+      "text": "one",
+      "file": "lt_m_1__1.wav",
+      "durationMs": 340,
+      "hash": "90F76D2424CDF62BD8B8949C948A825E2BF2BBC84CE74D49EC8D0B524A60A55E"
+    },
+    {
+      "id": "lt_m_2",
+      "text": "two",
+      "file": "lt_m_2__1.wav",
+      "durationMs": 391,
+      "hash": "AD28E0D51D39A1A022C249958C4E28858DABA97FD35C9EFB1A4B614D8C3AF59B"
+    },
+    {
+      "id": "lt_m_3",
+      "text": "three",
+      "file": "lt_m_3__1.wav",
+      "durationMs": 413,
+      "hash": "44F74E29BC3622F6AE078074AF6CE94DDF55C124EAFF146520822A4CD4195F8D"
+    },
+    {
+      "id": "lt_m_4",
+      "text": "four",
+      "file": "lt_m_4__1.wav",
+      "durationMs": 429,
+      "hash": "F62BC3A99E767383B1AFB30A5A32C0C2131F7192AA5107C6F2F4817A135EF977"
+    },
+    {
+      "id": "lt_m_5",
+      "text": "five",
+      "file": "lt_m_5__1.wav",
+      "durationMs": 507,
+      "hash": "610946564675E49D67438F262A99D6E3CE9E6DBB3C612EA7E6E0A544AF7BB76F"
+    },
+    {
+      "id": "lt_m_6",
+      "text": "six",
+      "file": "lt_m_6__1.wav",
+      "durationMs": 480,
+      "hash": "D3D57876D77FAAAFFE2EF35165FA989F4F19F201F474189415B64D10EC9365E0"
+    },
+    {
+      "id": "lt_m_7",
+      "text": "seven",
+      "file": "lt_m_7__1.wav",
+      "durationMs": 481,
+      "hash": "766E1E49014518B796E2A2472EA489422141F916E82FB77FF29BE9EC3AC0829B"
+    },
+    {
+      "id": "lt_m_8",
+      "text": "eight",
+      "file": "lt_m_8__1.wav",
+      "durationMs": 428,
+      "hash": "EFB2C27D3A0BFE857CD16FAB6702FDC0DD97D2B6530CF747AC5119EB2F5655EC"
+    },
+    {
+      "id": "lt_m_9",
+      "text": "nine",
+      "file": "lt_m_9__1.wav",
+      "durationMs": 497,
+      "hash": "1F33D3EFBC8EC34730507776B5F710FBB4048D86C099A056B484A75F47EBCD65"
+    },
+    {
+      "id": "lt_s_00",
+      "text": "oh-oh",
+      "file": "lt_s_00__1.wav",
+      "durationMs": 442,
+      "hash": "F84EFE73699ECE232C97F6EBAE7EFCB0FA16D1DA5489E7A3395CB2C66117E35A"
+    },
+    {
+      "id": "lt_s_01",
+      "text": "oh one",
+      "file": "lt_s_01__1.wav",
+      "durationMs": 556,
+      "hash": "4E7D423EDE56237C85E815D7465D984BFB199C6EAE30F0750532C55D21030F7B"
+    },
+    {
+      "id": "lt_s_02",
+      "text": "oh two",
+      "file": "lt_s_02__1.wav",
+      "durationMs": 657,
+      "hash": "1FD61BD54F6131508827E76803C525A552ADF61208129ED49629946518DF8179"
+    },
+    {
+      "id": "lt_s_03",
+      "text": "oh three",
+      "file": "lt_s_03__1.wav",
+      "durationMs": 684,
+      "hash": "EC7D76E67786BE33559130A99FE9C1A6BF39924B80BA5E09B7033AACE5A78EF2"
+    },
+    {
+      "id": "lt_s_04",
+      "text": "oh four",
+      "file": "lt_s_04__1.wav",
+      "durationMs": 707,
+      "hash": "77BD40D129514F97EABE114889D3FAD9B50D8FA2B0A0F1F3B31EA21AFDDC4483"
+    },
+    {
+      "id": "lt_s_05",
+      "text": "oh five",
+      "file": "lt_s_05__1.wav",
+      "durationMs": 633,
+      "hash": "0A0E203AB911120A311DB80DF85BEDBFF72C42777221406FBDBB0C74E205E631"
+    },
+    {
+      "id": "lt_s_06",
+      "text": "oh six",
+      "file": "lt_s_06__1.wav",
+      "durationMs": 818,
+      "hash": "316A56F44C0C326261B3997FCAC353F8CCCE4F881CFF0A5BBBC8DA7243C4CA49"
+    },
+    {
+      "id": "lt_s_07",
+      "text": "oh seven",
+      "file": "lt_s_07__1.wav",
+      "durationMs": 723,
+      "hash": "1427082906E18B8EB4F3DDE58C10A05B4BE9F1FA506A12AEEB062A5325E3AFB1"
+    },
+    {
+      "id": "lt_s_08",
+      "text": "oh eight",
+      "file": "lt_s_08__1.wav",
+      "durationMs": 715,
+      "hash": "C1D1D86604AD380D50850A687E4501A699FE096560CA8ABFC2292FD83775FE0F"
+    },
+    {
+      "id": "lt_s_09",
+      "text": "oh nine",
+      "file": "lt_s_09__1.wav",
+      "durationMs": 664,
+      "hash": "06FD315D00A52F42C6666576D6358BA35033CE444564010C7727B300AF3696B4"
+    },
+    {
+      "id": "lt_s_10",
+      "text": "ten",
+      "file": "lt_s_10__1.wav",
+      "durationMs": 419,
+      "hash": "C2BE4C9C03DB6B3FC9F9ED382C8CC6CDA006DE60213D08B86AE558FCE3A3214D"
+    },
+    {
+      "id": "lt_s_11",
+      "text": "eleven",
+      "file": "lt_s_11__1.wav",
+      "durationMs": 586,
+      "hash": "B75A1E60F4B1512D604910E27967A0AC954AE760DE7D99D069CA1EC12A1FBCE0"
+    },
+    {
+      "id": "lt_s_12",
+      "text": "twelve",
+      "file": "lt_s_12__1.wav",
+      "durationMs": 500,
+      "hash": "54F9FD72446921C3EFABA198F663872900E1032B430045BEB1A2D29E17B12707"
+    },
+    {
+      "id": "lt_s_13",
+      "text": "thirteen",
+      "file": "lt_s_13__1.wav",
+      "durationMs": 665,
+      "hash": "00AE93C929DF246B31A00B6638F20959EFB0E60A1D0D4F2DAA19E81D27B58984"
+    },
+    {
+      "id": "lt_s_14",
+      "text": "fourteen",
+      "file": "lt_s_14__1.wav",
+      "durationMs": 733,
+      "hash": "4B107807A1CE47611F88782F23F75E56CEECBD9A5368186B5B43B80D91369EA9"
+    },
+    {
+      "id": "lt_s_15",
+      "text": "fifteen",
+      "file": "lt_s_15__1.wav",
+      "durationMs": 780,
+      "hash": "EF510C6ABC98D0718DD90E8EA7DB642BECD9C96624704EC145AF211E15D744B8"
+    },
+    {
+      "id": "lt_s_16",
+      "text": "sixteen",
+      "file": "lt_s_16__1.wav",
+      "durationMs": 760,
+      "hash": "F98D55071EA4B24B89724D0958981ADB4D24A7D78DC2B37EE71863BBC6B4DB8D"
+    },
+    {
+      "id": "lt_s_17",
+      "text": "seventeen",
+      "file": "lt_s_17__1.wav",
+      "durationMs": 837,
+      "hash": "067BAB2C4C1D65CF42AED000C0B5E5C8C9E73DF69E5102D6A007F58C966A14E4"
+    },
+    {
+      "id": "lt_s_18",
+      "text": "eighteen",
+      "file": "lt_s_18__1.wav",
+      "durationMs": 677,
+      "hash": "59C92D17ED450A7118B2EDC894F9B932524720D294D2D26A309D7A9348F0A6B1"
+    },
+    {
+      "id": "lt_s_19",
+      "text": "nineteen",
+      "file": "lt_s_19__1.wav",
+      "durationMs": 863,
+      "hash": "4FB76559DE27B31F56A327186A7A8BC6D9F95DA963BAAD01A19983DF0930C167"
+    },
+    {
+      "id": "lt_s_20",
+      "text": "twenty",
+      "file": "lt_s_20__1.wav",
+      "durationMs": 635,
+      "hash": "C58910429D05E51FBC655EFC21BB161B9783CF5122DD52BB3BB61C43A7610AA8"
+    },
+    {
+      "id": "lt_s_21",
+      "text": "twenty-one",
+      "file": "lt_s_21__1.wav",
+      "durationMs": 819,
+      "hash": "5D3AC0D2D4474BD57EE241F82DF424ED1203FD492948FE2F9D2A7E97969FF069"
+    },
+    {
+      "id": "lt_s_22",
+      "text": "twenty-two",
+      "file": "lt_s_22__1.wav",
+      "durationMs": 860,
+      "hash": "326E8C6B95F5B09C630FF81F2BD8D529D0A41D5B24AE1F8AAAA6398D4B0F3DDE"
+    },
+    {
+      "id": "lt_s_23",
+      "text": "twenty-three",
+      "file": "lt_s_23__1.wav",
+      "durationMs": 863,
+      "hash": "72C52D67283156CEC56DCCB6BA429BA2A4454D9F8D2DA7AE4CCBAFF1C3142E40"
+    },
+    {
+      "id": "lt_s_24",
+      "text": "twenty-four",
+      "file": "lt_s_24__1.wav",
+      "durationMs": 871,
+      "hash": "A4AFEA50D7E8CEABA99668E37E9D0C0B5C2996545AB30E28F40FB1FD696B042C"
+    },
+    {
+      "id": "lt_s_25",
+      "text": "twenty-five",
+      "file": "lt_s_25__1.wav",
+      "durationMs": 960,
+      "hash": "45C9021D97BFE9C6AFF08B66C3792A1C9678E0A4B6E57687D2F44521A0F3C7D8"
+    },
+    {
+      "id": "lt_s_26",
+      "text": "twenty-six",
+      "file": "lt_s_26__1.wav",
+      "durationMs": 1014,
+      "hash": "ADBFD30A0E90EB9C486FB9CF277DE4844F8A722A216791CF9F927BB3A1BA17F6"
+    },
+    {
+      "id": "lt_s_27",
+      "text": "twenty-seven",
+      "file": "lt_s_27__1.wav",
+      "durationMs": 942,
+      "hash": "432523CCA8BADFE132911F1D11C0BB73566351BA5BAE0B5EFD1EB8F5E9E38369"
+    },
+    {
+      "id": "lt_s_28",
+      "text": "twenty-eight",
+      "file": "lt_s_28__1.wav",
+      "durationMs": 864,
+      "hash": "BDB8CD79A38C277CD1A479A39F2127824B7691DD2C023E6658B1C1E241ADCBE6"
+    },
+    {
+      "id": "lt_s_29",
+      "text": "twenty-nine",
+      "file": "lt_s_29__1.wav",
+      "durationMs": 891,
+      "hash": "CFB886785A01669E9C4E204CA0B47E31352B39BEC2DC27AE69B14C04B15F99F0"
+    },
+    {
+      "id": "lt_s_30",
+      "text": "thirty",
+      "file": "lt_s_30__1.wav",
+      "durationMs": 582,
+      "hash": "5048583D4D96B9F157009B0B1CE273F0E9AC98016AC827CE081C830032CEB514"
+    },
+    {
+      "id": "lt_s_31",
+      "text": "thirty-one",
+      "file": "lt_s_31__1.wav",
+      "durationMs": 754,
+      "hash": "1BA35EA784A765261BDB0A2321775FBEB9CE08FBB5B948D522EB430E6839687C"
+    },
+    {
+      "id": "lt_s_32",
+      "text": "thirty-two",
+      "file": "lt_s_32__1.wav",
+      "durationMs": 804,
+      "hash": "61048058EF74B75F87AC74B0724FCE97A339712AC0C649044F2689D29E16A3A7"
+    },
+    {
+      "id": "lt_s_33",
+      "text": "thirty-three",
+      "file": "lt_s_33__1.wav",
+      "durationMs": 834,
+      "hash": "BACE1C3297EBA349A81C5E452A1237C3DE33D8782C5C414E78ACD4622352B527"
+    },
+    {
+      "id": "lt_s_34",
+      "text": "thirty-four",
+      "file": "lt_s_34__1.wav",
+      "durationMs": 778,
+      "hash": "605AFBF239B1C8697A8D58C5C70D94C5DDBF51F3EE82B36563122907F6537EB3"
+    },
+    {
+      "id": "lt_s_35",
+      "text": "thirty-five",
+      "file": "lt_s_35__1.wav",
+      "durationMs": 935,
+      "hash": "4C4D8213D592F95564B77AE953F8BAB226EC8D5784359A9D27F2B3344DE766F7"
+    },
+    {
+      "id": "lt_s_36",
+      "text": "thirty-six",
+      "file": "lt_s_36__1.wav",
+      "durationMs": 987,
+      "hash": "D21E10AF23602F31D575BD7FEDF8A3C6F46E704D2B22AF07FA53AE26F0B79207"
+    },
+    {
+      "id": "lt_s_37",
+      "text": "thirty-seven",
+      "file": "lt_s_37__1.wav",
+      "durationMs": 906,
+      "hash": "71DCD7CD3E86490FEBAA151542F5E83419EB2A3DDBB13D287B6316171FCB5793"
+    },
+    {
+      "id": "lt_s_38",
+      "text": "thirty-eight",
+      "file": "lt_s_38__1.wav",
+      "durationMs": 875,
+      "hash": "79FA4F9F5459669D9F3C8E9B7C7F17A216A0CE51D3FB9258D3DE1CC66511BC35"
+    },
+    {
+      "id": "lt_s_39",
+      "text": "thirty-nine",
+      "file": "lt_s_39__1.wav",
+      "durationMs": 867,
+      "hash": "14104D4A3F371A834E2AA123F5092687D21F2DC2104346C9B8C02027529D6294"
+    },
+    {
+      "id": "lt_s_40",
+      "text": "forty",
+      "file": "lt_s_40__1.wav",
+      "durationMs": 606,
+      "hash": "6C8DE9B7041091B624578EF338BAAA3144B71B075D93ABE853A8A4A76EA31C03"
+    },
+    {
+      "id": "lt_s_41",
+      "text": "forty-one",
+      "file": "lt_s_41__1.wav",
+      "durationMs": 708,
+      "hash": "B00F79788FF96685C21DA340FFC6F8AC8F65C8A0D26E36DEA042D07A92C14AE6"
+    },
+    {
+      "id": "lt_s_42",
+      "text": "forty-two",
+      "file": "lt_s_42__1.wav",
+      "durationMs": 782,
+      "hash": "EEDD072E28D867A99F475EE2650661E11359FC1A1BD9EA57E09E2649D83D8825"
+    },
+    {
+      "id": "lt_s_43",
+      "text": "forty-three",
+      "file": "lt_s_43__1.wav",
+      "durationMs": 839,
+      "hash": "68C3ADA23859F0EEB86DC73430F53157D9676124E9D80B3EA023C6E7FA2CAACA"
+    },
+    {
+      "id": "lt_s_44",
+      "text": "forty-four",
+      "file": "lt_s_44__1.wav",
+      "durationMs": 871,
+      "hash": "F428C7C95E12127B18A6E366807F6690DE927A67FD9D2C61A2AFBE25C4FB3C52"
+    },
+    {
+      "id": "lt_s_45",
+      "text": "forty-five",
+      "file": "lt_s_45__1.wav",
+      "durationMs": 839,
+      "hash": "40919A76F6696A512923C75BF3A6A5388B3DE929955B43EB3FDFC94BC41E04EA"
+    },
+    {
+      "id": "lt_s_46",
+      "text": "forty-six",
+      "file": "lt_s_46__1.wav",
+      "durationMs": 952,
+      "hash": "8704BB3B17856F0BE60537E018D22BC22BC8DB1A7BB9CCAFD90D8723CD9380DD"
+    },
+    {
+      "id": "lt_s_47",
+      "text": "forty-seven",
+      "file": "lt_s_47__1.wav",
+      "durationMs": 878,
+      "hash": "819D96A85474AD37FE42A8E59A33A3B2AD17C2D3120D6DC7EA784A868C7E12CD"
+    },
+    {
+      "id": "lt_s_48",
+      "text": "forty-eight",
+      "file": "lt_s_48__1.wav",
+      "durationMs": 778,
+      "hash": "12D697A0BF4F2F991167B04F6A85E0A9A48790D755D383BBF4D936142A62E381"
+    },
+    {
+      "id": "lt_s_49",
+      "text": "forty-nine",
+      "file": "lt_s_49__1.wav",
+      "durationMs": 884,
+      "hash": "B07274E62ACB3D394B55A2C0B7CAF304B3442A31584691539AA14FB83A610F54"
+    },
+    {
+      "id": "lt_s_50",
+      "text": "fifty",
+      "file": "lt_s_50__1.wav",
+      "durationMs": 576,
+      "hash": "33462CCE0B767C1EE4D4D19A84B398E14064B92B47EAD65E1BAD47DA7593A5FC"
+    },
+    {
+      "id": "lt_s_51",
+      "text": "fifty-one",
+      "file": "lt_s_51__1.wav",
+      "durationMs": 652,
+      "hash": "46220CC4A70C80EE1CDF3C69DED40054CAE79ACD53A790F037C6AAE4337EE2A1"
+    },
+    {
+      "id": "lt_s_52",
+      "text": "fifty-two",
+      "file": "lt_s_52__1.wav",
+      "durationMs": 770,
+      "hash": "5DD9C9A18B319250A2253BE377C59DE3627969F879A5DFAB34573E8C97617850"
+    },
+    {
+      "id": "lt_s_53",
+      "text": "fifty-three",
+      "file": "lt_s_53__1.wav",
+      "durationMs": 788,
+      "hash": "B30E8C3E510B346EC5BADFE4767D3294224247CFB71FE49D9D2BA87014B300F7"
+    },
+    {
+      "id": "lt_s_54",
+      "text": "fifty-four",
+      "file": "lt_s_54__1.wav",
+      "durationMs": 765,
+      "hash": "D8BEC49A9F748B0E52B14180FCDFB2ECBA73A3A1CA536504FC7E00ADE23C1801"
+    },
+    {
+      "id": "lt_s_55",
+      "text": "fifty-five",
+      "file": "lt_s_55__1.wav",
+      "durationMs": 879,
+      "hash": "A6AD8AE9B79908A7436F0A78EEE3CAB80CC3157BB7FBC66C9F424BBE520EE44E"
+    },
+    {
+      "id": "lt_s_56",
+      "text": "fifty-six",
+      "file": "lt_s_56__1.wav",
+      "durationMs": 935,
+      "hash": "C60D2D09456D613D526B61DEC4845A608A60476BE31866D018E4C0883D6947A4"
+    },
+    {
+      "id": "lt_s_57",
+      "text": "fifty-seven",
+      "file": "lt_s_57__1.wav",
+      "durationMs": 904,
+      "hash": "2ABCE259D42CCC80B6396B2AEAC6F1D868D0810491BFC7DB82C11C3BE381B24E"
+    },
+    {
+      "id": "lt_s_58",
+      "text": "fifty-eight",
+      "file": "lt_s_58__1.wav",
+      "durationMs": 784,
+      "hash": "D7CEEE8BCB596AE828302BE640B27F1B96FC2D4C5C28399B92CCC1C234B63D0D"
+    },
+    {
+      "id": "lt_s_59",
+      "text": "fifty-nine",
+      "file": "lt_s_59__1.wav",
+      "durationMs": 822,
+      "hash": "A58A38681B5A828527686E88A4EBEB87941A42209C74FBE1AAA4DC332742E313"
+    },
+    {
+      "id": "lt_t_0",
+      "text": "point zero",
+      "file": "lt_t_0__1.wav",
+      "durationMs": 965,
+      "hash": "D638960E8308BD771D17ECFE285828CAEB0EA3BF33D64161112AD80A2E1B1EE9"
+    },
+    {
+      "id": "lt_t_1",
+      "text": "point one",
+      "file": "lt_t_1__1.wav",
+      "durationMs": 765,
+      "hash": "1A0BA130CD8DC95570DB2483C1A35B2F73E1D8226EB032107EE3E9920192A474"
+    },
+    {
+      "id": "lt_t_2",
+      "text": "point two",
+      "file": "lt_t_2__1.wav",
+      "durationMs": 797,
+      "hash": "FFD95EC94C75C8141771493319C29A7726F6FD046F714A841A80B38AFEE65A83"
+    },
+    {
+      "id": "lt_t_3",
+      "text": "point three",
+      "file": "lt_t_3__1.wav",
+      "durationMs": 837,
+      "hash": "773B804DAD2E6A441B34B800ECA6FE797119D6AA355D5748E8D8319A5D03286F"
+    },
+    {
+      "id": "lt_t_4",
+      "text": "point four",
+      "file": "lt_t_4__1.wav",
+      "durationMs": 906,
+      "hash": "DDB8410881954EB8523471F70D6D718DCAEA0DB003B67B8298E7714A5B8976D6"
+    },
+    {
+      "id": "lt_t_5",
+      "text": "point five",
+      "file": "lt_t_5__1.wav",
+      "durationMs": 971,
+      "hash": "3CA1A66ABC0DF7E6594289CFF0E5E50E8F53DAE201A204A007843746E61DC12C"
+    },
+    {
+      "id": "lt_t_6",
+      "text": "point six",
+      "file": "lt_t_6__1.wav",
+      "durationMs": 991,
+      "hash": "49B61ED254EFDDE03E9DE86678508A5C0A62C6C8878D18130675B8B4356D316C"
+    },
+    {
+      "id": "lt_t_7",
+      "text": "point seven",
+      "file": "lt_t_7__1.wav",
+      "durationMs": 857,
+      "hash": "900D448E125B5E519D9A767FDCEADE62DED5E5ED00B26CC90D28C710C5E9BFCC"
+    },
+    {
+      "id": "lt_t_8",
+      "text": "point eight",
+      "file": "lt_t_8__1.wav",
+      "durationMs": 759,
+      "hash": "75CC5286BC148E5E42AE3D49BC0D116F44707A0252A1C47C6D77A6F642EF53C6"
+    },
+    {
+      "id": "lt_t_9",
+      "text": "point nine",
+      "file": "lt_t_9__1.wav",
+      "durationMs": 821,
+      "hash": "BD523E62A58BC8B5B0AE7AE2E3908DEF44983D151F70166028D0E54A2B90722B"
+    }
+  ]
+}

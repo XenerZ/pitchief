@@ -27,6 +27,23 @@ public sealed class PhraseListTests
         Assert.All(PhraseCatalog.RequiredIds(), id => Assert.Contains(id, ids));
     }
 
+    [Theory]
+    [InlineData("pl")]
+    [InlineData("en")]
+    public void Every_pack_matches_its_list(string language)
+    {
+        // The committed packs hold every variant of the ids the radio's rules say (PhraseCatalog), from the lists.
+        var folder = Path.Combine(RepoFolder(), "assets", "voice", language);
+        var manifest = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(folder, PhrasePack.ManifestFile)))!["phrases"]!.AsArray();
+        var list = PhraseList.Read(ListPath(language)).ToHashSet();
+
+        var recorded = manifest.Select(p => ((string)p!["id"]!, (string)p["text"]!)).ToList();
+        Assert.All(manifest, p => Assert.True(new FileInfo(Path.Combine(folder, (string)p!["file"]!)).Length > 44, (string)p!["file"]!));
+        Assert.All(recorded, r => Assert.Contains(r, list));
+        var required = PhraseCatalog.RequiredIds().ToHashSet();
+        Assert.Equal(list.Where(l => required.Contains(l.Id)).OrderBy(l => l.Id).ThenBy(l => l.Text), recorded.OrderBy(r => r.Item1).ThenBy(r => r.Item2));
+    }
+
     [Fact]
     public void Every_crewchief_message_has_a_polish_text()
     {

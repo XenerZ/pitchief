@@ -14,7 +14,7 @@ using PitChief.Voice;
 //   PitChief.PhraseGen <language> <piper.exe> <voice.onnx> [--rules] [--only id1,id2] [--out <folder>]
 //     Generates a pack with Piper from assets/voice/phrases.<language>.txt (every variant of an id); --rules keeps
 //     only the ids the radio's rules say (PhraseCatalog). Without --out the pack goes to assets/voice/<language>/.
-//     Recordings whose text and voice did not change are kept.
+//     Recordings whose text and voice did not change are kept; every recording is trimmed (WavTrim).
 
 var repo = new DirectoryInfo(Environment.CurrentDirectory);
 while (repo is not null && !File.Exists(Path.Combine(repo.FullName, "PitChief.sln"))) repo = repo.Parent;
@@ -90,6 +90,11 @@ foreach (var (id, text) in list)
         Synthesize(piper, voice, text, path);
         made++;
     }
+
+    // Piper leaves up to half a second of silence around a phrase; trimming twice changes nothing.
+    var wav = File.ReadAllBytes(path);
+    var trimmed = WavTrim.Trim(wav);
+    if (!ReferenceEquals(trimmed, wav)) File.WriteAllBytes(path, trimmed);
 
     var (rate, ms) = WavInfo(path);
     sampleRate = rate;
