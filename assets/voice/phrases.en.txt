@@ -1,0 +1,292 @@
+spot_left	car left
+spot_right	car right
+spot_three_wide	three wide
+spot_still_left	still there, left
+spot_still_right	still there, right
+spot_clear	clear
+spot_clear_left	clear left
+spot_clear_right	clear right
+eng_green	green, green, green
+eng_yellow	yellow flag
+eng_blue	blue flag, let them by
+eng_black	black flag
+eng_chequered	chequered flag, good job
+eng_last_lap	last lap
+eng_best_lap	best lap
+eng_gap_ahead	gap to the car ahead
+eng_gap_behind	car behind
+eng_fuel_5	fuel for five laps
+eng_fuel_2	fuel for two laps
+eng_fuel_1	fuel for one lap, box this lap
+unit_s_one	second
+unit_s_few	seconds
+unit_s_many	seconds
+gap_0_1	zero point one
+gap_0_2	zero point two
+gap_0_3	zero point three
+gap_0_4	zero point four
+gap_0_5	zero point five
+gap_0_6	zero point six
+gap_0_7	zero point seven
+gap_0_8	zero point eight
+gap_0_9	zero point nine
+gap_1_0	one point zero
+gap_1_1	one point one
+gap_1_2	one point two
+gap_1_3	one point three
+gap_1_4	one point four
+gap_1_5	one point five
+gap_1_6	one point six
+gap_1_7	one point seven
+gap_1_8	one point eight
+gap_1_9	one point nine
+gap_2_0	two point zero
+gap_2_1	two point one
+gap_2_2	two point two
+gap_2_3	two point three
+gap_2_4	two point four
+gap_2_5	two point five
+gap_2_6	two point six
+gap_2_7	two point seven
+gap_2_8	two point eight
+gap_2_9	two point nine
+gap_3_0	three point zero
+gap_3_1	three point one
+gap_3_2	three point two
+gap_3_3	three point three
+gap_3_4	three point four
+gap_3_5	three point five
+gap_3_6	three point six
+gap_3_7	three point seven
+gap_3_8	three point eight
+gap_3_9	three point nine
+gap_4_0	four point zero
+gap_4_1	four point one
+gap_4_2	four point two
+gap_4_3	four point three
+gap_4_4	four point four
+gap_4_5	four point five
+gap_4_6	four point six
+gap_4_7	four point seven
+gap_4_8	four point eight
+gap_4_9	four point nine
+gap_5_0	five point zero
+gap_5_1	five point one
+gap_5_2	five point two
+gap_5_3	five point three
+gap_5_4	five point four
+gap_5_5	five point five
+gap_5_6	five point six
+gap_5_7	five point seven
+gap_5_8	five point eight
+gap_5_9	five point nine
+gap_6_0	six point zero
+gap_6_1	six point one
+gap_6_2	six point two
+gap_6_3	six point three
+gap_6_4	six point four
+gap_6_5	six point five
+gap_6_6	six point six
+gap_6_7	six point seven
+gap_6_8	six point eight
+gap_6_9	six point nine
+gap_7_0	seven point zero
+gap_7_1	seven point one
+gap_7_2	seven point two
+gap_7_3	seven point three
+gap_7_4	seven point four
+gap_7_5	seven point five
+gap_7_6	seven point six
+gap_7_7	seven point seven
+gap_7_8	seven point eight
+gap_7_9	seven point nine
+gap_8_0	eight point zero
+gap_8_1	eight point one
+gap_8_2	eight point two
+gap_8_3	eight point three
+gap_8_4	eight point four
+gap_8_5	eight point five
+gap_8_6	eight point six
+gap_8_7	eight point seven
+gap_8_8	eight point eight
+gap_8_9	eight point nine
+gap_9_0	nine point zero
+gap_9_1	nine point one
+gap_9_2	nine point two
+gap_9_3	nine point three
+gap_9_4	nine point four
+gap_9_5	nine point five
+gap_9_6	nine point six
+gap_9_7	nine point seven
+gap_9_8	nine point eight
+gap_9_9	nine point nine
+num_10	ten
+num_11	eleven
+num_12	twelve
+num_13	thirteen
+num_14	fourteen
+num_15	fifteen
+num_16	sixteen
+num_17	seventeen
+num_18	eighteen
+num_19	nineteen
+num_20	twenty
+num_21	twenty-one
+num_22	twenty-two
+num_23	twenty-three
+num_24	twenty-four
+num_25	twenty-five
+num_26	twenty-six
+num_27	twenty-seven
+num_28	twenty-eight
+num_29	twenty-nine
+num_30	thirty
+num_31	thirty-one
+num_32	thirty-two
+num_33	thirty-three
+num_34	thirty-four
+num_35	thirty-five
+num_36	thirty-six
+num_37	thirty-seven
+num_38	thirty-eight
+num_39	thirty-nine
+num_40	forty
+num_41	forty-one
+num_42	forty-two
+num_43	forty-three
+num_44	forty-four
+num_45	forty-five
+num_46	forty-six
+num_47	forty-seven
+num_48	forty-eight
+num_49	forty-nine
+num_50	fifty
+num_51	fifty-one
+num_52	fifty-two
+num_53	fifty-three
+num_54	fifty-four
+num_55	fifty-five
+num_56	fifty-six
+num_57	fifty-seven
+num_58	fifty-eight
+num_59	fifty-nine
+num_60	sixty
+pos_1	position one
+pos_2	position two
+pos_3	position three
+pos_4	position four
+pos_5	position five
+pos_6	position six
+pos_7	position seven
+pos_8	position eight
+pos_9	position nine
+pos_10	position ten
+pos_11	position eleven
+pos_12	position twelve
+pos_13	position thirteen
+pos_14	position fourteen
+pos_15	position fifteen
+pos_16	position sixteen
+pos_17	position seventeen
+pos_18	position eighteen
+pos_19	position nineteen
+pos_20	position twenty
+pos_21	position twenty-one
+pos_22	position twenty-two
+pos_23	position twenty-three
+pos_24	position twenty-four
+pos_25	position twenty-five
+pos_26	position twenty-six
+pos_27	position twenty-seven
+pos_28	position twenty-eight
+pos_29	position twenty-nine
+pos_30	position thirty
+pos_31	position thirty-one
+pos_32	position thirty-two
+pos_33	position thirty-three
+pos_34	position thirty-four
+pos_35	position thirty-five
+pos_36	position thirty-six
+pos_37	position thirty-seven
+pos_38	position thirty-eight
+pos_39	position thirty-nine
+pos_40	position forty
+lt_m_1	one
+lt_m_2	two
+lt_m_3	three
+lt_m_4	four
+lt_m_5	five
+lt_m_6	six
+lt_m_7	seven
+lt_m_8	eight
+lt_m_9	nine
+lt_s_00	oh-oh
+lt_s_01	oh one
+lt_s_02	oh two
+lt_s_03	oh three
+lt_s_04	oh four
+lt_s_05	oh five
+lt_s_06	oh six
+lt_s_07	oh seven
+lt_s_08	oh eight
+lt_s_09	oh nine
+lt_s_10	ten
+lt_s_11	eleven
+lt_s_12	twelve
+lt_s_13	thirteen
+lt_s_14	fourteen
+lt_s_15	fifteen
+lt_s_16	sixteen
+lt_s_17	seventeen
+lt_s_18	eighteen
+lt_s_19	nineteen
+lt_s_20	twenty
+lt_s_21	twenty-one
+lt_s_22	twenty-two
+lt_s_23	twenty-three
+lt_s_24	twenty-four
+lt_s_25	twenty-five
+lt_s_26	twenty-six
+lt_s_27	twenty-seven
+lt_s_28	twenty-eight
+lt_s_29	twenty-nine
+lt_s_30	thirty
+lt_s_31	thirty-one
+lt_s_32	thirty-two
+lt_s_33	thirty-three
+lt_s_34	thirty-four
+lt_s_35	thirty-five
+lt_s_36	thirty-six
+lt_s_37	thirty-seven
+lt_s_38	thirty-eight
+lt_s_39	thirty-nine
+lt_s_40	forty
+lt_s_41	forty-one
+lt_s_42	forty-two
+lt_s_43	forty-three
+lt_s_44	forty-four
+lt_s_45	forty-five
+lt_s_46	forty-six
+lt_s_47	forty-seven
+lt_s_48	forty-eight
+lt_s_49	forty-nine
+lt_s_50	fifty
+lt_s_51	fifty-one
+lt_s_52	fifty-two
+lt_s_53	fifty-three
+lt_s_54	fifty-four
+lt_s_55	fifty-five
+lt_s_56	fifty-six
+lt_s_57	fifty-seven
+lt_s_58	fifty-eight
+lt_s_59	fifty-nine
+lt_t_0	point zero
+lt_t_1	point one
+lt_t_2	point two
+lt_t_3	point three
+lt_t_4	point four
+lt_t_5	point five
+lt_t_6	point six
+lt_t_7	point seven
+lt_t_8	point eight
+lt_t_9	point nine

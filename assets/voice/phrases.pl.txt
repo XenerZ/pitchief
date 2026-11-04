@@ -1,0 +1,292 @@
+spot_left	lewa
+spot_right	prawa
+spot_three_wide	trzy szeroko
+spot_still_left	wciąż lewa
+spot_still_right	wciąż prawa
+spot_clear	czysto
+spot_clear_left	czysto z lewej
+spot_clear_right	czysto z prawej
+eng_green	zielone, zielone, zielone
+eng_yellow	żółta flaga
+eng_blue	niebieska flaga, przepuść
+eng_black	czarna flaga
+eng_chequered	meta, dobra robota
+eng_last_lap	ostatnie okrążenie
+eng_best_lap	najlepsze okrążenie
+eng_gap_ahead	do auta przed tobą
+eng_gap_behind	auto za tobą
+eng_fuel_5	paliwa na pięć okrążeń
+eng_fuel_2	paliwa na dwa okrążenia
+eng_fuel_1	paliwa na jedno okrążenie, zjedź do boksu
+unit_s_one	sekunda
+unit_s_few	sekundy
+unit_s_many	sekund
+gap_0_1	zero przecinek jeden
+gap_0_2	zero przecinek dwa
+gap_0_3	zero przecinek trzy
+gap_0_4	zero przecinek cztery
+gap_0_5	zero przecinek pięć
+gap_0_6	zero przecinek sześć
+gap_0_7	zero przecinek siedem
+gap_0_8	zero przecinek osiem
+gap_0_9	zero przecinek dziewięć
+gap_1_0	jeden przecinek zero
+gap_1_1	jeden przecinek jeden
+gap_1_2	jeden przecinek dwa
+gap_1_3	jeden przecinek trzy
+gap_1_4	jeden przecinek cztery
+gap_1_5	jeden przecinek pięć
+gap_1_6	jeden przecinek sześć
+gap_1_7	jeden przecinek siedem
+gap_1_8	jeden przecinek osiem
+gap_1_9	jeden przecinek dziewięć
+gap_2_0	dwa przecinek zero
+gap_2_1	dwa przecinek jeden
+gap_2_2	dwa przecinek dwa
+gap_2_3	dwa przecinek trzy
+gap_2_4	dwa przecinek cztery
+gap_2_5	dwa przecinek pięć
+gap_2_6	dwa przecinek sześć
+gap_2_7	dwa przecinek siedem
+gap_2_8	dwa przecinek osiem
+gap_2_9	dwa przecinek dziewięć
+gap_3_0	trzy przecinek zero
+gap_3_1	trzy przecinek jeden
+gap_3_2	trzy przecinek dwa
+gap_3_3	trzy przecinek trzy
+gap_3_4	trzy przecinek cztery
+gap_3_5	trzy przecinek pięć
+gap_3_6	trzy przecinek sześć
+gap_3_7	trzy przecinek siedem
+gap_3_8	trzy przecinek osiem
+gap_3_9	trzy przecinek dziewięć
+gap_4_0	cztery przecinek zero
+gap_4_1	cztery przecinek jeden
+gap_4_2	cztery przecinek dwa
+gap_4_3	cztery przecinek trzy
+gap_4_4	cztery przecinek cztery
+gap_4_5	cztery przecinek pięć
+gap_4_6	cztery przecinek sześć
+gap_4_7	cztery przecinek siedem
+gap_4_8	cztery przecinek osiem
+gap_4_9	cztery przecinek dziewięć
+gap_5_0	pięć przecinek zero
+gap_5_1	pięć przecinek jeden
+gap_5_2	pięć przecinek dwa
+gap_5_3	pięć przecinek trzy
+gap_5_4	pięć przecinek cztery
+gap_5_5	pięć przecinek pięć
+gap_5_6	pięć przecinek sześć
+gap_5_7	pięć przecinek siedem
+gap_5_8	pięć przecinek osiem
+gap_5_9	pięć przecinek dziewięć
+gap_6_0	sześć przecinek zero
+gap_6_1	sześć przecinek jeden
+gap_6_2	sześć przecinek dwa
+gap_6_3	sześć przecinek trzy
+gap_6_4	sześć przecinek cztery
+gap_6_5	sześć przecinek pięć
+gap_6_6	sześć przecinek sześć
+gap_6_7	sześć przecinek siedem
+gap_6_8	sześć przecinek osiem
+gap_6_9	sześć przecinek dziewięć
+gap_7_0	siedem przecinek zero
+gap_7_1	siedem przecinek jeden
+gap_7_2	siedem przecinek dwa
+gap_7_3	siedem przecinek trzy
+gap_7_4	siedem przecinek cztery
+gap_7_5	siedem przecinek pięć
+gap_7_6	siedem przecinek sześć
+gap_7_7	siedem przecinek siedem
+gap_7_8	siedem przecinek osiem
+gap_7_9	siedem przecinek dziewięć
+gap_8_0	osiem przecinek zero
+gap_8_1	osiem przecinek jeden
+gap_8_2	osiem przecinek dwa
+gap_8_3	osiem przecinek trzy
+gap_8_4	osiem przecinek cztery
+gap_8_5	osiem przecinek pięć
+gap_8_6	osiem przecinek sześć
+gap_8_7	osiem przecinek siedem
+gap_8_8	osiem przecinek osiem
+gap_8_9	osiem przecinek dziewięć
+gap_9_0	dziewięć przecinek zero
+gap_9_1	dziewięć przecinek jeden
+gap_9_2	dziewięć przecinek dwa
+gap_9_3	dziewięć przecinek trzy
+gap_9_4	dziewięć przecinek cztery
+gap_9_5	dziewięć przecinek pięć
+gap_9_6	dziewięć przecinek sześć
+gap_9_7	dziewięć przecinek siedem
+gap_9_8	dziewięć przecinek osiem
+gap_9_9	dziewięć przecinek dziewięć
+num_10	dziesięć
+num_11	jedenaście
+num_12	dwanaście
+num_13	trzynaście
+num_14	czternaście
+num_15	piętnaście
+num_16	szesnaście
+num_17	siedemnaście
+num_18	osiemnaście
+num_19	dziewiętnaście
+num_20	dwadzieścia
+num_21	dwadzieścia jeden
+num_22	dwadzieścia dwie
+num_23	dwadzieścia trzy
+num_24	dwadzieścia cztery
+num_25	dwadzieścia pięć
+num_26	dwadzieścia sześć
+num_27	dwadzieścia siedem
+num_28	dwadzieścia osiem
+num_29	dwadzieścia dziewięć
+num_30	trzydzieści
+num_31	trzydzieści jeden
+num_32	trzydzieści dwie
+num_33	trzydzieści trzy
+num_34	trzydzieści cztery
+num_35	trzydzieści pięć
+num_36	trzydzieści sześć
+num_37	trzydzieści siedem
+num_38	trzydzieści osiem
+num_39	trzydzieści dziewięć
+num_40	czterdzieści
+num_41	czterdzieści jeden
+num_42	czterdzieści dwie
+num_43	czterdzieści trzy
+num_44	czterdzieści cztery
+num_45	czterdzieści pięć
+num_46	czterdzieści sześć
+num_47	czterdzieści siedem
+num_48	czterdzieści osiem
+num_49	czterdzieści dziewięć
+num_50	pięćdziesiąt
+num_51	pięćdziesiąt jeden
+num_52	pięćdziesiąt dwie
+num_53	pięćdziesiąt trzy
+num_54	pięćdziesiąt cztery
+num_55	pięćdziesiąt pięć
+num_56	pięćdziesiąt sześć
+num_57	pięćdziesiąt siedem
+num_58	pięćdziesiąt osiem
+num_59	pięćdziesiąt dziewięć
+num_60	sześćdziesiąt
+pos_1	pozycja pierwsza
+pos_2	pozycja druga
+pos_3	pozycja trzecia
+pos_4	pozycja czwarta
+pos_5	pozycja piąta
+pos_6	pozycja szósta
+pos_7	pozycja siódma
+pos_8	pozycja ósma
+pos_9	pozycja dziewiąta
+pos_10	pozycja dziesiąta
+pos_11	pozycja jedenasta
+pos_12	pozycja dwunasta
+pos_13	pozycja trzynasta
+pos_14	pozycja czternasta
+pos_15	pozycja piętnasta
+pos_16	pozycja szesnasta
+pos_17	pozycja siedemnasta
+pos_18	pozycja osiemnasta
+pos_19	pozycja dziewiętnasta
+pos_20	pozycja dwudziesta
+pos_21	pozycja dwudziesta pierwsza
+pos_22	pozycja dwudziesta druga
+pos_23	pozycja dwudziesta trzecia
+pos_24	pozycja dwudziesta czwarta
+pos_25	pozycja dwudziesta piąta
+pos_26	pozycja dwudziesta szósta
+pos_27	pozycja dwudziesta siódma
+pos_28	pozycja dwudziesta ósma
+pos_29	pozycja dwudziesta dziewiąta
+pos_30	pozycja trzydziesta
+pos_31	pozycja trzydziesta pierwsza
+pos_32	pozycja trzydziesta druga
+pos_33	pozycja trzydziesta trzecia
+pos_34	pozycja trzydziesta czwarta
+pos_35	pozycja trzydziesta piąta
+pos_36	pozycja trzydziesta szósta
+pos_37	pozycja trzydziesta siódma
+pos_38	pozycja trzydziesta ósma
+pos_39	pozycja trzydziesta dziewiąta
+pos_40	pozycja czterdziesta
+lt_m_1	jeden
+lt_m_2	dwa
+lt_m_3	trzy
+lt_m_4	cztery
+lt_m_5	pięć
+lt_m_6	sześć
+lt_m_7	siedem
+lt_m_8	osiem
+lt_m_9	dziewięć
+lt_s_00	zero zero
+lt_s_01	zero jeden
+lt_s_02	zero dwa
+lt_s_03	zero trzy
+lt_s_04	zero cztery
+lt_s_05	zero pięć
+lt_s_06	zero sześć
+lt_s_07	zero siedem
+lt_s_08	zero osiem
+lt_s_09	zero dziewięć
+lt_s_10	dziesięć
+lt_s_11	jedenaście
+lt_s_12	dwanaście
+lt_s_13	trzynaście
+lt_s_14	czternaście
+lt_s_15	piętnaście
+lt_s_16	szesnaście
+lt_s_17	siedemnaście
+lt_s_18	osiemnaście
+lt_s_19	dziewiętnaście
+lt_s_20	dwadzieścia
+lt_s_21	dwadzieścia jeden
+lt_s_22	dwadzieścia dwa
+lt_s_23	dwadzieścia trzy
+lt_s_24	dwadzieścia cztery
+lt_s_25	dwadzieścia pięć
+lt_s_26	dwadzieścia sześć
+lt_s_27	dwadzieścia siedem
+lt_s_28	dwadzieścia osiem
+lt_s_29	dwadzieścia dziewięć
+lt_s_30	trzydzieści
+lt_s_31	trzydzieści jeden
+lt_s_32	trzydzieści dwa
+lt_s_33	trzydzieści trzy
+lt_s_34	trzydzieści cztery
+lt_s_35	trzydzieści pięć
+lt_s_36	trzydzieści sześć
+lt_s_37	trzydzieści siedem
+lt_s_38	trzydzieści osiem
+lt_s_39	trzydzieści dziewięć
+lt_s_40	czterdzieści
+lt_s_41	czterdzieści jeden
+lt_s_42	czterdzieści dwa
+lt_s_43	czterdzieści trzy
+lt_s_44	czterdzieści cztery
+lt_s_45	czterdzieści pięć
+lt_s_46	czterdzieści sześć
+lt_s_47	czterdzieści siedem
+lt_s_48	czterdzieści osiem
+lt_s_49	czterdzieści dziewięć
+lt_s_50	pięćdziesiąt
+lt_s_51	pięćdziesiąt jeden
+lt_s_52	pięćdziesiąt dwa
+lt_s_53	pięćdziesiąt trzy
+lt_s_54	pięćdziesiąt cztery
+lt_s_55	pięćdziesiąt pięć
+lt_s_56	pięćdziesiąt sześć
+lt_s_57	pięćdziesiąt siedem
+lt_s_58	pięćdziesiąt osiem
+lt_s_59	pięćdziesiąt dziewięć
+lt_t_0	i zero
+lt_t_1	i jeden
+lt_t_2	i dwa
+lt_t_3	i trzy
+lt_t_4	i cztery
+lt_t_5	i pięć
+lt_t_6	i sześć
+lt_t_7	i siedem
+lt_t_8	i osiem
+lt_t_9	i dziewięć
