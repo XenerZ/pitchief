@@ -8,6 +8,12 @@ public enum ComparableSource
 {
     PlayerLap,
     FieldLap,
+
+    /// <summary>Stitched from the best mini-sectors of several laps (S3b).</summary>
+    Optimal,
+
+    /// <summary>The median of the rivals' best laps (S3b).</summary>
+    AiLine,
 }
 
 /// <summary>

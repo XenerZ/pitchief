@@ -113,7 +113,10 @@ English**. The user writes in Polish; answer in Polish.
   `max-height: 78vh`. - S3b Task 1 done: `PitChief.Telemetry.Track` — `TrackGeometry` (Line/Left/Right, Source), `AcTrackData.Read` (v7,
   null + log otherwise) and `FindFastLane` (split id on - and :), `AcFolder.Find` (setting, else Steam registry +
   libraryfolders.vdf), `AppSettings.AssettoCorsaFolder`. Checked on the real Monza junior file (1566 pts, 2394 m).
-  Test helper `TestSupport/FastLaneFile` writes synthetic files. Next: Task 2 (corridor + AI line from laps).
+  Test helper `TestSupport/FastLaneFile` writes synthetic files. 
+- S3b Task 2 done: `TrackModelBuilder.Corridor` (median line, edges at 1st/99th percentile of sideways offsets
+  ± 0.5 m, ≥ 3 laps; LMU field ≥ 98 % inside) and `AiReference` (one best lap per driver, ≥ 3 drivers, median
+  position/time/speed, `ComparableSource.AiLine`); `ComparableSource.Optimal` added. Next: Task 3 (schema v4).
 
 ## S2 in short (what exists now)
 
