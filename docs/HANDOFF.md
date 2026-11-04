@@ -58,8 +58,10 @@ English**. The user writes in Polish; answer in Polish.
 - **Next: S3c** — a racing line computed from the track (not from the player's laps): minimum curvature within the
   edges (AC fast_lane.ai; LMU learned corridor) + speed profile from the car's grip measured from telemetry →
   theoretical lap, braking points, B reference and map line. Design agreed (minimum curvature; car limits from telemetry as a named `CarPerformance`
-  profile for a future car-setup module; analysis only). **Spec written, waiting for the user's review:**
-  `docs/superpowers/specs/2026-11-04-pitchief-s3c-ideal-line-design.md`. Then the plan.
+  profile for a future car-setup module; analysis only). Spec accepted: `docs/superpowers/specs/2026-11-04-pitchief-s3c-ideal-line-design.md`.
+  **Plan written:** `docs/superpowers/plans/2026-11-04-pitchief-s3c-ideal-line.md` (6 tasks: CarPerformance,
+  MinCurvatureLine, SpeedProfile, IdealLapBuilder + IdealLineService, Telemetry tab, smoke), branch
+  `feat/s3c-ideal-line` from `feat/map-player`; waiting for the user's review.
   After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)
