@@ -37,8 +37,11 @@ public sealed record AppSettings
     /// <summary>The voice pack language (<c>pl</c>, <c>en</c>); null = the app's language.</summary>
     public string? VoiceLanguage { get; init; }
 
-    /// <summary>CrewChief's <c>messages_volume</c> before PitChief muted it, restored when <see cref="CrewChiefVoice"/> is on again.</summary>
-    public double? CrewChiefVolumeBeforeMute { get; init; }
+    /// <summary>
+    /// Per CrewChief profile, its <c>messages_volume</c> before PitChief muted it (−1: the profile had none), restored
+    /// to that profile when <see cref="CrewChiefVoice"/> is on again.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> CrewChiefVolumesBeforeMute { get; init; } = new Dictionary<string, double>();
 
     public int? LastLaunchedPid { get; init; }
     public DateTimeOffset? LastLaunchedAt { get; init; }
@@ -62,7 +65,8 @@ public sealed record AppSettings
             && AudioDevice == other.AudioDevice
             && RadioVolume.Equals(other.RadioVolume)
             && VoiceLanguage == other.VoiceLanguage
-            && CrewChiefVolumeBeforeMute == other.CrewChiefVolumeBeforeMute
+            && CrewChiefVolumesBeforeMute.Count == other.CrewChiefVolumesBeforeMute.Count
+            && CrewChiefVolumesBeforeMute.All(p => other.CrewChiefVolumesBeforeMute.TryGetValue(p.Key, out var v) && v.Equals(p.Value))
             && LastLaunchedPid == other.LastLaunchedPid
             && LastLaunchedAt == other.LastLaunchedAt;
 

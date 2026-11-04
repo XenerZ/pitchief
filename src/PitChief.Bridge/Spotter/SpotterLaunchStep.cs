@@ -43,32 +43,44 @@ public sealed class SpotterLaunchStep(ProfileStore profiles, ControllerDataStore
         if (games.Length > 0 && !games.Contains(request.GameId, StringComparer.OrdinalIgnoreCase))
             overrides["limit_available_games"] = JsonValue.Create(string.Join(",", [.. games, request.GameId]));
 
-        var removeVolume = CrewChiefVoice(request.ProfileName, overrides);
+        var restore = CrewChiefVoice(request.ProfileName, overrides);
         profiles.ApplyOverrides(request.ProfileName, overrides);
-        if (removeVolume) RemoveVolume(request.ProfileName);
+        if (restore is { } before)
+        {
+            if (before == NoVolume) RemoveVolume(request.ProfileName);
+            Forget(request.ProfileName); // only once the profile has its volume back
+        }
+
         BindRadioTest(request.ProfileName);
         return Task.CompletedTask;
     }
 
-    // Adds the volume override; true when the remembered "no volume" is restored by removing the key.
-    private bool CrewChiefVoice(string profile, Dictionary<string, JsonNode?> overrides)
+    // Adds the volume override. Muting remembers this profile's volume (once); returns the remembered volume to forget
+    // after the profile was written when it is being restored (NoVolume: remove the key again).
+    private double? CrewChiefVoice(string profile, Dictionary<string, JsonNode?> overrides)
     {
-        if (settings is null) return false;
+        if (settings is null) return null;
         var app = settings.Load();
+        var remembered = app.CrewChiefVolumesBeforeMute;
         if (!app.CrewChiefVoice)
         {
             var current = profiles.Read(profile)["userSettings"]?[VolumeKey];
             var volume = current is null ? NoVolume : current.GetValue<double>();
-            if (volume != 0 && app.CrewChiefVolumeBeforeMute is null) settings.Save(app with { CrewChiefVolumeBeforeMute = volume });
+            if (volume != 0 && !remembered.ContainsKey(profile))
+                settings.Save(app with { CrewChiefVolumesBeforeMute = new Dictionary<string, double>(remembered) { [profile] = volume } });
             overrides[VolumeKey] = JsonValue.Create(0.0);
-            return false;
+            return null;
         }
 
-        if (app.CrewChiefVolumeBeforeMute is not { } before) return false;
-        settings.Save(app with { CrewChiefVolumeBeforeMute = null });
-        if (before == NoVolume) return true;
-        overrides[VolumeKey] = JsonValue.Create(before);
-        return false;
+        if (!remembered.TryGetValue(profile, out var before)) return null;
+        if (before != NoVolume) overrides[VolumeKey] = JsonValue.Create(before);
+        return before;
+    }
+
+    private void Forget(string profile)
+    {
+        var app = settings!.Load();
+        settings.Save(app with { CrewChiefVolumesBeforeMute = app.CrewChiefVolumesBeforeMute.Where(p => p.Key != profile).ToDictionary() });
     }
 
     private void RemoveVolume(string profile)

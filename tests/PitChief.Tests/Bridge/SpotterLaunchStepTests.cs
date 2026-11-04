@@ -85,8 +85,13 @@ public sealed class SpotterLaunchStepTests : IDisposable
         return store;
     }
 
-    private Task RunWithAsync(AppSettingsStore settings)
-        => new SpotterLaunchStep(_store, settings: settings).RunAsync(new LaunchRequest("ASSETTO_64BIT", "Liga"), CancellationToken.None);
+    private Task RunWithAsync(AppSettingsStore settings, string profile = "Liga")
+        => new SpotterLaunchStep(_store, settings: settings).RunAsync(new LaunchRequest("ASSETTO_64BIT", profile), CancellationToken.None);
+
+    private double? Volume(string profile)
+        => (double?)JsonNode.Parse(File.ReadAllText(Path.Combine(_profiles, profile + ".json")))!["userSettings"]?["messages_volume"];
+
+    private static IReadOnlyDictionary<string, double> Remembered(AppSettingsStore settings) => settings.Load().CrewChiefVolumesBeforeMute;
 
     [Fact]
     public async Task Crew_chief_voice_off_mutes_and_remembers_the_volume()
@@ -97,22 +102,42 @@ public sealed class SpotterLaunchStepTests : IDisposable
         await RunWithAsync(settings);
         await RunWithAsync(settings);
 
-        Assert.Equal(0, UserSettings()["messages_volume"]!.GetValue<double>());
-        Assert.Equal(0.7, settings.Load().CrewChiefVolumeBeforeMute);
+        Assert.Equal(0, Volume("Liga"));
+        Assert.Equal(0.7, Remembered(settings)["Liga"]);
     }
 
     [Fact]
     public async Task Crew_chief_voice_on_restores_the_volume_once()
     {
         _store.ApplyOverrides("Liga", new Dictionary<string, JsonNode?> { ["messages_volume"] = 0.0 });
-        var settings = Settings(new AppSettings { CrewChiefVoice = true, CrewChiefVolumeBeforeMute = 0.7 });
+        var settings = Settings(new AppSettings { CrewChiefVoice = true, CrewChiefVolumesBeforeMute = new Dictionary<string, double> { ["Liga"] = 0.7 } });
 
         await RunWithAsync(settings);
         _store.ApplyOverrides("Liga", new Dictionary<string, JsonNode?> { ["messages_volume"] = 0.4 });
         await RunWithAsync(settings);
 
-        Assert.Equal(0.4, UserSettings()["messages_volume"]!.GetValue<double>());
-        Assert.Null(settings.Load().CrewChiefVolumeBeforeMute);
+        Assert.Equal(0.4, Volume("Liga"));
+        Assert.Empty(Remembered(settings));
+    }
+
+    [Fact]
+    public async Task Each_profile_gets_its_own_volume_back()
+    {
+        // Final review: one remembered value for all profiles left a profile muted for good.
+        File.Copy(FixturePath, Path.Combine(_profiles, "Druga.json"));
+        _store.ApplyOverrides("Liga", new Dictionary<string, JsonNode?> { ["messages_volume"] = 0.7 });
+        _store.ApplyOverrides("Druga", new Dictionary<string, JsonNode?> { ["messages_volume"] = 1.0 });
+        var settings = Settings(new AppSettings { CrewChiefVoice = false });
+
+        await RunWithAsync(settings, "Liga");
+        await RunWithAsync(settings, "Druga");
+        settings.Save(settings.Load() with { CrewChiefVoice = true });
+        await RunWithAsync(settings, "Druga");
+        await RunWithAsync(settings, "Liga");
+
+        Assert.Equal(1.0, Volume("Druga"));
+        Assert.Equal(0.7, Volume("Liga"));
+        Assert.Empty(Remembered(settings));
     }
 
     [Fact]
@@ -122,13 +147,13 @@ public sealed class SpotterLaunchStepTests : IDisposable
         var settings = Settings(new AppSettings { CrewChiefVoice = false });
 
         await RunWithAsync(settings);
-        Assert.Equal(0, UserSettings()["messages_volume"]!.GetValue<double>());
+        Assert.Equal(0, Volume("Liga"));
 
         settings.Save(settings.Load() with { CrewChiefVoice = true });
         await RunWithAsync(settings);
 
         Assert.False(UserSettings().ContainsKey("messages_volume"));
-        Assert.Null(settings.Load().CrewChiefVolumeBeforeMute);
+        Assert.Empty(Remembered(settings));
     }
 
     [Fact]
