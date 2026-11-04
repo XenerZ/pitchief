@@ -146,7 +146,9 @@ English**. The user writes in Polish; answer in Polish.
   render (`CompareView.AiLine` now built once), surface fill across edge gaps (surface only for unbroken edges),
   Optimal/AI cache in `ReferenceCatalog` + corridor rebuilt only after `TrackDataService.RebuildAfterLaps` (5) new laps,
   coach needs a line gap ≥ 1.5 m. 7 deferred minors are in the ledger (`final-review.md` has the full report).
-  Suite 952/952. Next: Task 9 — rebuild (needs the user's OK to close PitChief), in-game test, smoke report, merge question.
+  Suite 952/952. S3b build started for the in-game test (PID 13960, 2026-11-04 11:06); checklist
+  `docs/superpowers/spikes/2026-11-04-smoke-s3b.md`. Next: the user's test, fill the report, fixes, merge question
+  (S3a and S3b both unmerged; S3b contains S3a).
 
 ## S2 in short (what exists now)
 
