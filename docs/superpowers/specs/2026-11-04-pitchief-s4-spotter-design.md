@@ -202,3 +202,25 @@ SimHub ──► RaceState / IFieldService ──► Spotter (reguły) ──┐
 2. **S4b** — rozmowa: przycisk, Whisper, `llama-server`, Piper na żywo, `ModelManager` z pobieraniem.
 3. **S4c** — usunięcie CrewChiefa (kod `PitChief.Bridge/Spotter`, `SpotterLaunchStep`, ustawienia, licencja), gdy
    S4a sprawdzi się w grze.
+
+## 9. Zmiany po decyzjach użytkownika (2026-11-04, w trakcie S4a)
+
+1. **Frazy na wzór CrewChiefa.** Katalog fraz = komunikaty CrewChiefa (folder `sounds/voice/<kategoria>/<komunikat>`
+   z `subtitles.csv`, licencja MIT) z tym samym id (`fuel/one_lap_fuel`) i **wszystkimi wariantami** (PitChief
+   losuje wariant przy odtwarzaniu). Kategorie: acknowledge, conditions, damage_reporting, engine_monitor, flags,
+   frozen_order, fuel, incidents, lap_counter, lap_times, mandatory_pit_stops, multiclass, opponents,
+   overtaking_aids, pearls_of_wisdom, penalties, position, push_now, race_time, radio_check, spotter, strategy,
+   timings, tyre_monitor, watched_opponents. Pominięte: rajdowy pilot (codriver, pace_notes), nazwy zakrętów
+   (corners), alarm_clock, battery, driver_swaps, licence, rants, alternatywne głosy (`spotter_*`, `radio_check_*`).
+   Teksty angielskie z CrewChiefa, polskie — tłumaczenie PitChiefa. Liczby nadal z `NumberGrammar` (własne id).
+   Komunikat bez napisów (`subtitles.csv`) jest pomijany.
+2. **Paliwo:** progi **4, 2, 1** okrążenia (CrewChief ma `four_laps_fuel`, `two_laps_fuel`, `one_lap_fuel`; nie ma
+   komunikatu o 5).
+3. **Paczki generowane lokalnie.** Pełny katalog (~3900 zdań na język) to ~280 MB nagrań na język — nie trafia do
+   repozytorium. W repozytorium jest tylko **mała paczka Pipera, głos `pl_PL-mc_speech-medium`** (domyślny, wybór
+   użytkownika) i `en_GB-alan-medium`, z frazami używanymi przez reguły S4a (wszystkie ich warianty + liczby).
+4. **Głos z próbki w PitChiefie = etap S4a2** (osobna spec i plan): w Ustawieniach → Głos użytkownik wskazuje
+   nagranie 10–30 s (potwierdza „to mój głos lub mam zgodę”), PitChief generuje całą paczkę lokalnie (Chatterbox
+   Multilingual, MIT, polski, GPU; Python + model ~4–5 GB pobierane po kliknięciu „Pobierz” do
+   `%LOCALAPPDATA%\PitChief\models`), w tle, z postępem i przerwaniem, najpierw frazy używane przez reguły, pauza w
+   czasie sesji. Tam też: pełna paczka zwykłym głosem Pipera generowana lokalnie.

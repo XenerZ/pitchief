@@ -263,3 +263,31 @@ Teksty (PL / EN): `SettingsGroup_voice` „Głos” / „Voice”; `VoiceOwnSpot
 - [ ] **Step 2:** Lista kontrolna dla użytkownika (AC, Monza junior, wyścig z AI): lewa/prawa po właściwej stronie (jeśli odwrotnie — `SideSignFor("AssettoCorsa") = -1`, test i commit), trzy szeroko, czysto bez spóźnienia > ~0,5 s, „wciąż …” w długim nakładaniu, cisza w alei, odstępy co 2 okrążenia, paliwo (krótki zbiornik), zielone na starcie, „CrewChief mówi” wył. → CrewChief milczy po następnym starcie, test głosu w Ustawieniach, wybór urządzenia. LMU — gdy użytkownik zechce.
 - [ ] **Step 3:** Restart PitChiefa z nowym buildem **tylko za zgodą** użytkownika; użytkownik testuje; poprawki z testu jako osobne commity z testem (TDD).
 - [ ] **Step 4:** HANDOFF: sekcja „S4a in short (what exists now)”, fakty z testu (strona osi w AC/LMU, opóźnienie spottera), otwarte punkty; commit `docs: S4a handoff`.
+
+---
+
+## Zmiana planu po decyzjach użytkownika (2026-11-04) — spec §9
+
+Zastępuje Task 3 Step 5–8 i uzupełnia Tasks 1, 2, 6:
+
+### Task 3b: Katalog fraz z CrewChiefa
+- `PitChief.PhraseGen import <folder sounds/voice CrewChiefa>` → `assets/voice/phrases.en.txt` (wiersze `id<TAB>tekst`;
+  powtórzone id = warianty; unikalne teksty z `subtitles.csv`, kategorie z spec §9) + nasze liczby (EN).
+- `PhraseIds` przechodzą na id CrewChiefa: `spotter/car_left`, `spotter/car_right`, `spotter/in_the_middle`,
+  `spotter/still_there` (zastępuje „wciąż lewa/prawa”), `spotter/clear`, `spotter/clear_left`, `spotter/clear_right`,
+  `lap_counter/green_green_green`, `flags/yellow_flag`, `flags/blue_flag`, `flags/black_flag`,
+  `lap_counter/finished_race`, `lap_counter/last_lap`, `lap_times/personal_best`, `timings/gap_in_front_is_now`,
+  `timings/gap_behind_is_now`, `fuel/four_laps_fuel`, `fuel/two_laps_fuel`, `fuel/one_lap_fuel`; pozycje
+  `position/p<n>` (1–40) zamiast `pos_<n>`.
+- `PhraseList`: powtórzone id dozwolone (warianty); test: brak powtórzonej pary (id, tekst).
+- `PhrasePack`: wiele klipów na id (pliki `<id z / → __>__<n>.wav`), `Resolve` losuje wariant (`Random` wstrzykiwany).
+- Engineer: progi paliwa 4/2/1.
+
+### Task 3c: Tłumaczenie PL
+- `assets/voice/phrases.pl.txt` — każdy wiersz EN przetłumaczony (te same id, ta sama liczba wariantów), liczby PL
+  bez zmian. Test: każde id EN ma tłumaczenie PL.
+
+### Task 3d: Paczki w repozytorium
+- `PitChief.PhraseGen <język> <piper> <głos> --rules` generuje tylko id z `PhraseCatalog.RequiredIds()` (wszystkie
+  warianty) → `assets/voice/{pl,en}/`; głos PL `pl_PL-mc_speech-medium`, EN `en_GB-alan-medium`. Host kopiuje
+  `voice/`. Test `Every_pack_matches_its_list` dla id reguł.
