@@ -10,7 +10,7 @@ namespace PitChief.Voice;
 public static class NumberGrammar
 {
     public const double MaxGapSeconds = 60;
-    public const int MaxPosition = 40;
+    public const int MaxPosition = 56;
     public const int MaxLapMinutes = 9;
 
     public static IReadOnlyList<string> Clips(RadioPart part, string language)
@@ -20,7 +20,7 @@ public static class NumberGrammar
         {
             Phrase p => [p.Id],
             Seconds s => SecondsClips(s.Value, language),
-            Ordinal o => o.Value is >= 1 and <= MaxPosition ? [$"pos_{I(o.Value)}"] : [],
+            Ordinal o => o.Value is >= 1 and <= MaxPosition ? [$"position/p{I(o.Value)}"] : [],
             LapTime t => LapTimeClips(t.Seconds),
             _ => [],
         };
@@ -76,7 +76,7 @@ public static class PhraseCatalog
         yield return "unit_s_one";
         yield return "unit_s_few";
         yield return "unit_s_many";
-        for (var p = 1; p <= NumberGrammar.MaxPosition; p++) yield return $"pos_{p}";
+        for (var p = 1; p <= NumberGrammar.MaxPosition; p++) yield return $"position/p{p}";
         for (var m = 1; m <= NumberGrammar.MaxLapMinutes; m++) yield return $"lt_m_{m}";
         for (var s = 0; s < 60; s++) yield return $"lt_s_{s:00}";
         for (var t = 0; t < 10; t++) yield return $"lt_t_{t}";

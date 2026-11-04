@@ -1,17 +1,21 @@
 using System.Text.Json;
+using PitChief.Voice;
 
 namespace PitChief.Tests.TestSupport;
 
-/// <summary>A voice pack in a temporary folder: a manifest and silent WAV files (a 44-byte header), some optionally missing.</summary>
+/// <summary>
+/// A voice pack in a temporary folder: a manifest and silent WAV files (a 44-byte header), <paramref name="variants"/>
+/// recordings per id, the ones of <paramref name="missingFiles"/> ids (or <c>id#n</c> variants) left out.
+/// </summary>
 public sealed class VoicePackFolder : IDisposable
 {
-    public VoicePackFolder(IEnumerable<string> ids, IEnumerable<string>? missingFiles = null, string language = "pl")
+    public VoicePackFolder(IEnumerable<string> ids, IEnumerable<string>? missingFiles = null, string language = "pl", int variants = 1)
     {
         Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pitchief-voice-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path);
         var missing = new HashSet<string>(missingFiles ?? []);
-        var phrases = ids.Select(id => new { id, text = id, file = id + ".wav", durationMs = 300, hash = "x" }).ToList();
-        foreach (var p in phrases.Where(p => !missing.Contains(p.id)))
+        var phrases = ids.SelectMany(id => Enumerable.Range(1, variants).Select(n => new { id, variant = n, text = id, file = PhrasePack.FileName(id, n), durationMs = 300, hash = "x" })).ToList();
+        foreach (var p in phrases.Where(p => !missing.Contains(p.id) && !missing.Contains($"{p.id}#{p.variant}")))
             File.WriteAllBytes(System.IO.Path.Combine(Path, p.file), SilentWav());
         File.WriteAllText(System.IO.Path.Combine(Path, "phrases.json"), JsonSerializer.Serialize(new
         {

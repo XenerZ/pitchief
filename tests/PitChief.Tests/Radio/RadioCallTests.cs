@@ -32,8 +32,8 @@ public sealed class RadioCallTests
     [Fact]
     public void All_lists_every_phrase_id()
     {
-        Assert.Contains("spot_left", PhraseIds.All);
-        Assert.Contains("eng_fuel_1", PhraseIds.All);
+        Assert.Contains("spotter/car_left", PhraseIds.All);
+        Assert.Contains("fuel/one_lap_fuel", PhraseIds.All);
         Assert.Equal(PhraseIds.All.Count, PhraseIds.All.Distinct().Count());
     }
 }

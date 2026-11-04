@@ -32,8 +32,8 @@ public sealed class Spotter
 
     private readonly MotionTracker _motion = new();
     private readonly Dictionary<string, RivalTrack> _rivals = [];
-    private readonly Side _left = new(PhraseIds.SpotLeft, PhraseIds.SpotStillLeft, PhraseIds.SpotClearLeft);
-    private readonly Side _right = new(PhraseIds.SpotRight, PhraseIds.SpotStillRight, PhraseIds.SpotClearRight);
+    private readonly Side _left = new(PhraseIds.SpotLeft, PhraseIds.SpotStill, PhraseIds.SpotClearLeft);
+    private readonly Side _right = new(PhraseIds.SpotRight, PhraseIds.SpotStill, PhraseIds.SpotClearRight);
     private DateTimeOffset? _sessionStart;
     private object? _session;
 

@@ -22,19 +22,29 @@ public sealed class PhraseListTests
         var list = PhraseList.Read(ListPath(language));
 
         var ids = list.Select(p => p.Id).ToList();
-        Assert.Equal(ids.Count, ids.Distinct().Count());
+        Assert.Equal(list.Count, list.Distinct().Count()); // an id may repeat (variants), a line may not
         Assert.All(list, p => Assert.False(string.IsNullOrWhiteSpace(p.Text), p.Id));
         Assert.All(PhraseCatalog.RequiredIds(), id => Assert.Contains(id, ids));
     }
 
     [Fact]
+    public void Every_crewchief_message_has_a_polish_text()
+    {
+        var polish = PhraseList.Read(ListPath("pl")).Select(p => p.Id).ToHashSet();
+        var messages = PhraseList.Read(ListPath("en")).Select(p => p.Id).Where(id => id.Contains('/')).Distinct().ToList();
+
+        Assert.True(messages.Count > 1000, $"{messages.Count} messages");
+        Assert.All(messages, id => Assert.Contains(id, polish));
+    }
+
+    [Fact]
     public void Polish_numbers_agree_with_seconds()
     {
-        var list = PhraseList.Read(ListPath("pl")).ToDictionary(p => p.Id, p => p.Text);
+        var list = PhraseList.Read(ListPath("pl")).GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First().Text);
 
         Assert.Equal("dwadzieścia dwie", list["num_22"]);
         Assert.Equal("jeden przecinek dwa", list["gap_1_2"]);
-        Assert.Equal("pozycja trzecia", list["pos_3"]);
+        Assert.Equal("pozycja trzecia", list["position/p3"]);
         Assert.Equal("zero pięć", list["lt_s_05"]);
     }
 

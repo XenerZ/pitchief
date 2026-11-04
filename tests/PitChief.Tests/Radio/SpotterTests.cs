@@ -47,7 +47,7 @@ public sealed class SpotterTests
     {
         var calls = Drive(_spotter, 10, (t, z) => t < Settle ? [] : [Rival("a", -3, z, 40)]);
 
-        Assert.Equal([PhraseIds.SpotLeft, PhraseIds.SpotStillLeft, PhraseIds.SpotStillLeft], calls.Select(c => c.Id));
+        Assert.Equal([PhraseIds.SpotLeft, PhraseIds.SpotStill, PhraseIds.SpotStill], calls.Select(c => c.Id));
         Assert.InRange(calls[1].T - calls[0].T, 2.95, 3.1);
     }
 
@@ -65,7 +65,7 @@ public sealed class SpotterTests
         // The rival, 2 m/s faster, starts 12 m behind on the right: alongside from 6.75 s to 11.75 s (5 s).
         var calls = Drive(_spotter, 16, (t, z) => t < Settle ? [] : [Rival("a", 3, z - 12 + 2 * (t - Settle), 42)]);
 
-        Assert.Equal([PhraseIds.SpotRight, PhraseIds.SpotStillRight, PhraseIds.SpotClearRight], calls.Select(c => c.Id));
+        Assert.Equal([PhraseIds.SpotRight, PhraseIds.SpotStill, PhraseIds.SpotClearRight], calls.Select(c => c.Id));
     }
 
     [Fact]

@@ -15,7 +15,7 @@ public sealed class Engineer
 {
     public static readonly IReadOnlyList<(double Laps, string Id, RadioPriority Priority)> FuelThresholds =
     [
-        (5, PhraseIds.EngFuel5, RadioPriority.Normal),
+        (4, PhraseIds.EngFuel4, RadioPriority.Normal),
         (2, PhraseIds.EngFuel2, RadioPriority.Urgent),
         (1, PhraseIds.EngFuel1, RadioPriority.Urgent),
     ];

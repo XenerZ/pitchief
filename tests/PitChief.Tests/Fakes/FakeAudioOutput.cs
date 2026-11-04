@@ -7,7 +7,7 @@ public sealed class FakeAudioOutput : IAudioOutput
 {
     private readonly List<string> _played = [];
 
-    /// <summary>File names (without folder) in the order they were played.</summary>
+    /// <summary>The phrase id of each file played (variants of one id look the same), in order.</summary>
     public IReadOnlyList<string> Played
     {
         get { lock (_played) return [.. _played]; }
@@ -30,7 +30,7 @@ public sealed class FakeAudioOutput : IAudioOutput
     {
         Attempts++;
         if (Unavailable) throw new AudioUnavailableException("no device");
-        var name = Path.GetFileNameWithoutExtension(wavFile);
+        var name = PhrasePack.IdOfFile(wavFile);
         lock (_played) _played.Add(name);
         LastOptions = (deviceId, volume);
         AfterPlay?.Invoke(name);

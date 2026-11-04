@@ -10,41 +10,65 @@ namespace PitChief.Voice;
 public sealed record PhraseClip(string Id, string Text, string File, int DurationMs);
 
 /// <summary>
-/// The recorded voice: <c>phrases.json</c> plus WAV files in one folder (<c>voice/&lt;language&gt;</c>). A call is
-/// spoken whole or not at all: if any of its clips is missing, <see cref="Resolve"/> gives null and logs once per id.
+/// The recorded voice: <c>phrases.json</c> plus WAV files in one folder (<c>voice/&lt;language&gt;</c>). An id may have
+/// several recordings (CrewChief's variants): one is picked at random each time. A call is spoken whole or not at
+/// all: if one of its ids has no recording, <see cref="Resolve"/> gives null and logs once per id.
 /// </summary>
 public sealed class PhrasePack
 {
     public const string ManifestFile = "phrases.json";
 
-    private readonly IReadOnlyDictionary<string, PhraseClip> _clips;
+    private const string Separator = "__";
+
+    private readonly IReadOnlyDictionary<string, PhraseClip[]> _clips;
     private readonly HashSet<string> _missing;
     private readonly ILogger? _logger;
+    private readonly Random _random;
     private readonly ConcurrentDictionary<string, bool> _logged = new();
 
-    private PhrasePack(string language, int sampleRate, IReadOnlyDictionary<string, PhraseClip> clips, HashSet<string> missing, ILogger? logger)
+    private PhrasePack(string language, int sampleRate, IReadOnlyDictionary<string, PhraseClip[]> clips, HashSet<string> missing, ILogger? logger, Random random)
     {
         Language = language;
         SampleRate = sampleRate;
         _clips = clips;
         _missing = missing;
         _logger = logger;
+        _random = random;
     }
 
     /// <summary>No voice at all (no folder, or a broken manifest).</summary>
-    public static PhrasePack Empty { get; } = new("", 0, new Dictionary<string, PhraseClip>(), [], null);
+    public static PhrasePack Empty { get; } = new("", 0, new Dictionary<string, PhraseClip[]>(), [], null, Random.Shared);
 
     public string Language { get; }
 
     public int SampleRate { get; }
 
-    /// <summary>Every clip in the manifest has its file (an empty pack is not complete).</summary>
+    /// <summary>Every recording in the manifest has its file (an empty pack is not complete).</summary>
     public bool IsComplete => _clips.Count > 0 && _missing.Count == 0;
 
-    /// <summary>Ids in the manifest whose file is missing.</summary>
+    /// <summary>Ids in the manifest with at least one recording whose file is missing.</summary>
     public IReadOnlyList<string> Missing => [.. _missing.Order(StringComparer.Ordinal)];
 
-    public static PhrasePack Load(string folder, ILogger logger)
+    /// <summary>Every id the pack can say.</summary>
+    public IReadOnlyCollection<string> Ids => [.. _clips.Keys];
+
+    /// <summary>The WAV file name of an id's variant: <c>fuel/one_lap_fuel</c>, 2 → <c>fuel__one_lap_fuel__2.wav</c>.</summary>
+    public static string FileName(string id, int variant)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        return id.Replace("/", Separator, StringComparison.Ordinal) + Separator + variant.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".wav";
+    }
+
+    /// <summary>The id a file of <see cref="FileName"/> belongs to (the folder and the variant dropped).</summary>
+    public static string IdOfFile(string path)
+    {
+        var stem = Path.GetFileNameWithoutExtension(path);
+        var cut = stem.LastIndexOf(Separator, StringComparison.Ordinal);
+        if (cut > 0 && int.TryParse(stem.AsSpan(cut + Separator.Length), out _)) stem = stem[..cut];
+        return stem.Replace(Separator, "/", StringComparison.Ordinal);
+    }
+
+    public static PhrasePack Load(string folder, ILogger logger, Random? random = null)
     {
         ArgumentNullException.ThrowIfNull(logger);
         var manifestPath = Path.Combine(folder, ManifestFile);
@@ -65,30 +89,35 @@ public sealed class PhrasePack
             return Empty;
         }
 
-        var clips = new Dictionary<string, PhraseClip>(StringComparer.Ordinal);
+        var clips = new Dictionary<string, List<PhraseClip>>(StringComparer.Ordinal);
         var missing = new HashSet<string>(StringComparer.Ordinal);
         foreach (var p in phrases.Where(p => !string.IsNullOrEmpty(p.Id) && !string.IsNullOrEmpty(p.File)))
         {
             var file = Path.Combine(folder, p.File!);
-            if (File.Exists(file))
-                clips[p.Id!] = new PhraseClip(p.Id!, p.Text ?? "", file, p.DurationMs);
-            else
+            if (!File.Exists(file))
+            {
                 missing.Add(p.Id!);
+                continue;
+            }
+
+            if (!clips.TryGetValue(p.Id!, out var list)) clips[p.Id!] = list = [];
+            list.Add(new PhraseClip(p.Id!, p.Text ?? "", file, p.DurationMs));
         }
 
-        return new PhrasePack(manifest.Language ?? "", manifest.SampleRate, clips, missing, logger);
+        return new PhrasePack(manifest.Language ?? "", manifest.SampleRate,
+            clips.ToDictionary(c => c.Key, c => c.Value.ToArray(), StringComparer.Ordinal), missing, logger, random ?? Random.Shared);
     }
 
-    /// <summary>The clips that say <paramref name="call"/>, in order; null when any is missing (nothing is said).</summary>
+    /// <summary>The clips that say <paramref name="call"/>, in order, a random variant of each; null when one is missing.</summary>
     public IReadOnlyList<PhraseClip>? Resolve(RadioCall call)
     {
         ArgumentNullException.ThrowIfNull(call);
         var result = new List<PhraseClip>();
         foreach (var id in call.Parts.SelectMany(p => NumberGrammar.Clips(p, Language)))
         {
-            if (_clips.TryGetValue(id, out var clip))
+            if (_clips.TryGetValue(id, out var variants))
             {
-                result.Add(clip);
+                lock (_random) result.Add(variants[_random.Next(variants.Length)]);
                 continue;
             }
 

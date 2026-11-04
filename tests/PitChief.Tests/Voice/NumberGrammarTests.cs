@@ -30,17 +30,17 @@ public sealed class NumberGrammarTests
     }
 
     [Fact]
-    public void Positions_beyond_forty_are_not_spoken()
+    public void Positions_beyond_fifty_six_are_not_spoken()
     {
-        Assert.Equal(["pos_3"], NumberGrammar.Clips(new Ordinal(3), "pl"));
-        Assert.Empty(NumberGrammar.Clips(new Ordinal(41), "pl"));
+        Assert.Equal(["position/p3"], NumberGrammar.Clips(new Ordinal(3), "pl"));
+        Assert.Empty(NumberGrammar.Clips(new Ordinal(57), "pl"));
         Assert.Empty(NumberGrammar.Clips(new Ordinal(0), "pl"));
     }
 
     [Fact]
     public void A_phrase_is_its_own_clip()
     {
-        Assert.Equal(["spot_left"], NumberGrammar.Clips(new Phrase(PhraseIds.SpotLeft), "pl"));
+        Assert.Equal(["spotter/car_left"], NumberGrammar.Clips(new Phrase(PhraseIds.SpotLeft), "pl"));
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class NumberGrammarTests
             Assert.All(NumberGrammar.Clips(new Seconds(t), "pl").Concat(NumberGrammar.Clips(new Seconds(t), "en")), id => Assert.Contains(id, required));
         for (var lap = 20.0; lap < 600; lap += 0.37)
             Assert.All(NumberGrammar.Clips(new LapTime(lap), "pl"), id => Assert.Contains(id, required));
-        for (var p = 1; p <= 40; p++) Assert.Contains($"pos_{p}", required);
+        for (var p = 1; p <= 56; p++) Assert.Contains($"position/p{p}", required);
         Assert.All(PhraseIds.All, id => Assert.Contains(id, required));
     }
 }

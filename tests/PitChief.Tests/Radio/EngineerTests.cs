@@ -40,17 +40,17 @@ public sealed class EngineerTests
     private static List<string> Ids(IEnumerable<RadioCall> calls) => [.. calls.Select(c => ((Phrase)c.Parts[0]).Id)];
 
     [Fact]
-    public void Fuel_warnings_once_per_stint_at_five_two_and_one()
+    public void Fuel_warnings_once_per_stint_at_four_two_and_one()
     {
         Step(new Car(FuelLaps: 6));
-        var five = Step(new Car(FuelLaps: 4.9));
-        Assert.Empty(Step(new Car(FuelLaps: 4.5)));
+        var four = Step(new Car(FuelLaps: 3.9));
+        Assert.Empty(Step(new Car(FuelLaps: 3.5)));
         var two = Step(new Car(FuelLaps: 1.9));
         var one = Step(new Car(FuelLaps: 0.8));
         Assert.Empty(Step(new Car(FuelLaps: 0.5)));
 
-        Assert.Equal([PhraseIds.EngFuel5], Ids(five));
-        Assert.Equal(RadioPriority.Normal, five[0].Priority);
+        Assert.Equal([PhraseIds.EngFuel4], Ids(four));
+        Assert.Equal(RadioPriority.Normal, four[0].Priority);
         Assert.Equal([PhraseIds.EngFuel2], Ids(two));
         Assert.Equal(RadioPriority.Urgent, two[0].Priority);
         Assert.Equal([PhraseIds.EngFuel1], Ids(one));
@@ -68,10 +68,10 @@ public sealed class EngineerTests
     public void Refuelling_starts_a_new_stint()
     {
         Step(new Car(FuelLaps: 6));
-        Step(new Car(FuelLaps: 4.9));
+        Step(new Car(FuelLaps: 3.9));
         Step(new Car(FuelLaps: 30, PitLane: true));
 
-        Assert.Equal([PhraseIds.EngFuel5], Ids(Step(new Car(FuelLaps: 4.8))));
+        Assert.Equal([PhraseIds.EngFuel4], Ids(Step(new Car(FuelLaps: 3.8))));
     }
 
     [Fact]
@@ -169,6 +169,6 @@ public sealed class EngineerTests
     {
         Step(new Car(Laps: 0, FuelLaps: 6, PitLane: true));
 
-        Assert.Equal([PhraseIds.EngFuel5], Ids(Step(new Car(Laps: 1, FuelLaps: 4.9, PitLane: true, Flag: RaceFlag.Yellow))));
+        Assert.Equal([PhraseIds.EngFuel4], Ids(Step(new Car(Laps: 1, FuelLaps: 3.9, PitLane: true, Flag: RaceFlag.Yellow))));
     }
 }
