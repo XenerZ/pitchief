@@ -1,8 +1,7 @@
 # PitChief — handoff for the next AI model
 
 Read this first. **Update it after every finished task** (what changed, the state, the next step): the user wants any
-model to be able to pick the work up from this file alone. Last updated: 2026-11-04, after S3a + S3b were merged to
-`master` (at the user's request, before the in-game test of S3b).
+model to be able to pick the work up from this file alone. Last updated: 2026-11-04, after the map player and S3c (ideal line) were merged to `master`.
 
 ## What PitChief is
 
@@ -45,61 +44,35 @@ English**. The user writes in Polish; answer in Polish.
   `docs/superpowers/plans/2026-11-04-pitchief-s3b-optimal-track-coach.md`, smoke reports
   `docs/superpowers/spikes/2026-11-04-smoke-s3a.md` / `-smoke-s3b.md`, every executor decision and review finding
   `docs/superpowers/spikes/2026-11-04-s3-decisions.md`. Branches deleted.
-- **Next milestone**: not chosen yet — ask the user (candidates in Open items).
+- **Map player + S3c** (racing line computed from the track): done, tested in game by the user, **merged to
+  `master`** (2026-11-04). Spec `docs/superpowers/specs/2026-11-04-pitchief-s3c-ideal-line-design.md`, plan
+  `docs/superpowers/plans/2026-11-04-pitchief-s3c-ideal-line.md`, smoke `docs/superpowers/spikes/2026-11-04-smoke-s3c.md`,
+  decisions and review findings `docs/superpowers/spikes/2026-11-04-s3c-decisions.md`. Branches deleted.
+- **Next milestone (decided by the user 2026-11-04): replace CrewChief with PitChief's own spotter with a built-in
+  AI model.** Not designed yet — start with brainstorming (it is architectural). Live hints of the ideal line belong
+  there (S3c was analysis only).
 
 ## Current work
 
-- **Map player** (user request 2026-11-04, branch `feat/map-player`, done, not merged): `LapPlayer` under the
-  racing line map (⏮, ▶/⏸, slider over A's lap time, 0.25–4×, `m:ss.t` time; clock = `TimeProvider` from DI, tests use
-  `TestSupport/StoppedTimeProvider` and call `Advance`). The map's position is a **time** (`CursorTime`): A's dot and
-  B's ghost where each was at that moment (`Comparison/LapPosition.AtTime/TimeAt`); hovering the map or the charts
-  no longer moves it; a corner row jumps to its apex; while playing a zoomed view follows A (`Follow`). Key buttons
-  `#map-show-a` / `#map-show-b` hide or show a lap (lines, marks, dot) — e.g. compare A with the AI line only.
-- **Next: S3c** — a racing line computed from the track (not from the player's laps): minimum curvature within the
-  edges (AC fast_lane.ai; LMU learned corridor) + speed profile from the car's grip measured from telemetry →
-  theoretical lap, braking points, B reference and map line. Design agreed (minimum curvature; car limits from telemetry as a named `CarPerformance`
-  profile for a future car-setup module; analysis only). Spec accepted: `docs/superpowers/specs/2026-11-04-pitchief-s3c-ideal-line-design.md`.
-  **Plan written:** `docs/superpowers/plans/2026-11-04-pitchief-s3c-ideal-line.md` (6 tasks: CarPerformance,
-  MinCurvatureLine, SpeedProfile, IdealLapBuilder + IdealLineService, Telemetry tab, smoke), branch
-  `feat/s3c-ideal-line` from `feat/map-player`; executing Native, ledger
-  `.superpowers/sdd/2026-11-04-pitchief-s3c-ideal-line/progress.md`.
-- S3c Task 1 done: `Ideal/CarPerformance` (bins of 20 km/h in g; Lateral/Braking/Acceleration in m/s²; Estimated
-  1.2 / 1.0 / 0.4 g) + `CarPerformanceBuilder.Build(laps)` (98th percentile, ±2-point derivatives, cap 3 g, empty bins
-  interpolated, < 3 laps → Estimated). 
-- S3c Task 2 done: `Ideal/MinCurvatureLine.Solve(track, out reason)` → `IdealPath` (points every ~5 m,
-  smoothed signed curvature, arc length, reference distance) or `IdealUnavailable` (NoEdges / EdgeGap > 3 % /
-  NotALoop). Objective ∫κ² ds (NOT plain second differences — they favour the inside); κ linearised, adaptive
-  Levenberg-Marquardt, 1 m step cap, bounds by active set, direct O(N) cyclic pentadiagonal solve. Monza junior:
-  479 points in 0.3 s, tightest radius 48 m. 
-- S3c Task 3 done: `Ideal/SpeedProfile.Compute(path, car)` → `SpeedTrace` (m/s, s, m/s², lap time): corner limit
-  √(lateral/|κ|) ≤ top speed, forward (acceleration) and backward (braking) passes reduced by the friction ellipse,
-  two turns of the loop from the slowest point. 
-- S3c Task 4 done: `IdealLapBuilder.Build` → `IdealLap(Lap, Summary)` (`ComparableSource.Ideal` on the player's grid via
-  the scaled reference distance; Brake = a_x < −0.3 g, Throttle = accelerating or at top speed), `IIdealLineService`
-  / `IdealLineService` (track edges + the car's laps on any track → profile → line → speed → lap; cached; failures
-  logged → `Failed`). DI in CompositionRoot; tests: `FakeIdealLineService` (`UiTestContext.IdealLine`). 
-- Real-data check (Monza junior, MX5, 4 laps): ideal 58.9 s vs best 61.93 s; lateral grip now only from real
-  cornering (≥ half the car's overall lateral limit, ≥ 10 samples per bin; 692580e).
-- S3c Task 5 done: Telemetry tab `#ref-tab-ideal` (enabled once `IIdealLineService` returns a lap — computed in the
-  background on lap A selection, `_ideal`), `#ideal-summary` (time, potential, "zmierzone (n okr.)"/"szacunkowe"),
-  B label "Idealna"; `ReferenceTab.Ideal`; the comparison uses the service's lap instead of the catalog. Checked
-  visually with the real lap and file. 
-- S3c final review (opus, fresh context): solver maths checked by hand (band, border, fixed rows), a 6.1 km
-  uneven loop solves in ~0.8 s. Fixed with tests: NaN corridor line points (bridged ≤ 3 %, else EdgeGap) — they
-  gave a 0:00 ideal lap; "Measured" label with estimated values; stale cache (key now has the edges' shape and the
-  newest lap id); NotALoop/EdgeGap logged. Deferred minors in the ledger (one hint for every reason, no sign of
-  the 400-iteration cap, Locate assumes the reference starts at 0, coarse curvature on 7 km tracks).
-  Suite 996/996. Next: Task 6 — in-game test (needs the user's OK to restart PitChief), then the merge question
-  (`feat/map-player` + `feat/s3c-ideal-line`; this branch contains both).
-- S3c in-game feedback 1 (2026-11-04) done: "Linia AI" removed from the UI (B tab and map toggle); the map's
-  button `#map-ideal-toggle` overlays the computed ideal line (dashed `.line-ideal`). Playback camera follows A's
-  dot smoothly (centred every step, zooms to ±150 m from the whole track; player tick 33 ms). The AI-line backend
-  stays in the code, unused. Flaky once: `TelemetryPageTests.Corner_table_sorted_by_loss_and_click_moves_cursor`.
-- Title bar double click fixed (user 2026-11-04: the window jumped). The first press hands the mouse to Windows'
-  move loop, so the browser's click count (Detail) is unreliable; `TitleBar` now sends every left press to
-  `IWindowChrome.PressCaption()` (was `BeginDrag`) and the host decides with `UI/CaptionClicks` (system double-click
-  time and rectangle): double click → maximize/restore, otherwise drag.
-  After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
+- Nothing in progress. `master` has S1–S3c. PitChief was last started from the merged build (2026-11-04 16:17).
+
+## S3c and the map player in short (what exists now)
+
+- **Ideal line** (`src/PitChief.Telemetry/Ideal/`): `CarPerformance` (the car's limits by 20 km/h from the player's
+  laps of that car on any track: lateral from real cornering only, braking, acceleration, 98th percentile, < 3 laps →
+  Estimated 1.2/1.0/0.4 g — kept as a named type for a future car-setup module), `MinCurvatureLine` (∫κ² ds within the
+  edges less 1 m, adaptive Levenberg-Marquardt, direct O(N) cyclic pentadiagonal solve, NaN corridor points bridged;
+  Monza junior 0.3 s, 6 km ~0.8 s), `SpeedProfile` (corner limit + forward/backward passes with a friction ellipse),
+  `IdealLapBuilder` (on the player's grid, pedals from the profile, `ComparableSource.Ideal`), `IdealLineService`
+  (cached by track shape + newest lap). Monza junior, MX5: ideal 58.9 s vs the player's best 61.9 s.
+- **Telemetry page**: B tab "Idealna" (`#ref-tab-ideal`, computed in the background on lap A) with `#ideal-summary`;
+  the map's button `#map-ideal-toggle` overlays the ideal line. **The AI line is not shown any more** (user: not
+  needed); its backend (`TrackModelBuilder.AiReference`, catalog `AiLine`) is still in the code, unused by the UI.
+- **Map player** (`Components/LapPlayer.razor`): ⏮ ▶/⏸ slider speed; the map's position is a time (`CursorTime`),
+  A's dot and B's ghost where each lap was then; hovering does not move it; while playing the map follows A's dot
+  (zooms to ±150 m, centred every step, 33 ms tick); key buttons `#map-show-a/b` hide a lap.
+- **Window**: title bar presses go to `IWindowChrome.PressCaption()`; the host decides drag or maximize with
+  `UI/CaptionClicks` (system double-click time and rectangle).
 
 ## S3 in short (what exists now)
 
@@ -197,12 +170,17 @@ English**. The user writes in Polish; answer in Polish.
    table sticky header translucent; new session with no field shows the old drivers for one update; pending rival laps
    flushed only by a snapshot or on exit; replay round-trip clears the live session's in-view laps; one throwing
    `Changed` handler skips the others.
-6. **S3b not tested in game**: checklist `docs/superpowers/spikes/2026-11-04-smoke-s3b.md` (Optimal, AI line,
+6. **S3b items not tested in game** (the user tested S3c on top of it and merged): checklist `docs/superpowers/spikes/2026-11-04-smoke-s3b.md` (Optimal, AI line,
    track edges, coach, AC folder setting, plus the S3a re-test items: gaps from a grid start, 4 corners at Monza
    junior). The database moves to v4 on first use; an S3a/S2 build can no longer open it.
 7. **Deferred minors (S3)**: all listed in `docs/superpowers/spikes/2026-11-04-s3-decisions.md`; the most visible:
    Optimal/AI build failure shows the generic "no point data" message; a configured AC folder cannot be cleared
    and "found through Steam" shows even when AC is not found; "RESET" on the map not localised; the B label has no
    car or gap.
-8. **Next milestone candidates** (ask the user): S3b in-game fixes; LMU test of the learned corridor; the radio test
-   (item 3); CrewChief 4.19.5.8 update is available (never update without the user's consent).
+8. **Next milestone**: own spotter with an AI model instead of CrewChief (see Milestones). Other candidates: LMU test
+   of the learned corridor and ideal line; the radio test (item 3); CrewChief 4.19.5.8 update is available (never
+   update without the user's consent).
+9. **Deferred minors (S3c + player)**: in `docs/superpowers/spikes/2026-11-04-s3c-decisions.md` — one hint text for every
+   reason the ideal line is unavailable; no sign when the solver hits its 400-iteration cap; `IdealLapBuilder` assumes
+   the reference starts at distance 0; coarse curvature on 7 km tracks. Flaky (seen once):
+   `TelemetryPageTests.Corner_table_sorted_by_loss_and_click_moves_cursor`.
