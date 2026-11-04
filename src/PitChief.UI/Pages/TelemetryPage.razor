@@ -244,6 +244,7 @@
                            Edges="view.Track.Edges" AiLine="view.AiLine"
                            EdgesNote="@(view.Track.EdgesNeedMoreLaps ? T["MapEdgesMoreLaps"] : null)" />
         </div>
+        <CoachCard Hints="view.Hints" OnPick="r => ZoomTo(r.From, r.To)" />
 
         <div id="lap-charts" class="card glass charts-card">
             <h2>@T["ChartsTitle"] <small class="hint">@T["ChartsHint"]</small></h2>
@@ -994,6 +995,9 @@
 
         public TrackData Track { get; init; } = TrackData.None;
 
+        /// <summary>The coach's hints for this pair (computed once, with the markers).</summary>
+        public IReadOnlyList<CoachHint> Hints { get; init; } = [];
+
         /// <summary>The game file's AI line, else B's own line when B is the AI line.</summary>
         public IReadOnlyList<TrackPoint>? AiLine => Track.AiLine
             ?? (SourceB == ComparableSource.AiLine ? [.. B.Select(p => new TrackPoint(p.Distance, p.X, p.Z))] : null);
@@ -1005,7 +1009,10 @@
             var corners = comparison.Corners.Select(c => c.Corner).ToList();
             var markers = corners.Select(c => (SpeedMarkers.Find(a, c), (CornerMarkers?)SpeedMarkers.Find(b, c))).ToList();
             var sectors = PitChief.Telemetry.Comparison.MiniSectors.Compare(a, timeA, b, timeB, trackLength);
-            return new CompareView(comparison, a, b, numberA, numberB, lapBId, driverB, rivalB, corners, markers, sectors, timeB);
+            return new CompareView(comparison, a, b, numberA, numberB, lapBId, driverB, rivalB, corners, markers, sectors, timeB)
+            {
+                Hints = Coach.Hints(comparison, sectors, a, b, markers),
+            };
         }
     }
 }

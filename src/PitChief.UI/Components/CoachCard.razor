@@ -1,0 +1,42 @@
+@* The coach (spec §4.4): the largest losses of A against B with what to change; a click shows the stretch on the map
+   and charts. *@
+@inject AppState State
+@inject Texts T
+
+<div id="coach-card" class="card glass coach-card">
+    <h2>@T["CoachTitle"]</h2>
+    @if (Hints.Count == 0)
+    {
+        <p class="hint">@T["CoachEmpty"]</p>
+    }
+    else
+    {
+        <ol class="coach-hints">
+            @foreach (var hint in Hints)
+            {
+                var current = hint;
+                <li>
+                    <button type="button" class="coach-hint link" data-rule="@hint.Rule" @onclick="() => OnPick.InvokeAsync((current.FromMeters, current.ToMeters))">
+                        @Text(hint)
+                    </button>
+                </li>
+            }
+        </ol>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<CoachHint> Hints { get; set; } = [];
+
+    [Parameter] public EventCallback<(double From, double To)> OnPick { get; set; }
+
+    private string Text(CoachHint h)
+    {
+        var culture = State.Culture;
+        var loss = LiveFormat.Signed(-h.LossSeconds, culture);
+        var amount = Math.Round(h.Amount).ToString("0", culture);
+        return h.Rule == CoachRule.LostOnStraight
+            ? T.Format("CoachLostOnStraight", (h.MiniSector ?? 0) + 1, amount, loss)
+            : T.Format("Coach" + h.Rule, h.CornerNumber ?? 0, amount, loss);
+    }
+}

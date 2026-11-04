@@ -1270,4 +1270,25 @@ No: leave it running and show its window.</value>
   <data name="PcAcFolderInvalid" xml:space="preserve">
     <value>This folder has no content\tracks.</value>
   </data>
+  <data name="CoachTitle" xml:space="preserve">
+    <value>Coach</value>
+  </data>
+  <data name="CoachEmpty" xml:space="preserve">
+    <value>No loss of 0.05 s or more against B.</value>
+  </data>
+  <data name="CoachBrakeLater" xml:space="preserve">
+    <value>T{0}: brake ~{1} m later — B brakes at its bar ({2} s)</value>
+  </data>
+  <data name="CoachCarryApexSpeed" xml:space="preserve">
+    <value>T{0}: carry more speed through the apex — B is +{1} km/h ({2} s)</value>
+  </data>
+  <data name="CoachThrottleEarlier" xml:space="preserve">
+    <value>T{0}: throttle ~{1} m earlier ({2} s)</value>
+  </data>
+  <data name="CoachDifferentLine" xml:space="preserve">
+    <value>T{0}: different line — B runs up to {1} m away on the way in ({2} s)</value>
+  </data>
+  <data name="CoachLostOnStraight" xml:space="preserve">
+    <value>Mini-sector {0}: time lost on the straight ({2} s) — look at the exit of the corner before</value>
+  </data>
 </root>

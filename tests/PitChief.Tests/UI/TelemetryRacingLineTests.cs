@@ -137,6 +137,16 @@ public sealed class TelemetryRacingLineTests : IDisposable
     }
 
     [Fact]
+    public void Coach_card_comes_right_after_the_map()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+
+        var coach = cut.WaitForElement("#coach-card");
+        Assert.Equal("racing-line-card", coach.PreviousElementSibling?.Id);
+    }
+
+    [Fact]
     public void Mine_tab_is_the_default_with_the_existing_choice()
     {
         Seed();

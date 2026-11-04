@@ -476,6 +476,9 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .telemetry.page { max-width: none; }
 .map-card.wide { width: 100%; grid-column: 1 / -1; margin-bottom: 18px; }
 .map-card.wide .racing-line { max-height: 78vh; }
+.coach-card { margin-bottom: 18px; }
+.coach-hints { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.coach-hint { text-align: left; font-size: 14px; }
 
 .track-map { display: block; width: 100%; height: auto; max-height: 360px; }
 

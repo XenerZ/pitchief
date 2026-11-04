@@ -137,7 +137,11 @@ English**. The user writes in Polish; answer in Polish.
   loaded lap). `RacingLineMap` + `Edges` (even-odd `.track-surface` + two `.track-edge`, `svg.has-edges` → 11 px
   sector band), `AiLine` (dashed `.line-ai`, toggle `#map-ai-toggle`, off by default), `EdgesNote` (`#map-edges-note`).
   Settings → PitChief: `#pc-ac-folder` (needs content/tracks, no restart). Checked visually with the real Monza file.
-  Next: Task 8 (coach).
+  
+- S3b Task 8 done: `Coach.Hints` (≥ 0.05 s, top 3; rule = largest of brake ≥ 8 m / apex ≥ 3 km/h / throttle ≥ 8 m
+  by weight, else line gap entry→apex; mini-sectors mostly inside a losing corner skipped → `LostOnStraight`),
+  `CoachCard` (`#coach-card .coach-hint`, click → map/charts range) right under the map (ruling: the user wanted
+  the map first). `CompareView.Hints`. Next: final whole-branch review, then Task 9 (in-game test).
 
 ## S2 in short (what exists now)
 

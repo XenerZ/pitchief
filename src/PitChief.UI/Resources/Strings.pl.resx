@@ -1270,4 +1270,25 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="PcAcFolderInvalid" xml:space="preserve">
     <value>W tym folderze nie ma content\tracks.</value>
   </data>
+  <data name="CoachTitle" xml:space="preserve">
+    <value>Trener</value>
+  </data>
+  <data name="CoachEmpty" xml:space="preserve">
+    <value>Brak strat ≥ 0,05 s względem B.</value>
+  </data>
+  <data name="CoachBrakeLater" xml:space="preserve">
+    <value>Z{0}: hamuj ~{1} m później — B hamuje przy swojej kresce ({2} s)</value>
+  </data>
+  <data name="CoachCarryApexSpeed" xml:space="preserve">
+    <value>Z{0}: szybciej przez szczyt — B ma +{1} km/h ({2} s)</value>
+  </data>
+  <data name="CoachThrottleEarlier" xml:space="preserve">
+    <value>Z{0}: gaz ~{1} m wcześniej ({2} s)</value>
+  </data>
+  <data name="CoachDifferentLine" xml:space="preserve">
+    <value>Z{0}: inny tor — B jedzie do {1} m inaczej na wejściu ({2} s)</value>
+  </data>
+  <data name="CoachLostOnStraight" xml:space="preserve">
+    <value>Mini-sektor {0}: strata na prostej ({2} s) — sprawdź wyjście z poprzedniego zakrętu</value>
+  </data>
 </root>
