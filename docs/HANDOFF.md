@@ -81,8 +81,11 @@ English**. The user writes in Polish; answer in Polish.
 - Final whole-branch review done and fixed: "B → live reference" only for a B from Mine, a failing rival read
   leaves Rivals/Fastest empty instead of hiding the comparison, faster rival = red in the sector table too,
   "Fastest" only when faster than A, speed-based comments need ≥ 2 grid steps. Deferred minors are in the ledger.
-- Next: Task 8 (in-game test with the user: Telemetry racing line vs Mine / Rivals / Fastest, mini-sectors, zoom,
-  map ↔ charts cursor, Standings → sector comparison, saved card), then the merge question.
+- Task 8 smoke (2026-11-04, `docs/superpowers/spikes/2026-11-04-smoke-s3a.md`): tables/comments work; three
+  problems to fix before merge: (1) racing line map unreadable — no A/B legend, lines and brake markers hard to read,
+  corner numbers on the track; the user wants the go-fast.gg / Track Titan look and numbers outside the line;
+  (2) not every corner is listed; (3) Standings gaps still wrong (interval +62 s while gap to leader +6.9 s).
+- Next: fix (3), investigate (2), redesign (1) with a visual check, rebuild, re-test with the user, then merge question.
 
 ## S2 in short (what exists now)
 
