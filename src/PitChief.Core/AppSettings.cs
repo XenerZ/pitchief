@@ -16,6 +16,9 @@ public sealed record AppSettings
 
     /// <summary>SimHub's web server (its dashboard address; port set in SimHub's settings).</summary>
     public string SimHubAddress { get; init; } = "http://127.0.0.1:8888";
+    /// <summary>Assetto Corsa's folder (track files); null = found through the Steam libraries.</summary>
+    public string? AssettoCorsaFolder { get; init; }
+
     public int? LastLaunchedPid { get; init; }
     public DateTimeOffset? LastLaunchedAt { get; init; }
 
@@ -31,6 +34,7 @@ public sealed record AppSettings
             && DefaultProfiles.Count == other.DefaultProfiles.Count
             && DefaultProfiles.All(p => other.DefaultProfiles.TryGetValue(p.Key, out var v) && v == p.Value)
             && SimHubAddress == other.SimHubAddress
+            && AssettoCorsaFolder == other.AssettoCorsaFolder
             && LastLaunchedPid == other.LastLaunchedPid
             && LastLaunchedAt == other.LastLaunchedAt;
 

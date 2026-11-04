@@ -51,6 +51,7 @@ public sealed class AppSettingsStoreTests : IDisposable
             LastGameId = "LMU",
             ReplaceShortcuts = true,
             SimHubAddress = "http://192.168.1.5:8888",
+            AssettoCorsaFolder = @"F:\Steam\steamapps\common\assettocorsa",
             LastLaunchedPid = 4242,
             LastLaunchedAt = new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero),
             DefaultProfiles = new Dictionary<string, string> { ["ASSETTO_64BIT"] = "Wyścig liga", ["LMU"] = "LMU" },
@@ -61,5 +62,6 @@ public sealed class AppSettingsStoreTests : IDisposable
         Assert.Equal(saved, store.Load());
         Assert.NotEqual(saved, saved with { DefaultProfiles = new Dictionary<string, string> { ["LMU"] = "LMU" } });
         Assert.NotEqual(saved, saved with { SimHubAddress = "http://127.0.0.1:8888" });
+        Assert.NotEqual(saved, saved with { AssettoCorsaFolder = null });
     }
 }

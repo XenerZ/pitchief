@@ -110,7 +110,10 @@ English**. The user writes in Polish; answer in Polish.
   Native on `feat/s3b-optimal` (from `feat/s3a-comparisons`); ledger `.superpowers/sdd/2026-11-04-pitchief-s3b-optimal-track-coach/progress.md`.
 - S3b Task 10 done (user request, run first): `#racing-line-card` is the first card of the comparison, outside
   `.telemetry-grid`, class `wide`; the Telemetry page has no max width (`.telemetry.page { max-width: none }`), map
-  `max-height: 78vh`. Next: Task 1 (fast_lane.ai reader + AC folder).
+  `max-height: 78vh`. - S3b Task 1 done: `PitChief.Telemetry.Track` — `TrackGeometry` (Line/Left/Right, Source), `AcTrackData.Read` (v7,
+  null + log otherwise) and `FindFastLane` (split id on - and :), `AcFolder.Find` (setting, else Steam registry +
+  libraryfolders.vdf), `AppSettings.AssettoCorsaFolder`. Checked on the real Monza junior file (1566 pts, 2394 m).
+  Test helper `TestSupport/FastLaneFile` writes synthetic files. Next: Task 2 (corridor + AI line from laps).
 
 ## S2 in short (what exists now)
 
