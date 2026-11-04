@@ -38,6 +38,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The radio's recorded voice packs (assets/voice/<language>/), next to PitChief.exe in voice/<language>/. -->
-    <None Include="..\..\assets\voice\pl\**;..\..\assets\voice\en\**" LinkBase="voice" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\voice\pl\**" LinkBase="voice\pl" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\voice\en\**" LinkBase="voice\en" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
