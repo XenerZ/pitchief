@@ -59,7 +59,7 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- S4a in progress on branch `feat/s4a-radio` (Native execution of `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md`; ledger of rulings in `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`, git-ignored). Done: Task 1 (RadioCall, PhraseIds in `PitChief.Core/Radio`). Next: Task 2.
+- S4a in progress on branch `feat/s4a-radio` (Native execution of `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md`; ledger of rulings in `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`, git-ignored). Done: Task 1 (RadioCall, PhraseIds in `PitChief.Core/Radio`), Task 2 (new project `PitChief.Voice`: `NumberGrammar`, `PhraseCatalog`, `PhrasePack`). Next: Task 3 (phrase lists, PhraseGen, packs — needs the user consent for Piper downloads).
 
 ## S3c and the map player in short (what exists now)
 
