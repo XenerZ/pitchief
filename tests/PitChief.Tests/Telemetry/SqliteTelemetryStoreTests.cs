@@ -4,6 +4,7 @@ using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
+using PitChief.Telemetry.Track;
 using PitChief.Tests.Fakes;
 
 using PitChief.Core.Race;
@@ -967,5 +968,46 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
 
         Assert.Equal(SqliteTelemetryStore.TrackFieldLapsPerDriver, laps.Count(l => l.Driver.Name == "Jan Kowalski"));
         Assert.Equal([95.0], laps.Where(l => l.Driver.Name == "Anna Nowak").Select(l => l.Lap.LapTimeSeconds!.Value));
+    }
+    // ---------------------------------------------------------------- schema v4 (S3b)
+
+    private static TrackModel Model(int laps) => new(2400,
+        new TrackGeometry([new TrackPoint(0, 1, 2), new TrackPoint(1200, 3, 4)], [new EdgePoint(0, 0), new EdgePoint(1, 1)],
+            [new EdgePoint(2, 2), new EdgePoint(3, 3)], 2400, TrackGeometrySource.Laps),
+        laps, new DateTimeOffset(2026, 11, 4, 12, 0, 0, TimeSpan.Zero));
+
+    [Fact]
+    public async Task Track_model_roundtrips_and_is_replaced()
+    {
+        await using var store = NewStore();
+        Assert.Null(await store.GetTrackModelAsync("LMU", "Spa", _ct));
+
+        await store.SaveTrackModelAsync("LMU", "Spa", Model(3), _ct);
+        await store.SaveTrackModelAsync("LMU", "Spa", Model(5), _ct);
+
+        var back = await store.GetTrackModelAsync("LMU", "Spa", _ct);
+        Assert.NotNull(back);
+        Assert.Equal(5, back!.LapsUsed);
+        Assert.Equal(2400, back.Length);
+        Assert.Equal(Model(5).Corridor.Line, back.Corridor.Line);
+        Assert.Equal(Model(5).UpdatedAt, back.UpdatedAt);
+        Assert.Null(await store.GetTrackModelAsync("LMU", "Monza", _ct));
+    }
+
+    [Fact]
+    public async Task V3_database_migrates_to_v4_with_a_backup()
+    {
+        await using (var v3 = NewStore()) await v3.SaveLapAsync(Lap(), _ct);
+        ExecRaw("DROP TABLE track_models; UPDATE schema_version SET version = 3;");
+        SqliteConnection.ClearAllPools();
+
+        await using var store = NewStore();
+        var s = Assert.Single(await store.GetSessionsAsync(_ct));
+
+        Assert.Equal(TelemetryStoreProblem.None, store.Problem);
+        Assert.Single(await store.GetLapsAsync(s.Id, _ct));
+        Assert.True(File.Exists(DbPath + ".v3.bak"));
+        await store.SaveTrackModelAsync("AC", "Monza", Model(3), _ct);
+        Assert.NotNull(await store.GetTrackModelAsync("AC", "Monza", _ct));
     }
 }

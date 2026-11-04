@@ -190,6 +190,17 @@ public sealed class FakeTelemetryStore : ITelemetryStore
     public Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct)
         => Task.CompletedTask;
 
+    public Dictionary<(string Game, string Track), PitChief.Telemetry.Track.TrackModel> TrackModels { get; } = [];
+
+    public Task<PitChief.Telemetry.Track.TrackModel?> GetTrackModelAsync(string game, string track, CancellationToken ct)
+        => Task.FromResult(TrackModels.TryGetValue((game, track), out var m) ? m : null);
+
+    public Task SaveTrackModelAsync(string game, string track, PitChief.Telemetry.Track.TrackModel model, CancellationToken ct)
+    {
+        TrackModels[(game, track)] = model;
+        return Task.CompletedTask;
+    }
+
     public Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct)
         => Task.FromResult(new ReferenceChoice(ReferenceKind.SessionBest, null));
 

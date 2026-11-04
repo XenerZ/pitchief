@@ -23,6 +23,11 @@ public interface ITelemetryStore
 
     Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(string game, string track, string car, CancellationToken ct);
     Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct);
+
+    /// <summary>The track corridor learned from laps (schema v4); null when none was saved or it cannot be read.</summary>
+    Task<PitChief.Telemetry.Track.TrackModel?> GetTrackModelAsync(string game, string track, CancellationToken ct);
+
+    Task SaveTrackModelAsync(string game, string track, PitChief.Telemetry.Track.TrackModel model, CancellationToken ct);
     Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct);
     Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct);
 

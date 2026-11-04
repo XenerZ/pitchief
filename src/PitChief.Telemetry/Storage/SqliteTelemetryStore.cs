@@ -9,6 +9,7 @@ using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Live;
+using PitChief.Telemetry.Track;
 
 namespace PitChief.Telemetry.Storage;
 
@@ -22,7 +23,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
     /// 2: sessions.last_start_unix (ruling R12), laps.partial. 3: player lap sectors, rivals (drivers, field_laps).
     /// Older databases are copied to <c>sessions.db.v{n}.bak</c> once, then migrated in place in one transaction.
     /// </summary>
-    public const int SchemaVersion = 3;
+    public const int SchemaVersion = 4;
     public const int RetainedLaps = 60;
 
     /// <summary>Most rival laps <see cref="GetTrackFieldLapsAsync"/> returns.</summary>
@@ -315,6 +316,10 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
                 game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
                 length_m REAL, corners TEXT, record_lap_id INTEGER,
                 PRIMARY KEY (game, track, car));
+            CREATE TABLE IF NOT EXISTS track_models (
+                game TEXT NOT NULL, track TEXT NOT NULL, length_m REAL NOT NULL, edges BLOB NOT NULL,
+                laps_used INTEGER NOT NULL, updated_at INTEGER NOT NULL,
+                PRIMARY KEY (game, track));
             CREATE TABLE IF NOT EXISTS "references" (
                 game TEXT NOT NULL, track TEXT NOT NULL, car TEXT NOT NULL,
                 kind TEXT NOT NULL, lap_id INTEGER,
@@ -557,6 +562,33 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
             cmd.Parameters.AddWithValue("$len", length);
             cmd.Parameters.AddWithValue("$json", JsonSerializer.Serialize(new StoredCorners(CornerDetector.Version, [.. corners])));
         }, ct);
+
+    public Task SaveTrackModelAsync(string game, string track, TrackModel model, CancellationToken ct)
+        => WriteAsync("""
+            INSERT INTO track_models(game, track, length_m, edges, laps_used, updated_at) VALUES ($g, $t, $len, $edges, $laps, $at)
+            ON CONFLICT(game, track) DO UPDATE SET length_m = $len, edges = $edges, laps_used = $laps, updated_at = $at
+            """, cmd =>
+        {
+            cmd.Parameters.AddWithValue("$g", game);
+            cmd.Parameters.AddWithValue("$t", track);
+            cmd.Parameters.AddWithValue("$len", model.Length);
+            cmd.Parameters.AddWithValue("$edges", TrackGeometryCodec.Encode(model.Corridor));
+            cmd.Parameters.AddWithValue("$laps", model.LapsUsed);
+            cmd.Parameters.AddWithValue("$at", model.UpdatedAt.ToUnixTimeMilliseconds());
+        }, ct);
+
+    public async Task<TrackModel?> GetTrackModelAsync(string game, string track, CancellationToken ct)
+    {
+        await using var c = await OpenAsync(ct).ConfigureAwait(false);
+        await using var cmd = Cmd(c, null, "SELECT length_m, edges, laps_used, updated_at FROM track_models WHERE game = $g AND track = $t");
+        cmd.Parameters.AddWithValue("$g", game);
+        cmd.Parameters.AddWithValue("$t", track);
+        await using var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        if (!await r.ReadAsync(ct).ConfigureAwait(false)) return null;
+        var length = r.GetDouble(0);
+        if (TrackGeometryCodec.Decode((byte[])r[1], length, TrackGeometrySource.Laps) is not { } corridor) return null;
+        return new TrackModel(length, corridor, r.GetInt32(2), DateTimeOffset.FromUnixTimeMilliseconds(r.GetInt64(3)));
+    }
 
     public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct)
         => WriteAsync("""

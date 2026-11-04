@@ -801,6 +801,8 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct) => throw failure();
         public Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(string game, string track, string car, CancellationToken ct) => throw failure();
         public Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct) => throw failure();
+        public Task<PitChief.Telemetry.Track.TrackModel?> GetTrackModelAsync(string game, string track, CancellationToken ct) => throw failure();
+        public Task SaveTrackModelAsync(string game, string track, PitChief.Telemetry.Track.TrackModel model, CancellationToken ct) => throw failure();
         public Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct) => throw failure();
         public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct) => throw failure();
         public Task SaveFieldLapsAsync(IReadOnlyList<FieldLap> laps, CancellationToken ct) => throw failure();
@@ -835,6 +837,8 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
         public Task<StoredLap?> GetSessionBestAsync(long sessionId, CancellationToken ct) => inner.GetSessionBestAsync(sessionId, ct);
         public Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(string game, string track, string car, CancellationToken ct) => inner.GetTrackAsync(game, track, car, ct);
         public Task SaveTrackAsync(string game, string track, string car, double length, IReadOnlyList<Corner> corners, CancellationToken ct) => inner.SaveTrackAsync(game, track, car, length, corners, ct);
+        public Task<PitChief.Telemetry.Track.TrackModel?> GetTrackModelAsync(string game, string track, CancellationToken ct) => inner.GetTrackModelAsync(game, track, ct);
+        public Task SaveTrackModelAsync(string game, string track, PitChief.Telemetry.Track.TrackModel model, CancellationToken ct) => inner.SaveTrackModelAsync(game, track, model, ct);
         public string? FailReferenceForTrack { get; set; }
         public Task<ReferenceChoice> GetReferenceAsync(string game, string track, string car, CancellationToken ct)
             => track == FailReferenceForTrack ? throw new IOException("reference unreadable") : inner.GetReferenceAsync(game, track, car, ct);

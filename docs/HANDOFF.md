@@ -116,7 +116,10 @@ English**. The user writes in Polish; answer in Polish.
   Test helper `TestSupport/FastLaneFile` writes synthetic files. 
 - S3b Task 2 done: `TrackModelBuilder.Corridor` (median line, edges at 1st/99th percentile of sideways offsets
   ± 0.5 m, ≥ 3 laps; LMU field ≥ 98 % inside) and `AiReference` (one best lap per driver, ≥ 3 drivers, median
-  position/time/speed, `ComparableSource.AiLine`); `ComparableSource.Optimal` added. Next: Task 3 (schema v4).
+  position/time/speed, `ComparableSource.AiLine`); `ComparableSource.Optimal` added. 
+- S3b Task 3 done: **schema v4** — table `track_models(game, track, length_m, edges, laps_used, updated_at)`
+  (corridor only), `TrackModel` + `TrackGeometryCodec` (float32 LE), `ITelemetryStore.Get/SaveTrackModelAsync`; a v3
+  database is copied to `sessions.db.v3.bak` and migrated. Next: Task 4 (optimal lap).
 
 ## S2 in short (what exists now)
 
