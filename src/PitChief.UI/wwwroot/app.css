@@ -472,6 +472,10 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .card dd.pit { color: var(--amber); font-weight: 600; }
 
 .map-card { padding-bottom: 16px; }
+/* The racing line on top of the comparison, across the whole window (user 2026-11-04). */
+.telemetry.page { max-width: none; }
+.map-card.wide { width: 100%; grid-column: 1 / -1; margin-bottom: 18px; }
+.map-card.wide .racing-line { max-height: 78vh; }
 
 .track-map { display: block; width: 100%; height: auto; max-height: 360px; }
 

@@ -210,6 +210,18 @@
 
     @if (view is not null)
     {
+        <div id="racing-line-card" class="card glass map-card wide">
+            <h2>@T["RacingLineTitle"]</h2>
+            @if (view.RivalB)
+            {
+                <p id="rival-line-note" class="hint">@T["RivalLineNote"]</p>
+            }
+            <RacingLineMap A="view.A" B="view.B" Corners="view.Corners" Markers="view.Markers" MiniSectors="view.MiniSectors"
+                           CursorDistance="_cursorDistance" Range="_range" OnCursor="OnMapCursor" OnRangeChanged="OnMapRange"
+                           LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))"
+                           LabelB="@("B · " + (view.DriverB ?? T.Format("ChartLabelLap", view.NumberB)))" />
+        </div>
+
         <div id="lap-charts" class="card glass charts-card">
             <h2>@T["ChartsTitle"] <small class="hint">@T["ChartsHint"]</small></h2>
             <LapCharts Comparison="view.Comparison" A="view.A" B="view.B" CursorDistance="_cursorDistance" CursorToken="_cursorToken"
@@ -218,17 +230,6 @@
         </div>
 
         <div class="telemetry-grid">
-            <div id="racing-line-card" class="card glass map-card">
-                <h2>@T["RacingLineTitle"]</h2>
-                @if (view.RivalB)
-                {
-                    <p id="rival-line-note" class="hint">@T["RivalLineNote"]</p>
-                }
-                <RacingLineMap A="view.A" B="view.B" Corners="view.Corners" Markers="view.Markers" MiniSectors="view.MiniSectors"
-                               CursorDistance="_cursorDistance" Range="_range" OnCursor="OnMapCursor" OnRangeChanged="OnMapRange"
-                               LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))"
-                               LabelB="@("B · " + (view.DriverB ?? T.Format("ChartLabelLap", view.NumberB)))" />
-            </div>
 
             <div class="card glass mini-sectors-card">
                 <h2>@T["MiniSectorTableTitle"]</h2>

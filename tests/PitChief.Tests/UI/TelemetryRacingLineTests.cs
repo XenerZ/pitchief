@@ -86,6 +86,19 @@ public sealed class TelemetryRacingLineTests : IDisposable
     }
 
     [Fact]
+    public void Racing_line_card_is_first_and_spans_the_full_width()
+    {
+        // User 2026-11-04: the map on top of the comparison, across the whole window.
+        Seed();
+        var cut = RenderWithLapA();
+
+        var card = cut.Find("#racing-line-card");
+        Assert.Contains("wide", card.ClassList);
+        Assert.Null(card.Closest(".telemetry-grid"));
+        Assert.True(cut.Markup.IndexOf("id=\"racing-line-card\"", StringComparison.Ordinal) < cut.Markup.IndexOf("id=\"lap-charts\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Mine_tab_is_the_default_with_the_existing_choice()
     {
         Seed();

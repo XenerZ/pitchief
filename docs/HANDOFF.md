@@ -106,8 +106,11 @@ English**. The user writes in Polish; answer in Polish.
   (fast_lane.ai + AC folder, learned corridor + AI line, schema v4 `track_models`, optimal lap, `TrackDataService`,
   Optimal/AI references, UI, coach, smoke). Step-0 findings added to the spec as §4.3a: `fast_lane.ai` v7 layout,
   coordinates equal SimHub's (no transform), extra[6] on the `(-tz, tx)` side, AI speeds in the file unusable for
-  time (125 s vs 62 s) → file gives geometry only, timed AI line from rivals' laps; SimHub has no AI flag. S3b starts
-  on `feat/s3b-optimal` from `feat/s3a-comparisons` after the user approves the plan and picks the execution mode.
+  time (125 s vs 62 s) → file gives geometry only, timed AI line from rivals' laps; SimHub has no AI flag. S3b runs
+  Native on `feat/s3b-optimal` (from `feat/s3a-comparisons`); ledger `.superpowers/sdd/2026-11-04-pitchief-s3b-optimal-track-coach/progress.md`.
+- S3b Task 10 done (user request, run first): `#racing-line-card` is the first card of the comparison, outside
+  `.telemetry-grid`, class `wide`; the Telemetry page has no max width (`.telemetry.page { max-width: none }`), map
+  `max-height: 78vh`. Next: Task 1 (fast_lane.ai reader + AC folder).
 
 ## S2 in short (what exists now)
 
