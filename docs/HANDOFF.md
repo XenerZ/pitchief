@@ -59,7 +59,7 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- S4a plan waiting for the user's review (no code yet). `master` has S1–S3c. PitChief was last started from the merged build (2026-11-04 16:17).
+- S4a in progress on branch `feat/s4a-radio` (Native execution of `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md`; ledger of rulings in `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`, git-ignored). Done: Task 1 (RadioCall, PhraseIds in `PitChief.Core/Radio`). Next: Task 2.
 
 ## S3c and the map player in short (what exists now)
 
