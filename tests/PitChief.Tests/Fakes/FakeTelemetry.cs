@@ -305,3 +305,11 @@ public sealed class FakeTrackDataService : PitChief.Telemetry.Track.ITrackDataSe
 
     public Task<PitChief.Telemetry.Track.TrackData> GetAsync(StoredSession session, double trackLength, CancellationToken ct) => Task.FromResult(Data);
 }
+
+/// <summary>Returns <see cref="Result"/> for every session.</summary>
+public sealed class FakeIdealLineService : PitChief.Telemetry.Ideal.IIdealLineService
+{
+    public PitChief.Telemetry.Ideal.IdealResult Result { get; set; } = new(null, PitChief.Telemetry.Ideal.IdealUnavailable.NoEdges);
+
+    public Task<PitChief.Telemetry.Ideal.IdealResult> GetAsync(StoredSession session, double trackLength, CancellationToken ct) => Task.FromResult(Result);
+}

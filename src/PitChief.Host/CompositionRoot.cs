@@ -21,6 +21,7 @@ using PitChief.Supervisor.Watchdog;
 using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Field;
+using PitChief.Telemetry.Ideal;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
 using PitChief.Telemetry.Track;
@@ -131,6 +132,8 @@ public static class CompositionRoot
         services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
         services.AddSingleton<IReferenceCatalog>(sp => new ReferenceCatalog(sp.GetRequiredService<ITelemetryStore>()));
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IIdealLineService>(sp => new IdealLineService(sp.GetRequiredService<ITrackDataService>(),
+            sp.GetRequiredService<ITelemetryStore>(), sp.GetRequiredService<ILogger<IdealLineService>>()));
         services.AddSingleton<ITrackDataService>(sp => new TrackDataService(sp.GetRequiredService<ITelemetryStore>(),
             sp.GetRequiredService<AppSettingsStore>(), AcFolder.SteamPathFromRegistry, sp.GetRequiredService<ILogger<TrackDataService>>()));
         services.AddSingleton<ITelemetryService>(sp =>

@@ -105,6 +105,9 @@ public sealed class UiTestContext : BunitContext
     /// <summary>The track data the Telemetry page gets (none by default).</summary>
     public FakeTrackDataService TrackData { get; } = new();
 
+    /// <summary>The ideal line the Telemetry page gets (no edges by default).</summary>
+    public FakeIdealLineService IdealLine { get; } = new();
+
     public TelemetryBridge Bridge => EnsureServices().GetRequiredService<TelemetryBridge>();
 
     public DiagnosticsMonitor Monitor => EnsureServices().GetRequiredService<DiagnosticsMonitor>();
@@ -209,6 +212,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<ITelemetryStore>(TelemetryStore);
             Services.AddSingleton<IReferenceCatalog>(sp => new ReferenceCatalog(sp.GetRequiredService<ITelemetryStore>()));
             Services.AddSingleton<ITrackDataService>(TrackData);
+            Services.AddSingleton<PitChief.Telemetry.Ideal.IIdealLineService>(IdealLine);
             Services.AddSingleton<TimeProvider>(new PitChief.Tests.TestSupport.StoppedTimeProvider());
             Services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());

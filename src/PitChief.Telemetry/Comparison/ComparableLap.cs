@@ -14,6 +14,9 @@ public enum ComparableSource
 
     /// <summary>The median of the rivals' best laps (S3b).</summary>
     AiLine,
+
+    /// <summary>The ideal line computed from the track and the car's limits (S3c).</summary>
+    Ideal,
 }
 
 /// <summary>
