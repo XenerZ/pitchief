@@ -85,7 +85,16 @@ English**. The user writes in Polish; answer in Polish.
   problems to fix before merge: (1) racing line map unreadable — no A/B legend, lines and brake markers hard to read,
   corner numbers on the track; the user wants the go-fast.gg / Track Titan look and numbers outside the line;
   (2) not every corner is listed; (3) Standings gaps still wrong (interval +62 s while gap to leader +6.9 s).
-- Next: fix (3), investigate (2), redesign (1) with a visual check, rebuild, re-test with the user, then merge question.
+- (3) fixed (81afc2e): AC does not count the start crossing for cars gridded behind the line (pct 0.996, lap 1 → 0.0,
+  lap 1; seen in `%LOCALAPPDATA%/PitChief/recordings/simhub-ac2-leaderboard.jsonl.gz`), so `GapTimer` kept them a lap
+  ahead all race. Now a lap correction not undone within `GapTimer.CounterLag` (2 s) moves the car's history onto the
+  game's counter. Tests: `Field/GapTimerTests.cs`.
+- (2) fixed: `CornerDetector` = speed corners (unchanged ranges) + the track's shape (X/Z, closed laps only): a
+  stretch turning one way ≥ 20° (rate ≥ 0.1°/m) with no speed corner adds one — its slowest point when the speed
+  recovers on one side only (long corner), else its tightest (flat out). Monza 66 junior: 2 → 4 corners. Stored maps
+  carry `CornerDetector.Version` (2); an older map reads as null → TelemetryService recomputes, the Telemetry page
+  detects on lap A.
+- Next: redesign (1) with a visual check, rebuild, re-test with the user, then merge question.
 
 ## S2 in short (what exists now)
 

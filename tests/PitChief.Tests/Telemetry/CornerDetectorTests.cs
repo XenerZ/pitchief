@@ -93,6 +93,73 @@ public class CornerDetectorTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(40, c.ExitIndex);
     }
 
+    /// <summary>
+    /// A closed circuit from a list of (length m, total heading change °) pieces, one point every 10 m, constant
+    /// speed (no braking anywhere): only the geometry tells where the corners are. Closure drift is spread over the lap.
+    /// </summary>
+    private static List<LapPoint> Circuit(params (double Length, double Turn)[] pieces)
+    {
+        var rate = new List<double>();
+        foreach (var (length, turn) in pieces)
+            for (var k = 0; k < (int)(length / 10); k++) rate.Add(turn / (length / 10));
+        Assert.Equal(N, rate.Count);
+
+        var xs = new double[N]; var zs = new double[N];
+        double x = 0, z = 0, h = 0;
+        for (var i = 0; i < N; i++)
+        {
+            xs[i] = x; zs[i] = z;
+            h += rate[i] * Math.PI / 180;
+            x += 10 * Math.Cos(h); z += 10 * Math.Sin(h);
+        }
+        var list = new List<LapPoint>(N);
+        for (var i = 0; i < N; i++)
+        {
+            var f = (double)i / N;
+            list.Add(new LapPoint(i * 10f, i * 0.2f, 150f, float.NaN, float.NaN, float.NaN, float.NaN,
+                (float)(xs[i] - x * f), (float)(zs[i] - z * f)));
+        }
+        return list;
+    }
+
+    [Fact]
+    public void Corners_taken_flat_out_are_found_from_the_track_shape()
+    {
+        // A stadium with a chicane on the back straight: 4 corners although the speed never drops.
+        var lap = Circuit((900, 0), (500, 180), (900, 0), (100, 40), (100, -40), (900, 0), (500, 180), (1100, 0));
+
+        var corners = CornerDetector.Detect(lap);
+
+        Assert.Equal([1, 2, 3, 4], corners.Select(c => c.Number));
+        var apexes = corners.Select(c => lap[c.ApexIndex].Distance).ToList();
+        Assert.InRange(apexes[0], 900, 1400);
+        Assert.InRange(apexes[1], 2300, 2400);
+        Assert.InRange(apexes[2], 2400, 2500);
+        Assert.InRange(apexes[3], 3400, 3900);
+        Assert.All(corners, c => Assert.True(c.EntryIndex != c.ApexIndex && c.ExitIndex != c.ApexIndex));
+    }
+
+    [Fact]
+    public void Kinks_of_a_few_degrees_are_not_corners()
+    {
+        var lap = Circuit((900, 0), (500, 180), (900, 0), (100, 8), (100, -8), (900, 0), (500, 180), (1100, 0));
+
+        Assert.Equal(2, CornerDetector.Detect(lap).Count);
+    }
+
+    [Fact]
+    public void Apex_of_a_braked_corner_is_its_slowest_point()
+    {
+        var lap = Circuit((900, 0), (500, 180), (2000, 0), (500, 180), (1100, 0));
+        for (var i = 0; i < N; i++)
+        {
+            var d = Math.Abs(i - 110);
+            lap[i] = lap[i] with { SpeedKmh = 150f - 60f * Math.Max(0f, 1f - d / 20f) };
+        }
+
+        Assert.Equal(110, CornerDetector.Detect(lap)[0].ApexIndex);
+    }
+
     [Fact]
     public async Task Recorded_best_lap_has_a_stable_corner_map()
     {
@@ -106,8 +173,8 @@ public class CornerDetectorTests(Xunit.Abstractions.ITestOutputHelper output)
             output.WriteLine($"Z{c.Number}: apex idx {c.ApexIndex} ({dist:F0} m) entry {c.EntryIndex} exit {c.ExitIndex}");
         }
 
-        // AC Monza 66 junior (step 0): the first chicane and the slow corner before the back straight.
-        Assert.Equal(2, first.Corners.Count);
+        // AC Monza 66 junior: the chicane's right, left (flat out) and right, then the long last corner.
+        Assert.Equal(4, first.Corners.Count);
         Assert.Equal(first.Corners, second.Corners);
     }
 

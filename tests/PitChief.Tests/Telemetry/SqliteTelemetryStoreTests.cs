@@ -355,6 +355,26 @@ public sealed class SqliteTelemetryStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Track_map_from_an_older_corner_detector_is_not_returned()
+    {
+        // Maps saved before the shape-based detector (a bare JSON array) missed corners; the caller recomputes them.
+        await using (var store = NewStore())
+            await store.SaveTrackAsync("AC", "Monza", "GT3", 2400, [new(1, 100, 80, 120)], _ct);
+        using (var c = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = """UPDATE track_cars SET corners = '[{"Number":1,"ApexIndex":100,"EntryIndex":80,"ExitIndex":120}]'""";
+            cmd.ExecuteNonQuery();
+        }
+
+        await using var again = NewStore();
+        var (len, back) = await again.GetTrackAsync("AC", "Monza", "GT3", _ct);
+        Assert.Equal(2400, len);
+        Assert.Null(back);
+    }
+
+    [Fact]
     public async Task Constructing_touches_no_file_and_the_first_operation_opens_the_database()
     {
         var path = Path.Combine(_dir, "sub", "sessions.db");

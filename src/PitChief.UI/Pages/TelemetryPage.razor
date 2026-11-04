@@ -745,7 +745,8 @@
 
                 var timeB = choice?.LapTimeSeconds ?? option!.Lap.LapTimeSeconds;
                 var (_, corners) = await Store.GetTrackAsync(session.Game, session.Track, session.Car, ct).ConfigureAwait(false);
-                var comparison = Analyzer.Compare(pointsA, pointsB, corners ?? []);
+                // No map of the current detector (never saved, or from an older one): A's own corners.
+                var comparison = Analyzer.Compare(pointsA, pointsB, corners ?? CornerDetector.Detect(pointsA));
                 return CompareView.Create(comparison, pointsA, a.LapTimeSeconds, pointsB, timeB, a.Number, numberB, lapBId, driverB, rivalB, length);
             });
 

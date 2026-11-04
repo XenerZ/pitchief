@@ -70,6 +70,22 @@ public sealed class TelemetryRacingLineTests : IDisposable
     }
 
     [Fact]
+    public void Without_a_current_corner_map_the_corners_come_from_lap_A()
+    {
+        // The store has no map of the current detector version (an old one is not returned): detect on lap A.
+        Seed();
+        _ctx.TelemetryStore.Track = (5000, null);
+        foreach (var id in new long[] { 10, 11 })
+            _ctx.TelemetryStore.Points[id] = [.. _ctx.TelemetryStore.Points[id].Select((p, i) =>
+                p with { SpeedKmh = 150f - 60f * Math.Max(0f, 1f - Math.Abs(i - 200) / 20f) })];
+
+        var cut = RenderWithLapA();
+
+        var row = cut.WaitForElement("#corner-table .corner-row");
+        Assert.Equal("1", row.GetAttribute("data-corner"));
+    }
+
+    [Fact]
     public void Mine_tab_is_the_default_with_the_existing_choice()
     {
         Seed();

@@ -555,7 +555,7 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         {
             AddKey(cmd, game, track, car);
             cmd.Parameters.AddWithValue("$len", length);
-            cmd.Parameters.AddWithValue("$json", JsonSerializer.Serialize(corners));
+            cmd.Parameters.AddWithValue("$json", JsonSerializer.Serialize(new StoredCorners(CornerDetector.Version, [.. corners])));
         }, ct);
 
     public Task SetReferenceAsync(string game, string track, string car, ReferenceChoice choice, CancellationToken ct)
@@ -857,6 +857,8 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         return await r.ReadAsync(ct).ConfigureAwait(false) ? ReadLap(r) : null;
     }
 
+    private sealed record StoredCorners(int Version, List<Corner> Corners);
+
     public async Task<(double? Length, IReadOnlyList<Corner>? Corners)> GetTrackAsync(
         string game, string track, string car, CancellationToken ct)
     {
@@ -869,7 +871,8 @@ public sealed class SqliteTelemetryStore : ITelemetryStore, IAsyncDisposable
         IReadOnlyList<Corner>? corners = null;
         if (!r.IsDBNull(1))
         {
-            try { corners = JsonSerializer.Deserialize<List<Corner>>(r.GetString(1)); }
+            // A map from another detector version (or a bare array from before versions) is left for the caller to recompute.
+            try { corners = JsonSerializer.Deserialize<StoredCorners>(r.GetString(1)) is { Version: CornerDetector.Version } map ? map.Corners : null; }
             catch (JsonException) { /* unreadable map: caller recomputes it */ }
         }
         return (length, corners);
