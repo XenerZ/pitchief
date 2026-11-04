@@ -37,7 +37,7 @@ public static class MiniSectors
     /// The lap's time at a distance, linear between the nearest points that have one; 0 at the start, the lap time at the
     /// line (a player lap's last point is one grid step short of it).
     /// </summary>
-    internal static double TimeAt(IReadOnlyList<LapPoint> lap, double distance, double lapTime, double trackLength)
+    public static double TimeAt(IReadOnlyList<LapPoint> lap, double distance, double lapTime, double trackLength)
     {
         if (distance <= 0) return 0;
         if (distance >= trackLength) return lapTime;

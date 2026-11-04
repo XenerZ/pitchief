@@ -119,7 +119,10 @@ English**. The user writes in Polish; answer in Polish.
   position/time/speed, `ComparableSource.AiLine`); `ComparableSource.Optimal` added. 
 - S3b Task 3 done: **schema v4** — table `track_models(game, track, length_m, edges, laps_used, updated_at)`
   (corridor only), `TrackModel` + `TrackGeometryCodec` (float32 LE), `ITelemetryStore.Get/SaveTrackModelAsync`; a v3
-  database is copied to `sessions.db.v3.bak` and migrated. Next: Task 4 (optimal lap).
+  database is copied to `sessions.db.v3.bak` and migrated. 
+- S3b Task 4 done: `OptimalLapBuilder.Build(laps, L)` → `OptimalLap(Lap, Sources)`: per mini-sector the fastest
+  suitable lap (valid, coverage ≥ 0.85, a time at every grid point of the slice incl. both ends), points stitched,
+  times continued; `MiniSectors.TimeAt` now public. Next: Task 5 (TrackDataService).
 
 ## S2 in short (what exists now)
 
