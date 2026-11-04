@@ -23,6 +23,7 @@ using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
+using PitChief.Telemetry.Track;
 using PitChief.UI;
 
 namespace PitChief.Host;
@@ -129,6 +130,8 @@ public static class CompositionRoot
             sp.GetRequiredService<ILogger<SqliteTelemetryStore>>()));
         services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
         services.AddSingleton<IReferenceCatalog>(sp => new ReferenceCatalog(sp.GetRequiredService<ITelemetryStore>()));
+        services.AddSingleton<ITrackDataService>(sp => new TrackDataService(sp.GetRequiredService<ITelemetryStore>(),
+            sp.GetRequiredService<AppSettingsStore>(), AcFolder.SteamPathFromRegistry, sp.GetRequiredService<ILogger<TrackDataService>>()));
         services.AddSingleton<ITelemetryService>(sp =>
         {
             var bridge = sp.GetRequiredService<TelemetryBridge>().Service;

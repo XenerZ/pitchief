@@ -21,6 +21,7 @@ using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
+using PitChief.Telemetry.Track;
 using PitChief.Tests.Fakes;
 using PitChief.UI;
 
@@ -100,6 +101,9 @@ public sealed class UiTestContext : BunitContext
     public FakeFieldService Field { get; } = new();
 
     public FakeTelemetryStore TelemetryStore { get; } = new();
+
+    /// <summary>The track data the Telemetry page gets (none by default).</summary>
+    public FakeTrackDataService TrackData { get; } = new();
 
     public TelemetryBridge Bridge => EnsureServices().GetRequiredService<TelemetryBridge>();
 
@@ -204,6 +208,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<IFieldService>(Field);
             Services.AddSingleton<ITelemetryStore>(TelemetryStore);
             Services.AddSingleton<IReferenceCatalog>(sp => new ReferenceCatalog(sp.GetRequiredService<ITelemetryStore>()));
+            Services.AddSingleton<ITrackDataService>(TrackData);
             Services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());
             Services.AddSingleton<AppState>();

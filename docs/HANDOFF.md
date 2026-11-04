@@ -122,7 +122,12 @@ English**. The user writes in Polish; answer in Polish.
   database is copied to `sessions.db.v3.bak` and migrated. 
 - S3b Task 4 done: `OptimalLapBuilder.Build(laps, L)` → `OptimalLap(Lap, Sources)`: per mini-sector the fastest
   suitable lap (valid, coverage ≥ 0.85, a time at every grid point of the slice incl. both ends), points stitched,
-  times continued; `MiniSectors.TimeAt` now public. Next: Task 5 (TrackDataService).
+  times continued; `MiniSectors.TimeAt` now public. 
+- S3b Task 5 done: `ITrackDataService` / `TrackDataService` → `TrackData(Edges, AiLine, EdgesNeedMoreLaps)`: AC
+  (`AssettoCorsa`) from fast_lane.ai (cached per file), else the learned corridor from the track's laps (player ≤ 10
+  sessions × 20, rivals ≤ 5 per driver) saved in `track_models` and rebuilt when the lap count changes. DI in
+  CompositionRoot; tests use `FakeTrackDataService` (`UiTestContext.TrackData`) and `TestSupport/LogSink`. While
+  PitChief runs, build the host with `-o` to a scratch folder (its bin is locked). Next: Task 6 (references).
 
 ## S2 in short (what exists now)
 

@@ -168,8 +168,16 @@ public sealed class FakeTelemetryStore : ITelemetryStore
                 [.. Laps.Values.Where(l => l.SessionId == sessionId).OrderBy(l => l.Number)]);
     }
 
+    private int _pointReads;
+
+    /// <summary>How many times <see cref="GetPointsAsync"/> ran.</summary>
+    public int PointReads => Volatile.Read(ref _pointReads);
+
     public Task<IReadOnlyList<LapPoint>> GetPointsAsync(long lapId, CancellationToken ct)
-        => Task.FromResult(Points.TryGetValue(lapId, out var points) ? points : (IReadOnlyList<LapPoint>)[]);
+    {
+        Interlocked.Increment(ref _pointReads);
+        return Task.FromResult(Points.TryGetValue(lapId, out var points) ? points : (IReadOnlyList<LapPoint>)[]);
+    }
 
     public Task<StoredLap?> GetLapAsync(long lapId, CancellationToken ct)
         => Task.FromResult(Laps.GetValueOrDefault(lapId));
@@ -288,4 +296,12 @@ public sealed class FakeFieldService : IFieldService
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+}
+
+/// <summary>Returns <see cref="Data"/> for every session.</summary>
+public sealed class FakeTrackDataService : PitChief.Telemetry.Track.ITrackDataService
+{
+    public PitChief.Telemetry.Track.TrackData Data { get; set; } = PitChief.Telemetry.Track.TrackData.None;
+
+    public Task<PitChief.Telemetry.Track.TrackData> GetAsync(StoredSession session, double trackLength, CancellationToken ct) => Task.FromResult(Data);
 }
