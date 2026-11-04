@@ -26,6 +26,7 @@ using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
 using PitChief.Telemetry.Track;
 using PitChief.UI;
+using PitChief.Voice;
 
 namespace PitChief.Host;
 
@@ -160,6 +161,18 @@ public static class CompositionRoot
                 sp.GetRequiredService<ILogger<FieldService>>());
         });
 
+        // PitChief's own radio: spotter and engineer from the race state, said with the recorded voice packs next to
+        // PitChief.exe (voice/<language>). Started after the field service; nothing is synthesised while driving.
+        services.AddSingleton<IAudioOutput, NAudioOutput>();
+        services.AddSingleton(sp => new RadioService(
+            sp.GetRequiredService<IRaceStateStream>(),
+            sp.GetRequiredService<IFieldService>(),
+            sp.GetRequiredService<AppSettingsStore>(),
+            sp.GetRequiredService<IAudioOutput>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<ILogger<RadioService>>(),
+            Path.Combine(AppContext.BaseDirectory, "voice")));
+
         // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
         services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(sp => install =>
         {
@@ -168,7 +181,11 @@ public static class CompositionRoot
             var profiles = sp.GetRequiredService<ProfileStore>();
 
             // CrewChief is the spotter only: shared memory on (radio log, heartbeat), MQTT off, the game allowed.
-            List<IPreLaunchStep> steps = [new ProfileLaunchStep(profiles), new SpotterLaunchStep(profiles, sp.GetRequiredService<ControllerDataStore>())];
+            List<IPreLaunchStep> steps =
+            [
+                new ProfileLaunchStep(profiles),
+                new SpotterLaunchStep(profiles, sp.GetRequiredService<ControllerDataStore>(), sp.GetRequiredService<AppSettingsStore>()),
+            ];
             IHeartbeatSource heartbeat = NullHeartbeatSource.Instance;
             if (bridge.IsStarted)
             {

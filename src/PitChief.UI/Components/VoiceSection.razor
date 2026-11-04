@@ -1,0 +1,167 @@
+@* PitChief's own radio: spotter, engineer, CrewChief's voice, output and the recorded voice pack. Saved at once. *@
+@using System.Globalization
+@using PitChief.Voice
+@implements IDisposable
+@inject AppSettingsStore Settings
+@inject RadioService Radio
+@inject IAudioOutput Audio
+@inject Texts T
+@inject AppState State
+@inject ILogger<VoiceSection> Logger
+
+@{ var settings = Settings.Load(); }
+<h2>@T["SettingsGroup_voice"]</h2>
+
+@if (Radio.PackStatus != VoicePackStatus.Ok)
+{
+    <p id="voice-pack-status" class="notice warning" role="status">
+        @(Radio.PackStatus == VoicePackStatus.Missing ? T["VoicePackMissing"] : T["VoicePackIncomplete"])
+    </p>
+}
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["VoiceOwnSpotter"]</div><p class="hint">@T["VoiceOwnSpotterHint"]</p></div>
+    <div class="setting-control">
+        <input id="voice-own-spotter" type="checkbox" checked="@settings.OwnSpotter" @onchange='e => Save(Settings.Load() with { OwnSpotter = IsOn(e) })' />
+    </div>
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["VoiceOwnEngineer"]</div><p class="hint">@T["VoiceOwnEngineerHint"]</p></div>
+    <div class="setting-control">
+        <input id="voice-own-engineer" type="checkbox" checked="@settings.OwnEngineer" @onchange='e => Save(Settings.Load() with { OwnEngineer = IsOn(e) })' />
+    </div>
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["VoiceCrewChief"]</div><p class="hint">@T["VoiceCrewChiefNote"]</p></div>
+    <div class="setting-control">
+        <input id="voice-crewchief" type="checkbox" checked="@settings.CrewChiefVoice" @onchange='e => SaveCrewChief(IsOn(e))' />
+    </div>
+    @if (_crewChiefChanged)
+    {
+        <p id="voice-crewchief-note" class="hint">@T["VoiceCrewChiefNote"]</p>
+    }
+    @if (settings.OwnSpotter && settings.CrewChiefVoice)
+    {
+        <p id="voice-both-warning" class="setting-error" role="alert">@T["VoiceBothWarning"]</p>
+    }
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["VoiceDevice"]</div></div>
+    <div class="setting-control">
+        <select id="voice-device" @onchange='e => Save(Settings.Load() with { AudioDevice = Text(e) })'>
+            <option value="" selected="@(settings.AudioDevice is null)">@T["VoiceDeviceDefault"]</option>
+            @foreach (var device in _devices)
+            {
+                <option value="@device.Id" selected="@(device.Id == settings.AudioDevice)">@device.Name</option>
+            }
+        </select>
+    </div>
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["VoiceVolume"]</div></div>
+    <div class="setting-control">
+        <input id="voice-volume" type="range" min="0" max="100" step="5" value="@((int)Math.Round(settings.RadioVolume * 100))"
+               @onchange='e => Save(Settings.Load() with { RadioVolume = Percent(e) })' />
+    </div>
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["VoiceLanguage"]</div></div>
+    <div class="setting-control">
+        <select id="voice-language" @onchange='e => Save(Settings.Load() with { VoiceLanguage = Text(e) })'>
+            <option value="" selected="@(settings.VoiceLanguage is null)">@T["VoiceLanguageUi"]</option>
+            <option value="pl" selected="@(settings.VoiceLanguage == "pl")">Polski</option>
+            <option value="en" selected="@(settings.VoiceLanguage == "en")">English</option>
+        </select>
+    </div>
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["VoiceTest"]</div></div>
+    <div class="setting-control"><button id="voice-test" disabled="@_testing" @onclick="TestAsync">@T["VoiceTest"]</button></div>
+    @if (_testFailed)
+    {
+        <p id="voice-test-error" class="setting-error" role="alert">@T["VoiceTestFailed"]</p>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<AudioDevice> _devices = [];
+    private bool _crewChiefChanged;
+    private bool _testing;
+    private bool _testFailed;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            _devices = Audio.Devices();
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "Could not list the audio outputs");
+        }
+
+        Radio.Reload();
+        Radio.Changed += OnRadioChanged;
+        State.Changed += OnAppStateChanged; // a language switch: labels, and the pack when it follows the app
+    }
+
+    private void OnAppStateChanged()
+    {
+        Radio.Reload();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void OnRadioChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private static bool IsOn(ChangeEventArgs e) => e.Value is true || string.Equals(e.Value?.ToString(), "true", StringComparison.OrdinalIgnoreCase);
+
+    private static string? Text(ChangeEventArgs e) => e.Value?.ToString() is { Length: > 0 } text ? text : null;
+
+    private static double Percent(ChangeEventArgs e)
+        => double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var p) ? Math.Clamp(p / 100, 0, 1) : 0.8;
+
+    private void SaveCrewChief(bool on)
+    {
+        _crewChiefChanged = true;
+        Save(Settings.Load() with { CrewChiefVoice = on });
+    }
+
+    private void Save(AppSettings settings)
+    {
+        try
+        {
+            Settings.Save(settings);
+            Radio.Reload();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "Could not save the voice settings");
+        }
+    }
+
+    private async Task TestAsync()
+    {
+        _testing = true;
+        _testFailed = false;
+        try
+        {
+            _testFailed = !await Radio.TestAsync(CancellationToken.None);
+        }
+        finally
+        {
+            _testing = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        Radio.Changed -= OnRadioChanged;
+        State.Changed -= OnAppStateChanged;
+    }
+}

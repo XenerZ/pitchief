@@ -1315,4 +1315,55 @@ No: leave it running and show its window.</value>
   <data name="MapIdealToggle" xml:space="preserve">
     <value>Ideal line</value>
   </data>
+  <data name="SettingsGroup_voice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="VoiceOwnSpotter" xml:space="preserve">
+    <value>Own spotter</value>
+  </data>
+  <data name="VoiceOwnSpotterHint" xml:space="preserve">
+    <value>PitChief calls cars alongside with recorded phrases.</value>
+  </data>
+  <data name="VoiceOwnEngineer" xml:space="preserve">
+    <value>Engineer</value>
+  </data>
+  <data name="VoiceOwnEngineerHint" xml:space="preserve">
+    <value>Fuel, gaps, position, laps and flags.</value>
+  </data>
+  <data name="VoiceCrewChief" xml:space="preserve">
+    <value>CrewChief speaks</value>
+  </data>
+  <data name="VoiceDevice" xml:space="preserve">
+    <value>Audio output</value>
+  </data>
+  <data name="VoiceDeviceDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="VoiceVolume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="VoiceLanguage" xml:space="preserve">
+    <value>Voice language</value>
+  </data>
+  <data name="VoiceLanguageUi" xml:space="preserve">
+    <value>Same as the app</value>
+  </data>
+  <data name="VoiceTest" xml:space="preserve">
+    <value>Test voice</value>
+  </data>
+  <data name="VoiceTestFailed" xml:space="preserve">
+    <value>Could not play the test (no audio output or no voice pack).</value>
+  </data>
+  <data name="VoicePackIncomplete" xml:space="preserve">
+    <value>The voice pack is incomplete — some calls will be skipped.</value>
+  </data>
+  <data name="VoicePackMissing" xml:space="preserve">
+    <value>No voice pack — PitChief will not speak.</value>
+  </data>
+  <data name="VoiceBothWarning" xml:space="preserve">
+    <value>The own spotter and CrewChief will both speak.</value>
+  </data>
+  <data name="VoiceCrewChiefNote" xml:space="preserve">
+    <value>Takes effect the next time CrewChief starts.</value>
+  </data>
 </root>

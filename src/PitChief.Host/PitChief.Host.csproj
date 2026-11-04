@@ -34,5 +34,10 @@
     <ProjectReference Include="..\PitChief.Supervisor\PitChief.Supervisor.csproj" />
     <ProjectReference Include="..\PitChief.Telemetry\PitChief.Telemetry.csproj" />
     <ProjectReference Include="..\PitChief.UI\PitChief.UI.csproj" />
+    <ProjectReference Include="..\PitChief.Voice\PitChief.Voice.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The radio's recorded voice packs (assets/voice/<language>/), next to PitChief.exe in voice/<language>/. -->
+    <None Include="..\..\assets\voice\pl\**;..\..\assets\voice\en\**" LinkBase="voice" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

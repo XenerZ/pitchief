@@ -160,6 +160,19 @@ public sealed class RadioServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_started_service_stops_on_a_plain_dispose()
+    {
+        // The host's and bUnit's containers dispose singletons synchronously.
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+        Assert.Equal(1, _stream.SubscriberCount);
+
+        ((IDisposable)service).Dispose();
+
+        Assert.Equal(0, _stream.SubscriberCount);
+    }
+
+    [Fact]
     public async Task Calls_are_stamped_with_the_service_clock()
     {
         // A replayed recording carries old packet times; the call must not be stale on arrival.

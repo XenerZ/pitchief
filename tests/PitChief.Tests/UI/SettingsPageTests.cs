@@ -220,6 +220,17 @@ public sealed class SettingsPageTests : IDisposable
     }
 
     [Fact]
+    public void Voice_group_shows_the_voice_section()
+    {
+        var cut = Render();
+
+        OpenGroup(cut, "voice");
+
+        Assert.NotNull(cut.Find("#voice-own-spotter"));
+        Assert.Contains("Głos", cut.Find(".settings-group[data-group='voice']").TextContent);
+    }
+
+    [Fact]
     public void Language_switch_changes_labels()
     {
         var cut = Render();

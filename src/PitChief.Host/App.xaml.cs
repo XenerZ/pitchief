@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.UI;
+using PitChief.Voice;
 
 namespace PitChief.Host;
 
@@ -72,6 +73,14 @@ public partial class App : System.Windows.Application
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Field service failed to start; standings are off");
+            }
+            try
+            {
+                await _services.GetRequiredService<RadioService>().StartAsync(CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Radio failed to start; PitChief's spotter and engineer are silent");
             }
             _services.GetRequiredService<DiagnosticsMonitor>().Start();
 

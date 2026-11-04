@@ -28,7 +28,7 @@ public sealed class RadioService(
     IAudioOutput audio,
     TimeProvider time,
     ILogger<RadioService> logger,
-    string voiceFolder) : IAsyncDisposable
+    string voiceFolder) : IAsyncDisposable, IDisposable
 {
     public static readonly TimeSpan ClipGap = TimeSpan.FromMilliseconds(40);
     public static readonly TimeSpan AudioRetry = TimeSpan.FromSeconds(5);
@@ -192,10 +192,19 @@ public sealed class RadioService(
         }
     }
 
+    /// <summary>Stops without waiting for the loop (the containers of the host and of bUnit dispose synchronously).</summary>
+    public void Dispose()
+    {
+        _subscription?.Dispose();
+        _subscription = null;
+        if (!_stop.IsCancellationRequested) _stop.Cancel();
+    }
+
     public async ValueTask DisposeAsync()
     {
         _subscription?.Dispose();
-        await _stop.CancelAsync().ConfigureAwait(false);
+        _subscription = null;
+        if (!_stop.IsCancellationRequested) await _stop.CancelAsync().ConfigureAwait(false);
         if (_loop is not null)
         {
             try
@@ -207,6 +216,5 @@ public sealed class RadioService(
             }
         }
 
-        _stop.Dispose();
     }
 }
