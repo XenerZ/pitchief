@@ -70,7 +70,10 @@ English**. The user writes in Polish; answer in Polish.
   smoothed signed curvature, arc length, reference distance) or `IdealUnavailable` (NoEdges / EdgeGap > 3 % /
   NotALoop). Objective ∫κ² ds (NOT plain second differences — they favour the inside); κ linearised, adaptive
   Levenberg-Marquardt, 1 m step cap, bounds by active set, direct O(N) cyclic pentadiagonal solve. Monza junior:
-  479 points in 0.3 s, tightest radius 48 m. Next: Task 3 (speed profile).
+  479 points in 0.3 s, tightest radius 48 m. 
+- S3c Task 3 done: `Ideal/SpeedProfile.Compute(path, car)` → `SpeedTrace` (m/s, s, m/s², lap time): corner limit
+  √(lateral/|κ|) ≤ top speed, forward (acceleration) and backward (braking) passes reduced by the friction ellipse,
+  two turns of the loop from the slowest point. Next: Task 4 (ideal lap + service).
   After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)
