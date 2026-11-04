@@ -5,6 +5,7 @@ using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Track;
+using Bunit.Rendering;
 using PitChief.UI.Components;
 
 namespace PitChief.Tests.UI;
@@ -37,7 +38,7 @@ public sealed class RacingLineMapTests : IDisposable
         .Select(k => new MiniSector(k, k * 150, (k + 1) * 150, 3, 3, k % 2 == 0 ? 0.05 : -0.05, 150, 150))];
 
     private IRenderedComponent<RacingLineMap> Render(List<LapPoint>? a = null, List<LapPoint>? b = null,
-        Action<(double From, double To)?>? onRange = null, Action<double>? onCursor = null)
+        Action<(double From, double To)?>? onRange = null)
     {
         a ??= Lap();
         b ??= Lap(5);
@@ -47,8 +48,7 @@ public sealed class RacingLineMapTests : IDisposable
             .Add(x => x.Corners, [Turn])
             .Add(x => x.Markers, [(new CornerMarkers(185, 200, 215), new CornerMarkers(187, 201, 214))])
             .Add(x => x.MiniSectors, Sectors)
-            .Add(x => x.OnRangeChanged, r => onRange?.Invoke(r))
-            .Add(x => x.OnCursor, d => onCursor?.Invoke(d)));
+            .Add(x => x.OnRangeChanged, r => onRange?.Invoke(r)));
     }
 
     private static double ViewWidth(IRenderedComponent<RacingLineMap> cut)
@@ -262,31 +262,86 @@ public sealed class RacingLineMapTests : IDisposable
         Assert.Equal(full, ViewWidth(cut), 1);
     }
 
-    [Fact]
-    public void Hovering_reports_the_distance_of_the_nearest_point()
+    /// <summary>The same circle, driven faster: <paramref name="speed"/> m/s instead of 50.</summary>
+    private static List<LapPoint> Faster(double speed) => [.. Lap(5).Select(p => p with { Time = (float)(p.Distance / speed) })];
+
+    private static (double X, double Y) Dot(IRenderedComponent<RacingLineMap> cut, string css)
     {
-        var a = Lap();
-        var b = Lap(5);
-        var projection = TrackProjection.Of(a.Concat(b))!;
-        var (x, y) = projection.Map(a[100].X, a[100].Z);
-        _ctx.JSInterop.Setup<double[]>("pitchiefMap.toSvg", _ => true).SetResult([x, y]);
-        double? cursor = null;
-        var cut = Render(a, b, onCursor: d => cursor = d);
-
-        cut.Find("svg.racing-line").MouseMove(new MouseEventArgs { ClientX = 10, ClientY = 10 });
-
-        cut.WaitForAssertion(() => Assert.Equal(a[100].Distance, cursor!.Value, 1));
+        var dot = cut.Find(css);
+        return (double.Parse(dot.GetAttribute("cx")!, CultureInfo.InvariantCulture), double.Parse(dot.GetAttribute("cy")!, CultureInfo.InvariantCulture));
     }
 
     [Fact]
-    public void Cursor_distance_puts_a_dot_on_each_line()
+    public void Time_cursor_puts_each_lap_where_it_was_at_that_moment()
+    {
+        // A at 50 m/s, B at 60 m/s: after 20 s A is at 1000 m, B at 1200 m (the ghost ahead).
+        var a = Lap();
+        var b = Faster(60);
+        var cut = Render(a, b);
+
+        cut.Render(p => p.Add(x => x.CursorTime, 20.0));
+
+        var projection = TrackProjection.Of(a.Concat(b))!;
+        var atA = LapPosition.AtTime(a, 20)!.Value;
+        var atB = LapPosition.AtTime(b, 20)!.Value;
+        Assert.Equal(1000, atA.Distance, 0);
+        Assert.Equal(1200, atB.Distance, 0);
+        var (ax, ay) = Dot(cut, ".cursor-a");
+        var (bx, by) = Dot(cut, ".cursor-b");
+        var (ex, ey) = projection.Map(atA.X, atA.Z);
+        var (fx, fy) = projection.Map(atB.X, atB.Z);
+        Assert.Equal(ex, ax, 0.5);
+        Assert.Equal(ey, ay, 0.5);
+        Assert.Equal(fx, bx, 0.5);
+        Assert.Equal(fy, by, 0.5);
+    }
+
+    [Fact]
+    public void Hovering_the_map_does_not_move_the_position()
+    {
+        var a = Lap();
+        var projection = TrackProjection.Of(a.Concat(Lap(5)))!;
+        var (x, y) = projection.Map(a[100].X, a[100].Z);
+        _ctx.JSInterop.Setup<double[]>("pitchiefMap.toSvg", _ => true).SetResult([x, y]);
+        var cut = Render(a);
+
+        cut.Find("svg.racing-line").MouseMove(new MouseEventArgs { ClientX = 10, ClientY = 10 });
+
+        Assert.Empty(cut.FindAll(".cursor-a"));
+    }
+
+    [Fact]
+    public void Key_buttons_hide_and_show_a_lap()
     {
         var cut = Render();
 
-        cut.Render(p => p.Add(x => x.CursorDistance, 1200.0));
+        cut.Find("#map-show-b").Click();
 
-        Assert.Single(cut.FindAll(".cursor-a"));
-        Assert.Single(cut.FindAll(".cursor-b"));
+        Assert.Empty(cut.FindAll(".line-b"));
+        Assert.Empty(cut.FindAll(".marker.b"));
+        Assert.Single(cut.FindAll(".line-a"));
+        Assert.Contains("off", cut.Find("#map-show-b").ClassList);
+
+        cut.Find("#map-show-b").Click();
+        cut.Find("#map-show-a").Click();
+
+        Assert.Single(cut.FindAll(".line-b"));
+        Assert.Empty(cut.FindAll(".line-a"));
+        Assert.Empty(cut.FindAll(".marker.a"));
+    }
+
+    [Fact]
+    public void Playing_in_a_zoomed_view_keeps_the_dot_in_sight()
+    {
+        var cut = Render();
+        cut.Find(".corner-mark").Click();   // zoom around point 200 (≈ 1202 m)
+
+        cut.Render(p => p.Add(x => x.CursorTime, 50.0).Add(x => x.Follow, true));   // A at 2500 m, far outside that view
+
+        var box = cut.Find("svg.racing-line").GetAttribute("viewBox")!.Split(' ').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+        var (dx, dy) = Dot(cut, ".cursor-a");
+        Assert.InRange(dx, box[0], box[0] + box[2]);
+        Assert.InRange(dy, box[1], box[1] + box[3]);
     }
 
     [Fact]
@@ -329,7 +384,7 @@ public sealed class RacingLineMapTests : IDisposable
         var cut = Render();
         var builds = cut.Instance.LayoutBuilds;
 
-        for (var d = 100.0; d < 600; d += 50) cut.Render(p => p.Add(x => x.CursorDistance, d));
+        for (var t = 2.0; t < 12; t += 1) cut.Render(p => p.Add(x => x.CursorTime, t));
 
         Assert.Equal(builds, cut.Instance.LayoutBuilds);
     }

@@ -1,0 +1,141 @@
+@* The player under the racing line map (like go-fast): back to the line, play / pause, a slider over A's lap time,
+   the speed and the time. The position stays where it is until it is played or moved with the slider; at the end of
+   the lap playing stops, and play starts again from the line. The clock comes from DI (tests use one that never
+   ticks and drive Advance themselves). *@
+@implements IDisposable
+@inject TimeProvider Clock
+@inject Texts T
+
+<div id="lap-player" class="lap-player">
+    <button id="player-start" type="button" class="small" title="@T["PlayerStart"]" @onclick="ToStartAsync">⏮</button>
+    <button id="player-play" type="button" class="player-play @(Playing ? "playing" : null)" title="@(Playing ? T["PlayerPause"] : T["PlayerPlay"])"
+            aria-pressed="@(Playing ? "true" : "false")" @onclick="ToggleAsync">@(Playing ? "⏸" : "▶")</button>
+    <input id="player-slider" type="range" min="0" max="@F(Duration)" step="0.05" value="@F(_now)" aria-label="@T["PlayerSlider"]"
+           @oninput="SeekAsync" />
+    <span id="player-time" class="num">@Clockface(_now) / @Clockface(Duration)</span>
+    <select id="player-speed" aria-label="@T["PlayerSpeed"]" @onchange="OnSpeed">
+        @foreach (var s in Speeds)
+        {
+            <option value="@F(s)" selected="@(s == _speed)">@(F(s))×</option>
+        }
+    </select>
+</div>
+
+@code {
+    public static readonly double[] Speeds = [0.25, 0.5, 1, 2, 4];
+    private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(50);
+
+    /// <summary>A's lap time: the slider's end.</summary>
+    [Parameter, EditorRequired] public double Duration { get; set; }
+
+    /// <summary>The position (seconds into the lap).</summary>
+    [Parameter] public double Time { get; set; }
+
+    [Parameter] public EventCallback<double> OnTimeChanged { get; set; }
+
+    [Parameter] public EventCallback<bool> OnPlayingChanged { get; set; }
+
+    public bool Playing { get; private set; }
+
+    private double _now;
+    private double _speed = 1;
+    private CancellationTokenSource? _loop;
+
+    protected override void OnParametersSet() => _now = Math.Clamp(Time, 0, Math.Max(Duration, 0));
+
+    /// <summary>Moves the position on by <paramref name="realSeconds"/> of real time at the chosen speed (the clock's tick).</summary>
+    public async Task Advance(double realSeconds)
+    {
+        if (!Playing) return;
+        var next = _now + realSeconds * _speed;
+        if (next >= Duration)
+        {
+            next = Duration;
+            await StopAsync();
+        }
+        _now = next;
+        await OnTimeChanged.InvokeAsync(next);
+    }
+
+    private async Task ToggleAsync()
+    {
+        if (Playing)
+        {
+            await StopAsync();
+            return;
+        }
+        if (_now >= Duration - 0.01)
+        {
+            _now = 0;
+            await OnTimeChanged.InvokeAsync(0);
+        }
+        Playing = true;
+        await OnPlayingChanged.InvokeAsync(true);
+        _loop = new CancellationTokenSource();
+        _ = RunAsync(_loop.Token);
+    }
+
+    private async Task StopAsync()
+    {
+        _loop?.Cancel();
+        _loop = null;
+        if (!Playing) return;
+        Playing = false;
+        await OnPlayingChanged.InvokeAsync(false);
+    }
+
+    private async Task RunAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(Tick, Clock);
+        var last = Clock.GetTimestamp();
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                var now = Clock.GetTimestamp();
+                var elapsed = Clock.GetElapsedTime(last, now).TotalSeconds;
+                last = now;
+                await InvokeAsync(async () =>
+                {
+                    if (ct.IsCancellationRequested) return;
+                    await Advance(elapsed);
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private async Task SeekAsync(ChangeEventArgs e)
+    {
+        if (!double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var t)) return;
+        await StopAsync();
+        _now = Math.Clamp(t, 0, Duration);
+        await OnTimeChanged.InvokeAsync(_now);
+    }
+
+    private async Task ToStartAsync()
+    {
+        await StopAsync();
+        _now = 0;
+        await OnTimeChanged.InvokeAsync(0);
+    }
+
+    private void OnSpeed(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var s) && s > 0) _speed = s;
+    }
+
+    /// <summary>m:ss.t</summary>
+    private static string Clockface(double seconds)
+    {
+        var tenths = (long)Math.Round(Math.Max(seconds, 0) * 10, MidpointRounding.AwayFromZero);
+        return string.Create(CultureInfo.InvariantCulture, $"{tenths / 600}:{tenths % 600 / 10:00}.{tenths % 10}");
+    }
+
+    private static string F(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+
+    public void Dispose() => _loop?.Cancel();
+}

@@ -1291,4 +1291,22 @@ No: leave it running and show its window.</value>
   <data name="CoachLostOnStraight" xml:space="preserve">
     <value>Mini-sector {0}: time lost on the straight ({2} s) — look at the exit of the corner before</value>
   </data>
+  <data name="MapShowLapHint" xml:space="preserve">
+    <value>Show or hide this lap on the map</value>
+  </data>
+  <data name="PlayerStart" xml:space="preserve">
+    <value>Back to the start line</value>
+  </data>
+  <data name="PlayerPlay" xml:space="preserve">
+    <value>Play the lap</value>
+  </data>
+  <data name="PlayerPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="PlayerSlider" xml:space="preserve">
+    <value>Position in the lap</value>
+  </data>
+  <data name="PlayerSpeed" xml:space="preserve">
+    <value>Playback speed</value>
+  </data>
 </root>

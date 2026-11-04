@@ -477,6 +477,12 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 .map-card.wide { width: 100%; grid-column: 1 / -1; margin-bottom: 18px; }
 .map-card.wide .racing-line { max-height: 78vh; }
 .coach-card { margin-bottom: 18px; }
+.lap-player { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.lap-player input[type=range] { flex: 1; accent-color: #5AC8FA; }
+.lap-player .player-play { min-width: 44px; font-size: 16px; }
+.lap-player .player-play.playing { border-color: #5AC8FA; }
+.lap-player #player-time { font-variant-numeric: tabular-nums; color: var(--ink-2); min-width: 120px; text-align: right; }
+.lap-player select { width: auto; }
 .coach-hints { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .coach-hint { text-align: left; font-size: 14px; }
 
@@ -803,6 +809,9 @@ details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size:
 .map-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; font-size: 13px; font-weight: 600; }
 .map-key .key { display: inline-flex; align-items: center; gap: 8px; }
 .map-key .swatch { width: 22px; height: 4px; border-radius: 2px; display: inline-block; }
+button.key-a, button.key-b { background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 2px 10px; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+button.key-a:hover, button.key-b:hover { border-color: var(--ink-3); }
+.map-key .key.off { opacity: 0.45; text-decoration: line-through; }
 .map-key .key-a .swatch { background: #5AC8FA; }
 .map-key .key-b .swatch { background: #FF9F0A; }
 .map-key .key-ai { background: transparent; border: 1px solid var(--ink-3); border-radius: 999px; padding: 2px 10px; color: var(--ink-2); cursor: pointer; font: inherit; }

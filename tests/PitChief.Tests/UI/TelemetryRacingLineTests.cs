@@ -244,16 +244,41 @@ public sealed class TelemetryRacingLineTests : IDisposable
     }
 
     [Fact]
-    public void Chart_cursor_moves_the_map_dots()
+    public void Hovering_the_charts_does_not_move_the_position()
+    {
+        // User 2026-11-04: the position stays where it is until it is played or dragged with the slider.
+        Seed();
+        var cut = RenderWithLapA();
+        var before = cut.FindComponent<RacingLineMap>().Instance.CursorTime;
+
+        cut.InvokeAsync(() => cut.FindComponent<LapCharts>().Instance.OnChartCursor(1200));
+
+        Assert.Equal(before, cut.FindComponent<RacingLineMap>().Instance.CursorTime);
+    }
+
+    [Fact]
+    public void Slider_moves_both_dots_and_the_charts_cursor()
     {
         Seed();
         var cut = RenderWithLapA();
-        var charts = cut.FindComponent<LapCharts>();
 
-        cut.InvokeAsync(() => charts.Instance.OnChartCursor(1200));
+        cut.Find("#player-slider").Input("20");
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("#racing-line-card .cursor-a")));
-        Assert.Equal(1200, cut.FindComponent<RacingLineMap>().Instance.CursorDistance);
+        Assert.Equal(20, cut.FindComponent<RacingLineMap>().Instance.CursorTime);
+        Assert.Single(cut.FindAll("#racing-line-card .cursor-a"));
+        Assert.Single(cut.FindAll("#racing-line-card .cursor-b"));
+        Assert.Contains(_ctx.JSInterop.Invocations["pitchiefCharts.setCursor"], i => Math.Abs(Convert.ToDouble(i.Arguments[1]) - 20 / 0.171 * 10) < 15);
+    }
+
+    [Fact]
+    public void Corner_row_click_moves_the_position_to_its_apex()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+
+        cut.InvokeAsync(() => cut.Find("#corner-table .corner-row[data-corner='1']").Click());
+
+        cut.WaitForAssertion(() => Assert.Equal(100 * 0.171, cut.FindComponent<RacingLineMap>().Instance.CursorTime!.Value, 2));
     }
 
     [Fact]

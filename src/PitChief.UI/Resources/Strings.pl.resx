@@ -1291,4 +1291,22 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="CoachLostOnStraight" xml:space="preserve">
     <value>Mini-sektor {0}: strata na prostej ({2} s) — sprawdź wyjście z poprzedniego zakrętu</value>
   </data>
+  <data name="MapShowLapHint" xml:space="preserve">
+    <value>Pokaż lub ukryj to okrążenie na mapie</value>
+  </data>
+  <data name="PlayerStart" xml:space="preserve">
+    <value>Wróć na linię startu</value>
+  </data>
+  <data name="PlayerPlay" xml:space="preserve">
+    <value>Odtwórz okrążenie</value>
+  </data>
+  <data name="PlayerPause" xml:space="preserve">
+    <value>Pauza</value>
+  </data>
+  <data name="PlayerSlider" xml:space="preserve">
+    <value>Pozycja na okrążeniu</value>
+  </data>
+  <data name="PlayerSpeed" xml:space="preserve">
+    <value>Prędkość odtwarzania</value>
+  </data>
 </root>

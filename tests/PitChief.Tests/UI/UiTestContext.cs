@@ -209,6 +209,7 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<ITelemetryStore>(TelemetryStore);
             Services.AddSingleton<IReferenceCatalog>(sp => new ReferenceCatalog(sp.GetRequiredService<ITelemetryStore>()));
             Services.AddSingleton<ITrackDataService>(TrackData);
+            Services.AddSingleton<TimeProvider>(new PitChief.Tests.TestSupport.StoppedTimeProvider());
             Services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
             Services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(_ => _ => CreateSession());
             Services.AddSingleton<AppState>();

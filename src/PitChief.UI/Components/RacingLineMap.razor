@@ -3,8 +3,10 @@
    across the track, corner numbers outside the corner with a leader line, and a key naming A and B. The minimum-speed
    and throttle marks show once zoomed in (the overview keeps only the braking bars). Clicking a corner or a mini-sector
    zooms to ±ZoomMetres around it, the wheel zooms around the pointer, dragging pans, RESET shows the whole track; the
-   zoom is reported as a range of distance (the charts follow it) and the pointer as a distance on A. New laps clear the
-   zoom. Zoom works on the viewBox; strokes do not scale, marks keep their on-screen size. *@
+   zoom is reported as a range of distance (the charts follow it). The position is a moment of the lap (CursorTime, set
+   by the player under the map): A's dot and B's ghost are where each lap was at that time; hovering does not move it.
+   While playing (Follow) a zoomed view keeps A's dot in sight. The key's A / B buttons hide or show a lap. New laps
+   clear the zoom. Zoom works on the viewBox; strokes do not scale, marks keep their on-screen size. *@
 @using Microsoft.JSInterop
 @inject IJSRuntime Js
 @inject Texts T
@@ -17,10 +19,12 @@ else
 {
     var k = MarkerScale(map);
     <div class="map-key">
-        <span class="key key-a"><i class="swatch"></i>@LabelA</span>
+        <button id="map-show-a" type="button" class="key key-a @(_showA ? null : "off")" aria-pressed="@(_showA ? "true" : "false")"
+                title="@T["MapShowLapHint"]" @onclick="() => _showA = !_showA"><i class="swatch"></i>@LabelA</button>
         @if (B is not null)
         {
-            <span class="key key-b"><i class="swatch"></i>@LabelB</span>
+            <button id="map-show-b" type="button" class="key key-b @(_showB ? null : "off")" aria-pressed="@(_showB ? "true" : "false")"
+                    title="@T["MapShowLapHint"]" @onclick="() => _showB = !_showB"><i class="swatch"></i>@LabelB</button>
         }
         @if (map.AiLine.Count > 0)
         {
@@ -66,19 +70,28 @@ else
                     <polyline class="line-ai" points="@line" />
                 }
             }
-            @foreach (var line in map.LineB)
+            @if (_showB)
             {
-                <polyline class="line-halo" points="@line" />
-                <polyline class="line-b" points="@line" />
+                @foreach (var line in map.LineB)
+                {
+                    <polyline class="line-halo" points="@line" />
+                    <polyline class="line-b" points="@line" />
+                }
             }
-            @foreach (var line in map.LineA)
+            @if (_showA)
             {
-                <polyline class="line-halo" points="@line" />
-                <polyline class="line-a" points="@line" />
+                @foreach (var line in map.LineA)
+                {
+                    <polyline class="line-halo" points="@line" />
+                    <polyline class="line-a" points="@line" />
+                }
             }
             @foreach (var m in map.Markers)
             {
-                @Marker(m, k)
+                if (m.Lap == "a" ? _showA : _showB)
+                {
+                    @Marker(m, k)
+                }
             }
             @foreach (var c in map.Corners)
             {
@@ -91,13 +104,13 @@ else
                     <text x="@F(lx)" y="@F(ly)" dy="0.35em" style="font-size: @F(26 * k)px">@c.Number</text>
                 </g>
             }
-            @if (Cursor(A, map) is { } ca)
-            {
-                <circle class="cursor-a" cx="@F(ca.X)" cy="@F(ca.Y)" r="@F(12 * k)" />
-            }
-            @if (B is not null && Cursor(B, map) is { } cb)
+            @if (_showB && B is not null && Cursor(B, map) is { } cb)
             {
                 <circle class="cursor-b" cx="@F(cb.X)" cy="@F(cb.Y)" r="@F(12 * k)" />
+            }
+            @if (_showA && Cursor(A, map) is { } ca)
+            {
+                <circle class="cursor-a" cx="@F(ca.X)" cy="@F(ca.Y)" r="@F(12 * k)" />
             }
         </svg>
     </div>
@@ -154,13 +167,14 @@ else
 
     [Parameter] public IReadOnlyList<MiniSector> MiniSectors { get; set; } = [];
 
-    /// <summary>Distance shown by a dot on each line (the charts' cursor).</summary>
-    [Parameter] public double? CursorDistance { get; set; }
+    /// <summary>The moment of the lap shown: a dot where A was and one where B was at that time; null = no dots.</summary>
+    [Parameter] public double? CursorTime { get; set; }
+
+    /// <summary>While true (playing), a zoomed view moves along to keep A's dot in sight.</summary>
+    [Parameter] public bool Follow { get; set; }
 
     /// <summary>Range of distance to show (from the charts or a table row); null = the whole track.</summary>
     [Parameter] public (double From, double To)? Range { get; set; }
-
-    [Parameter] public EventCallback<double> OnCursor { get; set; }
 
     [Parameter] public EventCallback<(double From, double To)?> OnRangeChanged { get; set; }
 
@@ -172,6 +186,8 @@ else
     private (double X, double Y)? _panFrom;
     private bool _panned;
     private bool _hoverBusy;
+    private bool _showA = true;
+    private bool _showB = true;
     private MapLayout? _layout;
     private IReadOnlyList<Corner>? _seenCorners;
     private IReadOnlyList<(CornerMarkers A, CornerMarkers? B)>? _seenMarkers;
@@ -217,6 +233,13 @@ else
         {
             _appliedRange = Range;
             _view = Range is { } r && Layout() is { } map ? ViewFor(map, r) : null;
+        }
+        if (Follow && _view is { } v && Layout() is { } laid && Cursor(A, laid) is { } dot)
+        {
+            // Recentre once the dot leaves the middle 60 % of the view.
+            var (mx, my) = (v.W * 0.2, v.H * 0.2);
+            if (dot.X < v.X + mx || dot.X > v.X + v.W - mx || dot.Y < v.Y + my || dot.Y > v.Y + v.H - my)
+                _view = v with { X = dot.X - v.W / 2, Y = dot.Y - v.H / 2 };
         }
     }
 
@@ -362,9 +385,8 @@ else
 
     private (double X, double Y)? Cursor(IReadOnlyList<LapPoint> lap, MapLayout map)
     {
-        if (CursorDistance is not { } d || lap.Count == 0) return null;
-        var best = lap.Where(TrackProjection.Finite).OrderBy(p => Math.Abs(p.Distance - d)).FirstOrDefault();
-        return TrackProjection.Finite(best) && Math.Abs(best.Distance - d) < 50 ? map.Projection.Map(best.X, best.Z) : null;
+        if (CursorTime is not { } t || LapPosition.AtTime(lap, t) is not { } at || !double.IsFinite(at.X) || !double.IsFinite(at.Z)) return null;
+        return map.Projection.Map(at.X, at.Z);
     }
 
     // ---------------------------------------------------------------- zoom
@@ -476,25 +498,17 @@ else
         }
     }
 
+    /// <summary>Only drags the zoomed view; hovering does not move the position (the player does).</summary>
     private async Task OnMoveAsync(MouseEventArgs e)
     {
-        if (_hoverBusy || Layout() is not { } map) return;
+        if (_hoverBusy || _panFrom is not { } from || _view is null) return;
         _hoverBusy = true;
         try
         {
-            if (await ToSvgAsync(e.ClientX, e.ClientY) is not { } p) return;
-            if (_panFrom is { } from && _view is { } v)
-            {
-                var (dx, dy) = (p.X - from.X, p.Y - from.Y);
-                if (Math.Abs(dx) + Math.Abs(dy) > 2) _panned = true;
-                _view = v with { X = v.X - dx, Y = v.Y - dy };
-                return;
-            }
-
-            var nearest = A.Where(TrackProjection.Finite)
-                .Select(q => (Point: q, Xy: map.Projection.Map(q.X, q.Z)))
-                .MinBy(q => (q.Xy.X - p.X) * (q.Xy.X - p.X) + (q.Xy.Y - p.Y) * (q.Xy.Y - p.Y));
-            await OnCursor.InvokeAsync(nearest.Point.Distance);
+            if (await ToSvgAsync(e.ClientX, e.ClientY) is not { } p || _view is not { } v) return;
+            var (dx, dy) = (p.X - from.X, p.Y - from.Y);
+            if (Math.Abs(dx) + Math.Abs(dy) > 2) _panned = true;
+            _view = v with { X = v.X - dx, Y = v.Y - dy };
         }
         finally
         {

@@ -238,18 +238,19 @@
                 <p id="rival-line-note" class="hint">@T["RivalLineNote"]</p>
             }
             <RacingLineMap A="view.A" B="view.B" Corners="view.Corners" Markers="view.Markers" MiniSectors="view.MiniSectors"
-                           CursorDistance="_cursorDistance" Range="_range" OnCursor="OnMapCursor" OnRangeChanged="OnMapRange"
+                           CursorTime="_playTime" Follow="_playing" Range="_range" OnRangeChanged="OnMapRange"
                            LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))"
                            LabelB="@("B · " + LabelB(view))"
                            Edges="view.Track.Edges" AiLine="view.AiLine"
                            EdgesNote="@(view.Track.EdgesNeedMoreLaps ? T["MapEdgesMoreLaps"] : null)" />
+            <LapPlayer Duration="view.TimeA" Time="_playTime" OnTimeChanged="t => OnPlayerTime(view, t)" OnPlayingChanged="on => _playing = on" />
         </div>
         <CoachCard Hints="view.Hints" OnPick="r => ZoomTo(r.From, r.To)" />
 
         <div id="lap-charts" class="card glass charts-card">
             <h2>@T["ChartsTitle"] <small class="hint">@T["ChartsHint"]</small></h2>
             <LapCharts Comparison="view.Comparison" A="view.A" B="view.B" CursorDistance="_cursorDistance" CursorToken="_cursorToken"
-                       Range="_range" OnCursor="OnChartCursor"
+                       Range="_range"
                        LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))" LabelB="@("B · " + LabelB(view))" />
         </div>
 
@@ -373,6 +374,10 @@
     private bool _noData;
     private CompareView? _view;
     private double? _cursorDistance;
+
+    /// <summary>The player's position (seconds into A's lap) and whether it is playing; hovering never changes it.</summary>
+    private double _playTime;
+    private bool _playing;
     private int _cursorToken;
     private bool _settingLive;
     private LiveRefResult? _liveRefResult;
@@ -744,6 +749,7 @@
             _compareKey = key;
             _range = null;
             _cursorDistance = null;
+            _playTime = 0;   // a new pair starts on the line, not playing
         }
 
         var generation = _compareGeneration;
@@ -862,6 +868,7 @@
     private void MoveCursorTo(CompareView view, Corner corner)
     {
         var apex = Math.Clamp(corner.ApexIndex, 0, view.A.Count - 1);
+        if (float.IsFinite(view.A[apex].Time)) _playTime = view.A[apex].Time;
         _cursorDistance = view.A[apex].Distance;
         _cursorToken++;
         _range = (view.A[apex].Distance - RacingLineMap.ZoomMetres, view.A[apex].Distance + RacingLineMap.ZoomMetres);
@@ -898,13 +905,16 @@
             await PickRivalAsync(lap);
     }
 
-    private void OnMapCursor(double distance)
+    /// <summary>The player moved the position: both dots follow (the map), the charts' cursor goes to A's distance.</summary>
+    private void OnPlayerTime(CompareView view, double seconds)
     {
-        _cursorDistance = distance;
-        _cursorToken++;   // the charts follow the map
+        _playTime = seconds;
+        if (LapPosition.AtTime(view.A, seconds) is { } at)
+        {
+            _cursorDistance = at.Distance;
+            _cursorToken++;
+        }
     }
-
-    private void OnChartCursor(double distance) => _cursorDistance = distance;   // the map follows the charts
 
     private void OnMapRange((double From, double To)? range) => _range = range;
 
@@ -1001,6 +1011,9 @@
 
         public TrackData Track { get; init; } = TrackData.None;
 
+        /// <summary>A's lap time: the player's length.</summary>
+        public double TimeA { get; init; }
+
         /// <summary>The coach's hints for this pair (computed once, with the markers).</summary>
         public IReadOnlyList<CoachHint> Hints { get; init; } = [];
 
@@ -1016,6 +1029,7 @@
             var sectors = PitChief.Telemetry.Comparison.MiniSectors.Compare(a, timeA, b, timeB, trackLength);
             return new CompareView(comparison, a, b, numberA, numberB, lapBId, driverB, rivalB, corners, markers, sectors, timeB)
             {
+                TimeA = timeA,
                 Hints = Coach.Hints(comparison, sectors, a, b, markers),
             };
         }

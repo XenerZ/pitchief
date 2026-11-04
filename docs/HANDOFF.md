@@ -49,7 +49,16 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- Nothing in progress. `master` has S1–S3. PitChief was last started from the S3b build (2026-11-04 11:06).
+- **Map player** (user request 2026-11-04, branch `feat/map-player`, done, not merged): `LapPlayer` under the
+  racing line map (⏮, ▶/⏸, slider over A's lap time, 0.25–4×, `m:ss.t` time; clock = `TimeProvider` from DI, tests use
+  `TestSupport/StoppedTimeProvider` and call `Advance`). The map's position is a **time** (`CursorTime`): A's dot and
+  B's ghost where each was at that moment (`Comparison/LapPosition.AtTime/TimeAt`); hovering the map or the charts
+  no longer moves it; a corner row jumps to its apex; while playing a zoomed view follows A (`Follow`). Key buttons
+  `#map-show-a` / `#map-show-b` hide or show a lap (lines, marks, dot) — e.g. compare A with the AI line only.
+- **Next: S3c** — a racing line computed from the track (not from the player's laps): minimum curvature within the
+  edges (AC fast_lane.ai; LMU learned corridor) + speed profile from the car's grip measured from telemetry →
+  theoretical lap, braking points, B reference and map line. Needs a short design approved by the user first.
+  After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)
 

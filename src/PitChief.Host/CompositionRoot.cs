@@ -130,6 +130,7 @@ public static class CompositionRoot
             sp.GetRequiredService<ILogger<SqliteTelemetryStore>>()));
         services.AddSingleton<ILapAnalyzer, LapAnalyzer>();
         services.AddSingleton<IReferenceCatalog>(sp => new ReferenceCatalog(sp.GetRequiredService<ITelemetryStore>()));
+        services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ITrackDataService>(sp => new TrackDataService(sp.GetRequiredService<ITelemetryStore>(),
             sp.GetRequiredService<AppSettingsStore>(), AcFolder.SteamPathFromRegistry, sp.GetRequiredService<ILogger<TrackDataService>>()));
         services.AddSingleton<ITelemetryService>(sp =>
