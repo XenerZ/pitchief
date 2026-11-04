@@ -59,7 +59,7 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- S4a in progress on branch `feat/s4a-radio` (Native execution of `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md`; ledger of rulings in `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`, git-ignored). Done: Task 1 (RadioCall, PhraseIds in `PitChief.Core/Radio`), Task 2 (new project `PitChief.Voice`: `NumberGrammar`, `PhraseCatalog`, `PhrasePack`), Task 3 steps 1–4 (phrase lists `assets/voice/phrases.{pl,en}.txt`, 292 each, written by a script from the plan rules; tool `tools/PitChief.PhraseGen`). **Task 3 steps 5–8 wait for the user consent** to download Piper + voices (then samples, voice choice, packs, Host copies `voice/`). Task 4 (`PitChief.Telemetry/Radio/MotionTracker`). Next: Task 5.
+- S4a in progress on branch `feat/s4a-radio` (Native execution of `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md`; ledger of rulings in `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`, git-ignored). Done: Task 1 (RadioCall, PhraseIds in `PitChief.Core/Radio`), Task 2 (new project `PitChief.Voice`: `NumberGrammar`, `PhraseCatalog`, `PhrasePack`), Task 3 steps 1–4 (phrase lists `assets/voice/phrases.{pl,en}.txt`, 292 each, written by a script from the plan rules; tool `tools/PitChief.PhraseGen`). **Task 3 steps 5–8 wait for the user consent** to download Piper + voices (then samples, voice choice, packs, Host copies `voice/`). Task 4 (`PitChief.Telemetry/Radio/MotionTracker`). Task 5 (`Spotter`, tests on scenes and on the ac-field / lmu-field recordings). Next: Task 6.
 
 ## S3c and the map player in short (what exists now)
 
