@@ -23,6 +23,8 @@ public sealed class TelemetryRacingLineTests : IDisposable
 
     public void Dispose() => _ctx.Dispose();
 
+    private string Text(string key) => Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<PitChief.UI.Texts>(_ctx.Services)[key];
+
     /// <summary>5000 m on a circle, 10 m per point.</summary>
     private static IReadOnlyList<LapPoint> Points(float secondsPerPoint = 0.17f)
         => [.. Enumerable.Range(0, 500).Select(i =>
@@ -161,6 +163,36 @@ public sealed class TelemetryRacingLineTests : IDisposable
 
         var coach = cut.WaitForElement("#coach-card");
         Assert.Equal("racing-line-card", coach.PreviousElementSibling?.Id);
+    }
+
+    [Fact]
+    public void Ideal_tab_is_disabled_without_track_edges()
+    {
+        Seed();   // FakeIdealLineService: NoEdges by default
+        var cut = RenderWithLapA();
+
+        var tab = cut.Find("#ref-tab-ideal");
+        Assert.True(tab.HasAttribute("disabled"));
+        Assert.False(string.IsNullOrEmpty(tab.GetAttribute("title")));
+    }
+
+    [Fact]
+    public void Ideal_tab_compares_with_the_ideal_lap()
+    {
+        Seed();
+        var ideal = new ComparableLap(ComparableSource.Ideal, 0, 0, "Ideal", "Mazda MX5 Cup", null, 0, 80.5, SectorTimes.Empty, true, Points(0.161f));
+        _ctx.IdealLine.Result = new PitChief.Telemetry.Ideal.IdealResult(
+            new PitChief.Telemetry.Ideal.IdealLap(ideal, new PitChief.Telemetry.Ideal.IdealSummary(80.5, PitChief.Telemetry.Ideal.PerformanceSource.Estimated, 2)), null);
+        var cut = RenderWithLapA();
+
+        cut.WaitForAssertion(() => Assert.False(cut.Find("#ref-tab-ideal").HasAttribute("disabled")));
+        cut.InvokeAsync(() => cut.Find("#ref-tab-ideal").Click());
+
+        var summary = cut.WaitForElement("#ideal-summary");
+        Assert.Contains("1:20.500", summary.TextContent);
+        Assert.Contains(Text("IdealEstimated"), summary.TextContent);
+        cut.WaitForAssertion(() => Assert.Contains(Text("RefTabIdeal"), cut.Find("#map-show-b").TextContent));
+        Assert.NotEmpty(cut.FindAll("#racing-line-card .line-b"));
     }
 
     [Fact]

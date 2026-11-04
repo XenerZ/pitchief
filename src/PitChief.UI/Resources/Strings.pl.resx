@@ -1309,4 +1309,19 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="PlayerSpeed" xml:space="preserve">
     <value>Prędkość odtwarzania</value>
   </data>
+  <data name="RefTabIdeal" xml:space="preserve">
+    <value>Idealna</value>
+  </data>
+  <data name="RefTabIdealEmpty" xml:space="preserve">
+    <value>Potrzebne krawędzie toru: plik toru gry albo kilka okrążeń</value>
+  </data>
+  <data name="IdealSummary" xml:space="preserve">
+    <value>Idealna {0} · potencjał {1} s · osiągi auta: {2}</value>
+  </data>
+  <data name="IdealMeasured" xml:space="preserve">
+    <value>zmierzone ({0} okr.)</value>
+  </data>
+  <data name="IdealEstimated" xml:space="preserve">
+    <value>szacunkowe</value>
+  </data>
 </root>

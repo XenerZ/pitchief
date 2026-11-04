@@ -77,7 +77,13 @@ English**. The user writes in Polish; answer in Polish.
 - S3c Task 4 done: `IdealLapBuilder.Build` → `IdealLap(Lap, Summary)` (`ComparableSource.Ideal` on the player's grid via
   the scaled reference distance; Brake = a_x < −0.3 g, Throttle = accelerating or at top speed), `IIdealLineService`
   / `IdealLineService` (track edges + the car's laps on any track → profile → line → speed → lap; cached; failures
-  logged → `Failed`). DI in CompositionRoot; tests: `FakeIdealLineService` (`UiTestContext.IdealLine`). Next: Task 5 (tab).
+  logged → `Failed`). DI in CompositionRoot; tests: `FakeIdealLineService` (`UiTestContext.IdealLine`). 
+- Real-data check (Monza junior, MX5, 4 laps): ideal 58.9 s vs best 61.93 s; lateral grip now only from real
+  cornering (≥ half the car's overall lateral limit, ≥ 10 samples per bin; 692580e).
+- S3c Task 5 done: Telemetry tab `#ref-tab-ideal` (enabled once `IIdealLineService` returns a lap — computed in the
+  background on lap A selection, `_ideal`), `#ideal-summary` (time, potential, "zmierzone (n okr.)"/"szacunkowe"),
+  B label "Idealna"; `ReferenceTab.Ideal`; the comparison uses the service's lap instead of the catalog. Checked
+  visually with the real lap and file. Next: final whole-branch review, then Task 6 (in-game test).
   After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)

@@ -17,6 +17,9 @@ public enum ReferenceTab
 
     /// <summary>The AI line: the median of the rivals' best laps (S3b).</summary>
     AiLine,
+
+    /// <summary>The ideal line computed from the track (S3c); built by the ideal line service, not the catalog.</summary>
+    Ideal,
 }
 
 /// <summary>A lap that can become B; <see cref="PlayerLap"/> or <see cref="FieldLap"/> holds its record.</summary>

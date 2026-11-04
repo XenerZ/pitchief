@@ -7,6 +7,7 @@
 @inject ILapAnalyzer Analyzer
 @inject IReferenceCatalog Catalog
 @inject ITrackDataService TrackService
+@inject PitChief.Telemetry.Ideal.IIdealLineService IdealLine
 @inject AppState State
 @inject Texts T
 @inject ILogger<TelemetryPage> Logger
@@ -138,6 +139,9 @@
                 <button id="ref-tab-ai" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.AiLine ? "active" : null)"
                         disabled="@(_refs.AiLine is null)" title="@(_refs.AiLine is null ? T["RefTabAiEmpty"] : null)"
                         @onclick="() => PickTabAsync(ReferenceTab.AiLine)">@T["RefTabAi"]</button>
+                <button id="ref-tab-ideal" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.Ideal ? "active" : null)"
+                        disabled="@(_ideal?.Ideal is null)" title="@(_ideal?.Ideal is null ? T["RefTabIdealEmpty"] : null)"
+                        @onclick="() => PickTabAsync(ReferenceTab.Ideal)">@T["RefTabIdeal"]</button>
             </span>
             @if (_tab == ReferenceTab.Mine)
             {
@@ -163,6 +167,15 @@
                 @if (view is { SourceB: ComparableSource.Optimal })
                 {
                     <small id="optimal-summary" class="hint">@T.Format("OptimalSummary", LiveFormat.LapTime(view.TimeB), Potential(view.TimeB, lapA, culture))</small>
+                }
+            }
+            else if (_tab == ReferenceTab.Ideal)
+            {
+                @if (view is { SourceB: ComparableSource.Ideal } && _ideal?.Ideal is { } ideal)
+                {
+                    <small id="ideal-summary" class="hint">@T.Format("IdealSummary", LiveFormat.LapTime(view.TimeB), Potential(view.TimeB, lapA, culture),
+                        ideal.Summary.Performance == PitChief.Telemetry.Ideal.PerformanceSource.Measured
+                            ? T.Format("IdealMeasured", ideal.Summary.PerformanceLaps) : T["IdealEstimated"])</small>
                 }
             }
             else if (_tab == ReferenceTab.AiLine)
@@ -383,6 +396,7 @@
     private LiveRefResult? _liveRefResult;
     private ReferenceTab _tab = ReferenceTab.Mine;
     private ReferenceList _refs = ReferenceList.Empty;
+    private PitChief.Telemetry.Ideal.IdealResult? _ideal;
     private ReferenceOption? _rivalChoice;
     private (double From, double To)? _range;
     private (long A, ComparableSource? Source, long B)? _compareKey;
@@ -672,6 +686,7 @@
         _tab = ReferenceTab.Mine;
         _refs = ReferenceList.Empty;
         _rivalChoice = null;
+        _ideal = null;
         ClearComparison();
         var sessions = _allSessions;
         try
@@ -681,6 +696,7 @@
             if (_lapA?.Id != lap.Id || _disposed) return;
             _options = options;
             _refs = refs;
+            _ = LoadIdealAsync(lap);
             _optionsLoaded = true;
             // The default B: the session's best lap, else the record, else any other lap.
             _bValue = options.FirstOrDefault()?.Value;
@@ -754,6 +770,7 @@
 
         var generation = _compareGeneration;
         _comparingLapBId = choice?.SourceId ?? option!.Lap.Id;
+        var idealLap = _ideal?.Ideal?.Lap;
         try
         {
             var result = await Task.Run(async () =>
@@ -773,7 +790,8 @@
                 double timeB;
                 if (choice is not null)
                 {
-                    if (await Catalog.LoadAsync(choice, length, ct).ConfigureAwait(false) is not { } lap) return null;
+                    var loaded = choice.Source == ComparableSource.Ideal ? idealLap : await Catalog.LoadAsync(choice, length, ct).ConfigureAwait(false);
+                    if (loaded is not { } lap) return null;
                     (pointsB, numberB, lapBId, timeB, sourceB, sectorSources) = (lap.Points, lap.Number, lap.SourceId, lap.LapTimeSeconds, lap.Source, lap.SectorSources);
                     rivalB = lap.Source is ComparableSource.FieldLap or ComparableSource.AiLine;
                     driverB = lap.Source == ComparableSource.FieldLap ? lap.DriverName : null;
@@ -886,6 +904,8 @@
             ReferenceTab.Fastest => _refs.Fastest,
             ReferenceTab.Optimal => _refs.Optimal,
             ReferenceTab.AiLine => _refs.AiLine,
+            ReferenceTab.Ideal when _ideal?.Ideal is { } ideal => new ReferenceOption(ReferenceTab.Ideal, ComparableSource.Ideal, 0, "Ideal",
+                ideal.Lap.Car, 0, ideal.Lap.LapTimeSeconds, true, true),
             _ => null,
         };
         await CompareAsync();
@@ -922,8 +942,32 @@
 
     private static string Metres(double m) => m.ToString("0", CultureInfo.InvariantCulture);
 
+    /// <summary>The ideal line of A's track and car, computed in the background; the tab waits for it.</summary>
+    private async Task LoadIdealAsync(StoredLap lap)
+    {
+        if (_allSessions.FirstOrDefault(s => s.Id == lap.SessionId) is not { } session) return;
+        try
+        {
+            var result = await Task.Run(async () =>
+            {
+                var points = await Store.GetPointsAsync(lap.Id, CancellationToken.None).ConfigureAwait(false);
+                return points.Count < 2
+                    ? new PitChief.Telemetry.Ideal.IdealResult(null, PitChief.Telemetry.Ideal.IdealUnavailable.Failed)
+                    : await IdealLine.GetAsync(session, TrackLengthOf(points), CancellationToken.None).ConfigureAwait(false);
+            });
+            if (_lapA?.Id != lap.Id || _disposed) return;
+            _ideal = result;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "Could not compute the ideal line for lap {Lap}", lap.Id);
+        }
+    }
+
     private string LabelB(CompareView view) => view.SourceB switch
     {
+        ComparableSource.Ideal => T["RefTabIdeal"],
         ComparableSource.Optimal => T["RefTabOptimal"],
         ComparableSource.AiLine => T["RefTabAi"],
         _ => view.DriverB ?? T.Format("ChartLabelLap", view.NumberB),

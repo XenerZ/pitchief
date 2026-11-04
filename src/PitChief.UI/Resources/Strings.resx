@@ -1309,4 +1309,19 @@ No: leave it running and show its window.</value>
   <data name="PlayerSpeed" xml:space="preserve">
     <value>Playback speed</value>
   </data>
+  <data name="RefTabIdeal" xml:space="preserve">
+    <value>Ideal</value>
+  </data>
+  <data name="RefTabIdealEmpty" xml:space="preserve">
+    <value>Needs the track's edges: the game's track file or a few laps</value>
+  </data>
+  <data name="IdealSummary" xml:space="preserve">
+    <value>Ideal {0} · potential {1} s · car limits: {2}</value>
+  </data>
+  <data name="IdealMeasured" xml:space="preserve">
+    <value>measured ({0} laps)</value>
+  </data>
+  <data name="IdealEstimated" xml:space="preserve">
+    <value>estimated</value>
+  </data>
 </root>
