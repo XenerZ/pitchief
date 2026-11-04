@@ -48,13 +48,18 @@ English**. The user writes in Polish; answer in Polish.
   `master`** (2026-11-04). Spec `docs/superpowers/specs/2026-11-04-pitchief-s3c-ideal-line-design.md`, plan
   `docs/superpowers/plans/2026-11-04-pitchief-s3c-ideal-line.md`, smoke `docs/superpowers/spikes/2026-11-04-smoke-s3c.md`,
   decisions and review findings `docs/superpowers/spikes/2026-11-04-s3c-decisions.md`. Branches deleted.
-- **Next milestone (decided by the user 2026-11-04): replace CrewChief with PitChief's own spotter with a built-in
-  AI model.** Not designed yet — start with brainstorming (it is architectural). Live hints of the ideal line belong
-  there (S3c was analysis only).
+- **S4 (own spotter, engineer and voice conversation instead of CrewChief)**: designed, spec
+  `docs/superpowers/specs/2026-11-04-pitchief-s4-spotter-design.md` written and committed, **waiting for the
+  user's review**. User decisions: scope = spotter + engineer + voice conversation; local AI model; local neural
+  voice (Piper); CrewChief optional during the transition (removed in S4c); helper processes (llama-server). **Change
+  from the user: the spotter speaks pre-generated, saved phrases, not live synthesis** — the spec extends this to the
+  engineer (numbers assembled from recorded pieces, like CrewChief) and keeps live Piper only for the free-text
+  conversation answers in S4b (flagged in spec §1 for the user to confirm). Stages: S4a (phrase pack + spotter +
+  engineer + playback + Settings), S4b (conversation), S4c (CrewChief removal). Next step after approval: the S4a plan.
 
 ## Current work
 
-- Nothing in progress. `master` has S1–S3c. PitChief was last started from the merged build (2026-11-04 16:17).
+- S4 spec waiting for the user's review (no code yet). `master` has S1–S3c. PitChief was last started from the merged build (2026-11-04 16:17).
 
 ## S3c and the map player in short (what exists now)
 
