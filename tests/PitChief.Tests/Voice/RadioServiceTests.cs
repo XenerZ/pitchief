@@ -160,6 +160,63 @@ public sealed class RadioServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_spotter_call_cuts_a_long_engineer_clip_at_once()
+    {
+        // Final review: CrewChief's engineer phrases last 2–3 s, longer than a spotter call's 1 s life.
+        var service = Service();
+        _audio.Hold = PhraseIds.EngGapAhead;
+        service.Calm = true;
+        service.Enqueue(new RadioCall([new Phrase(PhraseIds.EngGapAhead), new Seconds(1.2)], RadioPriority.Normal, _time.Now));
+
+        var step = service.StepAsync(CancellationToken.None);
+        await _audio.Holding.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        service.Enqueue(new RadioCall([new Phrase(PhraseIds.SpotLeft)], RadioPriority.Spotter, _time.Now));
+        await step.WaitAsync(TimeSpan.FromSeconds(5));
+        await service.StepAsync(CancellationToken.None);
+
+        Assert.Equal([PhraseIds.EngGapAhead], _audio.Cut);
+        Assert.Equal([PhraseIds.SpotLeft], _audio.Played);
+    }
+
+    [Fact]
+    public async Task A_normal_call_does_not_cut_another_normal_call()
+    {
+        var service = Service();
+        _audio.Hold = PhraseIds.EngGapAhead;
+        service.Calm = true;
+        service.Enqueue(new RadioCall([new Phrase(PhraseIds.EngGapAhead), new Seconds(1.2)], RadioPriority.Normal, _time.Now));
+
+        var step = service.StepAsync(CancellationToken.None);
+        await _audio.Holding.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        service.Enqueue(new RadioCall([new Phrase(PhraseIds.SpotClear)], RadioPriority.Normal, _time.Now));
+        await Task.Delay(100);
+
+        Assert.False(step.IsCompleted);
+        Assert.Empty(_audio.Cut);
+    }
+
+    [Fact]
+    public async Task A_broken_clip_skips_the_call_logs_once_and_keeps_the_device()
+    {
+        var service = Service();
+        _audio.Unreadable.Add(PhraseIds.SpotLeft);
+
+        for (var i = 0; i < 2; i++)
+        {
+            service.Enqueue(new RadioCall([new Phrase(PhraseIds.SpotLeft)], RadioPriority.Spotter, _time.Now));
+            await service.StepAsync(CancellationToken.None);
+        }
+
+        service.Enqueue(new RadioCall([new Phrase(PhraseIds.SpotClear)], RadioPriority.Spotter, _time.Now));
+        await service.StepAsync(CancellationToken.None);
+
+        Assert.Equal([PhraseIds.SpotClear], _audio.Played);
+        Assert.Single(_log.Entries, e => e.Message.Contains("unreadable", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(_log.Entries, e => e.Message.Contains("No audio output", StringComparison.Ordinal));
+        Assert.False(await service.TestAsync(CancellationToken.None));
+    }
+
+    [Fact]
     public async Task A_started_service_stops_on_a_plain_dispose()
     {
         // The host's and bUnit's containers dispose singletons synchronously.

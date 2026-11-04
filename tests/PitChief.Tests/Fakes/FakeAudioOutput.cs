@@ -24,16 +24,41 @@ public sealed class FakeAudioOutput : IAudioOutput
 
     public (string? Device, double Volume) LastOptions { get; private set; }
 
+    /// <summary>A clip of this id plays until it is cancelled (a long phrase); it then lands in <see cref="Cut"/>.</summary>
+    public string? Hold { get; set; }
+
+    /// <summary>Completes when the held clip has started.</summary>
+    public TaskCompletionSource Holding { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public List<string> Cut { get; } = [];
+
+    /// <summary>Clips of these ids are broken files.</summary>
+    public HashSet<string> Unreadable { get; } = [];
+
     public IReadOnlyList<AudioDevice> Devices() => DeviceList;
 
-    public Task PlayAsync(string wavFile, string? deviceId, double volume, CancellationToken ct)
+    public async Task PlayAsync(string wavFile, string? deviceId, double volume, CancellationToken ct)
     {
         Attempts++;
         if (Unavailable) throw new AudioUnavailableException("no device");
         var name = PhrasePack.IdOfFile(wavFile);
+        if (Unreadable.Contains(name)) throw new ClipUnreadableException(wavFile, "broken file");
+        if (name == Hold)
+        {
+            Holding.TrySetResult();
+            try
+            {
+                await Task.Delay(Timeout.Infinite, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                lock (_played) Cut.Add(name);
+                throw;
+            }
+        }
+
         lock (_played) _played.Add(name);
         LastOptions = (deviceId, volume);
         AfterPlay?.Invoke(name);
-        return Task.CompletedTask;
     }
 }

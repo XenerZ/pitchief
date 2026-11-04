@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using PitChief.Bridge;
 using PitChief.Bridge.State;
@@ -43,6 +44,10 @@ public sealed class RadioService(
     private string? _packLanguage;
     private IDisposable? _subscription;
     private Task? _loop;
+    private readonly ConcurrentDictionary<string, bool> _unreadableLogged = new();
+    private readonly Lock _playGate = new();
+    private RadioPriority? _playing;
+    private CancellationTokenSource? _cutClip;
     private DateTimeOffset? _audioDownUntil;
     private bool _audioDownLogged;
 
@@ -107,12 +112,26 @@ public sealed class RadioService(
 
         if (settings.OwnSpotter)
         {
-            foreach (var call in _spotter.Update(state)) Queue.Enqueue(call with { At = now });
+            foreach (var call in _spotter.Update(state)) Enqueue(call with { At = now });
         }
 
         if (settings.OwnEngineer)
         {
-            foreach (var call in _engineer.Update(state, field.Current, now)) Queue.Enqueue(call with { At = now });
+            foreach (var call in _engineer.Update(state, field.Current, now)) Enqueue(call with { At = now });
+        }
+    }
+
+    /// <summary>
+    /// Queues a call. A spotter call cuts a playing engineer call at once, mid-clip: CrewChief's engineer phrases last
+    /// 2-3 s, longer than a spotter call lives. Other calls wait for the end of the current clip.
+    /// </summary>
+    internal void Enqueue(RadioCall call)
+    {
+        Queue.Enqueue(call);
+        if (call.Priority != RadioPriority.Spotter) return;
+        lock (_playGate)
+        {
+            if (_playing is { } playing && playing < RadioPriority.Spotter) _cutClip?.Cancel();
         }
     }
 
@@ -125,15 +144,37 @@ public sealed class RadioService(
         if (_pack.Resolve(call) is not { } clips) return;
 
         var settings = _settings;
-        for (var i = 0; i < clips.Count; i++)
+        using var cut = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        lock (_playGate)
         {
-            if (i > 0)
-            {
-                if (Queue.ShouldInterrupt(call.Priority)) return;
-                await Delay(ClipGap, ct).ConfigureAwait(false);
-            }
+            _playing = call.Priority;
+            _cutClip = cut;
+        }
 
-            if (!await PlayAsync(clips[i].File, settings, ct).ConfigureAwait(false)) return;
+        try
+        {
+            for (var i = 0; i < clips.Count; i++)
+            {
+                if (i > 0)
+                {
+                    if (Queue.ShouldInterrupt(call.Priority)) return;
+                    await Delay(ClipGap, cut.Token).ConfigureAwait(false);
+                }
+
+                if (!await PlayAsync(clips[i].File, settings, cut.Token).ConfigureAwait(false)) return;
+            }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // Cut by a spotter call: the rest of this call is dropped.
+        }
+        finally
+        {
+            lock (_playGate)
+            {
+                _playing = null;
+                _cutClip = null;
+            }
         }
     }
 
@@ -162,6 +203,12 @@ public sealed class RadioService(
             _audioDownLogged = false;
             _audioDownUntil = null;
             return true;
+        }
+        catch (ClipUnreadableException e)
+        {
+            if (_unreadableLogged.TryAdd(e.File, true))
+                logger.LogWarning("Voice clip {File} is unreadable ({Reason}); its calls are skipped", e.File, e.Message);
+            return false;
         }
         catch (AudioUnavailableException e)
         {
