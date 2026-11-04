@@ -6,9 +6,15 @@ using PitChief.Tests.TestSupport;
 
 namespace PitChief.Tests.Radio;
 
-/// <summary>The spotter on recorded sessions: it calls a side only with a rival really close.</summary>
+/// <summary>The spotter on recorded sessions: it calls a side only with a rival really close, and does not chatter.</summary>
 public sealed class SpotterRecordingTests
 {
+    /// <summary>
+    /// The alongside box reaches sqrt(4.5² + 6²) = 7.5 m; the recorded rival position can be ~0.1 s older than the
+    /// player's (SimHub's leaderboard), up to ~2.5 m at racing speed.
+    /// </summary>
+    private const double MaxRawDistance = 10;
+
     [Theory]
     [InlineData(SimHubRecording.LmuField)]
     [InlineData(SimHubRecording.AcField)]
@@ -30,11 +36,11 @@ public sealed class SpotterRecordingTests
                 sideCalls++;
                 var nearest = field.Where(d => !d.IsPlayer && d.X is not null && d.Z is not null)
                     .Min(d => Math.Sqrt(Math.Pow(d.X!.Value - snapshot.Player!.X!.Value, 2) + Math.Pow(d.Z!.Value - snapshot.Player.Z!.Value, 2)));
-                Console.WriteLine($"CALL {id} {snapshot.ReceivedAt:mm:ss.fff} {nearest:0.0}");
+                Assert.True(nearest <= MaxRawDistance, $"{id} at {snapshot.ReceivedAt:HH:mm:ss.fff} with the nearest car {nearest:0.0} m away");
             }
         }
 
         Assert.True(snapshots.Count > 100);
-        Assert.InRange(sideCalls, 0, 200);
+        Assert.InRange(sideCalls, 0, 20);
     }
 }
