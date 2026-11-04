@@ -26,10 +26,10 @@ else
             <button id="map-show-b" type="button" class="key key-b @(_showB ? null : "off")" aria-pressed="@(_showB ? "true" : "false")"
                     title="@T["MapShowLapHint"]" @onclick="() => _showB = !_showB"><i class="swatch"></i>@LabelB</button>
         }
-        @if (map.AiLine.Count > 0)
+        @if (map.IdealLine.Count > 0)
         {
-            <button id="map-ai-toggle" type="button" class="key key-ai small @(_showAi ? "active" : null)" aria-pressed="@(_showAi ? "true" : "false")"
-                    @onclick="() => _showAi = !_showAi"><i class="swatch"></i>@T["MapAiToggle"]</button>
+            <button id="map-ideal-toggle" type="button" class="key key-ideal small @(_showIdeal ? "active" : null)" aria-pressed="@(_showIdeal ? "true" : "false")"
+                    @onclick="() => _showIdeal = !_showIdeal"><i class="swatch"></i>@T["MapIdealToggle"]</button>
         }
     </div>
     @if (EdgesNote is { } note)
@@ -63,11 +63,11 @@ else
                 <polyline class="mini-sector @(s.Sector.DiffSeconds > 0 ? "loss" : "gain")" data-index="@s.Sector.Index"
                           points="@s.Points" style="opacity: @F(s.Opacity)" @onclick="() => ZoomAroundAsync(mid)" />
             }
-            @if (_showAi)
+            @if (_showIdeal)
             {
-                @foreach (var line in map.AiLine)
+                @foreach (var line in map.IdealLine)
                 {
-                    <polyline class="line-ai" points="@line" />
+                    <polyline class="line-ideal" points="@line" />
                 }
             }
             @if (_showB)
@@ -146,15 +146,15 @@ else
     /// <summary>The track's edges (game file or learned corridor); without them the track is a plain ribbon under A.</summary>
     [Parameter] public TrackGeometry? Edges { get; set; }
 
-    /// <summary>The AI line, shown with the map's toggle (off by default).</summary>
-    [Parameter] public IReadOnlyList<TrackPoint>? AiLine { get; set; }
+    /// <summary>The ideal line computed from the track, shown with the map's toggle (off by default).</summary>
+    [Parameter] public IReadOnlyList<TrackPoint>? IdealLine { get; set; }
 
     /// <summary>Shown under the key, e.g. why there are no edges yet.</summary>
     [Parameter] public string? EdgesNote { get; set; }
 
-    private bool _showAi;
+    private bool _showIdeal;
     private TrackGeometry? _seenEdges;
-    private IReadOnlyList<TrackPoint>? _seenAi;
+    private IReadOnlyList<TrackPoint>? _seenIdeal;
 
     [Parameter, EditorRequired] public IReadOnlyList<LapPoint> A { get; set; } = [];
 
@@ -207,7 +207,7 @@ else
     private sealed record CornerAt(int Number, double Distance, double X, double Y, double Nx, double Ny);
 
     private sealed record MapLayout(TrackProjection Projection, List<string> LineA, List<string> LineB, List<SectorBand> Sectors,
-        List<MarkerAt> Markers, List<CornerAt> Corners, string? Surface, List<string> EdgeLines, List<string> AiLine);
+        List<MarkerAt> Markers, List<CornerAt> Corners, string? Surface, List<string> EdgeLines, List<string> IdealLine);
 
     protected override void OnParametersSet()
     {
@@ -215,7 +215,7 @@ else
         {
             _seenA = A;
             _seenB = B;
-            (_seenCorners, _seenMarkers, _seenSectors, _seenEdges, _seenAi) = (Corners, Markers, MiniSectors, Edges, AiLine);
+            (_seenCorners, _seenMarkers, _seenSectors, _seenEdges, _seenIdeal) = (Corners, Markers, MiniSectors, Edges, IdealLine);
             _layout = null;
             _view = null;
             _appliedRange = Range;
@@ -224,9 +224,9 @@ else
 
         // Only new markers, sectors, corners or track data lay the map out again: the cursor re-renders it many times a second.
         if (!ReferenceEquals(_seenCorners, Corners) || !ReferenceEquals(_seenMarkers, Markers) || !ReferenceEquals(_seenSectors, MiniSectors)
-            || !ReferenceEquals(_seenEdges, Edges) || !ReferenceEquals(_seenAi, AiLine))
+            || !ReferenceEquals(_seenEdges, Edges) || !ReferenceEquals(_seenIdeal, IdealLine))
         {
-            (_seenCorners, _seenMarkers, _seenSectors, _seenEdges, _seenAi) = (Corners, Markers, MiniSectors, Edges, AiLine);
+            (_seenCorners, _seenMarkers, _seenSectors, _seenEdges, _seenIdeal) = (Corners, Markers, MiniSectors, Edges, IdealLine);
             _layout = null;
         }
         if (Range != _appliedRange)
@@ -234,12 +234,11 @@ else
             _appliedRange = Range;
             _view = Range is { } r && Layout() is { } map ? ViewFor(map, r) : null;
         }
-        if (Follow && _view is { } v && Layout() is { } laid && Cursor(A, laid) is { } dot)
+        if (Follow && Layout() is { } laid && Cursor(A, laid) is { } dot)
         {
-            // Recentre once the dot leaves the middle 60 % of the view.
-            var (mx, my) = (v.W * 0.2, v.H * 0.2);
-            if (dot.X < v.X + mx || dot.X > v.X + v.W - mx || dot.Y < v.Y + my || dot.Y > v.Y + v.H - my)
-                _view = v with { X = dot.X - v.W / 2, Y = dot.Y - v.H / 2 };
+            // Playing: a camera on A's dot, centred at every step; from the whole track it first zooms to ±ZoomMetres.
+            var v = _view ?? FollowView(laid);
+            _view = v with { X = dot.X - v.W / 2, Y = dot.Y - v.H / 2 };
         }
     }
 
@@ -301,7 +300,7 @@ else
             if (left.Count == 1 && right.Count == 1)
                 surface = "M " + left[0].Replace(" ", " L ") + " Z M " + right[0].Replace(" ", " L ") + " Z";
         }
-        var ai = AiLine is null ? [] : Lines(AiLine.Select(p => new LapPoint(p.Distance, 0, 0, 0, 0, 0, 0, p.X, p.Z)).ToList(), projection);
+        var ai = IdealLine is null ? [] : Lines(IdealLine.Select(p => new LapPoint(p.Distance, 0, 0, 0, 0, 0, 0, p.X, p.Z)).ToList(), projection);
 
         LayoutBuilds++;
         return _layout = new MapLayout(projection, Lines(A, projection), B is null ? [] : Lines(B, projection), sectors, markers, corners,
@@ -414,6 +413,14 @@ else
         var (minX, maxX) = (inside.Min(p => p.X) - pad, inside.Max(p => p.X) + pad);
         var (minY, maxY) = (inside.Min(p => p.Y) - pad, inside.Max(p => p.Y) + pad);
         return Fit(map, (minX + maxX) / 2, (minY + maxY) / 2, Math.Max(maxX - minX, MinViewSize), Math.Max(maxY - minY, MinViewSize));
+    }
+
+    /// <summary>The view while following from the whole track: ±ZoomMetres around the dot, the map's aspect ratio.</summary>
+    private static View FollowView(MapLayout map)
+    {
+        var whole = Whole(map);
+        var w = Math.Min(2 * ZoomMetres * map.Projection.Scale, whole.W);
+        return new View(0, 0, w, w * whole.H / whole.W);
     }
 
     private static View? Fit(MapLayout map, double cx, double cy, double w, double h)

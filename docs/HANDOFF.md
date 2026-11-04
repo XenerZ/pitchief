@@ -91,6 +91,10 @@ English**. The user writes in Polish; answer in Polish.
   the 400-iteration cap, Locate assumes the reference starts at 0, coarse curvature on 7 km tracks).
   Suite 996/996. Next: Task 6 — in-game test (needs the user's OK to restart PitChief), then the merge question
   (`feat/map-player` + `feat/s3c-ideal-line`; this branch contains both).
+- S3c in-game feedback 1 (2026-11-04) done: "Linia AI" removed from the UI (B tab and map toggle); the map's
+  button `#map-ideal-toggle` overlays the computed ideal line (dashed `.line-ideal`). Playback camera follows A's
+  dot smoothly (centred every step, zooms to ±150 m from the whole track; player tick 33 ms). The AI-line backend
+  stays in the code, unused. Flaky once: `TelemetryPageTests.Corner_table_sorted_by_loss_and_click_moves_cursor`.
   After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)

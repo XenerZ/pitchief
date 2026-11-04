@@ -23,7 +23,7 @@
 
 @code {
     public static readonly double[] Speeds = [0.25, 0.5, 1, 2, 4];
-    private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(33);   // ~30 frames a second: a smooth camera
 
     /// <summary>A's lap time: the slider's end.</summary>
     [Parameter, EditorRequired] public double Duration { get; set; }

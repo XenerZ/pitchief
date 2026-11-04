@@ -1228,20 +1228,11 @@ No: leave it running and show its window.</value>
   <data name="RefTabOptimal" xml:space="preserve">
     <value>Optimal</value>
   </data>
-  <data name="RefTabAi" xml:space="preserve">
-    <value>AI line</value>
-  </data>
   <data name="RefTabOptimalEmpty" xml:space="preserve">
     <value>Needs two valid laps of this track and car</value>
   </data>
-  <data name="RefTabAiEmpty" xml:space="preserve">
-    <value>Needs laps of three rivals in this car on this track</value>
-  </data>
   <data name="OptimalSummary" xml:space="preserve">
     <value>Optimal {0} · potential {1} s against your best lap</value>
-  </data>
-  <data name="AiLineLabel" xml:space="preserve">
-    <value>AI line {0} (median of {1} rivals' best laps)</value>
   </data>
   <data name="MiniSectorSourceColumn" xml:space="preserve">
     <value>Source</value>
@@ -1251,9 +1242,6 @@ No: leave it running and show its window.</value>
   </data>
   <data name="MiniSectorSourceMine" xml:space="preserve">
     <value>You</value>
-  </data>
-  <data name="MapAiToggle" xml:space="preserve">
-    <value>AI line</value>
   </data>
   <data name="MapEdgesMoreLaps" xml:space="preserve">
     <value>Track edges appear after a few laps on this track.</value>
@@ -1323,5 +1311,8 @@ No: leave it running and show its window.</value>
   </data>
   <data name="IdealEstimated" xml:space="preserve">
     <value>estimated</value>
+  </data>
+  <data name="MapIdealToggle" xml:space="preserve">
+    <value>Ideal line</value>
   </data>
 </root>

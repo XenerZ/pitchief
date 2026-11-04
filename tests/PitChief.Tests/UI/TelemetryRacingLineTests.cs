@@ -116,12 +116,12 @@ public sealed class TelemetryRacingLineTests : IDisposable
     }
 
     [Fact]
-    public void Ai_tab_is_disabled_without_three_rivals()
+    public void There_is_no_ai_line_tab()
     {
-        Seed();   // two rivals
+        Seed();
         var cut = RenderWithLapA();
 
-        Assert.True(cut.Find("#ref-tab-ai").HasAttribute("disabled"));
+        Assert.Empty(cut.FindAll("#ref-tab-ai"));
         Assert.False(cut.Find("#ref-tab-optimal").HasAttribute("disabled"));
     }
 
@@ -139,14 +139,14 @@ public sealed class TelemetryRacingLineTests : IDisposable
     }
 
     [Fact]
-    public void Ai_line_tab_does_not_lay_the_map_out_on_every_render()
+    public void Ideal_line_button_appears_with_the_ideal_and_does_not_relay_the_map_out()
     {
-        // Final review: CompareView.AiLine built a new list per access, so every render (cursor) relaid the map out.
         Seed();
-        Rival("Moyson", "ks_mazda_mx5_cup", 84.2);
+        var ideal = new ComparableLap(ComparableSource.Ideal, 0, 0, "Ideal", "Mazda MX5 Cup", null, 0, 80.5, SectorTimes.Empty, true, Points(0.161f));
+        _ctx.IdealLine.Result = new PitChief.Telemetry.Ideal.IdealResult(
+            new PitChief.Telemetry.Ideal.IdealLap(ideal, new PitChief.Telemetry.Ideal.IdealSummary(80.5, PitChief.Telemetry.Ideal.PerformanceSource.Measured, 4)), null);
         var cut = RenderWithLapA();
-        cut.InvokeAsync(() => cut.Find("#ref-tab-ai").Click());
-        cut.WaitForElement("#map-ai-toggle");
+        cut.WaitForElement("#map-ideal-toggle");
         var map = cut.FindComponent<RacingLineMap>();
         var builds = map.Instance.LayoutBuilds;
 

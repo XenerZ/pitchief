@@ -189,21 +189,23 @@ public sealed class RacingLineMapTests : IDisposable
     }
 
     [Fact]
-    public void Ai_line_is_toggled_from_the_map()
+    public void Ideal_line_is_toggled_from_the_map()
     {
-        var ai = Lap(2).Select(p => new TrackPoint(p.Distance, p.X, p.Z)).ToList();
-        var cut = _ctx.RenderWithServices<RacingLineMap>(p => p.Add(x => x.A, Lap()).Add(x => x.AiLine, ai));
-        Assert.Empty(cut.FindAll(".line-ai"));
+        // User 2026-11-04: the map's button shows the computed ideal line (the AI line option is gone).
+        var ideal = Lap(2).Select(p => new TrackPoint(p.Distance, p.X, p.Z)).ToList();
+        var cut = _ctx.RenderWithServices<RacingLineMap>(p => p.Add(x => x.A, Lap()).Add(x => x.IdealLine, ideal));
+        Assert.Empty(cut.FindAll(".line-ideal"));
 
-        cut.Find("#map-ai-toggle").Click();
+        cut.Find("#map-ideal-toggle").Click();
 
-        Assert.Single(cut.FindAll(".line-ai"));
-        Assert.Contains("active", cut.Find("#map-ai-toggle").ClassList);
+        Assert.Single(cut.FindAll(".line-ideal"));
+        Assert.Contains("active", cut.Find("#map-ideal-toggle").ClassList);
+        Assert.Empty(cut.FindAll("#map-ai-toggle"));
     }
 
     [Fact]
-    public void Without_an_ai_line_there_is_no_toggle()
-        => Assert.Empty(Render().FindAll("#map-ai-toggle"));
+    public void Without_an_ideal_line_there_is_no_toggle()
+        => Assert.Empty(Render().FindAll("#map-ideal-toggle"));
 
     [Fact]
     public void Edges_note_is_shown_when_more_laps_are_needed()
@@ -330,18 +332,42 @@ public sealed class RacingLineMapTests : IDisposable
         Assert.Empty(cut.FindAll(".marker.a"));
     }
 
+    private static double[] Box(IRenderedComponent<RacingLineMap> cut)
+        => cut.Find("svg.racing-line").GetAttribute("viewBox")!.Split(' ').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+
     [Fact]
-    public void Playing_in_a_zoomed_view_keeps_the_dot_in_sight()
+    public void Playing_in_a_zoomed_view_keeps_the_dot_in_the_middle()
     {
         var cut = Render();
         cut.Find(".corner-mark").Click();   // zoom around point 200 (≈ 1202 m)
 
         cut.Render(p => p.Add(x => x.CursorTime, 50.0).Add(x => x.Follow, true));   // A at 2500 m, far outside that view
 
-        var box = cut.Find("svg.racing-line").GetAttribute("viewBox")!.Split(' ').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+        var box = Box(cut);
         var (dx, dy) = Dot(cut, ".cursor-a");
-        Assert.InRange(dx, box[0], box[0] + box[2]);
-        Assert.InRange(dy, box[1], box[1] + box[3]);
+        Assert.Equal(box[0] + box[2] / 2, dx, 0.2);
+        Assert.Equal(box[1] + box[3] / 2, dy, 0.2);
+    }
+
+    [Fact]
+    public void Playing_from_the_whole_track_zooms_in_and_follows_the_dot()
+    {
+        // User 2026-11-04: playback follows the driver's dot smoothly, like a camera.
+        var cut = Render();
+        var full = ViewWidth(cut);
+
+        cut.Render(p => p.Add(x => x.CursorTime, 20.0).Add(x => x.Follow, true));
+        var box = Box(cut);
+        var (x1, y1) = Dot(cut, ".cursor-a");
+        Assert.True(box[2] < full / 2);
+        Assert.Equal(box[0] + box[2] / 2, x1, 0.2);
+        Assert.Equal(box[1] + box[3] / 2, y1, 0.2);
+
+        cut.Render(p => p.Add(x => x.CursorTime, 20.5));
+        box = Box(cut);
+        var (x2, y2) = Dot(cut, ".cursor-a");
+        Assert.Equal(box[0] + box[2] / 2, x2, 0.2);   // every step re-centred, not only when the dot leaves the view
+        Assert.Equal(box[1] + box[3] / 2, y2, 0.2);
     }
 
     [Fact]

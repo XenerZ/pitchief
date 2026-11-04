@@ -136,9 +136,6 @@
                 <button id="ref-tab-optimal" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.Optimal ? "active" : null)"
                         disabled="@(_refs.Optimal is null)" title="@(_refs.Optimal is null ? T["RefTabOptimalEmpty"] : null)"
                         @onclick="() => PickTabAsync(ReferenceTab.Optimal)">@T["RefTabOptimal"]</button>
-                <button id="ref-tab-ai" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.AiLine ? "active" : null)"
-                        disabled="@(_refs.AiLine is null)" title="@(_refs.AiLine is null ? T["RefTabAiEmpty"] : null)"
-                        @onclick="() => PickTabAsync(ReferenceTab.AiLine)">@T["RefTabAi"]</button>
                 <button id="ref-tab-ideal" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.Ideal ? "active" : null)"
                         disabled="@(_ideal?.Ideal is null)" title="@(_ideal?.Ideal is null ? T["RefTabIdealEmpty"] : null)"
                         @onclick="() => PickTabAsync(ReferenceTab.Ideal)">@T["RefTabIdeal"]</button>
@@ -176,13 +173,6 @@
                     <small id="ideal-summary" class="hint">@T.Format("IdealSummary", LiveFormat.LapTime(view.TimeB), Potential(view.TimeB, lapA, culture),
                         ideal.Summary.Performance == PitChief.Telemetry.Ideal.PerformanceSource.Measured
                             ? T.Format("IdealMeasured", ideal.Summary.PerformanceLaps) : T["IdealEstimated"])</small>
-                }
-            }
-            else if (_tab == ReferenceTab.AiLine)
-            {
-                @if (view is { SourceB: ComparableSource.AiLine })
-                {
-                    <small id="compare-b-label" class="hint">@T.Format("AiLineLabel", LiveFormat.LapTime(view.TimeB), _refs.AiLine?.Parts.Count ?? 0)</small>
                 }
             }
             else if (_rivalChoice is { } chosen)
@@ -254,7 +244,7 @@
                            CursorTime="_playTime" Follow="_playing" Range="_range" OnRangeChanged="OnMapRange"
                            LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))"
                            LabelB="@("B · " + LabelB(view))"
-                           Edges="view.Track.Edges" AiLine="view.AiLine"
+                           Edges="view.Track.Edges" IdealLine="_idealLine"
                            EdgesNote="@(view.Track.EdgesNeedMoreLaps ? T["MapEdgesMoreLaps"] : null)" />
             <LapPlayer Duration="view.TimeA" Time="_playTime" OnTimeChanged="t => OnPlayerTime(view, t)" OnPlayingChanged="on => _playing = on" />
         </div>
@@ -397,6 +387,7 @@
     private ReferenceTab _tab = ReferenceTab.Mine;
     private ReferenceList _refs = ReferenceList.Empty;
     private PitChief.Telemetry.Ideal.IdealResult? _ideal;
+    private IReadOnlyList<TrackPoint>? _idealLine;
     private ReferenceOption? _rivalChoice;
     private (double From, double To)? _range;
     private (long A, ComparableSource? Source, long B)? _compareKey;
@@ -687,6 +678,7 @@
         _refs = ReferenceList.Empty;
         _rivalChoice = null;
         _ideal = null;
+        _idealLine = null;
         ClearComparison();
         var sessions = _allSessions;
         try
@@ -812,7 +804,6 @@
                         SourceB = sourceB,
                         SectorSources = sectorSources,
                         Track = track,
-                        AiLine = track.AiLine ?? (sourceB == ComparableSource.AiLine ? [.. pointsB.Select(p => new TrackPoint(p.Distance, p.X, p.Z))] : null),
                     };
             });
 
@@ -903,7 +894,6 @@
             ReferenceTab.Rivals => _refs.RivalBests.FirstOrDefault(),
             ReferenceTab.Fastest => _refs.Fastest,
             ReferenceTab.Optimal => _refs.Optimal,
-            ReferenceTab.AiLine => _refs.AiLine,
             ReferenceTab.Ideal when _ideal?.Ideal is { } ideal => new ReferenceOption(ReferenceTab.Ideal, ComparableSource.Ideal, 0, "Ideal",
                 ideal.Lap.Car, 0, ideal.Lap.LapTimeSeconds, true, true),
             _ => null,
@@ -957,6 +947,8 @@
             });
             if (_lapA?.Id != lap.Id || _disposed) return;
             _ideal = result;
+            // Built once: the map compares it by reference (a new list per render would lay the map out again).
+            _idealLine = result.Ideal is { } found ? [.. found.Lap.Points.Select(p => new TrackPoint(p.Distance, p.X, p.Z))] : null;
             await InvokeAsync(StateHasChanged);
         }
         catch (Exception e)
@@ -969,7 +961,6 @@
     {
         ComparableSource.Ideal => T["RefTabIdeal"],
         ComparableSource.Optimal => T["RefTabOptimal"],
-        ComparableSource.AiLine => T["RefTabAi"],
         _ => view.DriverB ?? T.Format("ChartLabelLap", view.NumberB),
     };
 
@@ -1061,8 +1052,6 @@
         /// <summary>The coach's hints for this pair (computed once, with the markers).</summary>
         public IReadOnlyList<CoachHint> Hints { get; init; } = [];
 
-        /// <summary>The game file's AI line, else B's own line when B is the AI line; built once (the map compares it by reference).</summary>
-        public IReadOnlyList<TrackPoint>? AiLine { get; init; }
 
         public static CompareView Create(LapComparison comparison, IReadOnlyList<LapPoint> a, double timeA, IReadOnlyList<LapPoint> b, double timeB,
             int numberA, int numberB, long lapBId, string? driverB, bool rivalB, double trackLength)
