@@ -30,6 +30,12 @@ public sealed class Spotter
     public static readonly TimeSpan SessionQuiet = TimeSpan.FromSeconds(2);
     public static readonly TimeSpan MaxExtrapolation = TimeSpan.FromSeconds(0.3);
 
+    /// <summary>A rival whose position has not changed for this long has stopped (crash, spin): no speed, no extrapolation.</summary>
+    public static readonly TimeSpan StaleAfter = TimeSpan.FromSeconds(0.5);
+
+    /// <summary>A position change implying more than this is a jump (reset to the box), not driving.</summary>
+    public const double MaxRivalSpeed = 120;
+
     private readonly MotionTracker _motion = new();
     private readonly Dictionary<string, RivalTrack> _rivals = [];
     private readonly Side _left = new(PhraseIds.SpotLeft, PhraseIds.SpotStill, PhraseIds.SpotClearLeft);
@@ -89,9 +95,11 @@ public sealed class Spotter
         {
             if (rival.IsPlayer || rival.InPitLane || rival.Retired || rival.Finished || !rival.Connected) continue;
             if (!_rivals.TryGetValue(rival.Key, out var track)) continue;
-            if ((track.Speed ?? rival.SpeedMs ?? 0) < MinRivalSpeed) continue;
+            // The game's own speed wins (LMU gives one); else the measured one while the position keeps changing.
+            var stale = now - track.Changed > StaleAfter;
+            if ((rival.SpeedMs ?? (stale ? 0 : track.Speed ?? 0)) < MinRivalSpeed) continue;
 
-            var ahead = Math.Min((now - track.Changed).TotalSeconds, MaxExtrapolation.TotalSeconds);
+            var ahead = stale ? 0 : Math.Min((now - track.Changed).TotalSeconds, MaxExtrapolation.TotalSeconds);
             var dx = track.X + track.Vx * ahead - px;
             var dz = track.Z + track.Vz * ahead - pz;
             if (dx * dx + dz * dz > Radius * Radius) continue;
@@ -150,11 +158,12 @@ public sealed class Spotter
 
             if (x == track.X && z == track.Z) continue;
             var dt = (now - track.Changed).TotalSeconds;
-            if (dt is > 0.01 and < 1)
+            var implied = dt > 0 ? Math.Sqrt((x - track.X) * (x - track.X) + (z - track.Z) * (z - track.Z)) / dt : double.PositiveInfinity;
+            if (dt is > 0.01 and < 1 && implied <= MaxRivalSpeed)
             {
                 track.Vx = (x - track.X) / dt;
                 track.Vz = (z - track.Z) / dt;
-                track.Speed = Math.Sqrt(track.Vx * track.Vx + track.Vz * track.Vz);
+                track.Speed = implied;
             }
             else
             {

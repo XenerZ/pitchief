@@ -105,6 +105,26 @@ public sealed class SpotterTests
     }
 
     [Fact]
+    public void A_car_that_stopped_dead_beside_the_track_is_ignored()
+    {
+        // Final review: the rival, ahead at 30 m/s, stops dead 3 m left of the line at z = 250 at 5 s (a crash). The
+        // player (40 m/s) passes it at 6.25 s. Its last speed must not keep it "moving" 0.3 s ahead of where it sits.
+        var calls = Drive(_spotter, 9, (t, _) => [Rival("crashed", -3, Math.Min(100 + 30 * t, 250))]);
+
+        Assert.DoesNotContain(calls, c => c.T > 5.5);
+    }
+
+    [Fact]
+    public void A_live_speed_from_the_game_wins_over_the_last_measured_one()
+    {
+        // LMU gives rival speeds: at 4 s the rival (60 m/s, ahead) stops at z = 180 and the game says 0 m/s. The player
+        // reaches it at 4.5 s; no call may come from its last measured 60 m/s.
+        var calls = Drive(_spotter, 8, (t, _) => t < Settle ? [] : t < 4 ? [Rival("a", -3, 120 + 60 * (t - 3), 60)] : [Rival("a", -3, 180, 0)]);
+
+        Assert.DoesNotContain(calls, c => c.T > 4.2);
+    }
+
+    [Fact]
     public void A_teleport_resets_without_clear()
     {
         var calls = Drive(_spotter, 8, (t, z) => t < 6 ? (t < Settle ? [] : [Rival("a", -3, z, 40)]) : [Rival("a", -3, 0, 40)],
