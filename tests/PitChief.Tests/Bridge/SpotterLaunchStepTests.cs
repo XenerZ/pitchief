@@ -77,4 +77,67 @@ public sealed class SpotterLaunchStepTests : IDisposable
 
         Assert.Equal(limit, UserSettings()["limit_available_games"]!.GetValue<string>());
     }
+
+    private AppSettingsStore Settings(AppSettings settings)
+    {
+        var store = new AppSettingsStore(Path.Combine(_root, "settings.json"));
+        store.Save(settings);
+        return store;
+    }
+
+    private Task RunWithAsync(AppSettingsStore settings)
+        => new SpotterLaunchStep(_store, settings: settings).RunAsync(new LaunchRequest("ASSETTO_64BIT", "Liga"), CancellationToken.None);
+
+    [Fact]
+    public async Task Crew_chief_voice_off_mutes_and_remembers_the_volume()
+    {
+        _store.ApplyOverrides("Liga", new Dictionary<string, JsonNode?> { ["messages_volume"] = 0.7 });
+        var settings = Settings(new AppSettings { CrewChiefVoice = false });
+
+        await RunWithAsync(settings);
+        await RunWithAsync(settings);
+
+        Assert.Equal(0, UserSettings()["messages_volume"]!.GetValue<double>());
+        Assert.Equal(0.7, settings.Load().CrewChiefVolumeBeforeMute);
+    }
+
+    [Fact]
+    public async Task Crew_chief_voice_on_restores_the_volume_once()
+    {
+        _store.ApplyOverrides("Liga", new Dictionary<string, JsonNode?> { ["messages_volume"] = 0.0 });
+        var settings = Settings(new AppSettings { CrewChiefVoice = true, CrewChiefVolumeBeforeMute = 0.7 });
+
+        await RunWithAsync(settings);
+        _store.ApplyOverrides("Liga", new Dictionary<string, JsonNode?> { ["messages_volume"] = 0.4 });
+        await RunWithAsync(settings);
+
+        Assert.Equal(0.4, UserSettings()["messages_volume"]!.GetValue<double>());
+        Assert.Null(settings.Load().CrewChiefVolumeBeforeMute);
+    }
+
+    [Fact]
+    public async Task A_volume_the_profile_did_not_set_is_removed_again()
+    {
+        Assert.False(UserSettings().ContainsKey("messages_volume"));
+        var settings = Settings(new AppSettings { CrewChiefVoice = false });
+
+        await RunWithAsync(settings);
+        Assert.Equal(0, UserSettings()["messages_volume"]!.GetValue<double>());
+
+        settings.Save(settings.Load() with { CrewChiefVoice = true });
+        await RunWithAsync(settings);
+
+        Assert.False(UserSettings().ContainsKey("messages_volume"));
+        Assert.Null(settings.Load().CrewChiefVolumeBeforeMute);
+    }
+
+    [Fact]
+    public async Task Without_settings_the_volume_is_left_alone()
+    {
+        _store.ApplyOverrides("Liga", new Dictionary<string, JsonNode?> { ["messages_volume"] = 0.7 });
+
+        await RunAsync("ASSETTO_64BIT");
+
+        Assert.Equal(0.7, UserSettings()["messages_volume"]!.GetValue<double>());
+    }
 }
