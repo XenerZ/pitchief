@@ -783,7 +783,13 @@
                 // No map of the current detector (never saved, or from an older one): A's own corners.
                 var comparison = Analyzer.Compare(pointsA, pointsB, corners ?? CornerDetector.Detect(pointsA));
                 return CompareView.Create(comparison, pointsA, a.LapTimeSeconds, pointsB, timeB, a.Number, numberB, lapBId, driverB, rivalB, length)
-                    with { SourceB = sourceB, SectorSources = sectorSources, Track = track };
+                    with
+                    {
+                        SourceB = sourceB,
+                        SectorSources = sectorSources,
+                        Track = track,
+                        AiLine = track.AiLine ?? (sourceB == ComparableSource.AiLine ? [.. pointsB.Select(p => new TrackPoint(p.Distance, p.X, p.Z))] : null),
+                    };
             });
 
             if (generation != _compareGeneration || _disposed) return;
@@ -998,9 +1004,8 @@
         /// <summary>The coach's hints for this pair (computed once, with the markers).</summary>
         public IReadOnlyList<CoachHint> Hints { get; init; } = [];
 
-        /// <summary>The game file's AI line, else B's own line when B is the AI line.</summary>
-        public IReadOnlyList<TrackPoint>? AiLine => Track.AiLine
-            ?? (SourceB == ComparableSource.AiLine ? [.. B.Select(p => new TrackPoint(p.Distance, p.X, p.Z))] : null);
+        /// <summary>The game file's AI line, else B's own line when B is the AI line; built once (the map compares it by reference).</summary>
+        public IReadOnlyList<TrackPoint>? AiLine { get; init; }
 
         public static CompareView Create(LapComparison comparison, IReadOnlyList<LapPoint> a, double timeA, IReadOnlyList<LapPoint> b, double timeB,
             int numberA, int numberB, long lapBId, string? driverB, bool rivalB, double trackLength)

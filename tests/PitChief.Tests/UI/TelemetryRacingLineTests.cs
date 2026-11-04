@@ -137,6 +137,23 @@ public sealed class TelemetryRacingLineTests : IDisposable
     }
 
     [Fact]
+    public void Ai_line_tab_does_not_lay_the_map_out_on_every_render()
+    {
+        // Final review: CompareView.AiLine built a new list per access, so every render (cursor) relaid the map out.
+        Seed();
+        Rival("Moyson", "ks_mazda_mx5_cup", 84.2);
+        var cut = RenderWithLapA();
+        cut.InvokeAsync(() => cut.Find("#ref-tab-ai").Click());
+        cut.WaitForElement("#map-ai-toggle");
+        var map = cut.FindComponent<RacingLineMap>();
+        var builds = map.Instance.LayoutBuilds;
+
+        for (var i = 0; i < 5; i++) cut.Render();
+
+        Assert.Equal(builds, map.Instance.LayoutBuilds);
+    }
+
+    [Fact]
     public void Coach_card_comes_right_after_the_map()
     {
         Seed();

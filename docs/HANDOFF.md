@@ -141,7 +141,12 @@ English**. The user writes in Polish; answer in Polish.
 - S3b Task 8 done: `Coach.Hints` (≥ 0.05 s, top 3; rule = largest of brake ≥ 8 m / apex ≥ 3 km/h / throttle ≥ 8 m
   by weight, else line gap entry→apex; mini-sectors mostly inside a losing corner skipped → `LostOnStraight`),
   `CoachCard` (`#coach-card .coach-hint`, click → map/charts range) right under the map (ruling: the user wanted
-  the map first). `CompareView.Hints`. Next: final whole-branch review, then Task 9 (in-game test).
+  the map first). `CompareView.Hints`. 
+- S3b final review (opus, fresh context): no Critical; 4 Important fixed with tests — AI-line map relayout per
+  render (`CompareView.AiLine` now built once), surface fill across edge gaps (surface only for unbroken edges),
+  Optimal/AI cache in `ReferenceCatalog` + corridor rebuilt only after `TrackDataService.RebuildAfterLaps` (5) new laps,
+  coach needs a line gap ≥ 1.5 m. 7 deferred minors are in the ledger (`final-review.md` has the full report).
+  Suite 952/952. Next: Task 9 — rebuild (needs the user's OK to close PitChief), in-game test, smoke report, merge question.
 
 ## S2 in short (what exists now)
 

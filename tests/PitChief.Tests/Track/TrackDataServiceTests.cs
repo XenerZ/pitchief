@@ -102,10 +102,19 @@ public sealed class TrackDataServiceTests : IDisposable
         Assert.Equal(3, _store.TrackModels[("LMU", "ks_monza66-junior")].LapsUsed);
         Assert.Equal(first.Edges!.Line, second.Edges!.Line);
 
+        // One new lap (a live session): the saved corridor still serves; after RebuildAfterLaps new laps it is rebuilt.
         _store.Laps[20] = new StoredLap(20, 1, 9, 63, true, false, 1.0, At);
         _store.Points[20] = _store.Points[10];
         await service.GetAsync(Session("LMU"), Length, CancellationToken.None);
-        Assert.Equal(4, _store.TrackModels[("LMU", "ks_monza66-junior")].LapsUsed);
+        Assert.Equal(3, _store.TrackModels[("LMU", "ks_monza66-junior")].LapsUsed);
+
+        for (var k = 21; k < 20 + TrackDataService.RebuildAfterLaps; k++)
+        {
+            _store.Laps[k] = new StoredLap(k, 1, k, 63, true, false, 1.0, At);
+            _store.Points[k] = _store.Points[10];
+        }
+        await service.GetAsync(Session("LMU"), Length, CancellationToken.None);
+        Assert.Equal(3 + TrackDataService.RebuildAfterLaps, _store.TrackModels[("LMU", "ks_monza66-junior")].LapsUsed);
     }
 
     [Fact]

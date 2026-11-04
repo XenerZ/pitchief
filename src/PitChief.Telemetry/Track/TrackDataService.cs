@@ -38,6 +38,9 @@ public sealed class TrackDataService(ITelemetryStore store, AppSettingsStore set
     public const int PlayerLapCap = 20;
     public const int RivalLapCap = 5;
 
+    /// <summary>New laps after which a saved corridor is rebuilt (one more lap in a live session changes little).</summary>
+    public const int RebuildAfterLaps = 5;
+
     private readonly ConcurrentDictionary<string, TrackGeometry?> _files = new(StringComparer.OrdinalIgnoreCase);
     private readonly TimeProvider _time = time ?? TimeProvider.System;
 
@@ -99,7 +102,9 @@ public sealed class TrackDataService(ITelemetryStore store, AppSettingsStore set
         var count = playerLaps.Count + rivalLaps.Count;
 
         var saved = await store.GetTrackModelAsync(session.Game, session.Track, ct).ConfigureAwait(false);
-        if (saved is not null && saved.LapsUsed == count && Math.Abs(saved.Length - trackLength) <= 0.01 * trackLength)
+        // A saved corridor serves until RebuildAfterLaps new laps (or fewer laps, or another length): not rebuilt per lap.
+        if (saved is not null && count >= saved.LapsUsed && count - saved.LapsUsed < RebuildAfterLaps
+            && Math.Abs(saved.Length - trackLength) <= 0.01 * trackLength)
             return new TrackData(saved.Corridor, null, false);
         if (count < TrackModelBuilder.MinLapsForEdges) return new TrackData(null, null, true);
 

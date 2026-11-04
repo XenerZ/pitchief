@@ -174,6 +174,21 @@ public sealed class RacingLineMapTests : IDisposable
     }
 
     [Fact]
+    public void Edges_with_gaps_draw_no_surface_and_no_chord()
+    {
+        // Final review: each piece of a broken edge was closed on its own, filling wedges across the infield.
+        var e = Edges();
+        var holed = new TrackGeometry(e.Line, [.. e.Left.Select((p, i) => i is > 100 and < 110 ? new EdgePoint(float.NaN, float.NaN) : p)], e.Right,
+            e.Length, TrackGeometrySource.Laps);
+
+        var cut = _ctx.RenderWithServices<RacingLineMap>(p => p.Add(x => x.A, Lap()).Add(x => x.Edges, holed));
+
+        Assert.Empty(cut.FindAll(".track-surface"));
+        Assert.NotEmpty(cut.FindAll(".track-ribbon"));
+        Assert.Equal(3, cut.FindAll(".track-edge").Count);   // left in two pieces, right whole
+    }
+
+    [Fact]
     public void Ai_line_is_toggled_from_the_map()
     {
         var ai = Lap(2).Select(p => new TrackPoint(p.Distance, p.X, p.Z)).ToList();

@@ -74,10 +74,16 @@ public static class Coach
             if (-row.ApexSpeedDiffKmh >= ApexKmh) causes.Add((CoachRule.CarryApexSpeed, -row.ApexSpeedDiffKmh, -row.ApexSpeedDiffKmh / ApexKmh));
             if (throttle is { } th && th >= ThrottleMeters) causes.Add((CoachRule.ThrottleEarlier, th, th / ThrottleMeters));
 
-            var (rule, amount) = causes.Count > 0
-                ? causes.MaxBy(x => x.Weight) is var top ? (top.Rule, top.Amount) : default
-                : (CoachRule.DifferentLine, LineGap(a, b, entry, apex, n));
-            hints.Add(new CoachHint(corner.Number, null, row.TimeLossSeconds, rule, amount, from, to));
+            if (causes.Count > 0)
+            {
+                var top = causes.MaxBy(x => x.Weight);
+                hints.Add(new CoachHint(corner.Number, null, row.TimeLossSeconds, top.Rule, top.Amount, from, to));
+            }
+            else if (LineGap(a, b, entry, apex, n) is var gap && gap >= LineGapMeters)
+            {
+                hints.Add(new CoachHint(corner.Number, null, row.TimeLossSeconds, CoachRule.DifferentLine, gap, from, to));
+            }
+            // No cause found: no hint (its mini-sector is still not reported as a straight).
         }
 
         foreach (var s in sectors)

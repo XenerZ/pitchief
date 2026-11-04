@@ -141,9 +141,28 @@ public sealed class ReferenceCatalog(ITelemetryStore store) : IReferenceCatalog
 
     private static bool Invalid(ReferenceOption o) => o.PlayerLap is { Valid: false } || o.FieldLap?.Lap.Valid == false;
 
+    /// <summary>Built optimal laps and AI lines by their parts: a tab clicked again does not reload every part lap.</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ComparableLap?> _built = new();
+    private const int BuiltCap = 16;
+
     public async Task<ComparableLap?> LoadAsync(ReferenceOption option, double trackLength, CancellationToken ct)
     {
         if (option.Source is ComparableSource.Optimal or ComparableSource.AiLine)
+        {
+            var key = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{option.Source}|{trackLength:0.0}|{string.Join(',', option.Parts.Select(p => $"{p.Source}:{p.SourceId}"))}");
+            if (_built.TryGetValue(key, out var cached)) return cached;
+            var built = await BuildAsync(option, trackLength, ct).ConfigureAwait(false);
+            if (_built.Count >= BuiltCap) _built.Clear();
+            _built[key] = built;
+            return built;
+        }
+
+        return await LoadOneAsync(option, trackLength, ct).ConfigureAwait(false);
+    }
+
+    private async Task<ComparableLap?> BuildAsync(ReferenceOption option, double trackLength, CancellationToken ct)
+    {
         {
             var loaded = new List<ComparableLap>(option.Parts.Count);
             foreach (var part in option.Parts)
@@ -151,6 +170,10 @@ public sealed class ReferenceCatalog(ITelemetryStore store) : IReferenceCatalog
             if (option.Source == ComparableSource.AiLine) return Track.TrackModelBuilder.AiReference(loaded, trackLength);
             return OptimalLapBuilder.Build(loaded, trackLength) is { } optimal ? optimal.Lap with { SectorSources = optimal.Sources } : null;
         }
+    }
+
+    private async Task<ComparableLap?> LoadOneAsync(ReferenceOption option, double trackLength, CancellationToken ct)
+    {
 
         if (option.PlayerLap is { } lap)
         {

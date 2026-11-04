@@ -41,10 +41,6 @@ else
             @if (map.Surface is { } surface)
             {
                 <path class="track-surface" d="@surface" />
-                @foreach (var edge in map.EdgeLines)
-                {
-                    <polyline class="track-edge" points="@edge" />
-                }
             }
             else
             {
@@ -52,6 +48,10 @@ else
                 {
                     <polyline class="track-ribbon" points="@line" />
                 }
+            }
+            @foreach (var edge in map.EdgeLines)
+            {
+                <polyline class="track-edge" points="@edge" />
             }
             @foreach (var s in map.Sectors)
             {
@@ -271,13 +271,12 @@ else
         {
             var left = Lines(edges.Left.Select(e => new LapPoint(0, 0, 0, 0, 0, 0, 0, e.X, e.Z)).ToList(), projection);
             var right = Lines(edges.Right.Select(e => new LapPoint(0, 0, 0, 0, 0, 0, 0, e.X, e.Z)).ToList(), projection);
-            if (left.Count > 0 && right.Count > 0)
-            {
-                edgeLines.Add(string.Join(' ', left));
-                edgeLines.Add(string.Join(' ', right));
-                // Both edges as closed rings, filled even-odd: the asphalt between them.
-                surface = "M " + string.Join(" Z M ", left.Concat(right).Select(l => l.Replace(" ", " L "))) + " Z";
-            }
+            edgeLines.AddRange(left);
+            edgeLines.AddRange(right);
+            // Both edges as closed rings, filled even-odd: the asphalt between them. Only for unbroken edges: a ring
+            // closed across a gap would fill a wedge of the infield; with gaps the plain ribbon stays under A.
+            if (left.Count == 1 && right.Count == 1)
+                surface = "M " + left[0].Replace(" ", " L ") + " Z M " + right[0].Replace(" ", " L ") + " Z";
         }
         var ai = AiLine is null ? [] : Lines(AiLine.Select(p => new LapPoint(p.Distance, 0, 0, 0, 0, 0, 0, p.X, p.Z)).ToList(), projection);
 

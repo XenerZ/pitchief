@@ -82,6 +82,10 @@ public sealed class CoachTests
     }
 
     [Fact]
+    public void Corner_without_a_cause_is_not_a_different_line_of_zero_metres()
+        => Assert.Empty(Hints([Row(1, 100, 0.12)]));   // same line, no braking / apex / throttle difference
+
+    [Fact]
     public void Optimal_b_without_pedals_gives_speed_based_hints()
     {
         // B has no pedals (optimal / AI line): the comparison has no brake or throttle distances, the coach does not fail.

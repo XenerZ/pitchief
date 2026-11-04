@@ -200,6 +200,20 @@ public sealed class ReferenceCatalogTests
     }
 
     [Fact]
+    public async Task Optimal_is_built_once_for_the_same_laps()
+    {
+        // Final review: every click on the tab reloaded every part lap.
+        var list = await _catalog.ListAsync(_a, _session, default);
+        await _catalog.LoadAsync(list.Optimal!, Length, default);
+        var reads = _store.PointReads;
+
+        var again = await _catalog.ListAsync(_a, _session, default);
+        Assert.NotNull(await _catalog.LoadAsync(again.Optimal!, Length, default));
+
+        Assert.Equal(reads, _store.PointReads);
+    }
+
+    [Fact]
     public async Task Player_only_track_offers_optimal_but_no_ai_line()
     {
         var list = await _catalog.ListAsync(_a, _session, default);
