@@ -4,5 +4,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
+    <ProjectReference Include="..\PitChief.Telemetry\PitChief.Telemetry.csproj" />
   </ItemGroup>
 </Project>
