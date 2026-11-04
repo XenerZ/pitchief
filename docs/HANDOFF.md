@@ -57,7 +57,9 @@ English**. The user writes in Polish; answer in Polish.
   `#map-show-a` / `#map-show-b` hide or show a lap (lines, marks, dot) — e.g. compare A with the AI line only.
 - **Next: S3c** — a racing line computed from the track (not from the player's laps): minimum curvature within the
   edges (AC fast_lane.ai; LMU learned corridor) + speed profile from the car's grip measured from telemetry →
-  theoretical lap, braking points, B reference and map line. Needs a short design approved by the user first.
+  theoretical lap, braking points, B reference and map line. Design agreed (minimum curvature; car limits from telemetry as a named `CarPerformance`
+  profile for a future car-setup module; analysis only). **Spec written, waiting for the user's review:**
+  `docs/superpowers/specs/2026-11-04-pitchief-s3c-ideal-line-design.md`. Then the plan.
   After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)
