@@ -1,5 +1,6 @@
-@* PitChief's own title bar: the host hides the system one (WindowChrome). The drag area moves the window, a double click
-   maximizes or restores it; the caption buttons go through IWindowChrome, so Close keeps the host's close behaviour. *@
+@* PitChief's own title bar: the host hides the system one (WindowChrome). Every left press on the drag area goes to the
+   host, which moves the window or, on a double click, maximizes or restores it; the caption buttons go through
+   IWindowChrome, so Close keeps the host's close behaviour. *@
 @implements IDisposable
 @inject IWindowChrome Chrome
 @inject AppState State
@@ -51,13 +52,12 @@
         State.Changed -= OnAppStateChanged;
     }
 
-    // Left button only. The second press of a double click arrives with Detail 2: maximize/restore instead of dragging
-    // (the drag's modal move loop would swallow a separate dblclick event).
+    // Left button only. Not the browser's click count (Detail): after the first press Windows' move loop holds the mouse
+    // and the browser never sees it go up, so a double click often arrives as two single presses — the window then
+    // dragged and maximized at once and jumped. The host decides from the press times and positions.
     private void OnDragAreaMouseDown(MouseEventArgs e)
     {
-        if (e.Button != 0) return;
-        if (e.Detail >= 2) Chrome.ToggleMaximize();
-        else Chrome.BeginDrag();
+        if (e.Button == 0) Chrome.PressCaption();
     }
 
     private void OnWindowStateChanged() => _ = InvokeAsync(() =>

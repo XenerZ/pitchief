@@ -95,6 +95,10 @@ English**. The user writes in Polish; answer in Polish.
   button `#map-ideal-toggle` overlays the computed ideal line (dashed `.line-ideal`). Playback camera follows A's
   dot smoothly (centred every step, zooms to ±150 m from the whole track; player tick 33 ms). The AI-line backend
   stays in the code, unused. Flaky once: `TelemetryPageTests.Corner_table_sorted_by_loss_and_click_moves_cursor`.
+- Title bar double click fixed (user 2026-11-04: the window jumped). The first press hands the mouse to Windows'
+  move loop, so the browser's click count (Detail) is unreliable; `TitleBar` now sends every left press to
+  `IWindowChrome.PressCaption()` (was `BeginDrag`) and the host decides with `UI/CaptionClicks` (system double-click
+  time and rectangle): double click → maximize/restore, otherwise drag.
   After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)

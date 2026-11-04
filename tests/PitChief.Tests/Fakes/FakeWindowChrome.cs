@@ -21,7 +21,7 @@ public sealed class FakeWindowChrome : IWindowChrome
 
     public void Close() => Calls.Add("Close");
 
-    public void BeginDrag() => Calls.Add("BeginDrag");
+    public void PressCaption() => Calls.Add("Press");
 
     public void ShowSystemMenu() => Calls.Add("ShowSystemMenu");
 

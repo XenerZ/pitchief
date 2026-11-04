@@ -40,19 +40,19 @@ public sealed class GlassLayoutTests : IDisposable
     }
 
     [Fact]
-    public void Pressing_the_drag_area_drags_and_double_click_toggles_maximize()
+    public void Every_left_press_on_the_drag_area_goes_to_the_host()
     {
+        // User 2026-11-04: double click made the window jump. The browser's click count is unreliable once the first
+        // press entered Windows' move loop; the host decides drag or maximize from the press times (CaptionClicks).
         var cut = _ctx.RenderWithServices<TitleBar>();
         var drag = cut.Find("#titlebar-drag");
 
         drag.MouseDown(new MouseEventArgs { Button = 0, Detail = 1 });
-        Assert.Equal(["BeginDrag"], _ctx.WindowChrome.Calls);
-
         drag.MouseDown(new MouseEventArgs { Button = 0, Detail = 2 });
-        Assert.Equal(["BeginDrag", "ToggleMaximize"], _ctx.WindowChrome.Calls);
+        Assert.Equal(["Press", "Press"], _ctx.WindowChrome.Calls);
 
         drag.MouseDown(new MouseEventArgs { Button = 2, Detail = 1 }); // right button: nothing
-        Assert.Equal(["BeginDrag", "ToggleMaximize"], _ctx.WindowChrome.Calls);
+        Assert.Equal(["Press", "Press"], _ctx.WindowChrome.Calls);
     }
 
     [Fact]

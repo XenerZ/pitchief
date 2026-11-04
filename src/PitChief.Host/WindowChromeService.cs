@@ -19,7 +19,11 @@ public sealed partial class WindowChromeService : IWindowChrome
     private const int WM_NCLBUTTONDOWN = 0x00A1;
     private const int HTCAPTION = 2;
 
+    private const int SM_CXDOUBLECLK = 36;
+    private const int SM_CYDOUBLECLK = 37;
+
     private Window? _window;
+    private readonly CaptionClicks _clicks = new((int)GetDoubleClickTime(), GetSystemMetrics(SM_CXDOUBLECLK), GetSystemMetrics(SM_CYDOUBLECLK));
     private volatile bool _maximized;
     private volatile bool _active;
 
@@ -81,10 +85,16 @@ public sealed partial class WindowChromeService : IWindowChrome
     // The window's own Close: OnClosing hides to the tray while CrewChief runs, or starts the normal exit.
     public void Close() => Post(window => window.Close());
 
-    // As the system caption does: hand the pressed button to Windows' move loop, which also gives edge snapping and
-    // drag-to-restore from maximized.
-    public void BeginDrag() => Post(window =>
+    // As the system caption does: a double click (system time and distance) maximizes or restores; any other press
+    // hands the button to Windows' move loop, which also gives edge snapping and drag-to-restore from maximized.
+    public void PressCaption() => Post(window =>
     {
+        if (GetCursorPos(out var cursor) && _clicks.Press(Environment.TickCount64, cursor.X, cursor.Y))
+        {
+            if (window.WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(window);
+            else SystemCommands.MaximizeWindow(window);
+            return;
+        }
         if (Mouse.LeftButton != MouseButtonState.Pressed) return; // released before the command arrived: no drag
         var hwnd = new WindowInteropHelper(window).Handle;
         if (hwnd == 0) return;
@@ -103,6 +113,12 @@ public sealed partial class WindowChromeService : IWindowChrome
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool ReleaseCapture();
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetDoubleClickTime();
+
+    [LibraryImport("user32.dll")]
+    private static partial int GetSystemMetrics(int index);
 
     [LibraryImport("user32.dll")]
     private static partial nint SendMessageW(nint hWnd, int msg, nint wParam, nint lParam);

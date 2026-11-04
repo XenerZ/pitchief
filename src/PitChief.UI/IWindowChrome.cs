@@ -33,8 +33,11 @@ public interface IWindowChrome
     /// <summary>Closes the window the same way the system close button would (hide to tray, or exit).</summary>
     void Close();
 
-    /// <summary>Starts moving the window with the mouse; call while the left button is pressed on the drag area.</summary>
-    void BeginDrag();
+    /// <summary>
+    /// The left button went down on the title bar's drag area: the host maximizes or restores on a double click (system
+    /// double-click time and distance, <see cref="CaptionClicks"/>), otherwise starts moving the window with the mouse.
+    /// </summary>
+    void PressCaption();
 
     /// <summary>Opens the window's system menu (restore, move, size, ..., close) at the mouse, as a right click on a caption does.</summary>
     void ShowSystemMenu();
