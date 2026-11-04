@@ -173,6 +173,8 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Open items
 
+0. **S4a deferred minors (final review 2026-11-05)**: device index shift when a device caps query fails / 31-char names; Test voice can overlap race calls, audio-down fields not synchronised; no lateral hysteresis in the spotter (~6 m aside); spotter sides not reset when the player stops dead; Voice section shows the CrewChief note twice; `messages_volume` not in `SpotterLaunchStep.ManagedKeys`; spec §5 "no rival data → info in Settings" missing; `RadioService._stop` CTS not disposed. Full review: `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/final-review.md` (git-ignored).
+
 1. **Gaps not re-checked in game**: `33b367e` times gaps from positions and shows "Do auta przed" before "Do lidera";
    the user merged without checking. Check them at the next AC session. PitChief was still running a build from
    before that fix — rebuild and restart only with the user's OK.
