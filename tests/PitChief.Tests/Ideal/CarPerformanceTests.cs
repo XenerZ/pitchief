@@ -119,4 +119,16 @@ public sealed class CarPerformanceTests
 
         Assert.InRange(car.Lateral(120 / 3.6), 4.2, 6.6);
     }
+
+    [Fact]
+    public void Bins_with_only_a_few_samples_take_their_neighbours()
+    {
+        // Monza junior: at 160–180 km/h there are no corners, only a slight bend on a straight (a few samples at ~0.3 g).
+        // Those must not set the car's grip at that speed; the corners at lower speed do.
+        var corners = Drive(25, new Arc(60, 300));                                     // 90 km/h, 10.4 m/s²
+        var straight = Drive(48, new Straight(0.01, 48.2), new Arc(3000, 0.3), new Straight(0.01, 48.4));   // ~173 km/h, ~0.08 g, few points
+        var car = CarPerformanceBuilder.Build([corners, straight, corners, straight]);
+
+        Assert.True(car.Lateral(170 / 3.6) > 0.8 * car.Lateral(25), $"{car.Lateral(170 / 3.6):0.0} vs {car.Lateral(25):0.0}");
+    }
 }

@@ -77,6 +77,12 @@ public static class CarPerformanceBuilder
     public const double TopSpeedPercentile = 99;
     public const double MaxG = 3;
     private const double CorneringMs2 = 0.5;
+
+    /// <summary>Lateral samples count as cornering from this share of the car's overall lateral limit (a bend on a straight does not).</summary>
+    public const double CorneringShare = 0.5;
+
+    /// <summary>A bin with fewer samples is treated as empty (takes its neighbours).</summary>
+    public const int MinSamples = 10;
     private const double LongitudinalMs2 = 0.2;
     private const int Span = 2;
 
@@ -107,6 +113,13 @@ public static class CarPerformanceBuilder
             }
         }
 
+        // Only real cornering sets the grip: samples under half of the overall limit (a bend on a straight) are dropped.
+        var allLateral = lat.SelectMany(l => l).ToList();
+        if (allLateral.Count > 0)
+        {
+            var floor = CorneringShare * Pct(allLateral, Percentile);
+            for (var k = 0; k < bins; k++) lat[k].RemoveAll(v => v < floor);
+        }
         var latG = Fill(lat, CarPerformance.EstimatedLateralG);
         var brakeG = Fill(brake, CarPerformance.EstimatedBrakingG);
         var accelG = Fill(accel, CarPerformance.EstimatedAccelerationG);
@@ -134,7 +147,7 @@ public static class CarPerformanceBuilder
     /// <summary>Each bin's percentile in g (≤ <see cref="MaxG"/>), empty bins linear between their neighbours.</summary>
     private static double[] Fill(List<double>[] samples, double fallbackG)
     {
-        var g = samples.Select(s => s.Count == 0 ? double.NaN : Math.Min(Pct(s, Percentile) / CarPerformance.G, MaxG)).ToArray();
+        var g = samples.Select(s => s.Count < MinSamples ? double.NaN : Math.Min(Pct(s, Percentile) / CarPerformance.G, MaxG)).ToArray();
         var known = Enumerable.Range(0, g.Length).Where(k => double.IsFinite(g[k])).ToList();
         if (known.Count == 0) return [.. g.Select(_ => fallbackG)];
         for (var k = 0; k < g.Length; k++)
