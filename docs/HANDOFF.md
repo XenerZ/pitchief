@@ -83,7 +83,14 @@ English**. The user writes in Polish; answer in Polish.
 - S3c Task 5 done: Telemetry tab `#ref-tab-ideal` (enabled once `IIdealLineService` returns a lap — computed in the
   background on lap A selection, `_ideal`), `#ideal-summary` (time, potential, "zmierzone (n okr.)"/"szacunkowe"),
   B label "Idealna"; `ReferenceTab.Ideal`; the comparison uses the service's lap instead of the catalog. Checked
-  visually with the real lap and file. Next: final whole-branch review, then Task 6 (in-game test).
+  visually with the real lap and file. 
+- S3c final review (opus, fresh context): solver maths checked by hand (band, border, fixed rows), a 6.1 km
+  uneven loop solves in ~0.8 s. Fixed with tests: NaN corridor line points (bridged ≤ 3 %, else EdgeGap) — they
+  gave a 0:00 ideal lap; "Measured" label with estimated values; stale cache (key now has the edges' shape and the
+  newest lap id); NotALoop/EdgeGap logged. Deferred minors in the ledger (one hint for every reason, no sign of
+  the 400-iteration cap, Locate assumes the reference starts at 0, coarse curvature on 7 km tracks).
+  Suite 996/996. Next: Task 6 — in-game test (needs the user's OK to restart PitChief), then the merge question
+  (`feat/map-player` + `feat/s3c-ideal-line`; this branch contains both).
   After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)

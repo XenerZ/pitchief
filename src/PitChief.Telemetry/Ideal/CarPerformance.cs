@@ -97,21 +97,27 @@ public static class CarPerformanceBuilder
         var lat = Lists(bins);
         var brake = Lists(bins);
         var accel = Lists(bins);
+        var lapsWithSamples = 0;
         foreach (var lap in used)
         {
+            var gave = false;
             for (var i = Span; i < lap.Count - Span; i++)
             {
                 var (a, p, b) = (lap[i - Span], lap[i], lap[i + Span]);
-                if (!Finite(a) || !Finite(p) || !Finite(b) || b.Time <= a.Time) continue;
+                if (!Timed(a) || !Timed(p) || !Timed(b) || b.Time <= a.Time) continue;
+                gave = true;
                 var v = p.SpeedKmh / 3.6;
                 var bin = Math.Min((int)(p.SpeedKmh / BinKmh), bins - 1);
                 var ax = (b.SpeedKmh - a.SpeedKmh) / 3.6 / (b.Time - a.Time);
                 if (ax < -LongitudinalMs2) brake[bin].Add(-ax);
                 else if (ax > LongitudinalMs2) accel[bin].Add(ax);
+                if (!Placed(a) || !Placed(p) || !Placed(b)) continue;   // lateral needs the driven line
                 var ay = v * v * Curvature(a, p, b);
                 if (ay > CorneringMs2) lat[bin].Add(ay);
             }
+            if (gave) lapsWithSamples++;
         }
+        if (lapsWithSamples < MinLaps) return CarPerformance.EstimatedUpTo(top, lapsWithSamples);
 
         // Only real cornering sets the grip: samples under half of the overall limit (a bend on a straight) are dropped.
         var allLateral = lat.SelectMany(l => l).ToList();
@@ -124,12 +130,14 @@ public static class CarPerformanceBuilder
         var brakeG = Fill(brake, CarPerformance.EstimatedBrakingG);
         var accelG = Fill(accel, CarPerformance.EstimatedAccelerationG);
         var result = Enumerable.Range(0, bins).Select(k => new PerformanceBin(k * BinKmh, latG[k], brakeG[k], accelG[k])).ToList();
-        return new CarPerformance(result, top, PerformanceSource.Measured, used.Count);
+        return new CarPerformance(result, top, PerformanceSource.Measured, lapsWithSamples);
     }
 
     private static List<double>[] Lists(int n) => [.. Enumerable.Range(0, n).Select(_ => new List<double>())];
 
-    private static bool Finite(LapPoint p) => float.IsFinite(p.SpeedKmh) && float.IsFinite(p.Time) && float.IsFinite(p.X) && float.IsFinite(p.Z);
+    private static bool Timed(LapPoint p) => float.IsFinite(p.SpeedKmh) && float.IsFinite(p.Time);
+
+    private static bool Placed(LapPoint p) => float.IsFinite(p.X) && float.IsFinite(p.Z);
 
     /// <summary>1 / radius of the circle through three points (0 when they are in a line).</summary>
     private static double Curvature(LapPoint a, LapPoint b, LapPoint c)

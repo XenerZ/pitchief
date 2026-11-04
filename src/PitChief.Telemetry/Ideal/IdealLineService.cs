@@ -29,6 +29,23 @@ public sealed class IdealLineService(ITrackDataService track, ITelemetryStore st
     private readonly ConcurrentDictionary<string, IdealResult> _built = new();
     private const int BuiltCap = 16;
 
+    /// <summary>
+    /// A cheap summary of the track's shape (the line's position and the width between the edges at every ~64th point):
+    /// a rebuilt corridor of the same size but another shape gives another key.
+    /// </summary>
+    private static double Fingerprint(TrackGeometry g)
+    {
+        var sum = 0.0;
+        var step = Math.Max(1, g.Line.Count / 64);
+        for (var i = 0; i < g.Line.Count; i += step)
+        {
+            var (p, l, r) = (g.Line[i], g.Left[i], g.Right[i]);
+            if (float.IsFinite(p.X) && float.IsFinite(p.Z)) sum += Math.Abs(p.X) + Math.Abs(p.Z);
+            if (float.IsFinite(l.X) && float.IsFinite(r.X)) sum += (l.X - r.X) * (double)(l.X - r.X) + (l.Z - r.Z) * (double)(l.Z - r.Z);
+        }
+        return sum;
+    }
+
     public async Task<IdealResult> GetAsync(StoredSession session, double trackLength, CancellationToken ct)
     {
         try
@@ -44,8 +61,9 @@ public sealed class IdealLineService(ITrackDataService track, ITelemetryStore st
                 laps.AddRange((await store.GetLapsAsync(s.Id, ct).ConfigureAwait(false))
                     .Where(l => !l.Partial && !l.Pit).OrderBy(l => l.LapTimeSeconds).Take(LapCap));
 
+            var newest = laps.Count == 0 ? 0 : laps.Max(l => l.Id);
             var key = string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"{session.Game}|{session.Track}|{session.Car}|{edges.Source}|{edges.Line.Count}|{edges.Length:0.0}|{laps.Count}|{trackLength:0.0}");
+                $"{session.Game}|{session.Track}|{session.Car}|{edges.Source}|{edges.Line.Count}|{edges.Length:0.0}|{Fingerprint(edges):0.000}|{laps.Count}|{newest}|{trackLength:0.0}");
             if (_built.TryGetValue(key, out var cached)) return cached;
 
             var points = new List<IReadOnlyList<LapPoint>>(laps.Count);
@@ -60,6 +78,7 @@ public sealed class IdealLineService(ITrackDataService track, ITelemetryStore st
             }
             else
             {
+                logger.LogInformation("No ideal line for {Game} {Track}: {Reason}", session.Game, session.Track, reason);
                 result = new IdealResult(null, reason ?? IdealUnavailable.Failed);
             }
 

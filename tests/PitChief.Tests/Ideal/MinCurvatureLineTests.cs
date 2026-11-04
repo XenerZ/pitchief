@@ -165,4 +165,20 @@ public sealed class MinCurvatureLineTests
         }
         Assert.All(path.Curvature, k => Assert.InRange(Math.Abs(k), 0.98 / 305, 1.02 / 305));
     }
+
+    [Fact]
+    public void Missing_reference_points_are_bridged_not_turned_into_nan()
+    {
+        // Final review: a learned corridor has NaN line points where fewer than 3 laps had positions.
+        var track = Track(Circle(300), 6, 6);
+        var line = track.Line.Select((p, i) => i is >= 200 and < 203 ? new TrackPoint(float.NaN, float.NaN, float.NaN) : p).ToList();
+        var edgesL = track.Left.Select((p, i) => i is >= 200 and < 203 ? new EdgePoint(float.NaN, float.NaN) : p).ToList();
+        var edgesR = track.Right.Select((p, i) => i is >= 200 and < 203 ? new EdgePoint(float.NaN, float.NaN) : p).ToList();
+
+        var path = MinCurvatureLine.Solve(new TrackGeometry(line, edgesL, edgesR, track.Length, TrackGeometrySource.Laps), out var why);
+
+        Assert.Null(why);
+        Assert.True(double.IsFinite(path!.Length) && path.Length > 1800);
+        Assert.All(path.Points, p => Assert.True(double.IsFinite(p.X) && double.IsFinite(p.Z)));
+    }
 }

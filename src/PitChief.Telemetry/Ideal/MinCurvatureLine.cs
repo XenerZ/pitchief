@@ -33,9 +33,12 @@ public sealed record IdealPath(
 /// <summary>
 /// The minimum-curvature line within the track (spec S3c §2.2): every point may move sideways along the reference
 /// line's normal within the edges less <see cref="Margin"/>; the line minimises ∫κ² ds = Σ κ_i²·ds_i. As in the TUM
-/// minimum-curvature method, κ is linearised around the current line and the weighted least squares are solved for the
-/// whole line at once (conjugate gradients, matrix-free), the bounds by an active set, then re-linearised until the
-/// largest move is under <see cref="Tolerance"/> or after <see cref="MaxIterations"/>.
+/// minimum-curvature method, κ is linearised around the current line and the damped least squares are solved for the
+/// whole line at once (cyclic pentadiagonal system, direct O(N) solve), the bounds by an active set; adaptive
+/// Levenberg-Marquardt with a step cap of <see cref="MaxStep"/>, until a taken step moves less than
+/// <see cref="Tolerance"/> at the lowest damping or after <see cref="MaxIterations"/>. Reference points without a
+/// position (a learned corridor where too few laps passed) are bridged when they are under
+/// <see cref="MaxGapShare"/> of the line.
 /// </summary>
 public static class MinCurvatureLine
 {
@@ -64,12 +67,23 @@ public static class MinCurvatureLine
             reason = IdealUnavailable.NoEdges;
             return null;
         }
+        var refLine = Bridge(track.Line, out var missing);
+        if (refLine is null)
+        {
+            reason = IdealUnavailable.NoEdges;
+            return null;
+        }
+        if (missing > MaxGapShare * n)
+        {
+            reason = IdealUnavailable.EdgeGap;
+            return null;
+        }
 
         // A closed loop: the last point is about one step from the first.
         var steps = new double[n];
-        for (var i = 0; i < n; i++) steps[i] = Dist(track.Line[i], track.Line[(i + 1) % n]);
+        for (var i = 0; i < n; i++) steps[i] = Dist(refLine[i], refLine[(i + 1) % n]);
         var median = steps.Take(n - 1).OrderBy(s => s).ElementAt((n - 1) / 2);
-        if (!(median > 0) || steps[n - 1] > 3 * median)
+        if (!(median > 0) || !double.IsFinite(steps.Sum()) || steps[n - 1] > 3 * median)
         {
             reason = IdealUnavailable.NotALoop;
             return null;
@@ -81,8 +95,8 @@ public static class MinCurvatureLine
         var wr = new double[n];
         for (var i = 0; i < n; i++)
         {
-            var (nx, nz) = Normal(track.Line[(i - 1 + n) % n], track.Line[(i + 1) % n]);
-            var p = track.Line[i];
+            var (nx, nz) = Normal(refLine[(i - 1 + n) % n], refLine[(i + 1) % n]);
+            var p = refLine[i];
             var (l, r) = (track.Left[i], track.Right[i]);
             wr[i] = float.IsFinite(r.X) && float.IsFinite(r.Z) ? (r.X - p.X) * nx + (r.Z - p.Z) * nz : double.NaN;
             wl[i] = float.IsFinite(l.X) && float.IsFinite(l.Z) ? -((l.X - p.X) * nx + (l.Z - p.Z) * nz) : double.NaN;
@@ -115,7 +129,7 @@ public static class MinCurvatureLine
             var s = k * h;
             while (seg < n - 1 && segStart + steps[seg] < s) segStart += steps[seg++];
             var f = steps[seg] > 0 ? (s - segStart) / steps[seg] : 0;
-            var (a, b) = (track.Line[seg], track.Line[(seg + 1) % n]);
+            var (a, b) = (refLine[seg], refLine[(seg + 1) % n]);
             rx[k] = a.X + (b.X - a.X) * f;
             rz[k] = a.Z + (b.Z - a.Z) * f;
             var dB = seg == n - 1 ? a.Distance + steps[seg] : b.Distance;
@@ -400,6 +414,35 @@ public static class MinCurvatureLine
         var (tx, tz) = ((double)b.X - a.X, (double)b.Z - a.Z);
         var t = Math.Sqrt(tx * tx + tz * tz);
         return t > 0 ? (-tz / t, tx / t) : (0, 0);
+    }
+
+    /// <summary>
+    /// The reference line with points that have no position filled in linearly between the nearest ones that do (by
+    /// index, cyclic); <paramref name="missing"/> = how many were filled; null when no point has a position.
+    /// </summary>
+    private static List<TrackPoint>? Bridge(IReadOnlyList<TrackPoint> line, out int missing)
+    {
+        var n = line.Count;
+        static bool Ok(TrackPoint p) => float.IsFinite(p.X) && float.IsFinite(p.Z) && float.IsFinite(p.Distance);
+        var known = Enumerable.Range(0, n).Where(i => Ok(line[i])).ToList();
+        missing = n - known.Count;
+        if (known.Count == 0) return null;
+        if (missing == 0) return [.. line];
+        var result = new List<TrackPoint>(n);
+        for (var i = 0; i < n; i++)
+        {
+            if (Ok(line[i])) { result.Add(line[i]); continue; }
+            var before = known.LastOrDefault(k => k < i, known[^1]);
+            var after = known.FirstOrDefault(k => k > i, known[0]);
+            var span = (after - before + n) % n;
+            var f = span == 0 ? 0 : (double)((i - before + n) % n) / span;
+            var (a, b) = (line[before], line[after]);
+            // Across the start line the next known point's distance wraps: continue at the line's mean step instead.
+            var meanStep = known.Count > 1 && known[^1] > known[0] ? (line[known[^1]].Distance - line[known[0]].Distance) / (known[^1] - known[0]) : 0;
+            var db = b.Distance >= a.Distance ? b.Distance : a.Distance + span * meanStep;
+            result.Add(new TrackPoint((float)(a.Distance + (db - a.Distance) * f), (float)(a.X + (b.X - a.X) * f), (float)(a.Z + (b.Z - a.Z) * f)));
+        }
+        return result;
     }
 
     /// <summary>The longest run of NaN widths (cyclic), in metres of the reference line.</summary>

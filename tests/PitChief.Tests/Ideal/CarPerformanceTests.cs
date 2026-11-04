@@ -131,4 +131,26 @@ public sealed class CarPerformanceTests
 
         Assert.True(car.Lateral(170 / 3.6) > 0.8 * car.Lateral(25), $"{car.Lateral(170 / 3.6):0.0} vs {car.Lateral(25):0.0}");
     }
+
+    [Fact]
+    public void Laps_without_positions_still_give_braking_and_acceleration()
+    {
+        // Final review: longitudinal samples needed X/Z, so such laps gave all-estimated values labelled "Measured".
+        var laps = Enumerable.Range(0, 3).Select(_ => (IReadOnlyList<LapPoint>)[.. TestLap().Select(p => p with { X = float.NaN, Z = float.NaN })]).ToList();
+
+        var car = CarPerformanceBuilder.Build(laps);
+
+        Assert.Equal(8, car.Braking(30), 8 * 0.05);
+        Assert.Equal(1.2 * G, car.Lateral(25), 3);   // no positions: lateral grip stays the estimate
+    }
+
+    [Fact]
+    public void Laps_that_give_no_samples_are_estimated()
+    {
+        var laps = Enumerable.Range(0, 3).Select(_ => (IReadOnlyList<LapPoint>)[.. TestLap().Select(p => p with { Time = float.NaN })]).ToList();
+
+        var car = CarPerformanceBuilder.Build(laps);
+
+        Assert.Equal(PerformanceSource.Estimated, car.Source);
+    }
 }
