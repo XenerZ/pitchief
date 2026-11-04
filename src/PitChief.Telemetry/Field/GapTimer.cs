@@ -13,12 +13,20 @@ public sealed class GapTimer
     /// <summary>A car not seen for this long starts a fresh history (it left, or jumped).</summary>
     public static readonly TimeSpan Absence = TimeSpan.FromSeconds(5);
 
+    /// <summary>
+    /// How long the lap counter may lag (or lead) the distance reset. A correction still standing after this is not a lag:
+    /// the counter is right and the earlier distances were a lap off (AC: a car gridded behind the line crosses it without
+    /// the counter counting), so the car's history is moved onto the counter.
+    /// </summary>
+    public static readonly TimeSpan CounterLag = TimeSpan.FromSeconds(2);
+
     private readonly Dictionary<string, Car> _cars = [];
 
     private sealed class Car
     {
         public readonly List<(double Distance, DateTimeOffset At)> History = [];
         public double Offset;
+        public DateTimeOffset OffsetSince;
     }
 
     public void Observe(string driverKey, int lap, double lapDistance, double trackLength, DateTimeOffset at)
@@ -43,6 +51,15 @@ public sealed class GapTimer
             var last = car.History[^1].Distance;
             while (distance - last > trackLength / 2) { distance -= trackLength; car.Offset -= trackLength; }
             while (distance - last < -trackLength / 2) { distance += trackLength; car.Offset += trackLength; }
+        }
+
+        if (car.Offset == 0) car.OffsetSince = at;
+        else if (at - car.OffsetSince > CounterLag)
+        {
+            for (var i = 0; i < car.History.Count; i++) car.History[i] = (car.History[i].Distance - car.Offset, car.History[i].At);
+            distance -= car.Offset;
+            car.Offset = 0;
+            car.OffsetSince = at;
         }
 
         car.History.Add((distance, at));
