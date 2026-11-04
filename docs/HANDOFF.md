@@ -55,11 +55,11 @@ English**. The user writes in Polish; answer in Polish.
   from the user: the spotter speaks pre-generated, saved phrases, not live synthesis** — the spec extends this to the
   engineer (numbers assembled from recorded pieces, like CrewChief) and keeps live Piper only for the free-text
   conversation answers in S4b (flagged in spec §1 for the user to confirm). Stages: S4a (phrase pack + spotter +
-  engineer + playback + Settings), S4b (conversation), S4c (CrewChief removal). Next step after approval: the S4a plan.
+  engineer + playback + Settings), S4b (conversation), S4c (CrewChief removal). The user approved the spec (2026-11-04; the conversation-voice question in spec §1 is still open — default: live Piper in S4b). **S4a plan written:** `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md` (11 tasks; stops for consent: Piper + voice downloads in Task 3, NAudio in Task 8), waiting for the user's review and choice of execution mode.
 
 ## Current work
 
-- S4 spec waiting for the user's review (no code yet). `master` has S1–S3c. PitChief was last started from the merged build (2026-11-04 16:17).
+- S4a plan waiting for the user's review (no code yet). `master` has S1–S3c. PitChief was last started from the merged build (2026-11-04 16:17).
 
 ## S3c and the map player in short (what exists now)
 
