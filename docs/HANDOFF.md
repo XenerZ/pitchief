@@ -130,7 +130,14 @@ English**. The user writes in Polish; answer in Polish.
   PitChief runs, build the host with `-o` to a scratch folder (its bin is locked). 
 - S3b Task 6 done: `ReferenceTab.Optimal/AiLine`, `ReferenceList.Optimal/AiLine` (time NaN until loaded),
   `ReferenceOption.Parts`, `ComparableLap.SectorSources`; `LoadAsync` builds the optimal (A + Mine valid + same-car
-  rivals ≤ 5 each) or the AI line (one best per same-car rival, ≥ 3). Next: Task 7 (UI).
+  rivals ≤ 5 each) or the AI line (one best per same-car rival, ≥ 3). 
+- S3b Task 7 done: Telemetry tabs `#ref-tab-optimal` / `#ref-tab-ai` (disabled with hints), `#optimal-summary`
+  (time + potential vs the best valid player lap), mini-sector `.mini-sector-source` column, B label "Optymalne" /
+  "Linia AI"; track data fetched in `CompareAsync` (`CompareView.Track`, `SourceB`, `SectorSources`, `TimeB` from the
+  loaded lap). `RacingLineMap` + `Edges` (even-odd `.track-surface` + two `.track-edge`, `svg.has-edges` → 11 px
+  sector band), `AiLine` (dashed `.line-ai`, toggle `#map-ai-toggle`, off by default), `EdgesNote` (`#map-edges-note`).
+  Settings → PitChief: `#pc-ac-folder` (needs content/tracks, no restart). Checked visually with the real Monza file.
+  Next: Task 8 (coach).
 
 ## S2 in short (what exists now)
 

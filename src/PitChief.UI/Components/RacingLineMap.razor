@@ -22,22 +22,49 @@ else
         {
             <span class="key key-b"><i class="swatch"></i>@LabelB</span>
         }
+        @if (map.AiLine.Count > 0)
+        {
+            <button id="map-ai-toggle" type="button" class="key key-ai small @(_showAi ? "active" : null)" aria-pressed="@(_showAi ? "true" : "false")"
+                    @onclick="() => _showAi = !_showAi"><i class="swatch"></i>@T["MapAiToggle"]</button>
+        }
     </div>
+    @if (EdgesNote is { } note)
+    {
+        <p id="map-edges-note" class="hint">@note</p>
+    }
     <div class="racing-line-wrap">
         <button type="button" class="map-reset small" @onclick="ResetAsync">RESET</button>
-        <svg @ref="_svg" class="racing-line @(_view is null ? "overview" : null)" viewBox="@ViewBoxText(map)" preserveAspectRatio="xMidYMid meet" role="img"
+        <svg @ref="_svg" class="racing-line @(_view is null ? "overview" : null) @(map.Surface is null ? null : "has-edges")" viewBox="@ViewBoxText(map)" preserveAspectRatio="xMidYMid meet" role="img"
              aria-label="@T["RacingLineTitle"]"
              @onmousemove="OnMoveAsync" @onwheel="OnWheelAsync" @onwheel:preventDefault="true"
              @onpointerdown="OnDownAsync" @onpointerup="OnUpAsync" @onpointerleave="OnUpAsync">
-            @foreach (var line in map.LineA)
+            @if (map.Surface is { } surface)
             {
-                <polyline class="track-ribbon" points="@line" />
+                <path class="track-surface" d="@surface" />
+                @foreach (var edge in map.EdgeLines)
+                {
+                    <polyline class="track-edge" points="@edge" />
+                }
+            }
+            else
+            {
+                @foreach (var line in map.LineA)
+                {
+                    <polyline class="track-ribbon" points="@line" />
+                }
             }
             @foreach (var s in map.Sectors)
             {
                 var mid = (s.Sector.StartMeters + s.Sector.EndMeters) / 2;
                 <polyline class="mini-sector @(s.Sector.DiffSeconds > 0 ? "loss" : "gain")" data-index="@s.Sector.Index"
                           points="@s.Points" style="opacity: @F(s.Opacity)" @onclick="() => ZoomAroundAsync(mid)" />
+            }
+            @if (_showAi)
+            {
+                @foreach (var line in map.AiLine)
+                {
+                    <polyline class="line-ai" points="@line" />
+                }
             }
             @foreach (var line in map.LineB)
             {
@@ -103,6 +130,19 @@ else
 
     [Parameter] public string LabelB { get; set; } = "B";
 
+    /// <summary>The track's edges (game file or learned corridor); without them the track is a plain ribbon under A.</summary>
+    [Parameter] public TrackGeometry? Edges { get; set; }
+
+    /// <summary>The AI line, shown with the map's toggle (off by default).</summary>
+    [Parameter] public IReadOnlyList<TrackPoint>? AiLine { get; set; }
+
+    /// <summary>Shown under the key, e.g. why there are no edges yet.</summary>
+    [Parameter] public string? EdgesNote { get; set; }
+
+    private bool _showAi;
+    private TrackGeometry? _seenEdges;
+    private IReadOnlyList<TrackPoint>? _seenAi;
+
     [Parameter, EditorRequired] public IReadOnlyList<LapPoint> A { get; set; } = [];
 
     [Parameter] public IReadOnlyList<LapPoint>? B { get; set; }
@@ -151,7 +191,7 @@ else
     private sealed record CornerAt(int Number, double Distance, double X, double Y, double Nx, double Ny);
 
     private sealed record MapLayout(TrackProjection Projection, List<string> LineA, List<string> LineB, List<SectorBand> Sectors,
-        List<MarkerAt> Markers, List<CornerAt> Corners);
+        List<MarkerAt> Markers, List<CornerAt> Corners, string? Surface, List<string> EdgeLines, List<string> AiLine);
 
     protected override void OnParametersSet()
     {
@@ -159,17 +199,18 @@ else
         {
             _seenA = A;
             _seenB = B;
-            (_seenCorners, _seenMarkers, _seenSectors) = (Corners, Markers, MiniSectors);
+            (_seenCorners, _seenMarkers, _seenSectors, _seenEdges, _seenAi) = (Corners, Markers, MiniSectors, Edges, AiLine);
             _layout = null;
             _view = null;
             _appliedRange = Range;
             return;
         }
 
-        // Only new markers, sectors or corners lay the map out again: the cursor re-renders it many times a second.
-        if (!ReferenceEquals(_seenCorners, Corners) || !ReferenceEquals(_seenMarkers, Markers) || !ReferenceEquals(_seenSectors, MiniSectors))
+        // Only new markers, sectors, corners or track data lay the map out again: the cursor re-renders it many times a second.
+        if (!ReferenceEquals(_seenCorners, Corners) || !ReferenceEquals(_seenMarkers, Markers) || !ReferenceEquals(_seenSectors, MiniSectors)
+            || !ReferenceEquals(_seenEdges, Edges) || !ReferenceEquals(_seenAi, AiLine))
         {
-            (_seenCorners, _seenMarkers, _seenSectors) = (Corners, Markers, MiniSectors);
+            (_seenCorners, _seenMarkers, _seenSectors, _seenEdges, _seenAi) = (Corners, Markers, MiniSectors, Edges, AiLine);
             _layout = null;
         }
         if (Range != _appliedRange)
@@ -184,7 +225,8 @@ else
     private MapLayout? Layout()
     {
         if (_layout is not null) return _layout;
-        var projection = TrackProjection.Of(B is null ? A : A.Concat(B));
+        var edgePoints = Edges is null ? [] : Edges.Left.Concat(Edges.Right).Select(e => new LapPoint(0, 0, 0, 0, 0, 0, 0, e.X, e.Z));
+        var projection = TrackProjection.Of((B is null ? A : A.Concat(B)).Concat(edgePoints));
         if (projection is null) return null;
 
         var sectorMax = MiniSectors.Select(s => Math.Abs(s.DiffSeconds)).DefaultIfEmpty(0).Max();
@@ -223,8 +265,25 @@ else
             if (B is not null && Markers[i].B is { } mb) AddMarkers(markers, B, mb, "b", projection);
         }
 
+        string? surface = null;
+        var edgeLines = new List<string>();
+        if (Edges is { } edges && edges.Left.Count >= 2)
+        {
+            var left = Lines(edges.Left.Select(e => new LapPoint(0, 0, 0, 0, 0, 0, 0, e.X, e.Z)).ToList(), projection);
+            var right = Lines(edges.Right.Select(e => new LapPoint(0, 0, 0, 0, 0, 0, 0, e.X, e.Z)).ToList(), projection);
+            if (left.Count > 0 && right.Count > 0)
+            {
+                edgeLines.Add(string.Join(' ', left));
+                edgeLines.Add(string.Join(' ', right));
+                // Both edges as closed rings, filled even-odd: the asphalt between them.
+                surface = "M " + string.Join(" Z M ", left.Concat(right).Select(l => l.Replace(" ", " L "))) + " Z";
+            }
+        }
+        var ai = AiLine is null ? [] : Lines(AiLine.Select(p => new LapPoint(p.Distance, 0, 0, 0, 0, 0, 0, p.X, p.Z)).ToList(), projection);
+
         LayoutBuilds++;
-        return _layout = new MapLayout(projection, Lines(A, projection), B is null ? [] : Lines(B, projection), sectors, markers, corners);
+        return _layout = new MapLayout(projection, Lines(A, projection), B is null ? [] : Lines(B, projection), sectors, markers, corners,
+            surface, edgeLines, ai);
     }
 
     private static void AddMarkers(List<MarkerAt> list, IReadOnlyList<LapPoint> lap, CornerMarkers m, string which, TrackProjection projection)

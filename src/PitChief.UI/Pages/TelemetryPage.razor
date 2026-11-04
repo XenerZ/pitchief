@@ -6,6 +6,7 @@
 @inject IRaceStateStream Stream
 @inject ILapAnalyzer Analyzer
 @inject IReferenceCatalog Catalog
+@inject ITrackDataService TrackService
 @inject AppState State
 @inject Texts T
 @inject ILogger<TelemetryPage> Logger
@@ -131,6 +132,12 @@
                 <button id="ref-tab-fastest" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.Fastest ? "active" : null)"
                         disabled="@(_refs.Fastest is null)" title="@(_refs.Fastest is null ? T["RefTabFastestEmpty"] : null)"
                         @onclick="() => PickTabAsync(ReferenceTab.Fastest)">@T["RefTabFastest"]</button>
+                <button id="ref-tab-optimal" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.Optimal ? "active" : null)"
+                        disabled="@(_refs.Optimal is null)" title="@(_refs.Optimal is null ? T["RefTabOptimalEmpty"] : null)"
+                        @onclick="() => PickTabAsync(ReferenceTab.Optimal)">@T["RefTabOptimal"]</button>
+                <button id="ref-tab-ai" type="button" role="tab" class="ref-tab @(_tab == ReferenceTab.AiLine ? "active" : null)"
+                        disabled="@(_refs.AiLine is null)" title="@(_refs.AiLine is null ? T["RefTabAiEmpty"] : null)"
+                        @onclick="() => PickTabAsync(ReferenceTab.AiLine)">@T["RefTabAi"]</button>
             </span>
             @if (_tab == ReferenceTab.Mine)
             {
@@ -149,6 +156,20 @@
                 @if (_options.Count == 0 && _optionsLoaded)
                 {
                     <span class="hint">@T["TelemetryNoReference"]</span>
+                }
+            }
+            else if (_tab == ReferenceTab.Optimal)
+            {
+                @if (view is { SourceB: ComparableSource.Optimal })
+                {
+                    <small id="optimal-summary" class="hint">@T.Format("OptimalSummary", LiveFormat.LapTime(view.TimeB), Potential(view.TimeB, lapA, culture))</small>
+                }
+            }
+            else if (_tab == ReferenceTab.AiLine)
+            {
+                @if (view is { SourceB: ComparableSource.AiLine })
+                {
+                    <small id="compare-b-label" class="hint">@T.Format("AiLineLabel", LiveFormat.LapTime(view.TimeB), _refs.AiLine?.Parts.Count ?? 0)</small>
                 }
             }
             else if (_rivalChoice is { } chosen)
@@ -219,14 +240,16 @@
             <RacingLineMap A="view.A" B="view.B" Corners="view.Corners" Markers="view.Markers" MiniSectors="view.MiniSectors"
                            CursorDistance="_cursorDistance" Range="_range" OnCursor="OnMapCursor" OnRangeChanged="OnMapRange"
                            LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))"
-                           LabelB="@("B · " + (view.DriverB ?? T.Format("ChartLabelLap", view.NumberB)))" />
+                           LabelB="@("B · " + LabelB(view))"
+                           Edges="view.Track.Edges" AiLine="view.AiLine"
+                           EdgesNote="@(view.Track.EdgesNeedMoreLaps ? T["MapEdgesMoreLaps"] : null)" />
         </div>
 
         <div id="lap-charts" class="card glass charts-card">
             <h2>@T["ChartsTitle"] <small class="hint">@T["ChartsHint"]</small></h2>
             <LapCharts Comparison="view.Comparison" A="view.A" B="view.B" CursorDistance="_cursorDistance" CursorToken="_cursorToken"
                        Range="_range" OnCursor="OnChartCursor"
-                       LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))" LabelB="@("B · " + (view.DriverB ?? T.Format("ChartLabelLap", view.NumberB)))" />
+                       LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))" LabelB="@("B · " + LabelB(view))" />
         </div>
 
         <div class="telemetry-grid">
@@ -241,6 +264,10 @@
                             <th>B</th>
                             <th>@T["CornerColumnLoss"]</th>
                             <th>@T["MiniSectorMinSpeed"]</th>
+                            @if (view.SectorSources is not null)
+                            {
+                                <th>@T["MiniSectorSourceColumn"]</th>
+                            }
                         </tr>
                     </thead>
                     <tbody>
@@ -253,6 +280,10 @@
                                 <td class="num">@SliceTime(s.TimeB)</td>
                                 <td class="num @(s.DiffSeconds > 0 ? "loss" : s.DiffSeconds < 0 ? "gain" : null)">@LiveFormat.Signed(s.DiffSeconds, culture)</td>
                                 <td class="num">@Speed(s.MinSpeedA) / @Speed(s.MinSpeedB)</td>
+                                @if (view.SectorSources is { } sources && s.Index < sources.Count)
+                                {
+                                    <td class="mini-sector-source">@SourceLabel(sources[s.Index])</td>
+                                }
                             </tr>
                         }
                     </tbody>
@@ -730,25 +761,28 @@
                 long lapBId;
                 string? driverB = null;
                 var rivalB = false;
+                ComparableSource? sourceB = null;
+                IReadOnlyList<OptimalSource>? sectorSources = null;
+                double timeB;
                 if (choice is not null)
                 {
                     if (await Catalog.LoadAsync(choice, length, ct).ConfigureAwait(false) is not { } lap) return null;
-                    (pointsB, numberB, lapBId) = (lap.Points, lap.Number, lap.SourceId);
-                    rivalB = lap.Source == ComparableSource.FieldLap;
-                    driverB = rivalB ? lap.DriverName : null;
+                    (pointsB, numberB, lapBId, timeB, sourceB, sectorSources) = (lap.Points, lap.Number, lap.SourceId, lap.LapTimeSeconds, lap.Source, lap.SectorSources);
+                    rivalB = lap.Source is ComparableSource.FieldLap or ComparableSource.AiLine;
+                    driverB = lap.Source == ComparableSource.FieldLap ? lap.DriverName : null;
                 }
                 else
                 {
                     pointsB = await Store.GetPointsAsync(option!.Lap.Id, ct).ConfigureAwait(false);
-                    (numberB, lapBId) = (option.Lap.Number, option.Lap.Id);
+                    (numberB, lapBId, timeB) = (option.Lap.Number, option.Lap.Id, option.Lap.LapTimeSeconds);
                 }
                 if (pointsB.Count < 2) return null;
-
-                var timeB = choice?.LapTimeSeconds ?? option!.Lap.LapTimeSeconds;
+                var track = await TrackService.GetAsync(session, length, ct).ConfigureAwait(false);
                 var (_, corners) = await Store.GetTrackAsync(session.Game, session.Track, session.Car, ct).ConfigureAwait(false);
                 // No map of the current detector (never saved, or from an older one): A's own corners.
                 var comparison = Analyzer.Compare(pointsA, pointsB, corners ?? CornerDetector.Detect(pointsA));
-                return CompareView.Create(comparison, pointsA, a.LapTimeSeconds, pointsB, timeB, a.Number, numberB, lapBId, driverB, rivalB, length);
+                return CompareView.Create(comparison, pointsA, a.LapTimeSeconds, pointsB, timeB, a.Number, numberB, lapBId, driverB, rivalB, length)
+                    with { SourceB = sourceB, SectorSources = sectorSources, Track = track };
             });
 
             if (generation != _compareGeneration || _disposed) return;
@@ -836,6 +870,8 @@
         {
             ReferenceTab.Rivals => _refs.RivalBests.FirstOrDefault(),
             ReferenceTab.Fastest => _refs.Fastest,
+            ReferenceTab.Optimal => _refs.Optimal,
+            ReferenceTab.AiLine => _refs.AiLine,
             _ => null,
         };
         await CompareAsync();
@@ -868,6 +904,26 @@
     private void ZoomTo(double from, double to) => _range = (from, to);
 
     private static string Metres(double m) => m.ToString("0", CultureInfo.InvariantCulture);
+
+    private string LabelB(CompareView view) => view.SourceB switch
+    {
+        ComparableSource.Optimal => T["RefTabOptimal"],
+        ComparableSource.AiLine => T["RefTabAi"],
+        _ => view.DriverB ?? T.Format("ChartLabelLap", view.NumberB),
+    };
+
+    /// <summary>The optimal time against the player's best valid lap of the list (A included); "—" without one.</summary>
+    private string Potential(double optimal, StoredLap a, CultureInfo culture)
+    {
+        var best = _refs.Mine.Where(o => o.PlayerLap is { Valid: true }).Select(o => o.LapTimeSeconds)
+            .Concat(a.Valid ? [a.LapTimeSeconds] : []).DefaultIfEmpty(double.NaN).Min();
+        return double.IsFinite(best) ? LiveFormat.Signed(optimal - best, culture) : LiveFormat.Dash;
+    }
+
+    private string SourceLabel(OptimalSource source)
+        => source.Source == ComparableSource.PlayerLap
+            ? T.Format("MiniSectorSource", T["MiniSectorSourceMine"], source.LapNumber)
+            : T.Format("MiniSectorSource", source.DriverName, source.LapNumber);
 
     private static string SliceTime(double seconds) => double.IsFinite(seconds) ? seconds.ToString("0.000", CultureInfo.InvariantCulture) : LiveFormat.Dash;
 
@@ -917,6 +973,7 @@
     private sealed record RefOption(string Value, RefKind Kind, StoredLap Lap, StoredSession? Session);
 
     /// <param name="DriverB">The rival's name when B is a rival's lap.</param>
+    /// <param name="SourceB">Where B came from when picked on a tab other than Mine.</param>
     private sealed record CompareView(
         LapComparison Comparison,
         IReadOnlyList<LapPoint> A,
@@ -928,8 +985,19 @@
         bool RivalB,
         IReadOnlyList<Corner> Corners,
         IReadOnlyList<(CornerMarkers A, CornerMarkers? B)> Markers,
-        IReadOnlyList<MiniSector> MiniSectors)
+        IReadOnlyList<MiniSector> MiniSectors,
+        double TimeB)
     {
+        public ComparableSource? SourceB { get; init; }
+
+        public IReadOnlyList<OptimalSource>? SectorSources { get; init; }
+
+        public TrackData Track { get; init; } = TrackData.None;
+
+        /// <summary>The game file's AI line, else B's own line when B is the AI line.</summary>
+        public IReadOnlyList<TrackPoint>? AiLine => Track.AiLine
+            ?? (SourceB == ComparableSource.AiLine ? [.. B.Select(p => new TrackPoint(p.Distance, p.X, p.Z))] : null);
+
         public static CompareView Create(LapComparison comparison, IReadOnlyList<LapPoint> a, double timeA, IReadOnlyList<LapPoint> b, double timeB,
             int numberA, int numberB, long lapBId, string? driverB, bool rivalB, double trackLength)
         {
@@ -937,7 +1005,7 @@
             var corners = comparison.Corners.Select(c => c.Corner).ToList();
             var markers = corners.Select(c => (SpeedMarkers.Find(a, c), (CornerMarkers?)SpeedMarkers.Find(b, c))).ToList();
             var sectors = PitChief.Telemetry.Comparison.MiniSectors.Compare(a, timeA, b, timeB, trackLength);
-            return new CompareView(comparison, a, b, numberA, numberB, lapBId, driverB, rivalB, corners, markers, sectors);
+            return new CompareView(comparison, a, b, numberA, numberB, lapBId, driverB, rivalB, corners, markers, sectors, timeB);
         }
     }
 }

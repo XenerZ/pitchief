@@ -1225,4 +1225,49 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="MarkerZoomHint" xml:space="preserve">
     <value>minimum i gaz widać po przybliżeniu</value>
   </data>
+  <data name="RefTabOptimal" xml:space="preserve">
+    <value>Optymalne</value>
+  </data>
+  <data name="RefTabAi" xml:space="preserve">
+    <value>Linia AI</value>
+  </data>
+  <data name="RefTabOptimalEmpty" xml:space="preserve">
+    <value>Potrzebne dwa ważne okrążenia tego toru i auta</value>
+  </data>
+  <data name="RefTabAiEmpty" xml:space="preserve">
+    <value>Potrzebne okrążenia trzech rywali tym autem na tym torze</value>
+  </data>
+  <data name="OptimalSummary" xml:space="preserve">
+    <value>Optymalne {0} · potencjał {1} s względem Twojego najlepszego okrążenia</value>
+  </data>
+  <data name="AiLineLabel" xml:space="preserve">
+    <value>Linia AI {0} (mediana najlepszych okrążeń {1} rywali)</value>
+  </data>
+  <data name="MiniSectorSourceColumn" xml:space="preserve">
+    <value>Źródło</value>
+  </data>
+  <data name="MiniSectorSource" xml:space="preserve">
+    <value>{0}, okr. {1}</value>
+  </data>
+  <data name="MiniSectorSourceMine" xml:space="preserve">
+    <value>Ty</value>
+  </data>
+  <data name="MapAiToggle" xml:space="preserve">
+    <value>Linia AI</value>
+  </data>
+  <data name="MapEdgesMoreLaps" xml:space="preserve">
+    <value>Krawędzie toru pojawią się po kilku okrążeniach na tym torze.</value>
+  </data>
+  <data name="PcAcFolder" xml:space="preserve">
+    <value>Folder Assetto Corsa</value>
+  </data>
+  <data name="PcAcFolderHint" xml:space="preserve">
+    <value>Krawędzie toru i linia AI w AC pochodzą z plików torów gry.</value>
+  </data>
+  <data name="PcAcFolderAuto" xml:space="preserve">
+    <value>wykrywany przez Steam</value>
+  </data>
+  <data name="PcAcFolderInvalid" xml:space="preserve">
+    <value>W tym folderze nie ma content\tracks.</value>
+  </data>
 </root>

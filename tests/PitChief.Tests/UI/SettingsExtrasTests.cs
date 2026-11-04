@@ -228,6 +228,26 @@ public sealed class SettingsExtrasTests : IDisposable
     }
 
     [Fact]
+    public void Ac_folder_setting_rejects_a_folder_without_tracks()
+    {
+        var cut = Render();
+        cut.Find(".settings-group[data-group='pitchief']").Click();
+        var ac = Path.Combine(_ctx.Root, "ac");
+        Directory.CreateDirectory(ac);
+        _ctx.FolderPicker.NextResult = ac;
+
+        cut.Find("#pc-ac-folder").Click();
+
+        cut.Find("#pc-ac-folder-error");
+        Assert.Null(_ctx.SettingsStore.Load().AssettoCorsaFolder);
+
+        Directory.CreateDirectory(Path.Combine(ac, "content", "tracks"));
+        cut.Find("#pc-ac-folder").Click();
+        Assert.Equal(ac, _ctx.SettingsStore.Load().AssettoCorsaFolder);
+        Assert.Empty(cut.FindAll("#pc-ac-folder-error"));
+    }
+
+    [Fact]
     public void Start_page_picks_default_profile_when_game_changes()
     {
         _ctx.SaveSettings(new AppSettings { DefaultProfiles = new Dictionary<string, string> { ["LMU"] = "Wyścig liga" } });

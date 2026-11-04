@@ -1225,4 +1225,49 @@ No: leave it running and show its window.</value>
   <data name="MarkerZoomHint" xml:space="preserve">
     <value>minimum and throttle show when zoomed in</value>
   </data>
+  <data name="RefTabOptimal" xml:space="preserve">
+    <value>Optimal</value>
+  </data>
+  <data name="RefTabAi" xml:space="preserve">
+    <value>AI line</value>
+  </data>
+  <data name="RefTabOptimalEmpty" xml:space="preserve">
+    <value>Needs two valid laps of this track and car</value>
+  </data>
+  <data name="RefTabAiEmpty" xml:space="preserve">
+    <value>Needs laps of three rivals in this car on this track</value>
+  </data>
+  <data name="OptimalSummary" xml:space="preserve">
+    <value>Optimal {0} · potential {1} s against your best lap</value>
+  </data>
+  <data name="AiLineLabel" xml:space="preserve">
+    <value>AI line {0} (median of {1} rivals' best laps)</value>
+  </data>
+  <data name="MiniSectorSourceColumn" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="MiniSectorSource" xml:space="preserve">
+    <value>{0}, lap {1}</value>
+  </data>
+  <data name="MiniSectorSourceMine" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="MapAiToggle" xml:space="preserve">
+    <value>AI line</value>
+  </data>
+  <data name="MapEdgesMoreLaps" xml:space="preserve">
+    <value>Track edges appear after a few laps on this track.</value>
+  </data>
+  <data name="PcAcFolder" xml:space="preserve">
+    <value>Assetto Corsa folder</value>
+  </data>
+  <data name="PcAcFolderHint" xml:space="preserve">
+    <value>Track edges and the AI line for AC come from the game's track files.</value>
+  </data>
+  <data name="PcAcFolderAuto" xml:space="preserve">
+    <value>found through Steam</value>
+  </data>
+  <data name="PcAcFolderInvalid" xml:space="preserve">
+    <value>This folder has no content\tracks.</value>
+  </data>
 </root>

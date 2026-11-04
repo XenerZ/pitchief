@@ -5,6 +5,7 @@ using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Laps;
 using PitChief.Telemetry.Storage;
+using PitChief.Telemetry.Track;
 using PitChief.UI.Components;
 using PitChief.UI.Pages;
 
@@ -96,6 +97,43 @@ public sealed class TelemetryRacingLineTests : IDisposable
         Assert.Contains("wide", card.ClassList);
         Assert.Null(card.Closest(".telemetry-grid"));
         Assert.True(cut.Markup.IndexOf("id=\"racing-line-card\"", StringComparison.Ordinal) < cut.Markup.IndexOf("id=\"lap-charts\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Optimal_tab_shows_the_summary_and_mini_sector_sources()
+    {
+        Seed();
+        var cut = RenderWithLapA();
+
+        cut.InvokeAsync(() => cut.Find("#ref-tab-optimal").Click());
+
+        var summary = cut.WaitForElement("#optimal-summary");
+        // Rivals of the same car take part (Frison 83.0): the optimal is faster than the player's best 84.0, potential negative.
+        Assert.Matches(@"1:2[0-3]\.\d{3} · .*−\d", summary.TextContent);
+        cut.WaitForAssertion(() => Assert.Equal(MiniSectors.Count, cut.FindAll(".mini-sector-source").Count));
+    }
+
+    [Fact]
+    public void Ai_tab_is_disabled_without_three_rivals()
+    {
+        Seed();   // two rivals
+        var cut = RenderWithLapA();
+
+        Assert.True(cut.Find("#ref-tab-ai").HasAttribute("disabled"));
+        Assert.False(cut.Find("#ref-tab-optimal").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public void Track_edges_from_the_track_data_reach_the_map()
+    {
+        Seed();
+        var line = Points().Select(p => new TrackPoint(p.Distance, p.X, p.Z)).ToList();
+        var edge = Points().Select(p => new EdgePoint(p.X * 1.05f, p.Z * 1.05f)).ToList();
+        _ctx.TrackData.Data = new TrackData(new TrackGeometry(line, edge, edge, 5000, TrackGeometrySource.Laps), null, false);
+
+        var cut = RenderWithLapA();
+
+        Assert.Equal(2, cut.FindAll("#racing-line-card .track-edge").Count);
     }
 
     [Fact]

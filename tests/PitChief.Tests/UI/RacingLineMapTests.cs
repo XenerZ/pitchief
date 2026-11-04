@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components.Web;
 using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Laps;
+using PitChief.Telemetry.Track;
 using PitChief.UI.Components;
 
 namespace PitChief.Tests.UI;
@@ -152,6 +153,49 @@ public sealed class RacingLineMapTests : IDisposable
         cut.Find(".corner-mark").Click();
 
         Assert.DoesNotContain("overview", cut.Find("svg.racing-line").ClassList);
+    }
+
+    private static TrackGeometry Edges()
+    {
+        var inner = Lap(-6);
+        var outer = Lap(8);
+        return new TrackGeometry([.. Lap().Select(p => new TrackPoint(p.Distance, p.X, p.Z))],
+            [.. outer.Select(p => new EdgePoint(p.X, p.Z))], [.. inner.Select(p => new EdgePoint(p.X, p.Z))], Length, TrackGeometrySource.GameFile);
+    }
+
+    [Fact]
+    public void Map_draws_track_edges_instead_of_the_ribbon()
+    {
+        var cut = _ctx.RenderWithServices<RacingLineMap>(p => p.Add(x => x.A, Lap()).Add(x => x.B, Lap(5)).Add(x => x.Edges, Edges()));
+
+        Assert.Equal(2, cut.FindAll(".track-edge").Count);
+        Assert.Single(cut.FindAll(".track-surface"));
+        Assert.Empty(cut.FindAll(".track-ribbon"));
+    }
+
+    [Fact]
+    public void Ai_line_is_toggled_from_the_map()
+    {
+        var ai = Lap(2).Select(p => new TrackPoint(p.Distance, p.X, p.Z)).ToList();
+        var cut = _ctx.RenderWithServices<RacingLineMap>(p => p.Add(x => x.A, Lap()).Add(x => x.AiLine, ai));
+        Assert.Empty(cut.FindAll(".line-ai"));
+
+        cut.Find("#map-ai-toggle").Click();
+
+        Assert.Single(cut.FindAll(".line-ai"));
+        Assert.Contains("active", cut.Find("#map-ai-toggle").ClassList);
+    }
+
+    [Fact]
+    public void Without_an_ai_line_there_is_no_toggle()
+        => Assert.Empty(Render().FindAll("#map-ai-toggle"));
+
+    [Fact]
+    public void Edges_note_is_shown_when_more_laps_are_needed()
+    {
+        var cut = _ctx.RenderWithServices<RacingLineMap>(p => p.Add(x => x.A, Lap()).Add(x => x.EdgesNote, "more laps"));
+
+        Assert.Equal("more laps", cut.Find("#map-edges-note").TextContent.Trim());
     }
 
     [Fact]

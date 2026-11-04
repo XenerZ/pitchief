@@ -31,6 +31,19 @@
 </div>
 
 <div class="setting-row">
+    <div class="setting-text">
+        <div class="setting-label">@T["PcAcFolder"]</div>
+        <p class="hint">@T["PcAcFolderHint"]</p>
+        <code class="setting-key">@(settings.AssettoCorsaFolder ?? T["PcAcFolderAuto"])</code>
+    </div>
+    <div class="setting-control"><button id="pc-ac-folder" @onclick="ChooseAcFolder">@T["PcFolderChange"]</button></div>
+    @if (_acFolderError)
+    {
+        <p id="pc-ac-folder-error" class="setting-error" role="alert">@T["PcAcFolderInvalid"]</p>
+    }
+</div>
+
+<div class="setting-row">
     <div class="setting-text"><div class="setting-label">@T["PcSimHub"]</div><p class="hint">@T["PcSimHubHint"]</p></div>
     <div class="setting-control">
         <input id="pc-simhub" type="text" value="@(_addressText ?? settings.SimHubAddress)" @onchange="OnAddressChanged" />
@@ -59,6 +72,7 @@
     private string? _addressText;
     private bool _addressError;
     private bool _folderError;
+    private bool _acFolderError;
     private bool _restartNeeded;
     private bool _replacing;
     private bool? _shortcutsResult;
@@ -84,6 +98,15 @@
 
         _folderError = !File.Exists(Path.Combine(folder, "CrewChiefV4.exe"));
         if (!_folderError) Save(Settings.Load() with { CrewChiefFolder = folder });
+    }
+
+    // Read at every comparison, so no restart is needed.
+    private void ChooseAcFolder()
+    {
+        if (FolderPicker.PickFolder(Settings.Load().AssettoCorsaFolder) is not { } folder) return;
+
+        _acFolderError = !Directory.Exists(Path.Combine(folder, "content", "tracks"));
+        if (!_acFolderError) Save(Settings.Load() with { AssettoCorsaFolder = folder }, needsRestart: false);
     }
 
     private async Task ReplaceShortcutsAsync()
