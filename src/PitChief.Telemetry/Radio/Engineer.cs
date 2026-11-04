@@ -26,7 +26,7 @@ public sealed class Engineer
 
     private object? _session;
     private readonly HashSet<double> _fuelSaid = [];
-    private double? _lastFuel;
+    private double? _minFuel;
     private int? _lastLaps;
     private int _lapsSinceGap;
     private double? _saidAhead;
@@ -41,7 +41,7 @@ public sealed class Engineer
     public void Reset()
     {
         _fuelSaid.Clear();
-        _lastFuel = null;
+        _minFuel = null;
         _lastLaps = null;
         _lapsSinceGap = 0;
         _saidAhead = _saidBehind = null;
@@ -99,8 +99,17 @@ public sealed class Engineer
     private void Fuel(double? lapsOfFuel, Action<RadioPriority, RadioPart[]> say)
     {
         if (lapsOfFuel is not { } laps) return;
-        if (_lastFuel is { } before && laps >= before + 1) _fuelSaid.Clear(); // refuelled: a new stint
-        _lastFuel = laps;
+        // Refuelled (a new stint): one lap more than the lowest of this stint. Games add fuel a little at a time,
+        // and a new consumption average can lift the estimate by a fraction of a lap.
+        if (_minFuel is { } stintLowest && laps >= stintLowest + 1)
+        {
+            _fuelSaid.Clear();
+            _minFuel = laps;
+        }
+        else
+        {
+            _minFuel = Math.Min(laps, _minFuel ?? laps);
+        }
 
         var crossed = FuelThresholds.Where(f => laps <= f.Laps && !_fuelSaid.Contains(f.Laps)).ToList();
         if (crossed.Count == 0) return;

@@ -75,6 +75,29 @@ public sealed class EngineerTests
     }
 
     [Fact]
+    public void Gradual_refuelling_starts_a_new_stint()
+    {
+        // Final review: games add fuel a little at a time during the stop.
+        Step(new Car(FuelLaps: 6));
+        Step(new Car(FuelLaps: 3.9));
+        for (var laps = 3.9; laps < 20; laps += 0.05) Step(new Car(FuelLaps: laps, PitLane: true), dt: 0.1);
+        Step(new Car(FuelLaps: 6));
+
+        Assert.Equal([PhraseIds.EngFuel4], Ids(Step(new Car(FuelLaps: 3.8))));
+    }
+
+    [Fact]
+    public void A_new_fuel_average_does_not_repeat_the_warning()
+    {
+        // The estimate may rise a little after an economical lap; that is not a refuel.
+        Step(new Car(FuelLaps: 6));
+        Step(new Car(FuelLaps: 3.9));
+        Step(new Car(FuelLaps: 4.5));
+
+        Assert.Empty(Step(new Car(FuelLaps: 3.7)));
+    }
+
+    [Fact]
     public void Gaps_every_second_lap_or_on_half_a_second_change()
     {
         Step(new Car(Laps: 0));
