@@ -1222,4 +1222,7 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="RefTabFastestEmpty" xml:space="preserve">
     <value>Na tym torze tym autem nie ma jeszcze okrążenia szybszego od A.</value>
   </data>
+  <data name="MarkerZoomHint" xml:space="preserve">
+    <value>minimum i gaz widać po przybliżeniu</value>
+  </data>
 </root>

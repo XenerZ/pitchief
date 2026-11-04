@@ -94,7 +94,14 @@ English**. The user writes in Polish; answer in Polish.
   recovers on one side only (long corner), else its tightest (flat out). Monza 66 junior: 2 → 4 corners. Stored maps
   carry `CornerDetector.Version` (2); an older map reads as null → TelemetryService recomputes, the Telemetry page
   detects on lap A.
-- Next: redesign (1) with a visual check, rebuild, re-test with the user, then merge question.
+- (1) done: `RacingLineMap` in the go-fast / Track Titan style — key above the map (`LabelA` / `LabelB`, same text
+  as the charts), dark track ribbon (`.track-ribbon`) tinted by mini-sector (butt caps, bands joined to the next
+  sector's first point), thin lines with a dark halo, braking as a bar across the track (`line.marker.brake`, normal
+  from `Outward`), corner numbers outside the corner (`LabelOffset` 64, leader line `.corner-leader`, view box widened
+  by `LabelMargin`), min/throttle marks only when zoomed (`svg.overview` + CSS). The marker legend moved into the
+  component (`MarkerZoomHint`). Checked visually on a real Monza lap (bUnit markup + app CSS, headless Edge).
+- Next: rebuild, re-test with the user (gaps after a race start from the grid, 4 corners at Monza junior, the map),
+  then the merge question.
 
 ## S2 in short (what exists now)
 

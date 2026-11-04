@@ -765,17 +765,35 @@ details.unavailable > summary { cursor: pointer; color: var(--ink-3); font-size:
 .racing-line-wrap .map-reset { position: absolute; top: 8px; right: 8px; z-index: 1; }
 .racing-line { width: 100%; height: auto; max-height: 70vh; display: block; touch-action: none; user-select: none; }
 .racing-line polyline { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
-.racing-line .mini-sector { stroke-width: 14; cursor: pointer; }
+/* go-fast / Track Titan look: a dark asphalt ribbon tinted by mini-sector, thin outlined lines on it. */
+.racing-line { background: #0B0E14; border-radius: 12px; }
+.racing-line .track-ribbon { stroke: #2A303C; stroke-width: 20; }
+.racing-line .mini-sector { stroke-width: 20; stroke-linecap: butt; cursor: pointer; }
 .racing-line .mini-sector.gain { stroke: var(--green); }
 .racing-line .mini-sector.loss { stroke: var(--red); }
-.racing-line .line-a { stroke: #5AC8FA; stroke-width: 2.4; }
-.racing-line .line-b { stroke: #FF9F0A; stroke-width: 2.4; }
-.racing-line .marker { stroke: #0B0E14; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.racing-line .mini-sector:hover { stroke-width: 24; }
+.racing-line .line-halo { stroke: #0B0E14; stroke-width: 5; opacity: 0.85; }
+.racing-line .line-a { stroke: #5AC8FA; stroke-width: 2.2; }
+.racing-line .line-b { stroke: #FF9F0A; stroke-width: 2.2; }
+.racing-line .marker { stroke: #0B0E14; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .racing-line .marker.a { fill: #5AC8FA; }
 .racing-line .marker.b { fill: #FF9F0A; }
+.racing-line line.marker { stroke-width: 3.5; stroke-linecap: round; }
+.racing-line line.marker.a { stroke: #5AC8FA; }
+.racing-line line.marker.b { stroke: #FF9F0A; }
+.racing-line .marker-halo { stroke: #0B0E14; stroke-width: 6.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.racing-line.overview .marker.apex, .racing-line.overview .marker.throttle { display: none; }
 .racing-line .corner-mark { cursor: pointer; }
-.racing-line .corner-mark circle { fill: rgba(11, 14, 20, 0.75); stroke: var(--ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.racing-line .corner-mark text { fill: var(--ink); text-anchor: middle; font-weight: 600; pointer-events: none; }
+.racing-line .corner-leader { stroke: rgba(235, 238, 245, 0.45); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.racing-line .corner-mark circle { fill: #F2F4F8; stroke: #0B0E14; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.racing-line .corner-mark text { fill: #0B0E14; text-anchor: middle; font-weight: 700; pointer-events: none; }
+.racing-line .corner-mark:hover circle, .racing-line .corner-mark:focus circle { fill: #FFFFFF; stroke: #5AC8FA; stroke-width: 2.5; }
+.map-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.map-key .key { display: inline-flex; align-items: center; gap: 8px; }
+.map-key .swatch { width: 22px; height: 4px; border-radius: 2px; display: inline-block; }
+.map-key .key-a .swatch { background: #5AC8FA; }
+.map-key .key-b .swatch { background: #FF9F0A; }
+.map-legend .mark-bar { display: inline-block; width: 3px; height: 12px; border-radius: 2px; background: var(--ink-2); margin-right: 5px; vertical-align: -1px; }
 .racing-line .cursor-a { fill: #5AC8FA; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .racing-line .cursor-b { fill: #FF9F0A; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .compare-bar .ref-tabs { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }

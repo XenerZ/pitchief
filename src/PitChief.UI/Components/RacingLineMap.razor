@@ -1,8 +1,10 @@
-@* The racing line map (spec §3.1): lap A (orange) and B (blue), a band of mini-sectors under them (green = A gains,
-   red = A loses), braking / minimum / throttle markers of both laps and the corner numbers. Clicking a corner or a
-   mini-sector zooms to ±ZoomMetres around it, the wheel zooms around the pointer, dragging pans, RESET shows the whole
-   track; the zoom is reported as a range of distance (the charts follow it) and the pointer as a distance on A. New laps
-   clear the zoom. Zoom works on the viewBox; strokes do not scale. *@
+@* The racing line map (spec §3.1), drawn like go-fast / Track Titan: the track as a dark ribbon tinted by mini-sector
+   (green = A gains, red = A loses), lap A (blue) and B (orange) as thin outlined lines on it, the braking points as bars
+   across the track, corner numbers outside the corner with a leader line, and a key naming A and B. The minimum-speed
+   and throttle marks show once zoomed in (the overview keeps only the braking bars). Clicking a corner or a mini-sector
+   zooms to ±ZoomMetres around it, the wheel zooms around the pointer, dragging pans, RESET shows the whole track; the
+   zoom is reported as a range of distance (the charts follow it) and the pointer as a distance on A. New laps clear the
+   zoom. Zoom works on the viewBox; strokes do not scale, marks keep their on-screen size. *@
 @using Microsoft.JSInterop
 @inject IJSRuntime Js
 @inject Texts T
@@ -14,12 +16,23 @@
 else
 {
     var k = MarkerScale(map);
+    <div class="map-key">
+        <span class="key key-a"><i class="swatch"></i>@LabelA</span>
+        @if (B is not null)
+        {
+            <span class="key key-b"><i class="swatch"></i>@LabelB</span>
+        }
+    </div>
     <div class="racing-line-wrap">
         <button type="button" class="map-reset small" @onclick="ResetAsync">RESET</button>
-        <svg @ref="_svg" class="racing-line" viewBox="@ViewBoxText(map)" preserveAspectRatio="xMidYMid meet" role="img"
+        <svg @ref="_svg" class="racing-line @(_view is null ? "overview" : null)" viewBox="@ViewBoxText(map)" preserveAspectRatio="xMidYMid meet" role="img"
              aria-label="@T["RacingLineTitle"]"
              @onmousemove="OnMoveAsync" @onwheel="OnWheelAsync" @onwheel:preventDefault="true"
              @onpointerdown="OnDownAsync" @onpointerup="OnUpAsync" @onpointerleave="OnUpAsync">
+            @foreach (var line in map.LineA)
+            {
+                <polyline class="track-ribbon" points="@line" />
+            }
             @foreach (var s in map.Sectors)
             {
                 var mid = (s.Sector.StartMeters + s.Sector.EndMeters) / 2;
@@ -28,10 +41,12 @@ else
             }
             @foreach (var line in map.LineB)
             {
+                <polyline class="line-halo" points="@line" />
                 <polyline class="line-b" points="@line" />
             }
             @foreach (var line in map.LineA)
             {
+                <polyline class="line-halo" points="@line" />
                 <polyline class="line-a" points="@line" />
             }
             @foreach (var m in map.Markers)
@@ -41,9 +56,12 @@ else
             @foreach (var c in map.Corners)
             {
                 var apex = c.Distance;
+                var (lx, ly) = (c.X + c.Nx * LabelOffset * k, c.Y + c.Ny * LabelOffset * k);
                 <g class="corner-mark" data-corner="@c.Number" role="button" tabindex="0" @onclick="() => ZoomAroundAsync(apex)">
-                    <circle cx="@F(c.X)" cy="@F(c.Y)" r="@F(26 * k)" />
-                    <text x="@F(c.X)" y="@F(c.Y)" dy="0.35em" style="font-size: @F(28 * k)px">@c.Number</text>
+                    <line class="corner-leader" x1="@F(c.X + c.Nx * 14 * k)" y1="@F(c.Y + c.Ny * 14 * k)"
+                          x2="@F(lx - c.Nx * LabelRadius * k)" y2="@F(ly - c.Ny * LabelRadius * k)" />
+                    <circle cx="@F(lx)" cy="@F(ly)" r="@F(LabelRadius * k)" />
+                    <text x="@F(lx)" y="@F(ly)" dy="0.35em" style="font-size: @F(26 * k)px">@c.Number</text>
                 </g>
             }
             @if (Cursor(A, map) is { } ca)
@@ -56,6 +74,11 @@ else
             }
         </svg>
     </div>
+    <p class="map-legend hint">
+        <span class="swatch gain"></span>@T["LossMapGain"] <span class="swatch loss"></span>@T["LossMapLoss"]
+        <span class="legend-marks"><span class="mark-bar"></span>@T["MarkerBrake"] · ● @T["MarkerApex"] · ▲ @T["MarkerThrottle"]
+            <small>(@T["MarkerZoomHint"])</small></span>
+    </p>
 }
 
 @code {
@@ -63,6 +86,22 @@ else
     public const double ZoomMetres = 150;
 
     private const double MinViewSize = 60;
+
+    /// <summary>Distance of a corner number's centre from the line, and its radius (map units at full view).</summary>
+    private const double LabelOffset = 64;
+    private const double LabelRadius = 24;
+
+    /// <summary>Room around the track's box for the corner numbers outside it.</summary>
+    private const double LabelMargin = LabelOffset + LabelRadius - TrackProjection.Pad + 8;
+
+    /// <summary>Points either side used for a line's direction and for which side the corner turns to.</summary>
+    private const int TangentSpan = 3;
+    private const int TurnSpan = 10;
+
+    /// <summary>Key text of the lines, e.g. "A · Lap 5".</summary>
+    [Parameter] public string LabelA { get; set; } = "A";
+
+    [Parameter] public string LabelB { get; set; } = "B";
 
     [Parameter, EditorRequired] public IReadOnlyList<LapPoint> A { get; set; } = [];
 
@@ -106,9 +145,10 @@ else
 
     private sealed record SectorBand(MiniSector Sector, string Points, double Opacity);
 
-    private sealed record MarkerAt(string Kind, string Lap, double X, double Y);
+    /// <summary>A mark at (X, Y); (Nx, Ny) is the unit normal of the line there, pointing to the outside of the corner.</summary>
+    private sealed record MarkerAt(string Kind, string Lap, double X, double Y, double Nx, double Ny);
 
-    private sealed record CornerAt(int Number, double Distance, double X, double Y);
+    private sealed record CornerAt(int Number, double Distance, double X, double Y, double Nx, double Ny);
 
     private sealed record MapLayout(TrackProjection Projection, List<string> LineA, List<string> LineB, List<SectorBand> Sectors,
         List<MarkerAt> Markers, List<CornerAt> Corners);
@@ -151,7 +191,17 @@ else
         var sectors = new List<SectorBand>(MiniSectors.Count);
         foreach (var s in MiniSectors)
         {
-            var pts = A.Where(p => p.Distance >= s.StartMeters && p.Distance <= s.EndMeters && TrackProjection.Finite(p)).ToList();
+            // Up to the next sector's first point, so the bands join without a gap.
+            var first = -1;
+            var last = -1;
+            for (var i = 0; i < A.Count; i++)
+            {
+                if (A[i].Distance < s.StartMeters) continue;
+                if (first < 0) first = i;
+                last = i;
+                if (A[i].Distance > s.EndMeters) break;
+            }
+            var pts = first < 0 ? [] : A.Skip(first).Take(last - first + 1).Where(TrackProjection.Finite).ToList();
             if (pts.Count < 2) continue;
             var opacity = sectorMax > 0 ? 0.35 + 0.65 * Math.Abs(s.DiffSeconds) / sectorMax : 0.35;
             sectors.Add(new SectorBand(s, Points(pts, projection), opacity));
@@ -165,7 +215,8 @@ else
             if (corner.ApexIndex >= 0 && corner.ApexIndex < A.Count && TrackProjection.Finite(A[corner.ApexIndex]))
             {
                 var (x, y) = projection.Map(A[corner.ApexIndex].X, A[corner.ApexIndex].Z);
-                corners.Add(new CornerAt(corner.Number, A[corner.ApexIndex].Distance, x, y));
+                var (nx, ny) = Outward(A, corner.ApexIndex, projection);
+                corners.Add(new CornerAt(corner.Number, A[corner.ApexIndex].Distance, x, y, nx, ny));
             }
             if (i >= Markers.Count) continue;
             AddMarkers(markers, A, Markers[i].A, "a", projection);
@@ -182,11 +233,42 @@ else
         {
             if (index is not { } i || i < 0 || i >= lap.Count || !TrackProjection.Finite(lap[i])) return;
             var (x, y) = projection.Map(lap[i].X, lap[i].Z);
-            list.Add(new MarkerAt(kind, which, x, y));
+            var (nx, ny) = Outward(lap, i, projection);
+            list.Add(new MarkerAt(kind, which, x, y, nx, ny));
         }
         Add("brake", m.BrakeIndex);
         Add("apex", m.ApexIndex);
         Add("throttle", m.ThrottleIndex);
+    }
+
+    /// <summary>
+    /// Unit normal of the lap's line at <paramref name="i"/> on the map, pointing away from the side the track turns to
+    /// (the outside of a corner); on a straight, away from the middle of the map.
+    /// </summary>
+    private static (double X, double Y) Outward(IReadOnlyList<LapPoint> lap, int i, TrackProjection projection)
+    {
+        (double X, double Y)? At(int j)
+        {
+            var p = lap[((j % lap.Count) + lap.Count) % lap.Count];
+            return TrackProjection.Finite(p) ? projection.Map(p.X, p.Z) : null;
+        }
+
+        if (At(i) is not { } here) return (0, -1);
+        var before = At(i - TangentSpan) ?? here;
+        var after = At(i + TangentSpan) ?? here;
+        var (tx, ty) = (after.X - before.X, after.Y - before.Y);
+        var length = Math.Sqrt(tx * tx + ty * ty);
+        if (length < 1e-9) return (0, -1);
+        var (nx, ny) = (-ty / length, tx / length);
+
+        // The chord's middle lies inside the corner: the outside is the other way.
+        var far0 = At(i - TurnSpan) ?? here;
+        var far1 = At(i + TurnSpan) ?? here;
+        var (ix, iy) = ((far0.X + far1.X) / 2 - here.X, (far0.Y + far1.Y) / 2 - here.Y);
+        var inward = nx * ix + ny * iy;
+        if (Math.Abs(inward) < 0.5)
+            inward = nx * (projection.FullWidth / 2 - here.X) + ny * (projection.FullHeight / 2 - here.Y);
+        return inward > 0 ? (-nx, -ny) : (nx, ny);
     }
 
     /// <summary>The lap as polylines broken where points have no position.</summary>
@@ -209,15 +291,16 @@ else
 
     private RenderFragment Marker(MarkerAt m, double k) => m.Kind switch
     {
-        "brake" => @<path class="marker brake @m.Lap" d="@Triangle(m.X, m.Y, 10 * k, down: true)" />,
-        "throttle" => @<path class="marker throttle @m.Lap" d="@Triangle(m.X, m.Y, 10 * k, down: false)" />,
+        "brake" => @<g>
+            <line class="marker-halo" x1="@F(m.X - m.Nx * 13 * k)" y1="@F(m.Y - m.Ny * 13 * k)" x2="@F(m.X + m.Nx * 13 * k)" y2="@F(m.Y + m.Ny * 13 * k)" />
+            <line class="marker brake @m.Lap" x1="@F(m.X - m.Nx * 12 * k)" y1="@F(m.Y - m.Ny * 12 * k)" x2="@F(m.X + m.Nx * 12 * k)" y2="@F(m.Y + m.Ny * 12 * k)" />
+        </g>,
+        "throttle" => @<path class="marker throttle @m.Lap" d="@Triangle(m.X, m.Y, 10 * k)" />,
         _ => @<circle class="marker apex @m.Lap" cx="@F(m.X)" cy="@F(m.Y)" r="@F(7 * k)" />,
     };
 
-    private static string Triangle(double x, double y, double s, bool down)
-        => down
-            ? $"M {F(x - s)} {F(y - s)} L {F(x + s)} {F(y - s)} L {F(x)} {F(y + s * 0.7)} Z"
-            : $"M {F(x - s)} {F(y + s)} L {F(x + s)} {F(y + s)} L {F(x)} {F(y - s * 0.7)} Z";
+    private static string Triangle(double x, double y, double s)
+        => $"M {F(x - s)} {F(y + s)} L {F(x + s)} {F(y + s)} L {F(x)} {F(y - s * 0.7)} Z";
 
     private (double X, double Y)? Cursor(IReadOnlyList<LapPoint> lap, MapLayout map)
     {
@@ -229,12 +312,17 @@ else
     // ---------------------------------------------------------------- zoom
 
     private string ViewBoxText(MapLayout map)
-        => _view is { } v
-            ? string.Create(CultureInfo.InvariantCulture, $"{v.X:0.#} {v.Y:0.#} {v.W:0.#} {v.H:0.#}")
-            : map.Projection.ViewBox;
+    {
+        var v = _view ?? Whole(map);
+        return string.Create(CultureInfo.InvariantCulture, $"{v.X:0.#} {v.Y:0.#} {v.W:0.#} {v.H:0.#}");
+    }
+
+    /// <summary>The whole track with room for the corner numbers.</summary>
+    private static View Whole(MapLayout map)
+        => new(-LabelMargin, -LabelMargin, map.Projection.FullWidth + 2 * LabelMargin, map.Projection.FullHeight + 2 * LabelMargin);
 
     /// <summary>Markers and corner marks keep their on-screen size when zoomed in.</summary>
-    private double MarkerScale(MapLayout map) => _view is { } v ? v.W / map.Projection.FullWidth : 1;
+    private double MarkerScale(MapLayout map) => _view is { } v ? v.W / Whole(map).W : 1;
 
     /// <summary>The box around A's (and B's) points within the range, with the whole map's aspect ratio.</summary>
     private View? ViewFor(MapLayout map, (double From, double To) range)
@@ -250,9 +338,10 @@ else
 
     private static View? Fit(MapLayout map, double cx, double cy, double w, double h)
     {
-        var aspect = map.Projection.FullHeight / map.Projection.FullWidth;
+        var whole = Whole(map);
+        var aspect = whole.H / whole.W;
         if (h > w * aspect) w = h / aspect; else h = w * aspect;
-        if (w >= map.Projection.FullWidth) return null;
+        if (w >= whole.W) return null;
         return new View(cx - w / 2, cy - h / 2, w, h);
     }
 
@@ -300,11 +389,11 @@ else
     private async Task OnWheelAsync(WheelEventArgs e)
     {
         if (Layout() is not { } map || await ToSvgAsync(e.ClientX, e.ClientY) is not { } p) return;
-        var v = _view ?? new View(0, 0, map.Projection.FullWidth, map.Projection.FullHeight);
+        var v = _view ?? Whole(map);
         var f = e.DeltaY > 0 ? 1.25 : 0.8;
         var w = Math.Max(v.W * f, MinViewSize);
         var h = w * v.H / v.W;
-        _view = w >= map.Projection.FullWidth ? null : new View(p.X - (p.X - v.X) * (w / v.W), p.Y - (p.Y - v.Y) * (h / v.H), w, h);
+        _view = w >= Whole(map).W ? null : new View(p.X - (p.X - v.X) * (w / v.W), p.Y - (p.Y - v.Y) * (h / v.H), w, h);
         _appliedRange = VisibleRange(map);
         await OnRangeChanged.InvokeAsync(_appliedRange);
     }

@@ -1222,4 +1222,7 @@ No: leave it running and show its window.</value>
   <data name="RefTabFastestEmpty" xml:space="preserve">
     <value>No lap on this track and car is faster than A yet.</value>
   </data>
+  <data name="MarkerZoomHint" xml:space="preserve">
+    <value>minimum and throttle show when zoomed in</value>
+  </data>
 </root>

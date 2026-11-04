@@ -225,9 +225,9 @@
                     <p id="rival-line-note" class="hint">@T["RivalLineNote"]</p>
                 }
                 <RacingLineMap A="view.A" B="view.B" Corners="view.Corners" Markers="view.Markers" MiniSectors="view.MiniSectors"
-                               CursorDistance="_cursorDistance" Range="_range" OnCursor="OnMapCursor" OnRangeChanged="OnMapRange" />
-                <p class="map-legend hint"><span class="swatch gain"></span>@T["LossMapGain"] <span class="swatch loss"></span>@T["LossMapLoss"]
-                    <span class="legend-marks">▼ @T["MarkerBrake"] · ● @T["MarkerApex"] · ▲ @T["MarkerThrottle"]</span></p>
+                               CursorDistance="_cursorDistance" Range="_range" OnCursor="OnMapCursor" OnRangeChanged="OnMapRange"
+                               LabelA="@("A · " + T.Format("ChartLabelLap", view.NumberA))"
+                               LabelB="@("B · " + (view.DriverB ?? T.Format("ChartLabelLap", view.NumberB)))" />
             </div>
 
             <div class="card glass mini-sectors-card">

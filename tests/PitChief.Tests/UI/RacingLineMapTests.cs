@@ -71,6 +71,89 @@ public sealed class RacingLineMapTests : IDisposable
         Assert.Single(cut.FindAll(".corner-mark"));
     }
 
+    private static (double X, double Y) Centre(IRenderedComponent<RacingLineMap> cut)
+    {
+        // The circle's centre on the map: the middle of the drawn box (A and B are concentric).
+        var box = cut.Find("svg.racing-line").GetAttribute("viewBox")!.Split(' ').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+        return (box[0] + box[2] / 2, box[1] + box[3] / 2);
+    }
+
+    private static double Attr(AngleSharp.Dom.IElement e, string name) => double.Parse(e.GetAttribute(name)!, CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void Legend_names_line_a_and_line_b()
+    {
+        var cut = _ctx.RenderWithServices<RacingLineMap>(p => p
+            .Add(x => x.A, Lap()).Add(x => x.B, Lap(5))
+            .Add(x => x.LabelA, "A · Lap 5").Add(x => x.LabelB, "B · Frison"));
+
+        Assert.Equal("A · Lap 5", cut.Find(".map-key .key-a").TextContent.Trim());
+        Assert.Equal("B · Frison", cut.Find(".map-key .key-b").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Legend_without_b_names_only_a()
+    {
+        var cut = _ctx.RenderWithServices<RacingLineMap>(p => p.Add(x => x.A, Lap()).Add(x => x.LabelA, "A · Lap 5"));
+
+        Assert.Single(cut.FindAll(".map-key .key-a"));
+        Assert.Empty(cut.FindAll(".map-key .key-b"));
+    }
+
+    [Fact]
+    public void Corner_number_sits_outside_the_track_with_a_leader_line()
+    {
+        var cut = Render();
+        var (cx, cy) = Centre(cut);
+        var label = cut.Find(".corner-mark circle");
+        var leader = cut.Find(".corner-mark .corner-leader");
+
+        // The track is a circle turning one way: outside = farther from the centre than both lines.
+        var projection = TrackProjection.Of(Lap().Concat(Lap(5)))!;
+        var (ax, ay) = projection.Map(Lap(5)[Turn.ApexIndex].X, Lap(5)[Turn.ApexIndex].Z);
+        var outerLine = Math.Sqrt((ax - cx) * (ax - cx) + (ay - cy) * (ay - cy));
+        var (lx, ly) = (Attr(label, "cx"), Attr(label, "cy"));
+        var labelR = Math.Sqrt((lx - cx) * (lx - cx) + (ly - cy) * (ly - cy));
+        Assert.True(labelR - Attr(label, "r") > outerLine + 5, $"label at {labelR:0} (r {Attr(label, "r"):0}), outer line at {outerLine:0}");
+        Assert.NotNull(leader.GetAttribute("x1"));
+    }
+
+    [Fact]
+    public void Brake_point_is_a_bar_across_the_track()
+    {
+        var cut = Render();
+        var (cx, cy) = Centre(cut);
+        var bar = cut.Find("line.marker.brake.a");
+
+        // Across a circle = along the radius: the bar's direction is parallel to centre → bar middle.
+        var (x1, y1, x2, y2) = (Attr(bar, "x1"), Attr(bar, "y1"), Attr(bar, "x2"), Attr(bar, "y2"));
+        var (mx, my) = ((x1 + x2) / 2 - cx, (y1 + y2) / 2 - cy);
+        var (dx, dy) = (x2 - x1, y2 - y1);
+        var cos = Math.Abs(mx * dx + my * dy) / Math.Sqrt((mx * mx + my * my) * (dx * dx + dy * dy));
+        Assert.True(cos > 0.98, $"cos {cos:0.000}");
+    }
+
+    [Fact]
+    public void Track_is_drawn_as_a_ribbon_under_the_lines()
+    {
+        var cut = Render();
+
+        var svg = cut.Find("svg.racing-line").InnerHtml;
+        Assert.True(svg.IndexOf("track-ribbon", StringComparison.Ordinal) < svg.IndexOf("line-a", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Whole_track_view_is_marked_overview_until_zoomed()
+    {
+        // In the overview only the brake bars show (CSS); minimum and throttle marks appear once zoomed in.
+        var cut = Render();
+        Assert.Contains("overview", cut.Find("svg.racing-line").ClassList);
+
+        cut.Find(".corner-mark").Click();
+
+        Assert.DoesNotContain("overview", cut.Find("svg.racing-line").ClassList);
+    }
+
     [Fact]
     public void Line_breaks_where_points_have_no_position()
     {
