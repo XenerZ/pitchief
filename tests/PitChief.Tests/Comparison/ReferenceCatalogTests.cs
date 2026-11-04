@@ -167,4 +167,44 @@ public sealed class ReferenceCatalogTests
 
         Assert.Null(list.Fastest);
     }
+    // ---------------------------------------------------------------- S3b: optimal and AI line
+
+    [Fact]
+    public async Task Optimal_is_offered_with_two_suitable_laps_and_loads_their_best_sectors()
+    {
+        var list = await _catalog.ListAsync(_a, _session, default);
+
+        Assert.NotNull(list.Optimal);
+        Assert.Equal(ReferenceTab.Optimal, list.Optimal!.Tab);
+        var lap = await _catalog.LoadAsync(list.Optimal, Length, default);
+        Assert.NotNull(lap);
+        Assert.Equal(ComparableSource.Optimal, lap!.Source);
+        Assert.Equal(MiniSectors.Count, lap.SectorSources!.Count);
+        Assert.True(lap.LapTimeSeconds <= 61.0 + 0.01);
+    }
+
+    [Fact]
+    public async Task Ai_line_needs_three_rivals_of_the_same_car()
+    {
+        RivalLap("Frison", "ks_mazda_mx5_cup", 60.6);
+        RivalLap("Fabre", "ks_mazda_mx5_cup", 61.2);
+        Assert.Null((await _catalog.ListAsync(_a, _session, default)).AiLine);
+
+        RivalLap("Moyson", "ks_mazda_mx5_cup", 61.8);
+        var list = await _catalog.ListAsync(_a, _session, default);
+
+        Assert.NotNull(list.AiLine);
+        var lap = await _catalog.LoadAsync(list.AiLine!, Length, default);
+        Assert.Equal(ComparableSource.AiLine, lap!.Source);
+        Assert.Equal(61.2, lap.LapTimeSeconds, 3);
+    }
+
+    [Fact]
+    public async Task Player_only_track_offers_optimal_but_no_ai_line()
+    {
+        var list = await _catalog.ListAsync(_a, _session, default);
+
+        Assert.NotNull(list.Optimal);
+        Assert.Null(list.AiLine);
+    }
 }

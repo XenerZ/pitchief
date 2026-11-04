@@ -11,6 +11,12 @@ public enum ReferenceTab
     Mine,
     Rivals,
     Fastest,
+
+    /// <summary>The optimal lap stitched from the best mini-sectors (S3b).</summary>
+    Optimal,
+
+    /// <summary>The AI line: the median of the rivals' best laps (S3b).</summary>
+    AiLine,
 }
 
 /// <summary>A lap that can become B; <see cref="PlayerLap"/> or <see cref="FieldLap"/> holds its record.</summary>
@@ -29,14 +35,21 @@ public sealed record ReferenceOption(
     public StoredLap? PlayerLap { get; init; }
 
     public TrackFieldLap? FieldLap { get; init; }
+
+    /// <summary>The laps an optimal lap or an AI line is built from (loaded by <see cref="IReferenceCatalog.LoadAsync"/>).</summary>
+    public IReadOnlyList<ReferenceOption> Parts { get; init; } = [];
 }
 
 /// <param name="RivalLaps">Every offered lap of each rival (by name), fastest first.</param>
+/// <param name="Optimal">Offered with at least <see cref="OptimalLapBuilder.MinLaps"/> candidate laps; its time is NaN until loaded.</param>
+/// <param name="AiLine">Offered with at least <see cref="Track.TrackModelBuilder.MinDriversForAi"/> rivals of A's car; time NaN until loaded.</param>
 public sealed record ReferenceList(
     IReadOnlyList<ReferenceOption> Mine,
     IReadOnlyList<ReferenceOption> RivalBests,
     IReadOnlyDictionary<string, IReadOnlyList<ReferenceOption>> RivalLaps,
-    ReferenceOption? Fastest)
+    ReferenceOption? Fastest,
+    ReferenceOption? Optimal = null,
+    ReferenceOption? AiLine = null)
 {
     public static ReferenceList Empty { get; } = new([], [], new Dictionary<string, IReadOnlyList<ReferenceOption>>(), null);
 }
@@ -61,6 +74,9 @@ public sealed class ReferenceCatalog(ITelemetryStore store) : IReferenceCatalog
 {
     public const int OtherSessionCap = 10;
     public const int OtherSessionLapCap = 20;
+
+    /// <summary>Most laps of one rival that go into the optimal lap.</summary>
+    public const int OptimalRivalLaps = 5;
 
     public async Task<ReferenceList> ListAsync(StoredLap a, StoredSession session, CancellationToken ct)
     {
@@ -105,13 +121,37 @@ public sealed class ReferenceCatalog(ITelemetryStore store) : IReferenceCatalog
         var fastest = mineOptions.Concat(matches ? rivalBests : []).OrderBy(Invalid).ThenBy(o => o.LapTimeSeconds).FirstOrDefault();
         if (fastest is not null && fastest.LapTimeSeconds >= a.LapTimeSeconds) fastest = null;
 
-        return new ReferenceList(mineOptions, rivalBests, rivalLaps, fastest is null ? null : fastest with { Tab = ReferenceTab.Fastest });
+        // Optimal: A, the player's other valid laps and the same-car rivals' best laps (up to OptimalRivalLaps each).
+        var aOption = new ReferenceOption(ReferenceTab.Mine, ComparableSource.PlayerLap, a.Id, session.Driver, session.Car, a.Number,
+            a.LapTimeSeconds, true, true) { PlayerLap = a };
+        var parts = new[] { aOption }.Where(_ => a.Valid && !a.Partial && !a.Pit)
+            .Concat(mineOptions.Where(o => o.PlayerLap is { Valid: true }))
+            .Concat(matches ? rivalLaps.Values.SelectMany(l => l.Where(o => o.FieldLap?.Lap.Valid != false).Take(OptimalRivalLaps)) : [])
+            .ToList();
+        var optimal = parts.Count >= OptimalLapBuilder.MinLaps
+            ? new ReferenceOption(ReferenceTab.Optimal, ComparableSource.Optimal, 0, "Optimal", session.Car, 0, double.NaN, true, true) { Parts = parts }
+            : null;
+        var aiLine = matches && rivalBests.Count >= Track.TrackModelBuilder.MinDriversForAi
+            ? new ReferenceOption(ReferenceTab.AiLine, ComparableSource.AiLine, 0, "AI", session.Car, 0, double.NaN, true, true) { Parts = rivalBests }
+            : null;
+
+        return new ReferenceList(mineOptions, rivalBests, rivalLaps, fastest is null ? null : fastest with { Tab = ReferenceTab.Fastest },
+            optimal, aiLine);
     }
 
     private static bool Invalid(ReferenceOption o) => o.PlayerLap is { Valid: false } || o.FieldLap?.Lap.Valid == false;
 
     public async Task<ComparableLap?> LoadAsync(ReferenceOption option, double trackLength, CancellationToken ct)
     {
+        if (option.Source is ComparableSource.Optimal or ComparableSource.AiLine)
+        {
+            var loaded = new List<ComparableLap>(option.Parts.Count);
+            foreach (var part in option.Parts)
+                if (await LoadAsync(part, trackLength, ct).ConfigureAwait(false) is { } partLap) loaded.Add(partLap);
+            if (option.Source == ComparableSource.AiLine) return Track.TrackModelBuilder.AiReference(loaded, trackLength);
+            return OptimalLapBuilder.Build(loaded, trackLength) is { } optimal ? optimal.Lap with { SectorSources = optimal.Sources } : null;
+        }
+
         if (option.PlayerLap is { } lap)
         {
             var points = await store.GetPointsAsync(lap.Id, ct).ConfigureAwait(false);

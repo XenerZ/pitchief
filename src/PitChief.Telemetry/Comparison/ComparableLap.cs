@@ -37,6 +37,9 @@ public sealed record ComparableLap(
     /// <summary>At least two points have a world position.</summary>
     public bool HasMap => Points.Count(p => float.IsFinite(p.X) && float.IsFinite(p.Z)) >= 2;
 
+    /// <summary>For an optimal lap: where each of its mini-sectors comes from; null otherwise.</summary>
+    public IReadOnlyList<OptimalSource>? SectorSources { get; init; }
+
     /// <summary>Share of the grid points that have a time.</summary>
     public double Coverage => Points.Count == 0 ? 0 : (double)Points.Count(p => float.IsFinite(p.Time)) / Points.Count;
 }
