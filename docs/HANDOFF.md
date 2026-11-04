@@ -65,7 +65,12 @@ English**. The user writes in Polish; answer in Polish.
   `.superpowers/sdd/2026-11-04-pitchief-s3c-ideal-line/progress.md`.
 - S3c Task 1 done: `Ideal/CarPerformance` (bins of 20 km/h in g; Lateral/Braking/Acceleration in m/s²; Estimated
   1.2 / 1.0 / 0.4 g) + `CarPerformanceBuilder.Build(laps)` (98th percentile, ±2-point derivatives, cap 3 g, empty bins
-  interpolated, < 3 laps → Estimated). Next: Task 2 (minimum curvature line).
+  interpolated, < 3 laps → Estimated). 
+- S3c Task 2 done: `Ideal/MinCurvatureLine.Solve(track, out reason)` → `IdealPath` (points every ~5 m,
+  smoothed signed curvature, arc length, reference distance) or `IdealUnavailable` (NoEdges / EdgeGap > 3 % /
+  NotALoop). Objective ∫κ² ds (NOT plain second differences — they favour the inside); κ linearised, adaptive
+  Levenberg-Marquardt, 1 m step cap, bounds by active set, direct O(N) cyclic pentadiagonal solve. Monza junior:
+  479 points in 0.3 s, tightest radius 48 m. Next: Task 3 (speed profile).
   After S3c: replace CrewChief with PitChief's own spotter with a built-in AI model (user, 2026-11-04).
 
 ## S3 in short (what exists now)
