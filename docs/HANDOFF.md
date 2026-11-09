@@ -59,7 +59,7 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- S4a implemented and reviewed on branch `feat/s4a-radio` (not merged). All Critical/Important findings of the final review fixed (1132/1132 tests). PitChief was restarted with the S4a build on 2026-11-04 19:57 (user OK); log clean (radio started, pack found). **Waiting for the user in-game check** — checklist `docs/superpowers/spikes/2026-11-05-smoke-s4a.md` (spikes = not committed): sides left/right (flip `Spotter.SideSignFor(game)` if swapped), clear latency, engineer timing, CrewChief muted after its next start. Then merge on the user OK. Ledger: `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`. Next stage after S4a: S4a2 (voice from a sample, Chatterbox, spec §9).
+- S4a implemented and reviewed on branch `feat/s4a-radio` (not merged). All Critical/Important findings of the final review fixed (1132/1132 tests). PitChief was restarted with the S4a build + Start-page spotter card on 2026-11-09 13:30 (user OK); log clean. CrewChief update 4.19.5.10 is offered — not applied (needs consent). **Waiting for the user in-game check** — checklist `docs/superpowers/spikes/2026-11-05-smoke-s4a.md` (spikes = not committed): sides left/right (flip `Spotter.SideSignFor(game)` if swapped), clear latency, engineer timing, CrewChief muted after its next start. Then merge on the user OK. Ledger: `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`. Next stage after S4a: S4a2 (voice from a sample, Chatterbox, spec §9).
 
 ## S4a in short (what exists now, branch feat/s4a-radio)
 
