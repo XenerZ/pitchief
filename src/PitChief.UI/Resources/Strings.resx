@@ -1366,4 +1366,34 @@ No: leave it running and show its window.</value>
   <data name="VoiceCrewChiefNote" xml:space="preserve">
     <value>Takes effect the next time CrewChief starts.</value>
   </data>
+  <data name="OwnSpotterLabel" xml:space="preserve">
+    <value>PitChief spotter</value>
+  </data>
+  <data name="OwnSpotterOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="OwnSpotterOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="OwnSpotterNoPack" xml:space="preserve">
+    <value>No voice pack</value>
+  </data>
+  <data name="OwnSpotterEnable" xml:space="preserve">
+    <value>Turn on</value>
+  </data>
+  <data name="OwnSpotterDisable" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="OwnSpotterEngineer" xml:space="preserve">
+    <value>Engineer</value>
+  </data>
+  <data name="OwnSpotterEngineerOn" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="OwnSpotterEngineerOff" xml:space="preserve">
+    <value>off</value>
+  </data>
+  <data name="OwnSpotterLanguage" xml:space="preserve">
+    <value>Voice</value>
+  </data>
 </root>

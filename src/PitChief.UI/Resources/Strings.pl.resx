@@ -1366,4 +1366,34 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="VoiceCrewChiefNote" xml:space="preserve">
     <value>Zmiana zadziała przy następnym starcie CrewChiefa.</value>
   </data>
+  <data name="OwnSpotterLabel" xml:space="preserve">
+    <value>Spotter PitChief</value>
+  </data>
+  <data name="OwnSpotterOn" xml:space="preserve">
+    <value>Włączony</value>
+  </data>
+  <data name="OwnSpotterOff" xml:space="preserve">
+    <value>Wyłączony</value>
+  </data>
+  <data name="OwnSpotterNoPack" xml:space="preserve">
+    <value>Brak paczki głosu</value>
+  </data>
+  <data name="OwnSpotterEnable" xml:space="preserve">
+    <value>Włącz</value>
+  </data>
+  <data name="OwnSpotterDisable" xml:space="preserve">
+    <value>Wyłącz</value>
+  </data>
+  <data name="OwnSpotterEngineer" xml:space="preserve">
+    <value>Inżynier</value>
+  </data>
+  <data name="OwnSpotterEngineerOn" xml:space="preserve">
+    <value>wł.</value>
+  </data>
+  <data name="OwnSpotterEngineerOff" xml:space="preserve">
+    <value>wył.</value>
+  </data>
+  <data name="OwnSpotterLanguage" xml:space="preserve">
+    <value>Głos</value>
+  </data>
 </root>
