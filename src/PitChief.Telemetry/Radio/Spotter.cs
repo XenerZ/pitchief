@@ -44,10 +44,11 @@ public sealed class Spotter
     private object? _session;
 
     /// <summary>
-    /// +1 when the right of a heading (hx, hz) is (hz, −hx): the games' worlds are left-handed with Y up. A game where
-    /// the in-game check finds the sides swapped gets −1 here.
+    /// How far (dx, dz) lies to the right of the heading (hx, hz), in metres; negative = to the left. In SimHub's X/Z
+    /// the right of a heading is (−hz, hx), in AC and in LMU alike: checked on recorded laps (Monza turns right, COTA
+    /// left — SpotterSideTests) after the first in-game test heard "left" for a car on the right.
     /// </summary>
-    public static int SideSignFor(string? game) => +1;
+    public static double RightOf(double hx, double hz, double dx, double dz) => dz * hx - dx * hz;
 
     public void Reset()
     {
@@ -89,7 +90,6 @@ public sealed class Spotter
             return [];
         }
 
-        var sign = SideSignFor(state.Info?.Game);
         bool leftStart = false, rightStart = false, leftHold = false, rightHold = false;
         foreach (var rival in state.Drivers)
         {
@@ -105,7 +105,7 @@ public sealed class Spotter
             if (dx * dx + dz * dz > Radius * Radius) continue;
 
             var along = dx * motion.HeadingX + dz * motion.HeadingZ;
-            var side = sign * (dx * motion.HeadingZ - dz * motion.HeadingX);
+            var side = RightOf(motion.HeadingX, motion.HeadingZ, dx, dz);
             if (Math.Abs(side) is < SideMin or > SideMax) continue;
 
             var start = Math.Abs(along) < Alongside;

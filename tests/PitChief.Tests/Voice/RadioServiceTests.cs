@@ -68,7 +68,7 @@ public sealed class RadioServiceTests : IDisposable
         for (var t = 0.0; t <= until; t += 0.033)
         {
             time.Now = RadioScenes.Start.AddSeconds(t);
-            service.OnState(RadioScenes.State(t, 40 * t, 40, t < 3 ? [] : [RadioScenes.Rival("a", -3, 40 * t, 40)]));
+            service.OnState(RadioScenes.State(t, 40 * t, 40, t < 3 ? [] : [RadioScenes.Rival("a", 3, 40 * t, 40)]));
         }
     }
 
@@ -238,7 +238,7 @@ public sealed class RadioServiceTests : IDisposable
         for (var t = 0.0; t <= 3.5; t += 0.033)
         {
             _time.Now = RadioScenes.Start.AddDays(3).AddSeconds(t);
-            service.OnState(RadioScenes.State(t, 40 * t, 40, t < 3 ? [] : [RadioScenes.Rival("a", -3, 40 * t, 40)]));
+            service.OnState(RadioScenes.State(t, 40 * t, 40, t < 3 ? [] : [RadioScenes.Rival("a", 3, 40 * t, 40)]));
         }
 
         await service.StepAsync(CancellationToken.None);

@@ -4,7 +4,7 @@ using PitChief.Core.Radio;
 
 namespace PitChief.Tests.Radio;
 
-/// <summary>Synthetic race states for the spotter and the engineer: the player drives along +Z (right = +X).</summary>
+/// <summary>Synthetic race states for the spotter and the engineer: the player drives along +Z (right = −X in SimHub's X/Z, see Spotter.RightOf).</summary>
 internal static class RadioScenes
 {
     public static readonly DateTimeOffset Start = new(2026, 11, 4, 12, 0, 0, TimeSpan.Zero);
