@@ -1396,4 +1396,166 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="OwnSpotterLanguage" xml:space="preserve">
     <value>Głos</value>
   </data>
+  <data name="VoiceEngineTitle" xml:space="preserve">
+    <value>Silnik głosu</value>
+  </data>
+  <data name="VoiceEngineHint" xml:space="preserve">
+    <value>Tworzy własne głosy z próbki (Chatterbox Multilingual, na karcie NVIDIA). Instaluje się tylko na Twoje żądanie.</value>
+  </data>
+  <data name="VoiceEngineMissing" xml:space="preserve">
+    <value>Nie zainstalowany</value>
+  </data>
+  <data name="VoiceEngineInstalling" xml:space="preserve">
+    <value>Instalowanie: {0}</value>
+  </data>
+  <data name="VoiceEngineReady" xml:space="preserve">
+    <value>Gotowy</value>
+  </data>
+  <data name="VoiceEngineNoCuda" xml:space="preserve">
+    <value>Wymaga karty NVIDIA</value>
+  </data>
+  <data name="VoiceEngineFailed" xml:space="preserve">
+    <value>Instalacja nie powiodła się ({0}): {1}</value>
+  </data>
+  <data name="VoiceEngineStep_uv" xml:space="preserve">
+    <value>narzędzie uv</value>
+  </data>
+  <data name="VoiceEngineStep_python" xml:space="preserve">
+    <value>Python 3.11</value>
+  </data>
+  <data name="VoiceEngineStep_venv" xml:space="preserve">
+    <value>środowisko Pythona</value>
+  </data>
+  <data name="VoiceEngineStep_packages" xml:space="preserve">
+    <value>pakiety (PyTorch CUDA)</value>
+  </data>
+  <data name="VoiceEngineStep_model" xml:space="preserve">
+    <value>model Chatterbox</value>
+  </data>
+  <data name="VoiceEngineStep_check" xml:space="preserve">
+    <value>sprawdzenie karty graficznej</value>
+  </data>
+  <data name="VoiceEngineInstall" xml:space="preserve">
+    <value>Pobierz silnik</value>
+  </data>
+  <data name="VoiceEngineConsent" xml:space="preserve">
+    <value>Pobranie ok. 6 GB (PyTorch CUDA i model Chatterbox Multilingual z Hugging Face), na dysku ok. 8,5 GB w %LOCALAPPDATA%\PitChief\voicegen. Pobrać?</value>
+  </data>
+  <data name="VoiceEngineConsentYes" xml:space="preserve">
+    <value>Pobierz</value>
+  </data>
+  <data name="VoiceCancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="VoiceEngineUninstall" xml:space="preserve">
+    <value>Usuń silnik</value>
+  </data>
+  <data name="VoiceEngineUninstallConfirm" xml:space="preserve">
+    <value>Usunąć silnik (ok. 8,5 GB)? Twoje głosy zostaną.</value>
+  </data>
+  <data name="VoiceEngineUninstallYes" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="VoiceEngineUninstallFailed" xml:space="preserve">
+    <value>Nie udało się usunąć silnika: {0}</value>
+  </data>
+  <data name="VoicesTitle" xml:space="preserve">
+    <value>Głosy</value>
+  </data>
+  <data name="VoiceBuiltIn" xml:space="preserve">
+    <value>Wbudowany głos PitChiefa</value>
+  </data>
+  <data name="VoicePause" xml:space="preserve">
+    <value>Wstrzymaj</value>
+  </data>
+  <data name="VoiceResume" xml:space="preserve">
+    <value>Wznów</value>
+  </data>
+  <data name="VoiceGenerate_en" xml:space="preserve">
+    <value>Generuj angielski</value>
+  </data>
+  <data name="VoiceGenerate_pl" xml:space="preserve">
+    <value>Generuj polski</value>
+  </data>
+  <data name="VoiceDelete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="VoiceDeleteConfirm" xml:space="preserve">
+    <value>Usunąć głos „{0}” razem z nagraniami?</value>
+  </data>
+  <data name="VoiceDeleteYes" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="VoiceDeleteFailed" xml:space="preserve">
+    <value>Nie udało się usunąć głosu: {0}</value>
+  </data>
+  <data name="VoiceStateIdle" xml:space="preserve">
+    <value>Nie wygenerowany</value>
+  </data>
+  <data name="VoiceStateQueued" xml:space="preserve">
+    <value>W kolejce</value>
+  </data>
+  <data name="VoiceStateWaitingEngine" xml:space="preserve">
+    <value>Czeka na silnik głosu</value>
+  </data>
+  <data name="VoiceStateGenerating" xml:space="preserve">
+    <value>Generowanie {0}/{1}</value>
+  </data>
+  <data name="VoiceStateRemaining" xml:space="preserve">
+    <value>jeszcze ok. {0} min</value>
+  </data>
+  <data name="VoiceStatePaused" xml:space="preserve">
+    <value>Wstrzymany {0}/{1}</value>
+  </data>
+  <data name="VoicePaused" xml:space="preserve">
+    <value>Wstrzymany</value>
+  </data>
+  <data name="VoiceStateWaitingSession" xml:space="preserve">
+    <value>Czeka na koniec sesji</value>
+  </data>
+  <data name="VoiceStateFailed" xml:space="preserve">
+    <value>Błąd: {0}</value>
+  </data>
+  <data name="VoiceStateDone" xml:space="preserve">
+    <value>Gotowy {0}/{1}</value>
+  </data>
+  <data name="VoiceStateDoneNoCount" xml:space="preserve">
+    <value>Gotowy</value>
+  </data>
+  <data name="VoiceRulesReady" xml:space="preserve">
+    <value>Frazy do jazdy gotowe</value>
+  </data>
+  <data name="AddVoiceTitle" xml:space="preserve">
+    <value>Dodaj głos</value>
+  </data>
+  <data name="AddVoiceHint" xml:space="preserve">
+    <value>Nagrania powstają w tle, gdy nie jeździsz; frazy do jazdy są pierwsze.</value>
+  </data>
+  <data name="AddVoiceEngineHint" xml:space="preserve">
+    <value>Najpierw pobierz silnik głosu.</value>
+  </data>
+  <data name="AddVoiceName" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="AddVoiceFile" xml:space="preserve">
+    <value>Plik z próbką (WAV/MP3, 5–60 s)</value>
+  </data>
+  <data name="AddVoiceChoose" xml:space="preserve">
+    <value>Wybierz plik…</value>
+  </data>
+  <data name="AddVoiceFileType" xml:space="preserve">
+    <value>Próbka głosu</value>
+  </data>
+  <data name="AddVoiceConsent" xml:space="preserve">
+    <value>To mój głos albo mam zgodę osoby, której głos to jest</value>
+  </data>
+  <data name="AddVoiceChecking" xml:space="preserve">
+    <value>Sprawdzam próbkę…</value>
+  </data>
+  <data name="AddVoiceSubmit" xml:space="preserve">
+    <value>Dodaj i generuj</value>
+  </data>
+  <data name="AddVoiceError" xml:space="preserve">
+    <value>Nie dodano głosu: {0}</value>
+  </data>
 </root>

@@ -30,7 +30,7 @@ public sealed class VoiceGenService(
     string phraseListsFolder,
     Func<string, long> freeBytes,
     TimeProvider time,
-    ILogger<VoiceGenService> logger) : IAsyncDisposable
+    ILogger<VoiceGenService> logger) : IAsyncDisposable, IDisposable
 {
     public const string QueueFile = "queue.json";
     public const long MinFreeBytes = 500L << 20;
@@ -472,6 +472,9 @@ public sealed class VoiceGenService(
             logger.LogWarning("Could not save the voice queue: {Reason}", e.Message);
         }
     }
+
+    /// <summary>For containers disposed synchronously: the same as <see cref="DisposeAsync"/> (nothing here needs a synchronisation context).</summary>
+    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
 
     public async ValueTask DisposeAsync()
     {
