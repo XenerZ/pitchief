@@ -53,7 +53,7 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- S4a2 in progress on branch `feat/s4a2-voices` (Native execution of `docs/superpowers/plans/2026-11-10-pitchief-s4a2-voice-from-sample.md`; ledger `.superpowers/sdd/2026-11-10-pitchief-s4a2-voice-from-sample/progress.md`, git-ignored). Done: Task 1 (`SpeechTrim`). Spike env (uv, Python 3.11, chatterbox) only in the session scratchpad; it wrote `%USERPROFILE%\.pkuseg` (remove with consent in Task 9).
+- S4a2 in progress on branch `feat/s4a2-voices` (Native execution of `docs/superpowers/plans/2026-11-10-pitchief-s4a2-voice-from-sample.md`; ledger `.superpowers/sdd/2026-11-10-pitchief-s4a2-voice-from-sample/progress.md`, git-ignored). Done: Task 1 (`SpeechTrim`), Task 2 (`VoiceLibrary`, `AppSettings.ActiveVoice`, `AppPaths.LocalFolder/VoiceGenFolder/VoicesFolder`). Spike env (uv, Python 3.11, chatterbox) only in the session scratchpad; it wrote `%USERPROFILE%\.pkuseg` (remove with consent in Task 9).
 
 ## S4a in short (what exists now)
 
