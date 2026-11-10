@@ -33,6 +33,19 @@ namespace PitChief.Host;
 /// <summary>The only place where PitChief's implementations are created and wired together.</summary>
 public static class CompositionRoot
 {
+    // Free space on the drive that holds the path (0 when the drive cannot be read).
+    private static long FreeBytes(string path)
+    {
+        try
+        {
+            return new DriveInfo(Path.GetPathRoot(Path.GetFullPath(path))!).AvailableFreeSpace;
+        }
+        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException)
+        {
+            return 0;
+        }
+    }
+
     private static Uri SimHubAddress(AppSettingsStore settings, ILogger logger)
     {
         var fallback = new AppSettings().SimHubAddress;
@@ -175,6 +188,36 @@ public static class CompositionRoot
             sp.GetRequiredService<TimeProvider>(),
             sp.GetRequiredService<ILogger<RadioService>>(),
             sp.GetRequiredService<VoiceLibrary>()));
+
+        // Own voices (S4a2): the engine is installed only when asked, into %LOCALAPPDATA%\PitChief\voicegen; packs are
+        // generated in the background between sessions from the phrase lists next to PitChief.exe (voice\phrases.<lang>.txt).
+        services.AddSingleton<IVoiceProcessFactory>(sp => new WindowsVoiceProcessFactory(sp.GetRequiredService<ILogger<WindowsVoiceProcessFactory>>()));
+        services.AddSingleton<Func<IVoiceEngine>>(sp => () => new ChatterboxEngine(
+            sp.GetRequiredService<IVoiceProcessFactory>(), AppPaths.VoiceGenFolder,
+            sp.GetRequiredService<ILogger<ChatterboxEngine>>(), sp.GetRequiredService<TimeProvider>()));
+        services.AddSingleton(sp => new VoiceEngineInstaller(
+            AppPaths.VoiceGenFolder,
+            Path.Combine(AppContext.BaseDirectory, "voicegen"),
+            new HttpDownloader(sp.GetRequiredService<HttpClient>()),
+            new ProcessCommandRunner(),
+            FreeBytes,
+            async ct =>
+            {
+                await using var engine = sp.GetRequiredService<Func<IVoiceEngine>>()();
+                return await engine.StartAsync(ct);
+            },
+            sp.GetRequiredService<ILogger<VoiceEngineInstaller>>()));
+        services.AddSingleton(sp => new VoiceGenService(
+            sp.GetRequiredService<VoiceLibrary>(),
+            sp.GetRequiredService<Func<IVoiceEngine>>(),
+            sp.GetRequiredService<VoiceEngineInstaller>(),
+            sp.GetRequiredService<IRaceStateStream>(),
+            sp.GetRequiredService<RadioService>(),
+            sp.GetRequiredService<AppSettingsStore>(),
+            Path.Combine(AppContext.BaseDirectory, "voice"),
+            FreeBytes,
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<ILogger<VoiceGenService>>()));
 
         // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
         services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(sp => install =>
