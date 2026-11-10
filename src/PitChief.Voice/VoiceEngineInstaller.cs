@@ -161,6 +161,9 @@ public sealed class VoiceEngineInstaller(
                     "pip", "install", "--python", VenvPython, "--require-hashes", "-r", Path.Combine(resourcesFolder, "requirements.txt"),
                     "--index-url", PytorchIndex, "--extra-index-url", PypiIndex, "--index-strategy", "unsafe-best-match",
                 ], UvEnvironment, ct).ConfigureAwait(false);
+                // The downloaded wheels (about 5 GB with PyTorch) are not needed once the venv has the packages.
+                var cache = UvEnvironment["UV_CACHE_DIR"];
+                if (Directory.Exists(cache)) Directory.Delete(cache, recursive: true);
                 break;
             case "model":
                 Directory.CreateDirectory(Path.Combine(engineFolder, "home"));

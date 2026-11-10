@@ -159,6 +159,20 @@ public sealed class VoiceEngineInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task The_package_cache_is_removed_once_the_packages_are_in()
+    {
+        // uv keeps every wheel it downloaded (about 5 GB with PyTorch); the venv does not need them.
+        var cache = Path.Combine(_engine, "cache");
+        Directory.CreateDirectory(cache);
+        File.WriteAllText(Path.Combine(cache, "torch.whl"), "x");
+
+        await Installer().InstallAsync(CancellationToken.None);
+
+        Assert.Equal(EngineState.Ready, Installer().Status.State);
+        Assert.False(Directory.Exists(cache));
+    }
+
+    [Fact]
     public void An_existing_installed_json_means_ready()
     {
         Directory.CreateDirectory(_engine);

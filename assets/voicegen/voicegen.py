@@ -20,6 +20,9 @@ MODEL_REVISION = "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18"
 MIN_SAMPLE_SECONDS = 5.0
 MAX_SAMPLE_SECONDS = 60.0
 VERSION = 1
+# Only what ChatterboxMultilingualTTS.from_local reads (the same list as chatterbox.mtl_tts.from_pretrained): about 3 GB
+# instead of the whole repository (13 GB, with the English model and other versions).
+MODEL_FILES = ["ve.pt", "t3_mtl23ls_v2.safetensors", "s3gen.pt", "grapheme_mtl_merged_expanded_v1.json", "conds.pt", "Cangjie5_TC.json"]
 
 
 def log(message):
@@ -34,7 +37,7 @@ def answer(obj):
 def download():
     from huggingface_hub import snapshot_download
 
-    path = snapshot_download(repo_id=MODEL_REPO, revision=MODEL_REVISION)
+    path = snapshot_download(repo_id=MODEL_REPO, revision=MODEL_REVISION, allow_patterns=MODEL_FILES)
     log(f"model ready in {path}")
 
 
@@ -52,7 +55,7 @@ class Engine:
 
         self.torch = torch
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        ckpt = snapshot_download(repo_id=MODEL_REPO, revision=MODEL_REVISION)
+        ckpt = snapshot_download(repo_id=MODEL_REPO, revision=MODEL_REVISION, allow_patterns=MODEL_FILES)
         self.model = ChatterboxMultilingualTTS.from_local(ckpt, device)
         self.device = device
 
