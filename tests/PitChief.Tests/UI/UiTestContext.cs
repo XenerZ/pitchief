@@ -241,9 +241,10 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<IWindowChrome>(WindowChrome);
             Services.AddSingleton<AppController>();
             Services.AddSingleton<IAudioOutput>(Audio);
+            Services.AddSingleton(sp => new VoiceLibrary(Path.Combine(Root, "voices"), VoiceFolder, sp.GetRequiredService<TimeProvider>()));
             Services.AddSingleton(sp => new RadioService(
                 RaceStream, Field, SettingsStore, Audio, sp.GetRequiredService<TimeProvider>(),
-                sp.GetRequiredService<ILogger<RadioService>>(), VoiceFolder)
+                sp.GetRequiredService<ILogger<RadioService>>(), sp.GetRequiredService<VoiceLibrary>())
             {
                 Delay = (_, _) => Task.CompletedTask,
             });

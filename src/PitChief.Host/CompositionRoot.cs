@@ -164,6 +164,9 @@ public static class CompositionRoot
         // PitChief's own radio: spotter and engineer from the race state, said with the recorded voice packs next to
         // PitChief.exe (voice/<language>). Started after the field service; nothing is synthesised while driving.
         services.AddSingleton<IAudioOutput, NAudioOutput>();
+        // Voices: the built-in Piper packs next to PitChief.exe, the user's own ones in %LOCALAPPDATA%\PitChief\voices.
+        services.AddSingleton(sp => new VoiceLibrary(
+            AppPaths.VoicesFolder, Path.Combine(AppContext.BaseDirectory, "voice"), sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton(sp => new RadioService(
             sp.GetRequiredService<IRaceStateStream>(),
             sp.GetRequiredService<IFieldService>(),
@@ -171,7 +174,7 @@ public static class CompositionRoot
             sp.GetRequiredService<IAudioOutput>(),
             sp.GetRequiredService<TimeProvider>(),
             sp.GetRequiredService<ILogger<RadioService>>(),
-            Path.Combine(AppContext.BaseDirectory, "voice")));
+            sp.GetRequiredService<VoiceLibrary>()));
 
         // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
         services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(sp => install =>

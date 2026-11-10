@@ -18,9 +18,9 @@ public enum VoicePackStatus
 
 /// <summary>
 /// PitChief's radio: every race state goes through the spotter and the engineer (as the settings allow), their calls
-/// wait in the <see cref="RadioQueue"/>, and a background loop says them with the recorded clips of the voice pack
-/// (<c>&lt;voiceFolder&gt;/&lt;language&gt;</c>). A call of higher priority cuts the one playing after its current
-/// clip. A lost audio device is logged once and retried after <see cref="AudioRetry"/>; nothing is ever synthesised.
+/// wait in the <see cref="RadioQueue"/>, and a background loop says them with the recorded clips of the active voice
+/// (<see cref="AppSettings.ActiveVoice"/>); a call that voice cannot say whole is said by the built-in voice (never a
+/// mix of voices in one call). A call of higher priority cuts the one playing after its current clip. A lost audio device is logged once and retried after <see cref="AudioRetry"/>; nothing is ever synthesised.
 /// </summary>
 public sealed class RadioService(
     IRaceStateStream stream,
@@ -29,7 +29,7 @@ public sealed class RadioService(
     IAudioOutput audio,
     TimeProvider time,
     ILogger<RadioService> logger,
-    string voiceFolder) : IAsyncDisposable, IDisposable
+    VoiceLibrary voices) : IAsyncDisposable, IDisposable
 {
     public static readonly TimeSpan ClipGap = TimeSpan.FromMilliseconds(40);
     public static readonly TimeSpan AudioRetry = TimeSpan.FromSeconds(5);
@@ -42,6 +42,9 @@ public sealed class RadioService(
     private volatile AppSettings _settings = new();
     private volatile PhrasePack _pack = PhrasePack.Empty;
     private string? _packLanguage;
+    private volatile PhrasePack? _active;
+    private string? _activeKey;
+    private volatile string _activeName = "";
     private IDisposable? _subscription;
     private Task? _loop;
     private readonly ConcurrentDictionary<string, bool> _unreadableLogged = new();
@@ -56,6 +59,9 @@ public sealed class RadioService(
 
     public VoicePackStatus PackStatus => ReferenceEquals(_pack, PhrasePack.Empty) ? VoicePackStatus.Missing
         : _pack.IsComplete ? VoicePackStatus.Ok : VoicePackStatus.Incomplete;
+
+    /// <summary>The name of the voice the radio speaks with (the built-in one when no own voice is active).</summary>
+    public string ActiveVoiceName => _activeName;
 
     internal RadioQueue Queue { get; } = new();
 
@@ -92,15 +98,38 @@ public sealed class RadioService(
         var language = settings.VoiceLanguage ?? settings.Language;
         if (language != _packLanguage)
         {
-            _pack = PhrasePack.Load(Path.Combine(voiceFolder, language), logger);
+            _pack = PhrasePack.Load(voices.PackFolder(VoiceInfo.BuiltInId, language), logger);
             _packLanguage = language;
             if (!_pack.IsComplete && !ReferenceEquals(_pack, PhrasePack.Empty))
                 logger.LogWarning("Voice pack {Language} misses {Count} clips", language, _pack.Missing.Count);
         }
 
+        LoadActive(settings, language, force: false);
         if (!settings.OwnSpotter) Queue.Clear();
         Changed?.Invoke();
     }
+
+    /// <summary>The active voice's pack got new recordings (the generation service calls this): load it again.</summary>
+    public void NotifyPackChanged()
+    {
+        var settings = _settings;
+        LoadActive(settings, settings.VoiceLanguage ?? settings.Language, force: true);
+        Changed?.Invoke();
+    }
+
+    // The own voice's pack for this language, or none (then the built-in voice says everything).
+    private void LoadActive(AppSettings settings, string language, bool force)
+    {
+        var voice = settings.ActiveVoice is { } id && id != VoiceInfo.BuiltInId ? voices.Find(id) : null;
+        _activeName = voice?.Name ?? voices.List()[0].Name;
+        var key = voice is null ? null : voice.Id + "/" + language;
+        if (!force && key == _activeKey) return;
+        _activeKey = key;
+        _active = voice is not null && voices.HasPack(voice.Id, language) ? PhrasePack.Load(voices.PackFolder(voice.Id, language), logger) : null;
+    }
+
+    // The whole call in the active voice, else the whole call in the built-in voice.
+    private IReadOnlyList<PhraseClip>? Pick(RadioCall call) => _active?.TryResolve(call) ?? _pack.Resolve(call);
 
     /// <summary>One race state (what the subscription delivers, on the bridge's thread).</summary>
     internal void OnState(RaceState state)
@@ -141,7 +170,7 @@ public sealed class RadioService(
         var now = time.GetUtcNow();
         if (Queue.Next(now, Calm) is not { } call) return;
         if (_audioDownUntil is { } until && now < until) return; // dropped: the device is still gone
-        if (_pack.Resolve(call) is not { } clips) return;
+        if (Pick(call) is not { } clips) return;
 
         var settings = _settings;
         using var cut = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -185,7 +214,7 @@ public sealed class RadioService(
         var at = time.GetUtcNow();
         foreach (var id in new[] { PhraseIds.SpotLeft, PhraseIds.SpotClear })
         {
-            if (_pack.Resolve(new RadioCall([new Phrase(id)], RadioPriority.Spotter, at)) is not [var clip]) return false;
+            if (Pick(new RadioCall([new Phrase(id)], RadioPriority.Spotter, at)) is not [var clip]) return false;
             if (id == PhraseIds.SpotClear) await Delay(TimeSpan.FromMilliseconds(500), ct).ConfigureAwait(false);
             _audioDownUntil = null;
             if (!await PlayAsync(clip.File, settings, ct).ConfigureAwait(false)) return false;
