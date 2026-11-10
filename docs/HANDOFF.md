@@ -48,20 +48,14 @@ English**. The user writes in Polish; answer in Polish.
   `master`** (2026-11-04). Spec `docs/superpowers/specs/2026-11-04-pitchief-s3c-ideal-line-design.md`, plan
   `docs/superpowers/plans/2026-11-04-pitchief-s3c-ideal-line.md`, smoke `docs/superpowers/spikes/2026-11-04-smoke-s3c.md`,
   decisions and review findings `docs/superpowers/spikes/2026-11-04-s3c-decisions.md`. Branches deleted.
-- **S4 (own spotter, engineer and voice conversation instead of CrewChief)**: designed, spec
-  `docs/superpowers/specs/2026-11-04-pitchief-s4-spotter-design.md` written and committed, **waiting for the
-  user's review**. User decisions: scope = spotter + engineer + voice conversation; local AI model; local neural
-  voice (Piper); CrewChief optional during the transition (removed in S4c); helper processes (llama-server). **Change
-  from the user: the spotter speaks pre-generated, saved phrases, not live synthesis** — the spec extends this to the
-  engineer (numbers assembled from recorded pieces, like CrewChief) and keeps live Piper only for the free-text
-  conversation answers in S4b (flagged in spec §1 for the user to confirm). Stages: S4a (phrase pack + spotter +
-  engineer + playback + Settings), S4b (conversation), S4c (CrewChief removal). The user approved the spec (2026-11-04; the conversation-voice question in spec §1 is still open — default: live Piper in S4b). **S4a plan written:** `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md` (11 tasks; stops for consent: Piper + voice downloads in Task 3, NAudio in Task 8), waiting for the user's review and choice of execution mode.
+- **S4a** (own spotter + engineer from recorded phrases instead of CrewChief's voice): done, tested in game by the user (sides fixed after the first test), **merged to `master`** (ff864a8, 2026-11-10). Spec `docs/superpowers/specs/2026-11-04-pitchief-s4-spotter-design.md` (§9 = later user decisions), plan `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md` (addendum at the end), in-game checklist `docs/superpowers/spikes/2026-11-05-smoke-s4a.md`, ledger + final review `docs/superpowers/spikes/2026-11-04-s4a-decisions.md`. Branch deleted.
+- **Next (user decision 2026-11-04): S4a2 — voice generated in PitChief from the user's voice sample** (Chatterbox Multilingual, MIT, Polish, GPU; Python + model ~4–5 GB downloaded only after consent; the whole catalogue generated locally in the background, rules phrases first, paused during a session; also a full local Piper pack). Spec §9 point 4. Not designed in detail yet — start with a short spec. After it: S4b (voice conversation; live Piper for free-text answers is the default), S4c (CrewChief removal), more engineer rules from the catalogue.
 
 ## Current work
 
-- S4a implemented and reviewed on branch `feat/s4a-radio` (not merged). All Critical/Important findings of the final review fixed (1132/1132 tests). PitChief restarted with the side fix on 2026-11-09 13:39 (user OK, PID 13956); log clean. In-game test 1 found the sides swapped — fixed (efb7ba3); re-check sides and clear latency. CrewChief update 4.19.5.10 is offered — not applied (needs consent). **Waiting for the user in-game check** — checklist `docs/superpowers/spikes/2026-11-05-smoke-s4a.md` (spikes = not committed): sides left/right (fixed 2026-11-09 after the first in-game test, re-check), clear latency, engineer timing, CrewChief muted after its next start. Then merge on the user OK. Ledger: `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`. Next stage after S4a: S4a2 (voice from a sample, Chatterbox, spec §9).
+- Nothing in progress. `master` has S1–S4a. PitChief runs the S4a build (2026-11-09 13:39). Piper + voices live only in the session scratchpad (re-download with consent if needed).
 
-## S4a in short (what exists now, branch feat/s4a-radio)
+## S4a in short (what exists now)
 
 - **Radio = recorded phrases only.** `PitChief.Core/Radio`: `RadioCall` (parts: `Phrase`, `Seconds`, `Ordinal`, `LapTime`; priority Spotter > Urgent > Normal; expiry 1 s / 15 s / 8 s), `PhraseIds` = CrewChief message ids (`spotter/car_left`, `fuel/one_lap_fuel`, ...).
 - `PitChief.Telemetry/Radio`: `MotionTracker` (heading from ≥ 1 m of movement, lateral g from points 2 m apart, calm = < 0.3 g for 1 s, teleport > 50 m), `Spotter` (15 m radius, alongside < 4.5 m along and 1–6 m aside, clear after 0.3 s beyond 5.5 m and an overlap > 0.5 s, still_there every 3 s, quiet in pit lane / < 30 km/h / 2 s after session start, rival speed only from position changes, extrapolation ≤ 0.3 s; side = `Spotter.RightOf` = right of heading (hx, hz) is (−hz, hx), checked on recorded laps), `Engineer` (fuel 4/2/1 once per stint, gaps every 2 laps or > 0.5 s change, position after 3 s, best lap, last lap, flags green/yellow/blue/black/chequered; race-only rules; pit lane: fuel only).
@@ -175,7 +169,7 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Open items
 
-0. **S4a deferred minors (final review 2026-11-05)**: device index shift when a device caps query fails / 31-char names; Test voice can overlap race calls, audio-down fields not synchronised; no lateral hysteresis in the spotter (~6 m aside); spotter sides not reset when the player stops dead; Voice section shows the CrewChief note twice; `messages_volume` not in `SpotterLaunchStep.ManagedKeys`; spec §5 "no rival data → info in Settings" missing; `RadioService._stop` CTS not disposed. Full review: `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/final-review.md` (git-ignored).
+0. **S4a deferred minors (final review 2026-11-05)**: device index shift when a device caps query fails / 31-char names; Test voice can overlap race calls, audio-down fields not synchronised; no lateral hysteresis in the spotter (~6 m aside); spotter sides not reset when the player stops dead; Voice section shows the CrewChief note twice; `messages_volume` not in `SpotterLaunchStep.ManagedKeys`; spec §5 "no rival data → info in Settings" missing; `RadioService._stop` CTS not disposed. Full review: `docs/superpowers/spikes/2026-11-04-s4a-decisions.md`.
 
 1. **Gaps not re-checked in game**: `33b367e` times gaps from positions and shows "Do auta przed" before "Do lidera";
    the user merged without checking. Check them at the next AC session. PitChief was still running a build from
