@@ -53,7 +53,7 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- S4a2 (voices from a sample) designed: spec `docs/superpowers/specs/2026-11-10-pitchief-s4a2-voice-from-sample-design.md` written and committed, **waiting for the user review**. Engine spike done (`docs/superpowers/spikes/2026-11-10-s4a2-chatterbox-spike.md`: Chatterbox works on the RTX 3080, ~6.4 s per phrase with a Polish reference, temp 0.5 / CFG 0.3 chosen by the user; English accent without a Polish sample; extra sounds cut at the first pause ≥ 0.35 s). User decisions: sample from a file only; generate only the voice language (other on demand); several named voices; Piper full pack deferred. Spike environment (uv, Python 3.11, chatterbox-tts, model) lives only in the session scratchpad; it wrote `%USERPROFILE%\.pkuseg` (to remove). `master` has S1–S4a; PitChief runs the S4a build.
+- S4a2 (voices from a sample): spec approved by the user (2026-11-10), **plan written** `docs/superpowers/plans/2026-11-10-pitchief-s4a2-voice-from-sample.md` (9 tasks; stops for consent: engine download ~6 GB and the PitChief restart in Task 9), waiting for the user review and the execution mode. Spike: `docs/superpowers/spikes/2026-11-10-s4a2-chatterbox-spike.md` (spike env only in the session scratchpad; it wrote `%USERPROFILE%\.pkuseg`, to remove). `master` has S1–S4a; PitChief runs the S4a build.
 
 ## S4a in short (what exists now)
 
