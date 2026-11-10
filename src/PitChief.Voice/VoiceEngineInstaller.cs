@@ -149,7 +149,8 @@ public sealed class VoiceEngineInstaller(
                 File.Delete(zip);
                 break;
             case "python":
-                await RunAsync(UvExe, ["python", "install", "3.11"], UvEnvironment, ct).ConfigureAwait(false);
+                // Only into the engine folder: no python3.11.exe in %USERPROFILE%\.local\bin, nothing in the registry.
+                await RunAsync(UvExe, ["python", "install", "3.11", "--no-bin", "--no-registry"], UvEnvironment, ct).ConfigureAwait(false);
                 break;
             case "venv":
                 await RunAsync(UvExe, ["venv", "--python", "3.11", Path.Combine(engineFolder, "venv")], UvEnvironment, ct).ConfigureAwait(false);

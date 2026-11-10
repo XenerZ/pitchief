@@ -148,6 +148,17 @@ public sealed class VoiceEngineInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task Python_is_installed_only_into_the_engine_folder()
+    {
+        await Installer().InstallAsync(CancellationToken.None);
+
+        // Without these uv also writes python3.11.exe to %USERPROFILE%\.local\bin and registers Python in the registry.
+        var python = _runner.Calls.Single(c => c.Step == "python");
+        Assert.Equal(["python", "install", "3.11", "--no-bin", "--no-registry"], python.Args);
+        Assert.Equal(Path.Combine(_engine, "python"), python.Environment["UV_PYTHON_INSTALL_DIR"]);
+    }
+
+    [Fact]
     public void An_existing_installed_json_means_ready()
     {
         Directory.CreateDirectory(_engine);
