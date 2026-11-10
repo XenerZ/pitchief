@@ -1,0 +1,84 @@
+using PitChief.Voice;
+
+namespace PitChief.Tests.Fakes;
+
+/// <summary>
+/// A voice engine that writes a 16-bit 24 kHz WAV per phrase: 0.2 s silence, a tone of 0.05 s per character, 0.5 s
+/// silence, then 0.3 s of "made-up" sound (what SpeechTrim must cut). Texts in <see cref="Refuse"/> fail.
+/// </summary>
+public sealed class FakeVoiceEngine : IVoiceEngine
+{
+    public const int Rate = 24000;
+
+    public List<string> Said { get; } = [];
+
+    public List<string> Samples { get; } = [];
+
+    public HashSet<string> Refuse { get; } = [];
+
+    /// <summary>Thrown by LoadVoiceAsync (a refused sample).</summary>
+    public string? SampleError { get; set; }
+
+    /// <summary>Runs before each phrase (e.g. to cancel the job mid-way).</summary>
+    public Action<int>? BeforeSay { get; set; }
+
+    public bool Disposed { get; private set; }
+
+    public Task<EngineHello> StartAsync(CancellationToken ct) => Task.FromResult(new EngineHello("cuda", 10));
+
+    public Task<double> LoadVoiceAsync(string sampleFile, CancellationToken ct)
+    {
+        if (SampleError is { } error) throw new VoiceSampleException(error);
+        Samples.Add(sampleFile);
+        return Task.FromResult(20.0);
+    }
+
+    public Task<SayResult> SayAsync(string text, string language, string outFile, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        BeforeSay?.Invoke(Said.Count);
+        ct.ThrowIfCancellationRequested();
+        Said.Add(text);
+        if (Refuse.Contains(text)) return Task.FromResult(new SayResult(false, 0, "refused"));
+        var wav = Wav(0.2, 0.05 * text.Length, 0.5, 0.3);
+        File.WriteAllBytes(outFile, wav);
+        return Task.FromResult(new SayResult(true, (wav.Length - 44) / 2.0 / Rate, null));
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Disposed = true;
+        return ValueTask.CompletedTask;
+    }
+
+    public static byte[] Wav(double lead, double speech, double pause, double junk)
+    {
+        var samples = new List<short>();
+        void Piece(double seconds, double amplitude)
+        {
+            for (var i = 0; i < (int)(seconds * Rate); i++) samples.Add((short)(amplitude * 32767 * Math.Sin(i * 0.05)));
+        }
+
+        Piece(lead, 0);
+        Piece(speech, 0.3);
+        Piece(pause, 0);
+        Piece(junk, 0.3);
+        using var ms = new MemoryStream();
+        using var w = new BinaryWriter(ms);
+        w.Write("RIFF"u8.ToArray());
+        w.Write(36 + samples.Count * 2);
+        w.Write("WAVEfmt "u8.ToArray());
+        w.Write(16);
+        w.Write((short)1);
+        w.Write((short)1);
+        w.Write(Rate);
+        w.Write(Rate * 2);
+        w.Write((short)2);
+        w.Write((short)16);
+        w.Write("data"u8.ToArray());
+        w.Write(samples.Count * 2);
+        foreach (var s in samples) w.Write(s);
+        w.Flush();
+        return ms.ToArray();
+    }
+}
