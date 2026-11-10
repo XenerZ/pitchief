@@ -53,7 +53,7 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- S4a2 (voices from a sample): spec approved by the user (2026-11-10), **plan written** `docs/superpowers/plans/2026-11-10-pitchief-s4a2-voice-from-sample.md` (9 tasks; stops for consent: engine download ~6 GB and the PitChief restart in Task 9), waiting for the user review and the execution mode. Spike: `docs/superpowers/spikes/2026-11-10-s4a2-chatterbox-spike.md` (spike env only in the session scratchpad; it wrote `%USERPROFILE%\.pkuseg`, to remove). `master` has S1–S4a; PitChief runs the S4a build.
+- S4a2 in progress on branch `feat/s4a2-voices` (Native execution of `docs/superpowers/plans/2026-11-10-pitchief-s4a2-voice-from-sample.md`; ledger `.superpowers/sdd/2026-11-10-pitchief-s4a2-voice-from-sample/progress.md`, git-ignored). Done: Task 1 (`SpeechTrim`). Spike env (uv, Python 3.11, chatterbox) only in the session scratchpad; it wrote `%USERPROFILE%\.pkuseg` (remove with consent in Task 9).
 
 ## S4a in short (what exists now)
 
