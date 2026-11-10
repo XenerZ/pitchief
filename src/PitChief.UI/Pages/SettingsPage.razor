@@ -84,7 +84,7 @@
         var visible = Visible(draft).ToList();
         var groups = SettingGroups.Ordered.Where(g => visible.Any(d => d.Group == g)).ToList();
         var searching = _search.Trim().Length > 0;
-        var special = _group is ButtonsGroup or PitChiefGroup;
+        var special = _group is ButtonsGroup or VoiceGroup or PitChiefGroup;
         var group = groups.Contains(_group) || special ? _group : groups.FirstOrDefault() ?? SettingGroups.Ordered[0];
 
         <div class="settings-grid">
@@ -101,7 +101,7 @@
                     </button>
                 }
                 <span class="settings-groups-sep" aria-hidden="true"></span>
-                @foreach (var g in new[] { ButtonsGroup, PitChiefGroup })
+                @foreach (var g in new[] { ButtonsGroup, VoiceGroup, PitChiefGroup })
                 {
                     var pending = g == ButtonsGroup ? draft.BindingChanges.Count : 0;
                     <button type="button" class="settings-group @(g == group && !searching ? "selected" : null)" data-group="@g" @onclick="() => SelectGroup(g)">
@@ -133,6 +133,10 @@
                 else if (group == ButtonsGroup)
                 {
                     <BindingsSection Draft="draft" Changed="StateHasChanged" />
+                }
+                else if (group == VoiceGroup)
+                {
+                    <VoiceSection />
                 }
                 else if (group == PitChiefGroup)
                 {
@@ -192,6 +196,7 @@
 
 @code {
     private const string ButtonsGroup = "buttons";
+    private const string VoiceGroup = "voice";
     private const string PitChiefGroup = "pitchief";
 
     private IReadOnlyList<string> _profiles = [];

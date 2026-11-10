@@ -24,6 +24,7 @@ using PitChief.Telemetry.Storage;
 using PitChief.Telemetry.Track;
 using PitChief.Tests.Fakes;
 using PitChief.UI;
+using PitChief.Voice;
 
 namespace PitChief.Tests.UI;
 
@@ -107,6 +108,23 @@ public sealed class UiTestContext : BunitContext
 
     /// <summary>The ideal line the Telemetry page gets (no edges by default).</summary>
     public FakeIdealLineService IdealLine { get; } = new();
+
+    /// <summary>The radio's audio output (no sound; records what it would play).</summary>
+    public FakeAudioOutput Audio { get; } = new();
+
+    /// <summary>The voice packs folder the radio reads (<c>&lt;Root&gt;/voice/&lt;language&gt;</c>); empty until <see cref="InstallVoicePack"/>.</summary>
+    public string VoiceFolder => Path.Combine(Root, "voice");
+
+    public RadioService Radio => EnsureServices().GetRequiredService<RadioService>();
+
+    /// <summary>A pack with silent clips for <paramref name="ids"/> in <see cref="VoiceFolder"/>/<paramref name="language"/>.</summary>
+    public void InstallVoicePack(string language, params string[] ids)
+    {
+        using var pack = new PitChief.Tests.TestSupport.VoicePackFolder(ids, language: language);
+        var target = Path.Combine(VoiceFolder, language);
+        Directory.CreateDirectory(target);
+        foreach (var file in Directory.GetFiles(pack.Path)) File.Copy(file, Path.Combine(target, Path.GetFileName(file)), overwrite: true);
+    }
 
     public TelemetryBridge Bridge => EnsureServices().GetRequiredService<TelemetryBridge>();
 
@@ -222,6 +240,13 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<WindowActivation>();
             Services.AddSingleton<IWindowChrome>(WindowChrome);
             Services.AddSingleton<AppController>();
+            Services.AddSingleton<IAudioOutput>(Audio);
+            Services.AddSingleton(sp => new RadioService(
+                RaceStream, Field, SettingsStore, Audio, sp.GetRequiredService<TimeProvider>(),
+                sp.GetRequiredService<ILogger<RadioService>>(), VoiceFolder)
+            {
+                Delay = (_, _) => Task.CompletedTask,
+            });
         }
 
         return Services;

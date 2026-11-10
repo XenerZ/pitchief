@@ -1,0 +1,99 @@
+@* Start page: PitChief's own spotter, switched on and off like CrewChief (the same setting as Settings → Voice). *@
+@using PitChief.Voice
+@implements IDisposable
+@inject AppSettingsStore Settings
+@inject RadioService Radio
+@inject AppState State
+@inject Texts T
+@inject ILogger<OwnSpotterCard> Logger
+
+@{
+    var settings = Settings.Load();
+    var noPack = Radio.PackStatus == VoicePackStatus.Missing;
+    var state = noPack ? SupervisorState.Error : settings.OwnSpotter ? SupervisorState.Running : SupervisorState.Stopped;
+    var language = settings.VoiceLanguage ?? settings.Language;
+}
+<div id="own-spotter-card" class="hero glass own-spotter">
+    <div id="own-spotter-orb" class="orb @(state switch { SupervisorState.Running => "orb-running", SupervisorState.Error => "orb-error", _ => "orb-stopped" })" aria-hidden="true">
+        <OrbGlyph State="state" />
+    </div>
+
+    <div class="hero-body">
+        <div id="own-spotter-status" class="status @(state switch { SupervisorState.Running => "ok", SupervisorState.Error => "bad", _ => "idle" })">
+            <span class="status-label">@T["OwnSpotterLabel"]</span>
+            <strong class="status-text">@(noPack ? T["OwnSpotterNoPack"] : settings.OwnSpotter ? T["OwnSpotterOn"] : T["OwnSpotterOff"])</strong>
+        </div>
+        <div class="meta">
+            <span id="own-spotter-engineer" class="chip">@T["OwnSpotterEngineer"] <b>@(settings.OwnEngineer ? T["OwnSpotterEngineerOn"] : T["OwnSpotterEngineerOff"])</b></span>
+            <span id="own-spotter-language" class="chip">@T["OwnSpotterLanguage"] <b>@(language == "en" ? "English" : "Polski")</b></span>
+        </div>
+    </div>
+
+    <div class="actions hero-actions">
+        @if (settings.OwnSpotter)
+        {
+            <button id="own-spotter-toggle" class="danger big" @onclick="() => SetOn(false)">@T["OwnSpotterDisable"]</button>
+        }
+        else
+        {
+            <button id="own-spotter-toggle" class="primary big" @onclick="() => SetOn(true)">@T["OwnSpotterEnable"]</button>
+        }
+        <button id="own-spotter-test" class="ghost" disabled="@(_testing || noPack)" @onclick="TestAsync">@T["VoiceTest"]</button>
+    </div>
+
+    @if (settings.OwnSpotter && settings.CrewChiefVoice)
+    {
+        <p id="own-spotter-both-warning" class="hint hero-note" role="alert">@T["VoiceBothWarning"]</p>
+    }
+    @if (_testFailed)
+    {
+        <p id="own-spotter-test-message" class="hint hero-note" role="status">@T["VoiceTestFailed"]</p>
+    }
+</div>
+
+@code {
+    private bool _testing;
+    private bool _testFailed;
+
+    protected override void OnInitialized()
+    {
+        Radio.Reload();
+        Radio.Changed += OnChanged;
+        State.Changed += OnChanged; // a language switch
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void SetOn(bool on)
+    {
+        try
+        {
+            Settings.Save(Settings.Load() with { OwnSpotter = on });
+            Radio.Reload();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "Could not save the own spotter setting");
+        }
+    }
+
+    private async Task TestAsync()
+    {
+        _testing = true;
+        _testFailed = false;
+        try
+        {
+            _testFailed = !await Radio.TestAsync(CancellationToken.None);
+        }
+        finally
+        {
+            _testing = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        Radio.Changed -= OnChanged;
+        State.Changed -= OnChanged;
+    }
+}

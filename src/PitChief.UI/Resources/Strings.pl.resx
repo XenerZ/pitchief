@@ -1315,4 +1315,85 @@ Nie: zostaw go uruchomionego i pokaż jego okno.</value>
   <data name="MapIdealToggle" xml:space="preserve">
     <value>Linia idealna</value>
   </data>
+  <data name="SettingsGroup_voice" xml:space="preserve">
+    <value>Głos</value>
+  </data>
+  <data name="VoiceOwnSpotter" xml:space="preserve">
+    <value>Własny spotter</value>
+  </data>
+  <data name="VoiceOwnSpotterHint" xml:space="preserve">
+    <value>PitChief mówi, kto jest obok, nagranymi frazami.</value>
+  </data>
+  <data name="VoiceOwnEngineer" xml:space="preserve">
+    <value>Inżynier</value>
+  </data>
+  <data name="VoiceOwnEngineerHint" xml:space="preserve">
+    <value>Paliwo, odstępy, pozycja, okrążenia i flagi.</value>
+  </data>
+  <data name="VoiceCrewChief" xml:space="preserve">
+    <value>CrewChief mówi</value>
+  </data>
+  <data name="VoiceDevice" xml:space="preserve">
+    <value>Wyjście dźwięku</value>
+  </data>
+  <data name="VoiceDeviceDefault" xml:space="preserve">
+    <value>Domyślne</value>
+  </data>
+  <data name="VoiceVolume" xml:space="preserve">
+    <value>Głośność</value>
+  </data>
+  <data name="VoiceLanguage" xml:space="preserve">
+    <value>Język głosu</value>
+  </data>
+  <data name="VoiceLanguageUi" xml:space="preserve">
+    <value>Jak interfejs</value>
+  </data>
+  <data name="VoiceTest" xml:space="preserve">
+    <value>Test głosu</value>
+  </data>
+  <data name="VoiceTestFailed" xml:space="preserve">
+    <value>Nie udało się odtworzyć testu (brak wyjścia dźwięku lub paczki głosu).</value>
+  </data>
+  <data name="VoicePackIncomplete" xml:space="preserve">
+    <value>Paczka głosu jest niekompletna — część komunikatów będzie pominięta.</value>
+  </data>
+  <data name="VoicePackMissing" xml:space="preserve">
+    <value>Brak paczki głosu — PitChief nie będzie mówić.</value>
+  </data>
+  <data name="VoiceBothWarning" xml:space="preserve">
+    <value>Własny spotter i CrewChief będą mówić jednocześnie.</value>
+  </data>
+  <data name="VoiceCrewChiefNote" xml:space="preserve">
+    <value>Zmiana zadziała przy następnym starcie CrewChiefa.</value>
+  </data>
+  <data name="OwnSpotterLabel" xml:space="preserve">
+    <value>Spotter PitChief</value>
+  </data>
+  <data name="OwnSpotterOn" xml:space="preserve">
+    <value>Włączony</value>
+  </data>
+  <data name="OwnSpotterOff" xml:space="preserve">
+    <value>Wyłączony</value>
+  </data>
+  <data name="OwnSpotterNoPack" xml:space="preserve">
+    <value>Brak paczki głosu</value>
+  </data>
+  <data name="OwnSpotterEnable" xml:space="preserve">
+    <value>Włącz</value>
+  </data>
+  <data name="OwnSpotterDisable" xml:space="preserve">
+    <value>Wyłącz</value>
+  </data>
+  <data name="OwnSpotterEngineer" xml:space="preserve">
+    <value>Inżynier</value>
+  </data>
+  <data name="OwnSpotterEngineerOn" xml:space="preserve">
+    <value>wł.</value>
+  </data>
+  <data name="OwnSpotterEngineerOff" xml:space="preserve">
+    <value>wył.</value>
+  </data>
+  <data name="OwnSpotterLanguage" xml:space="preserve">
+    <value>Głos</value>
+  </data>
 </root>

@@ -59,7 +59,18 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Current work
 
-- S4a plan waiting for the user's review (no code yet). `master` has S1–S3c. PitChief was last started from the merged build (2026-11-04 16:17).
+- S4a implemented and reviewed on branch `feat/s4a-radio` (not merged). All Critical/Important findings of the final review fixed (1132/1132 tests). PitChief restarted with the side fix on 2026-11-09 13:39 (user OK, PID 13956); log clean. In-game test 1 found the sides swapped — fixed (efb7ba3); re-check sides and clear latency. CrewChief update 4.19.5.10 is offered — not applied (needs consent). **Waiting for the user in-game check** — checklist `docs/superpowers/spikes/2026-11-05-smoke-s4a.md` (spikes = not committed): sides left/right (fixed 2026-11-09 after the first in-game test, re-check), clear latency, engineer timing, CrewChief muted after its next start. Then merge on the user OK. Ledger: `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/progress.md`. Next stage after S4a: S4a2 (voice from a sample, Chatterbox, spec §9).
+
+## S4a in short (what exists now, branch feat/s4a-radio)
+
+- **Radio = recorded phrases only.** `PitChief.Core/Radio`: `RadioCall` (parts: `Phrase`, `Seconds`, `Ordinal`, `LapTime`; priority Spotter > Urgent > Normal; expiry 1 s / 15 s / 8 s), `PhraseIds` = CrewChief message ids (`spotter/car_left`, `fuel/one_lap_fuel`, ...).
+- `PitChief.Telemetry/Radio`: `MotionTracker` (heading from ≥ 1 m of movement, lateral g from points 2 m apart, calm = < 0.3 g for 1 s, teleport > 50 m), `Spotter` (15 m radius, alongside < 4.5 m along and 1–6 m aside, clear after 0.3 s beyond 5.5 m and an overlap > 0.5 s, still_there every 3 s, quiet in pit lane / < 30 km/h / 2 s after session start, rival speed only from position changes, extrapolation ≤ 0.3 s; side = `Spotter.RightOf` = right of heading (hx, hz) is (−hz, hx), checked on recorded laps), `Engineer` (fuel 4/2/1 once per stint, gaps every 2 laps or > 0.5 s change, position after 3 s, best lap, last lap, flags green/yellow/blue/black/chequered; race-only rules; pit lane: fuel only).
+- New project `PitChief.Voice`: `NumberGrammar` (Polish 1 / 2–4 / 5+ seconds, gaps < 10 s as one clip, positions 1–56, lap times), `NumberTexts`, `PhraseCatalog.RequiredIds`, `PhrasePack` (manifest + variants `<id with / → __>__<n>.wav`, random variant, a call is said whole or not at all), `CrewChiefCatalog` (reads CrewChief `sounds/voice/**/subtitles.csv`, UTF-8 or Windows-1252, 25 categories), `PhraseList`, `WavTrim` (20 ms lead / 60 ms tail), `RadioQueue`, `IAudioOutput` / `NAudioOutput` (NAudio.WinMM 2.2.1, device by name) / `NullAudioOutput`, `RadioService` (subscribes to `IRaceStateStream` at full rate, re-stamps calls with its clock, playback loop every 20 ms, a higher priority cuts after the current clip, lost device logged once and retried after 5 s; `Reload()` after settings change; IDisposable + IAsyncDisposable).
+- Assets (Host links each pack with its own `LinkBase="voice\<lang>"`; one shared LinkBase flattened both into `voice/`): `assets/voice/phrases.en.txt` (CrewChief catalogue 3799 lines / 1147 messages + numbers), `translations.pl.txt` (PitChief Polish translation of every line), `phrases.pl.txt` (built), packs `assets/voice/pl` (Piper `pl_PL-mc_speech-medium`, 351 recordings, 17 MB) and `en` (`en_GB-alan-medium`, 367, 18 MB) with only the ids the rules say. Host copies them to `voice/<language>/` next to PitChief.exe.
+- Tool `tools/PitChief.PhraseGen`: `lists <CrewChief sounds\voice>` rebuilds the lists; `<pl|en> <piper.exe> <voice.onnx> --rules` (re)generates a pack (hash of text + voice skips unchanged clips, every clip trimmed). Piper: github.com/rhasspy/piper release 2023.11.14-2 windows; voices from huggingface.co/rhasspy/piper-voices v1.0.0.
+- Start page: `OwnSpotterCard` under the CrewChief card (orb, on/off = `AppSettings.OwnSpotter`, chips engineer + voice language, test voice, warning when both spotters speak).
+- Settings → **Głos** (`VoiceSection.razor`): own spotter, engineer, „CrewChief mówi” (off → `SpotterLaunchStep` sets the profile's `messages_volume` 0 and remembers the old value per profile in `AppSettings.CrewChiefVolumesBeforeMute` (-1 = the profile had none), restored to that profile and forgotten only after the profile was written), output device, volume, voice language, voice test, pack status, warning when both spotters speak.
+- Still to do in S4a: the in-game check (sides, latency of clear, engineer timing). Later stages: S4a2 voice from a sample (Chatterbox, local generation of the whole catalogue), S4b conversation, S4c CrewChief removal; more engineer rules using the catalogue (tyres, penalties, pit windows, damage).
 
 ## S3c and the map player in short (what exists now)
 
@@ -137,6 +148,7 @@ English**. The user writes in Polish; answer in Polish.
 - The `ac-field` fixture's leaderboard was glued from a separate capture (rival timing uneven): check rival speed
   and markers on `lmu-field`.
 - Bash heredocs in this environment can drop backslashes: write files with the Write tool.
+- **SimHub X/Z: the right of a heading (hx, hz) is (−hz, hx)** in AC and in LMU (not (hz, −hx)). Proven on recorded laps: Monza (clockwise) must turn right, COTA (anticlockwise) left (`SpotterSideTests`); the first S4a in-game test heard "left" for a car on the right.
 
 ## Rules from the user (always)
 
@@ -162,6 +174,8 @@ English**. The user writes in Polish; answer in Polish.
 - Executor workspace (git-ignored): `.superpowers/sdd/<plan>/progress.md` = ledger of rulings per task.
 
 ## Open items
+
+0. **S4a deferred minors (final review 2026-11-05)**: device index shift when a device caps query fails / 31-char names; Test voice can overlap race calls, audio-down fields not synchronised; no lateral hysteresis in the spotter (~6 m aside); spotter sides not reset when the player stops dead; Voice section shows the CrewChief note twice; `messages_volume` not in `SpotterLaunchStep.ManagedKeys`; spec §5 "no rival data → info in Settings" missing; `RadioService._stop` CTS not disposed. Full review: `.superpowers/sdd/2026-11-04-pitchief-s4a-spotter-engineer/final-review.md` (git-ignored).
 
 1. **Gaps not re-checked in game**: `33b367e` times gaps from positions and shows "Do auta przed" before "Do lidera";
    the user merged without checking. Check them at the next AC session. PitChief was still running a build from

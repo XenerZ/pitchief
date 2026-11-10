@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="PitChief.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
+    <ProjectReference Include="..\PitChief.Telemetry\PitChief.Telemetry.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+  </ItemGroup>
+</Project>

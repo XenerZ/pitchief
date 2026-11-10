@@ -66,6 +66,18 @@ public sealed class StartPageTests : IDisposable
     }
 
     [Fact]
+    public void Own_spotter_card_follows_the_crewchief_card()
+    {
+        _ctx.Activate();
+
+        var cut = _ctx.RenderWithServices<Start>();
+
+        var html = cut.Markup;
+        Assert.True(html.IndexOf("id=\"own-spotter-card\"", StringComparison.Ordinal) > html.IndexOf("id=\"status-orb\"", StringComparison.Ordinal));
+        Assert.NotNull(cut.Find("#own-spotter-toggle"));
+    }
+
+    [Fact]
     public void Lists_all_games_and_profiles()
     {
         _ctx.Activate();

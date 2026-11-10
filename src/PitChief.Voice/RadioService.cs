@@ -1,0 +1,267 @@
+using System.Collections.Concurrent;
+using Microsoft.Extensions.Logging;
+using PitChief.Bridge;
+using PitChief.Bridge.State;
+using PitChief.Core;
+using PitChief.Core.Radio;
+using PitChief.Telemetry.Field;
+using PitChief.Telemetry.Radio;
+
+namespace PitChief.Voice;
+
+public enum VoicePackStatus
+{
+    Ok,
+    Incomplete,
+    Missing,
+}
+
+/// <summary>
+/// PitChief's radio: every race state goes through the spotter and the engineer (as the settings allow), their calls
+/// wait in the <see cref="RadioQueue"/>, and a background loop says them with the recorded clips of the voice pack
+/// (<c>&lt;voiceFolder&gt;/&lt;language&gt;</c>). A call of higher priority cuts the one playing after its current
+/// clip. A lost audio device is logged once and retried after <see cref="AudioRetry"/>; nothing is ever synthesised.
+/// </summary>
+public sealed class RadioService(
+    IRaceStateStream stream,
+    IFieldService field,
+    AppSettingsStore settingsStore,
+    IAudioOutput audio,
+    TimeProvider time,
+    ILogger<RadioService> logger,
+    string voiceFolder) : IAsyncDisposable, IDisposable
+{
+    public static readonly TimeSpan ClipGap = TimeSpan.FromMilliseconds(40);
+    public static readonly TimeSpan AudioRetry = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan LoopEvery = TimeSpan.FromMilliseconds(20);
+
+    private readonly Spotter _spotter = new();
+    private readonly Engineer _engineer = new();
+    private readonly MotionTracker _motion = new();
+    private readonly CancellationTokenSource _stop = new();
+    private volatile AppSettings _settings = new();
+    private volatile PhrasePack _pack = PhrasePack.Empty;
+    private string? _packLanguage;
+    private IDisposable? _subscription;
+    private Task? _loop;
+    private readonly ConcurrentDictionary<string, bool> _unreadableLogged = new();
+    private readonly Lock _playGate = new();
+    private RadioPriority? _playing;
+    private CancellationTokenSource? _cutClip;
+    private DateTimeOffset? _audioDownUntil;
+    private bool _audioDownLogged;
+
+    /// <summary>Raised when the pack or the settings were reloaded.</summary>
+    public event Action? Changed;
+
+    public VoicePackStatus PackStatus => ReferenceEquals(_pack, PhrasePack.Empty) ? VoicePackStatus.Missing
+        : _pack.IsComplete ? VoicePackStatus.Ok : VoicePackStatus.Incomplete;
+
+    internal RadioQueue Queue { get; } = new();
+
+    /// <summary>Not cornering (from the player's path); normal calls wait for it.</summary>
+    internal bool Calm { get; set; }
+
+    /// <summary>The pause between clips; tests replace it.</summary>
+    internal Func<TimeSpan, CancellationToken, Task> Delay { get; init; } = (span, ct) => Task.Delay(span, time, ct);
+
+    public Task StartAsync(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        Reload();
+        _subscription = stream.Subscribe(OnState, maxHz: 0);
+        _loop = Task.Run(() => LoopAsync(_stop.Token), CancellationToken.None);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Reads the settings again (after the Voice section saved them) and the pack if its language changed.</summary>
+    public void Reload()
+    {
+        AppSettings settings;
+        try
+        {
+            settings = settingsStore.Load();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(e, "Could not read the voice settings");
+            settings = _settings;
+        }
+
+        _settings = settings;
+        var language = settings.VoiceLanguage ?? settings.Language;
+        if (language != _packLanguage)
+        {
+            _pack = PhrasePack.Load(Path.Combine(voiceFolder, language), logger);
+            _packLanguage = language;
+            if (!_pack.IsComplete && !ReferenceEquals(_pack, PhrasePack.Empty))
+                logger.LogWarning("Voice pack {Language} misses {Count} clips", language, _pack.Missing.Count);
+        }
+
+        if (!settings.OwnSpotter) Queue.Clear();
+        Changed?.Invoke();
+    }
+
+    /// <summary>One race state (what the subscription delivers, on the bridge's thread).</summary>
+    internal void OnState(RaceState state)
+    {
+        var now = time.GetUtcNow();
+        var settings = _settings;
+        if (state.Player is { X: { } x, Z: { } z } player && _motion.Update(x, z, player.SpeedMs ?? 0, now) is { } motion)
+            Calm = motion.Calm;
+
+        if (settings.OwnSpotter)
+        {
+            foreach (var call in _spotter.Update(state)) Enqueue(call with { At = now });
+        }
+
+        if (settings.OwnEngineer)
+        {
+            foreach (var call in _engineer.Update(state, field.Current, now)) Enqueue(call with { At = now });
+        }
+    }
+
+    /// <summary>
+    /// Queues a call. A spotter call cuts a playing engineer call at once, mid-clip: CrewChief's engineer phrases last
+    /// 2-3 s, longer than a spotter call lives. Other calls wait for the end of the current clip.
+    /// </summary>
+    internal void Enqueue(RadioCall call)
+    {
+        Queue.Enqueue(call);
+        if (call.Priority != RadioPriority.Spotter) return;
+        lock (_playGate)
+        {
+            if (_playing is { } playing && playing < RadioPriority.Spotter) _cutClip?.Cancel();
+        }
+    }
+
+    /// <summary>Says the next waiting call, if any (one turn of the background loop).</summary>
+    internal async Task StepAsync(CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        if (Queue.Next(now, Calm) is not { } call) return;
+        if (_audioDownUntil is { } until && now < until) return; // dropped: the device is still gone
+        if (_pack.Resolve(call) is not { } clips) return;
+
+        var settings = _settings;
+        using var cut = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        lock (_playGate)
+        {
+            _playing = call.Priority;
+            _cutClip = cut;
+        }
+
+        try
+        {
+            for (var i = 0; i < clips.Count; i++)
+            {
+                if (i > 0)
+                {
+                    if (Queue.ShouldInterrupt(call.Priority)) return;
+                    await Delay(ClipGap, cut.Token).ConfigureAwait(false);
+                }
+
+                if (!await PlayAsync(clips[i].File, settings, cut.Token).ConfigureAwait(false)) return;
+            }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // Cut by a spotter call: the rest of this call is dropped.
+        }
+        finally
+        {
+            lock (_playGate)
+            {
+                _playing = null;
+                _cutClip = null;
+            }
+        }
+    }
+
+    /// <summary>"Lewa" … "czysto" on the chosen output; false when it could not play.</summary>
+    public async Task<bool> TestAsync(CancellationToken ct)
+    {
+        var settings = _settings;
+        var at = time.GetUtcNow();
+        foreach (var id in new[] { PhraseIds.SpotLeft, PhraseIds.SpotClear })
+        {
+            if (_pack.Resolve(new RadioCall([new Phrase(id)], RadioPriority.Spotter, at)) is not [var clip]) return false;
+            if (id == PhraseIds.SpotClear) await Delay(TimeSpan.FromMilliseconds(500), ct).ConfigureAwait(false);
+            _audioDownUntil = null;
+            if (!await PlayAsync(clip.File, settings, ct).ConfigureAwait(false)) return false;
+        }
+
+        return true;
+    }
+
+    private async Task<bool> PlayAsync(string file, AppSettings settings, CancellationToken ct)
+    {
+        try
+        {
+            await audio.PlayAsync(file, settings.AudioDevice, Math.Clamp(settings.RadioVolume, 0, 1), ct).ConfigureAwait(false);
+            if (_audioDownLogged) logger.LogInformation("Audio output is back");
+            _audioDownLogged = false;
+            _audioDownUntil = null;
+            return true;
+        }
+        catch (ClipUnreadableException e)
+        {
+            if (_unreadableLogged.TryAdd(e.File, true))
+                logger.LogWarning("Voice clip {File} is unreadable ({Reason}); its calls are skipped", e.File, e.Message);
+            return false;
+        }
+        catch (AudioUnavailableException e)
+        {
+            _audioDownUntil = time.GetUtcNow() + AudioRetry;
+            if (!_audioDownLogged) logger.LogWarning("No audio output for the radio ({Reason}); retrying every {Seconds} s", e.Message, AudioRetry.TotalSeconds);
+            _audioDownLogged = true;
+            return false;
+        }
+    }
+
+    private async Task LoopAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                await StepAsync(ct).ConfigureAwait(false);
+                await Task.Delay(LoopEvery, time, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, "Radio loop failed; going on");
+            }
+        }
+    }
+
+    /// <summary>Stops without waiting for the loop (the containers of the host and of bUnit dispose synchronously).</summary>
+    public void Dispose()
+    {
+        _subscription?.Dispose();
+        _subscription = null;
+        if (!_stop.IsCancellationRequested) _stop.Cancel();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _subscription?.Dispose();
+        _subscription = null;
+        if (!_stop.IsCancellationRequested) await _stop.CancelAsync().ConfigureAwait(false);
+        if (_loop is not null)
+        {
+            try
+            {
+                await _loop.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+    }
+}

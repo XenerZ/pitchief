@@ -85,6 +85,8 @@ else
             }
         </div>
 
+        <OwnSpotterCard />
+
         @if (_operationError is not null)
         {
             <p class="error notice warn" role="alert">@T.Format("OperationFailed", _operationError)</p>
