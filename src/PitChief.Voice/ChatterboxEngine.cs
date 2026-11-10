@@ -50,7 +50,10 @@ public sealed class ChatterboxEngine(IVoiceProcessFactory factory, string engine
 
     public string PythonPath => Path.Combine(engineFolder, "venv", "Scripts", "python.exe");
 
-    public IReadOnlyDictionary<string, string> Environment => new Dictionary<string, string>
+    public IReadOnlyDictionary<string, string> Environment => EnvironmentFor(engineFolder);
+
+    /// <summary>The engine's environment: its files (model, caches, <c>.pkuseg</c>) stay in <paramref name="engineFolder"/>.</summary>
+    public static IReadOnlyDictionary<string, string> EnvironmentFor(string engineFolder) => new Dictionary<string, string>
     {
         ["HF_HOME"] = Path.Combine(engineFolder, "hf"),
         ["HOME"] = Path.Combine(engineFolder, "home"),

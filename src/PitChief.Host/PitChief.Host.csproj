@@ -40,7 +40,8 @@
     <!-- The radio's recorded voice packs (assets/voice/<language>/), next to PitChief.exe in voice/<language>/. -->
     <None Include="..\..\assets\voice\pl\**" LinkBase="voice\pl" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\voice\en\**" LinkBase="voice\en" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The voice engine helper (S4a2): voicegen.py next to PitChief.exe in voicegen\. -->
+    <!-- The voice engine helper (S4a2): voicegen.py and its pinned packages next to PitChief.exe in voicegen\. -->
     <None Include="..\..\assets\voicegen\voicegen.py" LinkBase="voicegen" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\voicegen\requirements.txt" LinkBase="voicegen" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
