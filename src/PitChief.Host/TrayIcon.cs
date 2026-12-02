@@ -49,7 +49,6 @@ public sealed class TrayIcon : IDisposable
 
     public event EventHandler? ExitRequested;
 
-    public void ShowBalloon(string text) => _notifyIcon.ShowBalloonTip(3000, "PitChief", text, ToolTipIcon.Info);
 
     public void Dispose()
     {
@@ -63,7 +62,7 @@ public sealed class TrayIcon : IDisposable
         _icon.Dispose();
     }
 
-    // AppState.Changed may arrive on a thread-pool thread (supervisor status changes).
+    // AppState.Changed may arrive on any thread.
     private void OnStateChanged() => _dispatcher.BeginInvoke(UpdateTexts);
 
     private void UpdateTexts()

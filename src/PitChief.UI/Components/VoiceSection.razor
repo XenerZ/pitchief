@@ -1,4 +1,4 @@
-@* PitChief's own radio: spotter, engineer, CrewChief's voice, output and the recorded voice pack. Saved at once. *@
+@* PitChief's own radio: spotter, engineer, output, volume, language and the voices. Saved at once. *@
 @using System.Globalization
 @using PitChief.Voice
 @implements IDisposable
@@ -33,20 +33,6 @@
     </div>
 </div>
 
-<div class="setting-row">
-    <div class="setting-text"><div class="setting-label">@T["VoiceCrewChief"]</div><p class="hint">@T["VoiceCrewChiefNote"]</p></div>
-    <div class="setting-control">
-        <input id="voice-crewchief" type="checkbox" checked="@settings.CrewChiefVoice" @onchange='e => SaveCrewChief(IsOn(e))' />
-    </div>
-    @if (_crewChiefChanged)
-    {
-        <p id="voice-crewchief-note" class="hint">@T["VoiceCrewChiefNote"]</p>
-    }
-    @if (settings.OwnSpotter && settings.CrewChiefVoice)
-    {
-        <p id="voice-both-warning" class="setting-error" role="alert">@T["VoiceBothWarning"]</p>
-    }
-</div>
 
 <div class="setting-row">
     <div class="setting-text"><div class="setting-label">@T["VoiceDevice"]</div></div>
@@ -95,7 +81,6 @@
 
 @code {
     private IReadOnlyList<AudioDevice> _devices = [];
-    private bool _crewChiefChanged;
     private bool _testing;
     private bool _testFailed;
 
@@ -129,12 +114,6 @@
 
     private static double Percent(ChangeEventArgs e)
         => double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var p) ? Math.Clamp(p / 100, 0, 1) : 0.8;
-
-    private void SaveCrewChief(bool on)
-    {
-        _crewChiefChanged = true;
-        Save(Settings.Load() with { CrewChiefVoice = on });
-    }
 
     private void Save(AppSettings settings)
     {

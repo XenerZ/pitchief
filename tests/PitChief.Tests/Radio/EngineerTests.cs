@@ -23,7 +23,7 @@ public sealed class EngineerTests
         _t += dt;
         var info = new SessionInfo { Game = "AssettoCorsa", TrackId = "monza", Kind = car.Kind, TotalLaps = car.TotalLaps, Flag = car.Flag };
         var player = new PlayerTelemetry { CompletedLaps = car.Laps, Position = car.Position, BestLapTime = car.Best, InPitLane = car.PitLane };
-        var state = new RaceState(null, new FuelEstimate(null, null, car.FuelLaps, null, 1), At, null, true) { Info = info, Player = player };
+        var state = new RaceState(null, new FuelEstimate(null, null, car.FuelLaps, null, 1), At, true) { Info = info, Player = player };
         List<StandingsRow> rows = [];
         if (car.Ahead is { } a) rows.Add(Row("ahead", a));
         if (car.Behind is { } b) rows.Add(Row("behind", b));

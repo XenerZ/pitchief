@@ -24,128 +24,11 @@
   <data name="UnexpectedUiError" xml:space="preserve">
     <value>Something went wrong. Details are in the PitChief log.</value>
   </data>
-  <data name="StatusStopped" xml:space="preserve">
-    <value>Stopped</value>
-  </data>
-  <data name="StatusStarting" xml:space="preserve">
-    <value>Starting</value>
-  </data>
-  <data name="StatusRunning" xml:space="preserve">
-    <value>Running</value>
-  </data>
-  <data name="StatusHung" xml:space="preserve">
-    <value>Hung</value>
-  </data>
-  <data name="StatusRestarting" xml:space="preserve">
-    <value>Restarting</value>
-  </data>
-  <data name="StatusError" xml:space="preserve">
-    <value>Error</value>
-  </data>
-  <data name="StatusForeignRunning" xml:space="preserve">
-    <value>Running outside PitChief</value>
-  </data>
-  <data name="InstalledVersion" xml:space="preserve">
-    <value>CrewChief {0} · {1}</value>
-  </data>
-  <data name="GameLabel" xml:space="preserve">
-    <value>Game</value>
-  </data>
-  <data name="ChooseGame" xml:space="preserve">
-    <value>— choose a game —</value>
-  </data>
-  <data name="ProfileLabel" xml:space="preserve">
-    <value>Profile</value>
-  </data>
-  <data name="ChooseProfile" xml:space="preserve">
-    <value>— choose a profile —</value>
-  </data>
-  <data name="NoProfiles" xml:space="preserve">
-    <value>No CrewChief profiles. Run CrewChief once to create them.</value>
-  </data>
-  <data name="StartButton" xml:space="preserve">
-    <value>Start</value>
-  </data>
-  <data name="StopButton" xml:space="preserve">
-    <value>Stop</value>
-  </data>
-  <data name="TakeOverButton" xml:space="preserve">
-    <value>Take over</value>
-  </data>
-  <data name="TakeOverHint" xml:space="preserve">
-    <value>CrewChief was started outside PitChief. Take over to restart it under PitChief with the selected game and profile.</value>
-  </data>
-  <data name="ShowWindowButton" xml:space="preserve">
-    <value>Show the original CrewChief window</value>
-  </data>
-  <data name="LogTailSummary" xml:space="preserve">
-    <value>CrewChief log (last lines)</value>
-  </data>
-  <data name="OperationFailed" xml:space="preserve">
-    <value>Operation failed: {0}</value>
-  </data>
-  <data name="UpdateAvailable" xml:space="preserve">
-    <value>New CrewChief version available: {0}</value>
-  </data>
-  <data name="Changelog" xml:space="preserve">
-    <value>What's new</value>
-  </data>
-  <data name="UpdateButton" xml:space="preserve">
-    <value>Update</value>
-  </data>
-  <data name="UpdateInstalling" xml:space="preserve">
-    <value>Installing the update…</value>
-  </data>
-  <data name="UpdateInstalled" xml:space="preserve">
-    <value>CrewChief {0} installed.</value>
-  </data>
-  <data name="UpdateFailed" xml:space="preserve">
-    <value>Update failed: {0}</value>
-  </data>
-  <data name="SoundPackOutdated" xml:space="preserve">
-    <value>Sound pack out of date — open CrewChief to download the new one.</value>
-  </data>
-  <data name="SoundPackShowWindow" xml:space="preserve">
-    <value>Open CrewChief</value>
-  </data>
-  <data name="ShortcutsFailed" xml:space="preserve">
-    <value>CrewChief's shortcuts could not be replaced. Details are in the PitChief log.</value>
-  </data>
-  <data name="OnboardingTitle" xml:space="preserve">
-    <value>Where is CrewChief installed?</value>
-  </data>
-  <data name="OnboardingIntro" xml:space="preserve">
-    <value>PitChief could not find CrewChief. Choose the folder that contains CrewChiefV4.exe.</value>
-  </data>
-  <data name="FolderLabel" xml:space="preserve">
-    <value>CrewChief folder</value>
-  </data>
-  <data name="BrowseButton" xml:space="preserve">
-    <value>Browse</value>
-  </data>
-  <data name="ReplaceShortcutsLabel" xml:space="preserve">
-    <value>Replace CrewChief's shortcuts with PitChief's (Windows will ask for permission)</value>
-  </data>
-  <data name="OnboardingSave" xml:space="preserve">
-    <value>Continue</value>
-  </data>
-  <data name="OnboardingInvalidFolder" xml:space="preserve">
-    <value>CrewChiefV4.exe was not found in this folder.</value>
-  </data>
   <data name="TrayShow" xml:space="preserve">
     <value>Show</value>
   </data>
   <data name="TrayExit" xml:space="preserve">
     <value>Exit</value>
-  </data>
-  <data name="ExitStopQuestion" xml:space="preserve">
-    <value>CrewChief is running. Stop it before closing PitChief?
-
-Yes: stop CrewChief.
-No: leave it running and show its window.</value>
-  </data>
-  <data name="TrayHiddenBalloon" xml:space="preserve">
-    <value>PitChief keeps running in the tray while CrewChief runs.</value>
   </data>
   <data name="UnhandledError" xml:space="preserve">
     <value>An unexpected error occurred. Details are in the PitChief log:
@@ -165,54 +48,6 @@ No: leave it running and show its window.</value>
   </data>
   <data name="DiagNone" xml:space="preserve">
     <value>none</value>
-  </data>
-  <data name="DiagSharedMemoryTitle" xml:space="preserve">
-    <value>Shared memory</value>
-  </data>
-  <data name="DiagCrewChief" xml:space="preserve">
-    <value>CrewChief</value>
-  </data>
-  <data name="DiagOnline" xml:space="preserve">
-    <value>online</value>
-  </data>
-  <data name="DiagOffline" xml:space="preserve">
-    <value>offline (no shared memory)</value>
-  </data>
-  <data name="DiagHeartbeat" xml:space="preserve">
-    <value>tickCount</value>
-  </data>
-  <data name="DiagTicking" xml:space="preserve">
-    <value>advancing</value>
-  </data>
-  <data name="DiagNotTicking" xml:space="preserve">
-    <value>not advancing</value>
-  </data>
-  <data name="DiagYes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="DiagNo" xml:space="preserve">
-    <value>No</value>
-  </data>
-  <data name="DiagRadioTitle" xml:space="preserve">
-    <value>Radio</value>
-  </data>
-  <data name="TtsNeverHint" xml:space="preserve">
-    <value>CrewChief reads PitChief's messages aloud only with text-to-speech on, and profile {0} has it off. Set in CrewChief: TTS → ONLY_WHEN_NECESSARY.</value>
-  </data>
-  <data name="RadioLogTitle" xml:space="preserve">
-    <value>Radio log (last 50)</value>
-  </data>
-  <data name="RadioLogEmpty" xml:space="preserve">
-    <value>Nothing said yet.</value>
-  </data>
-  <data name="VoiceChief" xml:space="preserve">
-    <value>Chief</value>
-  </data>
-  <data name="VoiceSpotter" xml:space="preserve">
-    <value>Spotter</value>
-  </data>
-  <data name="VoiceYou" xml:space="preserve">
-    <value>You</value>
   </data>
   <data name="DiagRecordingTitle" xml:space="preserve">
     <value>Recording</value>
@@ -241,9 +76,6 @@ No: leave it running and show its window.</value>
   <data name="ReplaySpeedNoDelay" xml:space="preserve">
     <value>no delay</value>
   </data>
-  <data name="ReplayDisabledHint" xml:space="preserve">
-    <value>Stop CrewChief to replay a recording: live and replayed data would mix.</value>
-  </data>
   <data name="ReplayRunning" xml:space="preserve">
     <value>Replaying {0}…</value>
   </data>
@@ -265,38 +97,14 @@ No: leave it running and show its window.</value>
   <data name="PitChiefLogTitle" xml:space="preserve">
     <value>PitChief log</value>
   </data>
-  <data name="CrewChiefLogTitle" xml:space="preserve">
-    <value>CrewChief log</value>
-  </data>
   <data name="LogsRefresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
   <data name="LogEmpty" xml:space="preserve">
     <value>(no log)</value>
   </data>
-  <data name="WaitingForTelemetryCheck" xml:space="preserve">
-    <value>If the game is already running and you are on track, check:</value>
-  </data>
-  <data name="ReplayBlocksStart" xml:space="preserve">
-    <value>A recording is being replayed</value>
-  </data>
   <data name="RecordingStopFailed" xml:space="preserve">
     <value>Could not stop the recording: {0}</value>
-  </data>
-  <data name="RunCrewChiefOnceButton" xml:space="preserve">
-    <value>Run CrewChief</value>
-  </data>
-  <data name="ShortcutsOffer" xml:space="preserve">
-    <value>Replace CrewChief's shortcuts with PitChief's?</value>
-  </data>
-  <data name="ShortcutsYes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="ShortcutsNo" xml:space="preserve">
-    <value>No</value>
-  </data>
-  <data name="ProfileMissing" xml:space="preserve">
-    <value>Profile “{0}” does not exist. Choose another profile.</value>
   </data>
   <data name="WinMinimize" xml:space="preserve">
     <value>Minimize</value>
@@ -331,20 +139,8 @@ No: leave it running and show its window.</value>
   <data name="SideStatusLabel" xml:space="preserve">
     <value>Connection status</value>
   </data>
-  <data name="SideHeartbeat" xml:space="preserve">
-    <value>Heartbeat</value>
-  </data>
   <data name="StartSubtitle" xml:space="preserve">
-    <value>Pick a game and a profile, PitChief takes care of the rest.</value>
-  </data>
-  <data name="SessionTitle" xml:space="preserve">
-    <value>Session</value>
-  </data>
-  <data name="ChipProfile" xml:space="preserve">
-    <value>profile</value>
-  </data>
-  <data name="RadioPreviewMore" xml:space="preserve">
-    <value>Full log in Diagnostics</value>
+    <value>Your spotter and engineer speak in PitChief; SimHub supplies the game data.</value>
   </data>
   <data name="CornerBrakesEarlier" xml:space="preserve">
     <value>you brake about {0:0} m earlier</value>
@@ -613,323 +409,17 @@ No: leave it running and show its window.</value>
   <data name="TelemetrySessionsCapped" xml:space="preserve">
     <value>Showing the {0} most recent sessions; older ones are kept in the database.</value>
   </data>
-  <data name="PendingChanges" xml:space="preserve">
-    <value>Pending changes: {0}</value>
-  </data>
-  <data name="PendingChangesHint" xml:space="preserve">
-    <value>applied when you enter the pits</value>
-  </data>
-  <data name="PendingApplyNow" xml:space="preserve">
-    <value>Apply now</value>
-  </data>
-  <data name="PendingCancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="ApplyFailed" xml:space="preserve">
-    <value>Could not apply the changes: {0}</value>
-  </data>
-  <data name="ApplyRetry" xml:space="preserve">
-    <value>Try again</value>
-  </data>
   <data name="SettingsSubtitle" xml:space="preserve">
-    <value>Every CrewChief setting. Changes are applied with a safe CrewChief restart.</value>
-  </data>
-  <data name="SettingsGame" xml:space="preserve">
-    <value>Game</value>
-  </data>
-  <data name="SettingsAllGames" xml:space="preserve">
-    <value>All games</value>
-  </data>
-  <data name="SettingsProfile" xml:space="preserve">
-    <value>Profile</value>
-  </data>
-  <data name="SettingsSearch" xml:space="preserve">
-    <value>Search</value>
-  </data>
-  <data name="SettingsSearchPlaceholder" xml:space="preserve">
-    <value>name, description or key</value>
-  </data>
-  <data name="SettingsDiscard" xml:space="preserve">
-    <value>Discard</value>
-  </data>
-  <data name="SettingsApply" xml:space="preserve">
-    <value>Apply ({0})</value>
-  </data>
-  <data name="SettingsApplyBlocked" xml:space="preserve">
-    <value>CrewChief is starting or restarting; apply once it runs.</value>
-  </data>
-  <data name="SettingsNoDefaults" xml:space="preserve">
-    <value>CrewChief's own default values could not be read (check the CrewChief folder in the PitChief section); PitChief's built-in defaults are shown.</value>
-  </data>
-  <data name="SettingsProfileCorrupt" xml:space="preserve">
-    <value>Profile "{0}" is damaged and cannot be read. PitChief did not change it.</value>
-  </data>
-  <data name="SettingsRestoreBackup" xml:space="preserve">
-    <value>Restore the latest backup</value>
-  </data>
-  <data name="SettingsNoBackup" xml:space="preserve">
-    <value>There is no backup of this profile.</value>
+    <value>PitChief settings: the radio voice and the app.</value>
   </data>
   <data name="SettingsGroups" xml:space="preserve">
     <value>Groups</value>
   </data>
-  <data name="SettingsNoResults" xml:space="preserve">
-    <value>Nothing found.</value>
-  </data>
-  <data name="SettingsAdvanced" xml:space="preserve">
-    <value>Advanced ({0})</value>
-  </data>
-  <data name="SettingsDiscardConfirm" xml:space="preserve">
-    <value>Discard {0} unapplied change(s)?</value>
-  </data>
-  <data name="SettingsDiscardYes" xml:space="preserve">
-    <value>Discard</value>
-  </data>
-  <data name="SettingsChanged" xml:space="preserve">
-    <value>changed</value>
-  </data>
-  <data name="SettingsChangedTooltip" xml:space="preserve">
-    <value>Different from the default value</value>
-  </data>
-  <data name="SettingsMore" xml:space="preserve">
-    <value>Description</value>
-  </data>
-  <data name="SettingsBrowse" xml:space="preserve">
-    <value>Browse…</value>
-  </data>
-  <data name="SettingsProgramFiles" xml:space="preserve">
-    <value>Programs</value>
-  </data>
-  <data name="SettingsManagedNote" xml:space="preserve">
-    <value>set by PitChief</value>
-  </data>
-  <data name="SettingsResetDefault" xml:space="preserve">
-    <value>Restore default</value>
-  </data>
-  <data name="SettingsManaged" xml:space="preserve">
-    <value>PitChief sets this value on every CrewChief start.</value>
-  </data>
-  <data name="SettingsUnknown" xml:space="preserve">
-    <value>Unknown setting.</value>
-  </data>
-  <data name="SettingsInvalidValue" xml:space="preserve">
-    <value>Invalid value.</value>
-  </data>
-  <data name="SettingsInvalidNumber" xml:space="preserve">
-    <value>Enter a number.</value>
-  </data>
-  <data name="SettingsOutOfRange" xml:space="preserve">
-    <value>The value is out of range.</value>
-  </data>
-  <data name="SettingsInvalidOption" xml:space="preserve">
-    <value>Pick a value from the list.</value>
-  </data>
-  <data name="SettingsPathMissing" xml:space="preserve">
-    <value>This path does not exist (saved anyway).</value>
-  </data>
-  <data name="ApplyWhenTitle" xml:space="preserve">
-    <value>You are on track</value>
-  </data>
-  <data name="ApplyWhenText" xml:space="preserve">
-    <value>Applying restarts CrewChief: for a few seconds there will be no spotter.</value>
-  </data>
-  <data name="ApplyWhenInPit" xml:space="preserve">
-    <value>In the pits</value>
-  </data>
-  <data name="ApplyWhenNow" xml:space="preserve">
-    <value>Now</value>
-  </data>
-  <data name="SettingsGroup_general" xml:space="preserve">
-    <value>General</value>
-  </data>
-  <data name="SettingsGroup_audio" xml:space="preserve">
-    <value>Sound and devices</value>
-  </data>
-  <data name="SettingsGroup_spotter" xml:space="preserve">
-    <value>Spotter</value>
-  </data>
-  <data name="SettingsGroup_messages" xml:space="preserve">
-    <value>Messages</value>
-  </data>
-  <data name="SettingsGroup_fuel" xml:space="preserve">
-    <value>Fuel and strategy</value>
-  </data>
-  <data name="SettingsGroup_tyres" xml:space="preserve">
-    <value>Tyres, brakes, damage</value>
-  </data>
-  <data name="SettingsGroup_flags" xml:space="preserve">
-    <value>Flags and penalties</value>
-  </data>
-  <data name="SettingsGroup_pit" xml:space="preserve">
-    <value>Pit stop and macros</value>
-  </data>
-  <data name="SettingsGroup_speech" xml:space="preserve">
-    <value>Speech recognition</value>
-  </data>
-  <data name="SettingsGroup_controls" xml:space="preserve">
-    <value>Controls</value>
-  </data>
-  <data name="SettingsGroup_games" xml:space="preserve">
-    <value>Game settings</value>
-  </data>
-  <data name="SettingsGroup_overlay" xml:space="preserve">
-    <value>Overlay / VR</value>
-  </data>
-  <data name="SettingsGroup_advanced" xml:space="preserve">
-    <value>Advanced</value>
-  </data>
-  <data name="SettingsGroup_new" xml:space="preserve">
-    <value>New / uncategorised</value>
-  </data>
-  <data name="SettingsGroup_buttons" xml:space="preserve">
-    <value>Buttons</value>
-  </data>
   <data name="SettingsGroup_pitchief" xml:space="preserve">
     <value>PitChief</value>
   </data>
-  <data name="ProfileNew" xml:space="preserve">
-    <value>New</value>
-  </data>
-  <data name="ProfileDuplicate" xml:space="preserve">
-    <value>Duplicate</value>
-  </data>
-  <data name="ProfileRename" xml:space="preserve">
-    <value>Rename</value>
-  </data>
-  <data name="ProfileDelete" xml:space="preserve">
-    <value>Delete</value>
-  </data>
-  <data name="ProfileSetDefault" xml:space="preserve">
-    <value>Default for this game</value>
-  </data>
-  <data name="ProfileIsDefault" xml:space="preserve">
-    <value>Default for this game ✓</value>
-  </data>
-  <data name="ProfileDefaultNeedsGame" xml:space="preserve">
-    <value>Pick a game first</value>
-  </data>
-  <data name="ProfileLockedTooltip" xml:space="preserve">
-    <value>CrewChief uses this profile, or it is CrewChief's default profile.</value>
-  </data>
-  <data name="Profile_new" xml:space="preserve">
-    <value>New profile</value>
-  </data>
-  <data name="Profile_duplicate" xml:space="preserve">
-    <value>Duplicate profile</value>
-  </data>
-  <data name="Profile_rename" xml:space="preserve">
-    <value>Rename profile</value>
-  </data>
-  <data name="ProfileName" xml:space="preserve">
-    <value>Name</value>
-  </data>
-  <data name="ProfileOk" xml:space="preserve">
-    <value>OK</value>
-  </data>
-  <data name="ProfileCopyName" xml:space="preserve">
-    <value>{0} copy</value>
-  </data>
-  <data name="ProfileDeleteConfirm" xml:space="preserve">
-    <value>Delete profile "{0}"? A backup is kept.</value>
-  </data>
-  <data name="ProfileOperationFailed" xml:space="preserve">
-    <value>The profile could not be changed (see the log).</value>
-  </data>
-  <data name="ProfileName_Empty" xml:space="preserve">
-    <value>Enter a name.</value>
-  </data>
-  <data name="ProfileName_InvalidCharacters" xml:space="preserve">
-    <value>The name contains characters a file name cannot have.</value>
-  </data>
-  <data name="ProfileName_Reserved" xml:space="preserve">
-    <value>This name is reserved.</value>
-  </data>
-  <data name="ProfileName_Duplicate" xml:space="preserve">
-    <value>A profile with this name exists.</value>
-  </data>
-  <data name="ButtonsHint" xml:space="preserve">
-    <value>Assign a wheel, button box or keyboard button to a CrewChief action.</value>
-  </data>
-  <data name="ButtonsCorrupt" xml:space="preserve">
-    <value>The button assignments of this profile are damaged; PitChief did not change them.</value>
-  </data>
-  <data name="ButtonsUnavailable" xml:space="preserve">
-    <value>Not available in this setup ({0})</value>
-  </data>
-  <data name="ButtonsPress" xml:space="preserve">
-    <value>Press a button on the wheel, a button box or the keyboard ({0} s). Esc cancels.</value>
-  </data>
-  <data name="ButtonsTimeout" xml:space="preserve">
-    <value>No button was pressed.</value>
-  </data>
-  <data name="ButtonsClose" xml:space="preserve">
-    <value>Close</value>
-  </data>
-  <data name="ButtonsConflict" xml:space="preserve">
-    <value>This button is already assigned to "{0}". Move it here?</value>
-  </data>
-  <data name="ButtonsMove" xml:space="preserve">
-    <value>Move</value>
-  </data>
-  <data name="ButtonsAssign" xml:space="preserve">
-    <value>Assign</value>
-  </data>
-  <data name="ButtonsClear" xml:space="preserve">
-    <value>Remove</value>
-  </data>
-  <data name="ButtonsNone" xml:space="preserve">
-    <value>not assigned</value>
-  </data>
-  <data name="ButtonsKeyboard" xml:space="preserve">
-    <value>Keyboard</value>
-  </data>
-  <data name="ButtonsUnknownDevice" xml:space="preserve">
-    <value>unknown device</value>
-  </data>
-  <data name="ButtonsButton" xml:space="preserve">
-    <value>{0}, button {1}</value>
-  </data>
-  <data name="ButtonsKey" xml:space="preserve">
-    <value>{0}, key {1}</value>
-  </data>
-  <data name="ButtonsPov" xml:space="preserve">
-    <value>{0}, hat {1} at {2}°</value>
-  </data>
-  <data name="PcFolder" xml:space="preserve">
-    <value>CrewChief folder</value>
-  </data>
-  <data name="PcFolderAuto" xml:space="preserve">
-    <value>found automatically</value>
-  </data>
   <data name="PcFolderChange" xml:space="preserve">
     <value>Change…</value>
-  </data>
-  <data name="PcFolderInvalid" xml:space="preserve">
-    <value>There is no CrewChiefV4.exe in this folder.</value>
-  </data>
-  <data name="PcShortcuts" xml:space="preserve">
-    <value>CrewChief shortcuts</value>
-  </data>
-  <data name="PcShortcutsHint" xml:space="preserve">
-    <value>Replace CrewChief's desktop and Start menu shortcuts with PitChief's (asks for administrator rights).</value>
-  </data>
-  <data name="PcShortcutsButton" xml:space="preserve">
-    <value>Replace shortcuts</value>
-  </data>
-  <data name="PcShortcutsDone" xml:space="preserve">
-    <value>Shortcuts replaced.</value>
-  </data>
-  <data name="PcShortcutsFailed" xml:space="preserve">
-    <value>The shortcuts could not be replaced.</value>
-  </data>
-  <data name="SettingsLocked" xml:space="preserve">
-    <value>Changes are being applied; edit again in a moment.</value>
-  </data>
-  <data name="SettingsUndo" xml:space="preserve">
-    <value>Undo last apply</value>
-  </data>
-  <data name="SettingsUndoTooltip" xml:space="preserve">
-    <value>Puts back the profile and buttons as they were before the last apply (restarts CrewChief if it uses the profile).</value>
   </data>
   <data name="SimHubLiveHz" xml:space="preserve">
     <value>{0} Hz</value>
@@ -945,15 +435,6 @@ No: leave it running and show its window.</value>
   </data>
   <data name="SimHubUnavailable" xml:space="preserve">
     <value>Not running</value>
-  </data>
-  <data name="NoTelemetryCheckSimHub" xml:space="preserve">
-    <value>SimHub is running and its web server answers at the address in Settings → PitChief.</value>
-  </data>
-  <data name="NoTelemetryCheckLaunchMode" xml:space="preserve">
-    <value>Assetto Corsa via Content Manager: use the "Official" or "AppId" launch mode.</value>
-  </data>
-  <data name="NoTelemetryCheckAdmin" xml:space="preserve">
-    <value>If the game runs as administrator (Content Manager, Steam), run SimHub as administrator too.</value>
   </data>
   <data name="DiagBridgeError" xml:space="preserve">
     <value>The data bridge did not start: {0}</value>
@@ -1015,29 +496,11 @@ No: leave it running and show its window.</value>
   <data name="BannerLowRate" xml:space="preserve">
     <value>SimHub sends {0} updates per second (SimHub Free): lap charts and racing lines are approximate.</value>
   </data>
-  <data name="OnbSimHubText" xml:space="preserve">
-    <value>PitChief reads all race data from SimHub's web server at {0}. Start SimHub before driving; nothing has to be installed in the game.</value>
-  </data>
   <data name="DiagnosticsSubtitle" xml:space="preserve">
-    <value>SimHub, CrewChief's shared memory, radio, recordings and logs.</value>
+    <value>SimHub, the telemetry database, recordings and logs.</value>
   </data>
   <data name="WaitingForTelemetry" xml:space="preserve">
     <value>Waiting for game data from SimHub… (normal while in the game menu)</value>
-  </data>
-  <data name="RadioTestButton" xml:space="preserve">
-    <value>Radio test</value>
-  </data>
-  <data name="RadioTestSent" xml:space="preserve">
-    <value>Sent: CrewChief replays its last message (right after the start: "radio check"). Nothing heard? Check the messages volume in Settings → Audio and CrewChief's output device.</value>
-  </data>
-  <data name="RadioTestFailed" xml:space="preserve">
-    <value>Windows refused the key press.</value>
-  </data>
-  <data name="RadioTestOnController" xml:space="preserve">
-    <value>"Replay the last message" is on a controller button in this profile: press it to test the radio.</value>
-  </data>
-  <data name="RadioTestNotBound" xml:space="preserve">
-    <value>The radio test key is not set in this profile yet: restart CrewChief from PitChief.</value>
   </data>
   <data name="TelemetryStoreMigrationFailed" xml:space="preserve">
     <value>The telemetry database could not be upgraded: it was left as it was and laps are not saved in this run. A copy is next to it (.bak); details are in the log.</value>
@@ -1330,9 +793,6 @@ No: leave it running and show its window.</value>
   <data name="VoiceOwnEngineerHint" xml:space="preserve">
     <value>Fuel, gaps, position, laps and flags.</value>
   </data>
-  <data name="VoiceCrewChief" xml:space="preserve">
-    <value>CrewChief speaks</value>
-  </data>
   <data name="VoiceDevice" xml:space="preserve">
     <value>Audio output</value>
   </data>
@@ -1359,12 +819,6 @@ No: leave it running and show its window.</value>
   </data>
   <data name="VoicePackMissing" xml:space="preserve">
     <value>No voice pack — PitChief will not speak.</value>
-  </data>
-  <data name="VoiceBothWarning" xml:space="preserve">
-    <value>The own spotter and CrewChief will both speak.</value>
-  </data>
-  <data name="VoiceCrewChiefNote" xml:space="preserve">
-    <value>Takes effect the next time CrewChief starts.</value>
   </data>
   <data name="OwnSpotterLabel" xml:space="preserve">
     <value>PitChief spotter</value>

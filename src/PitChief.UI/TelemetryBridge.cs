@@ -2,7 +2,6 @@ using System.Globalization;
 using Microsoft.Extensions.Logging;
 using PitChief.Bridge;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.Spotter;
 using PitChief.Core;
 using PitChief.Core.Race;
 
@@ -17,13 +16,11 @@ public sealed record DiagnosticsFolders(string LogsFolder, string RecordingsFold
 }
 
 /// <summary>
-/// The telemetry bridge as the app uses it: one <see cref="BridgeService"/> for the whole run (SimHub data and the
-/// CrewChief spotter's shared memory), started once before the supervisor exists, plus the diagnostics actions
-/// (recording, replay). A start that fails is logged and reported in <see cref="StartError"/>; the app keeps running.
+/// The telemetry bridge as the app uses it: one <see cref="BridgeService"/> for the whole run (SimHub data), started
+/// once at startup, plus the diagnostics actions (recording, replay). A start that fails is logged and reported in <see cref="StartError"/>; the app keeps running.
 /// </summary>
 public sealed class TelemetryBridge(
     BridgeService service,
-    RadioLog radio,
     DiagnosticsFolders folders,
     IClock clock,
     ILogger<TelemetryBridge> logger) : IAsyncDisposable, IDisposable
@@ -37,7 +34,6 @@ public sealed class TelemetryBridge(
 
     public BridgeService Service => service;
 
-    public RadioLog Radio => radio;
 
     /// <summary>True once the bridge loops run.</summary>
     public bool IsStarted => _started;
@@ -53,7 +49,7 @@ public sealed class TelemetryBridge(
 
     public TimeSpan? SimHubLatency => service.SourceLatency;
 
-    /// <summary>Old CrewChief MQTT events the last replay skipped.</summary>
+    /// <summary>Old CrewChief events (MQTT, shared memory) the last replay skipped.</summary>
     public int LastReplaySkippedLegacy { get; private set; }
 
     public bool IsRecording => service.Recorder is { IsRecording: true };
@@ -102,7 +98,7 @@ public sealed class TelemetryBridge(
             logger.LogInformation("Session recording saved to {Path}", RecordingPath);
     }
 
-    /// <summary>True while a replay runs; CrewChief must not be started meanwhile (see <see cref="BridgeService.BeginReplay"/>).</summary>
+    /// <summary>True while a replay runs; live SimHub data is ignored meanwhile (see <see cref="BridgeService.BeginReplay"/>).</summary>
     public bool IsReplaying => service.IsReplaying;
 
     /// <summary>Raised (on the replaying thread) when a replay begins or ends.</summary>
@@ -171,7 +167,7 @@ public sealed class TelemetryBridge(
         {
             await service.StartAsync(ct).ConfigureAwait(false);
             _started = true;
-            logger.LogInformation("Telemetry bridge started (SimHub + CrewChief spotter)");
+            logger.LogInformation("Telemetry bridge started (SimHub)");
         }
         catch (Exception e)
         {

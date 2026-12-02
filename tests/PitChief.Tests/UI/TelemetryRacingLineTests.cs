@@ -63,7 +63,6 @@ public sealed class TelemetryRacingLineTests : IDisposable
 
     private IRenderedComponent<TelemetryPage> RenderWithLapA(long lap = 10)
     {
-        _ctx.Activate();
         var cut = _ctx.RenderWithServices<TelemetryPage>();
         cut.WaitForElement("[data-session-id='1']").Click();
         cut.WaitForElement($"[data-lap-id='{lap}']").Click();

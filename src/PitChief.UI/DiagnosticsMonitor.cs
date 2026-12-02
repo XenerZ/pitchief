@@ -1,9 +1,7 @@
 using PitChief.Bridge;
-using PitChief.Bridge.Spotter;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
 using PitChief.Core.Race;
-using PitChief.Supervisor;
 using PitChief.Telemetry.Storage;
 
 namespace PitChief.UI;
@@ -11,27 +9,16 @@ namespace PitChief.UI;
 /// <summary>One poll of everything the diagnostics show.</summary>
 /// <param name="BridgeRunning">The bridge loops run.</param>
 /// <param name="BridgeError">Why the bridge did not start; null otherwise.</param>
-/// <param name="Stats">SimHub and heartbeat counters.</param>
+/// <param name="Stats">SimHub counters.</param>
 /// <param name="Session">Session of the latest SimHub snapshot; null before the first.</param>
-/// <param name="SharedMemory">Latest shared-memory read; null while CrewChief's region is unavailable.</param>
-/// <param name="HeartbeatMoving">CrewChief's <c>TickCount</c> changed since the previous poll.</param>
-/// <param name="WaitingForTelemetry">CrewChief runs and SimHub answers without game data (neutral: the game may be in its menu).</param>
-/// <param name="Radio">The newest radio entries, newest first (at most <see cref="DiagnosticsMonitor.RadioEntryLimit"/>).</param>
 /// <param name="TelemetryStore">State of the telemetry database (shown localized; the raw detail is in the log).</param>
 public sealed record DiagnosticsReading(
     bool BridgeRunning,
     string? BridgeError,
     BridgeStats Stats,
     SessionKey? Session,
-    CrewChiefSharedSnapshot? SharedMemory,
-    bool HeartbeatMoving,
-    bool WaitingForTelemetry,
-    IReadOnlyList<RadioEntry> Radio,
     TelemetryStoreProblem TelemetryStore)
 {
-    /// <summary>CrewChief's shared-memory region exists, i.e. CrewChief runs with shared memory enabled.</summary>
-    public bool CrewChiefOnline => SharedMemory is not null;
-
     public SimSourceState SimHub { get; init; } = SimSourceState.Unavailable;
 
     /// <summary>How often SimHub's data changes; null until known.</summary>
@@ -53,7 +40,7 @@ public sealed record DiagnosticsReading(
 }
 
 /// <summary>
-/// Polls the bridge and the supervisor once per <see cref="PollInterval"/> (after <see cref="Start"/>) and publishes
+/// Polls the bridge once per <see cref="PollInterval"/> (after <see cref="Start"/>) and publishes
 /// the result in <see cref="Current"/>. Tests call <see cref="Poll"/>
 /// directly with a fake clock instead of starting the timer.
 /// </summary>
@@ -62,22 +49,18 @@ public sealed class DiagnosticsMonitor : IDisposable
 {
     public static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(1);
 
-    public const int RadioEntryLimit = 50;
 
-    private readonly AppState _state;
     private readonly TelemetryBridge _bridge;
     private readonly Func<bool?> _acCrewChiefEx;
     private readonly ITelemetryStore _store;
     private readonly Lock _gate = new();
     private Timer? _timer;
-    private long? _previousTick;
     private volatile DiagnosticsReading _current;
     private bool _disposed;
 
     /// <param name="acCrewChiefEx">Reads AC's CrewChiefEx switch (<see cref="AcCrewChiefExCheck"/> by default).</param>
-    public DiagnosticsMonitor(AppState state, TelemetryBridge bridge, ITelemetryStore store, Func<bool?>? acCrewChiefEx = null)
+    public DiagnosticsMonitor(TelemetryBridge bridge, ITelemetryStore store, Func<bool?>? acCrewChiefEx = null)
     {
-        _state = state;
         _bridge = bridge;
         _store = store;
         _acCrewChiefEx = acCrewChiefEx ?? (() => AcCrewChiefExCheck.IsActive(AcCrewChiefExCheck.DefaultPythonIni()));
@@ -139,28 +122,16 @@ public sealed class DiagnosticsMonitor : IDisposable
     {
         var service = _bridge.Service;
         var stats = service.Stats;
-        var shm = service.SharedMemory;
-
-        var tick = shm?.TickCount;
-        var moving = tick is not null && _previousTick is not null && tick != _previousTick;
-        _previousTick = tick;
 
         var race = service.Current;
         var simHub = _bridge.SimHubState;
         var game = simHub == SimSourceState.Live ? race.Info?.Game : null;
-
-        var entries = _bridge.Radio.Entries;
-        var radio = entries.Skip(Math.Max(0, entries.Count - RadioEntryLimit)).Reverse().ToArray();
 
         return new DiagnosticsReading(
             _bridge.IsStarted,
             _bridge.StartError,
             stats,
             race.Session,
-            shm,
-            moving,
-            _bridge.IsStarted && _state.Status.State == SupervisorState.Running && simHub == SimSourceState.NoGame,
-            radio,
             _store.Problem)
         {
             SimHub = simHub,

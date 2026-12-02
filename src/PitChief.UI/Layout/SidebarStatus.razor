@@ -1,4 +1,4 @@
-@* Mini status card at the bottom of the sidebar: SimHub and CrewChief's heartbeat at a glance. *@
+@* Mini status card at the bottom of the sidebar: SimHub at a glance. *@
 @implements IDisposable
 @inject DiagnosticsMonitor Monitor
 @inject AppState State
@@ -12,10 +12,6 @@
     <div class="mini-row">
         <span>SimHub</span>
         <span id="side-simhub" class="@SimHubStatus.Class(reading)">@SimHubStatus.Text(T, reading, State.Culture)</span>
-    </div>
-    <div class="mini-row">
-        <span>@T["SideHeartbeat"]</span>
-        <span id="side-heartbeat" class="@(reading.HeartbeatMoving ? "ok" : null)">@(reading.HeartbeatMoving ? T["DiagTicking"] : T["DiagNotTicking"])</span>
     </div>
 </div>
 

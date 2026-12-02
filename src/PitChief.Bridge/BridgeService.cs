@@ -1,6 +1,5 @@
 using System.Threading.Channels;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Core.Race;
@@ -12,32 +11,26 @@ namespace PitChief.Bridge;
 /// <param name="SnapshotsPerSecond">SimHub updates received in the last second (sliding window, by <see cref="IClock"/>).</param>
 /// <param name="SnapshotsTotal">All SimHub updates received since the service was created.</param>
 /// <param name="LastSnapshotAt">Clock time of the latest SimHub update; null before the first.</param>
-/// <param name="LastTickCount">Latest CrewChief shared-memory <c>TickCount</c>; null while the region is unavailable.</param>
 /// <param name="ParseFailures">SimHub responses the parser did not recognise.</param>
 public sealed record BridgeStats(
     double SnapshotsPerSecond,
     long SnapshotsTotal,
     DateTimeOffset? LastSnapshotAt,
-    long? LastTickCount,
     long ParseFailures);
 
 /// <summary>
-/// Ties the SimHub source, CrewChief's shared-memory poll (the spotter: radio log, heartbeat) and the race-state builder
-/// together.
+/// Ties the SimHub source and the race-state builder together.
 /// </summary>
 /// <remarks>
-/// All input (SimHub responses, 100 ms shared-memory poll, <see cref="IBridgeInput"/> calls) only enqueues onto one
-/// channel. A single consumer loop drains it, so <see cref="RaceStateBuilder"/> and <see cref="RadioLog"/> are never
-/// touched concurrently, and delivers states to subscribers (rate-limited per subscriber, latest state wins).
+/// All input (SimHub responses, the 100 ms session tick, <see cref="IBridgeInput"/> calls) only enqueues onto one
+/// channel. A single consumer loop drains it, so <see cref="RaceStateBuilder"/> is never touched concurrently, and delivers states to subscribers (rate-limited per subscriber, latest state wins).
 /// Subscriber callbacks therefore run on that loop: they must be fast and marshal to their own thread.
 /// During a replay (<see cref="BeginReplay"/>) live input is ignored and only the replay input is processed.
 /// </remarks>
 public sealed class BridgeService(
-    ISharedMemorySource shm,
     RaceStateBuilder builder,
-    RadioLog radio,
     IClock clock,
-    ISimDataSource? source = null) : IRaceStateStream, IBridgeInput, IHeartbeatSource, IAsyncDisposable
+    ISimDataSource? source = null) : IRaceStateStream, IBridgeInput, IAsyncDisposable
 {
     /// <summary>A SimHub update travelling through the queue.</summary>
     /// <param name="Replayed">From a replay: processed while replaying, never recorded.</param>
@@ -46,11 +39,13 @@ public sealed class BridgeService(
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan RateWindow = TimeSpan.FromSeconds(1);
 
-    /// <summary>A shared-memory read (null snapshot = region unavailable) travelling through the queue.</summary>
-    /// <param name="Replayed">From a replay: processed normally but never fed to the heartbeat.</param>
-    private sealed record SharedMemoryItem(CrewChiefSharedSnapshot? Snapshot, bool Replayed);
+    /// <summary>The session tick: telemetry may have aged out of the session window without new input.</summary>
+    private sealed class TickItem
+    {
+        public static readonly TickItem Instance = new();
+    }
 
-    /// <summary>Marks the start of a replay: the consumer clears race state and radio log when it reaches it.</summary>
+    /// <summary>Marks the start of a replay: the consumer clears the race state when it reaches it.</summary>
     private sealed class ReplayResetItem
     {
         public static readonly ReplayResetItem Instance = new();
@@ -62,7 +57,6 @@ public sealed class BridgeService(
 
     private readonly Channel<object> _queue = Channel.CreateUnbounded<object>(
         new UnboundedChannelOptions { SingleReader = true, SingleWriter = false });
-    private readonly BridgeHeartbeat _heartbeat = new();
 
     // Serialises processing: the consumer loop and the synchronous test hook never run it concurrently.
     private readonly object _processGate = new();
@@ -71,7 +65,6 @@ public sealed class BridgeService(
     private Subscriber[] _subscribers = [];
 
     private readonly object _statsGate = new();
-    private long? _lastTickCount;
     private readonly Queue<DateTimeOffset> _recentSnapshots = new();
     private DateTimeOffset? _lastSnapshotAt;
     private long _snapshotsTotal;
@@ -101,7 +94,7 @@ public sealed class BridgeService(
     private SessionRecorder? _recorder;
 
     /// <summary>
-    /// When set and recording, every input (SimHub and shared memory, including null snapshots) is also forwarded to it.
+    /// When set and recording, every SimHub input is also forwarded to it.
     /// The recorder only enqueues onto its own channel, so this stays cheap on the input path.
     /// </summary>
     public SessionRecorder? Recorder
@@ -109,16 +102,6 @@ public sealed class BridgeService(
         get => Volatile.Read(ref _recorder);
         set => Volatile.Write(ref _recorder, value);
     }
-
-    /// <summary>
-    /// The latest shared-memory read; null while CrewChief's region is unavailable. Unlike <see cref="RaceState.CrewChief"/>,
-    /// which keeps the last snapshot seen, this goes back to null when the region disappears.
-    /// </summary>
-    public CrewChiefSharedSnapshot? SharedMemory => _heartbeat.Snapshot;
-
-    public long? TickCount => _heartbeat.TickCount;
-
-    public bool TickExpected => _heartbeat.TickExpected;
 
     public BridgeStats Stats
     {
@@ -131,7 +114,6 @@ public sealed class BridgeService(
                     _recentSnapshots.Count / RateWindow.TotalSeconds,
                     _snapshotsTotal,
                     _lastSnapshotAt,
-                    _lastTickCount,
                     Interlocked.Read(ref _parseFailures));
             }
         }
@@ -146,7 +128,7 @@ public sealed class BridgeService(
     public TimeSpan? SourceLatency => source?.LastLatency;
 
     /// <summary>
-    /// Starts the SimHub source, the shared-memory poll and the consumer loop; they live until <see cref="DisposeAsync"/>.
+    /// Starts the SimHub source, the session tick and the consumer loop; they live until <see cref="DisposeAsync"/>.
     /// A failed start leaves the service startable again.
     /// </summary>
     public async Task StartAsync(CancellationToken ct)
@@ -163,7 +145,7 @@ public sealed class BridgeService(
             _loops =
             [
                 Task.Run(() => RunConsumerAsync(cts.Token), CancellationToken.None),
-                Task.Run(() => RunPollAsync(cts.Token), CancellationToken.None),
+                Task.Run(() => RunTickAsync(cts.Token), CancellationToken.None),
             ];
         }
 
@@ -212,11 +194,8 @@ public sealed class BridgeService(
     public bool DeliveringReplay => Volatile.Read(ref _deliveringReplay);
 
     /// <summary>
-    /// Switches the bridge to a replay: clears the race state (including the fuel strategy) and the radio log - so
-    /// replayed phrases are not deduplicated against live ones - and ignores live input (SimHub responses and the
-    /// shared-memory poll; neither processed nor recorded) until <see cref="EndReplay"/>. The heartbeat is cleared and
-    /// stays fed by live input only, so replayed ticks never reach the watchdog. Returns the input the replay must
-    /// feed: it goes through normal processing but never to <see cref="Recorder"/>. Call <see cref="EndReplay"/> in a
+    /// Switches the bridge to a replay: clears the race state (including the fuel strategy) and ignores live SimHub input
+    /// (neither processed nor recorded) until <see cref="EndReplay"/>. Returns the input the replay must feed: it goes through normal processing but never to <see cref="Recorder"/>. Call <see cref="EndReplay"/> in a
     /// <c>finally</c>.
     /// </summary>
     /// <exception cref="InvalidOperationException">A replay is already running.</exception>
@@ -226,8 +205,6 @@ public sealed class BridgeService(
         if (Interlocked.Exchange(ref _replaying, 1) == 1)
             throw new InvalidOperationException("A replay is already running.");
 
-        _heartbeat.Update(null);
-        lock (_statsGate) _lastTickCount = null;
         _queue.Writer.TryWrite(ReplayResetItem.Instance);
         return _replayInput ??= new ReplayInput(this);
     }
@@ -236,14 +213,6 @@ public sealed class BridgeService(
     public void EndReplay()
     {
         Interlocked.Exchange(ref _replaying, 0);
-    }
-
-    /// <summary>Enqueues one shared-memory read. Cheap and thread-safe; never throws. Ignored while replaying.</summary>
-    public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
-    {
-        if (Volatile.Read(ref _disposed) || IsReplaying) return;
-        _queue.Writer.TryWrite(new SharedMemoryItem(snapshot, Replayed: false));
-        Recorder?.OnSharedMemory(snapshot);
     }
 
     /// <summary>Enqueues one SimHub update. Cheap and thread-safe; never throws. Ignored while replaying.</summary>
@@ -271,12 +240,6 @@ public sealed class BridgeService(
     /// <summary>Input handed to the replayer: normal processing, no recorder, accepted only while replaying.</summary>
     private sealed class ReplayInput(BridgeService owner) : IBridgeInput
     {
-        public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
-        {
-            if (Volatile.Read(ref owner._disposed) || !owner.IsReplaying) return;
-            owner._queue.Writer.TryWrite(new SharedMemoryItem(snapshot, Replayed: true));
-        }
-
         public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
         {
             if (gameData is null || Volatile.Read(ref owner._disposed) || !owner.IsReplaying) return;
@@ -353,24 +316,21 @@ public sealed class BridgeService(
         }
     }
 
-    private async Task RunPollAsync(CancellationToken ct)
+    /// <summary>Enqueues one session tick (the loop does it every 100 ms; tests call it with a fake clock).</summary>
+    internal void Tick()
+    {
+        if (!Volatile.Read(ref _disposed)) _queue.Writer.TryWrite(TickItem.Instance);
+    }
+
+    // Without new input the race state does not change, but the session ends when telemetry ages out of its window.
+    private async Task RunTickAsync(CancellationToken ct)
     {
         using var timer = new PeriodicTimer(PollInterval);
         try
         {
             do
             {
-                CrewChiefSharedSnapshot? snapshot = null;
-                try
-                {
-                    snapshot = shm.TryRead();
-                }
-                catch
-                {
-                    // TryRead is specified not to throw; treat a surprise as "region unavailable".
-                }
-
-                OnSharedMemory(snapshot);
+                Tick();
             }
             while (await timer.WaitForNextTickAsync(ct).ConfigureAwait(false));
         }
@@ -382,7 +342,7 @@ public sealed class BridgeService(
 
     private void Process(object item)
     {
-        Volatile.Write(ref _deliveringReplay, item is SimHubItem { Replayed: true } or SharedMemoryItem { Replayed: true } or ReplayResetItem);
+        Volatile.Write(ref _deliveringReplay, item is SimHubItem { Replayed: true } or ReplayResetItem);
         try
         {
             switch (item)
@@ -394,11 +354,8 @@ public sealed class BridgeService(
                 case SimHubItem simHub when !IsReplaying:
                     ProcessSimHub(simHub);
                     break;
-                case SharedMemoryItem { Replayed: true } shared:
-                    ProcessSharedMemory(shared.Snapshot, live: false);
-                    break;
-                case SharedMemoryItem shared when !IsReplaying:
-                    ProcessSharedMemory(shared.Snapshot, live: true);
+                case TickItem:
+                    PublishIfSessionChanged();
                     break;
                 case ReplayResetItem:
                     ResetForReplay();
@@ -425,26 +382,12 @@ public sealed class BridgeService(
 
     private void ResetForReplay()
     {
-        radio.Clear();
         Publish(builder.Reset());
     }
 
-    private void ProcessSharedMemory(CrewChiefSharedSnapshot? snapshot, bool live)
+    // No state change, but telemetry may have aged out of the session window: tell subscribers.
+    private void PublishIfSessionChanged()
     {
-        if (live)
-        {
-            _heartbeat.Update(snapshot);
-            lock (_statsGate) _lastTickCount = snapshot?.TickCount;
-        }
-
-        if (snapshot is not null)
-        {
-            radio.Ingest(snapshot);
-            Publish(builder.Apply(snapshot));
-            return;
-        }
-
-        // No state change, but telemetry may have aged out of the session window: tell subscribers.
         var current = builder.Current;
         if (current.InSession != _publishedInSession)
             Publish(current);

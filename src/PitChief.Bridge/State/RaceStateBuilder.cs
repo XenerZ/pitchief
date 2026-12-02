@@ -1,4 +1,3 @@
-using PitChief.Bridge.Spotter;
 using PitChief.Bridge.Telemetry;
 using PitChief.Core;
 using PitChief.Core.Race;
@@ -6,7 +5,7 @@ using PitChief.Core.Race;
 namespace PitChief.Bridge.State;
 
 /// <summary>
-/// Folds SimHub snapshots and CrewChief shared-memory snapshots into the single <see cref="RaceState"/>.
+/// Folds SimHub snapshots into the single <see cref="RaceState"/>.
 /// </summary>
 /// <remarks>
 /// Not thread-safe by design: the bridge's consumer serialises all input on one loop. <see cref="Current"/> is
@@ -61,13 +60,6 @@ public sealed class RaceStateBuilder(IClock clock, FuelStrategy fuel, SessionTra
             Fuel = estimate,
             LastTelemetryAt = clock.UtcNow,
         };
-        return Current;
-    }
-
-    public RaceState Apply(CrewChiefSharedSnapshot snapshot)
-    {
-        ArgumentNullException.ThrowIfNull(snapshot);
-        _state = _state with { CrewChief = snapshot };
         return Current;
     }
 

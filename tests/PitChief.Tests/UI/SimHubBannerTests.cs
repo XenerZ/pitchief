@@ -20,8 +20,7 @@ public sealed class SimHubBannerTests : IDisposable
     {
         _ctx.SimHub.State = state;
         _ctx.SimHub.UpdateHz = hz;
-        _ctx.Activate();
-        await _ctx.StartBridgeAsync(null);
+        await _ctx.StartBridgeAsync();
         _ctx.Services.GetRequiredService<NavigationManager>().NavigateTo(page);
         _ctx.Monitor.Poll();
         return _ctx.RenderWithServices<SimHubBanner>();
@@ -93,18 +92,5 @@ public sealed class SimHubBannerTests : IDisposable
         var cut = await RenderAsync("live", hz: 60);
 
         Assert.Empty(cut.FindAll("#simhub-banner-lowrate"));
-    }
-
-    [Fact]
-    public void Onboarding_simhub_card_shows_the_state_and_the_crewchiefex_switch()
-    {
-        _ctx.AcCrewChiefExActive = false;
-        _ctx.Monitor.Poll();
-
-        var cut = _ctx.RenderWithServices<Onboarding>();
-
-        Assert.Contains("Nie działa", cut.Find("#onboarding-simhub-state").TextContent);
-        Assert.Contains("http://127.0.0.1:8888", cut.Find("#onboarding-simhub").TextContent);
-        cut.Find("#onboarding-crewchiefex");
     }
 }

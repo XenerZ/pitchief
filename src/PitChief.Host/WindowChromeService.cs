@@ -82,7 +82,7 @@ public sealed partial class WindowChromeService : IWindowChrome
         else SystemCommands.MaximizeWindow(window);
     });
 
-    // The window's own Close: OnClosing hides to the tray while CrewChief runs, or starts the normal exit.
+    // The window's own Close: OnClosing starts the normal exit.
     public void Close() => Post(window => window.Close());
 
     // As the system caption does: a double click (system time and distance) maximizes or restores; any other press

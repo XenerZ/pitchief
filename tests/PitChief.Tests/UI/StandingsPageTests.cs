@@ -36,8 +36,7 @@ public sealed class StandingsPageTests : IDisposable
 
     private IRenderedComponent<Standings> Render(params StandingsRow[] rows)
     {
-        _ctx.Activate();
-        _ctx.RaceStream.Current = new RaceState(Key, FuelEstimate.None, At, null, InSession: rows.Length > 0);
+        _ctx.RaceStream.Current = new RaceState(Key, FuelEstimate.None, At, InSession: rows.Length > 0);
         _ctx.Field.Current = new StandingsView(rows.Length > 0 ? Key : null, rows, SectorTimes.Empty, 120);
         return _ctx.RenderWithServices<Standings>();
     }
@@ -134,7 +133,7 @@ public sealed class StandingsPageTests : IDisposable
     [Fact]
     public void Nav_menu_links_to_standings()
     {
-        _ctx.Activate();
+        _ = _ctx.State; // registers the services before the navigation manager is read
         _ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("standings");
         var cut = _ctx.RenderWithServices<NavMenu>();
 

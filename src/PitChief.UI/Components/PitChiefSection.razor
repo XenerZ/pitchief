@@ -1,4 +1,4 @@
-@* PitChief's own settings: saved at once, no draft and no CrewChief restart. *@
+@* PitChief's own settings, saved at once. *@
 @using System.Globalization
 @inject AppSettingsStore Settings
 @inject AppController Controller
@@ -18,17 +18,6 @@
     </div>
 </div>
 
-<div class="setting-row">
-    <div class="setting-text">
-        <div class="setting-label">@T["PcFolder"]</div>
-        <code class="setting-key">@(settings.CrewChiefFolder ?? State.Install?.Paths.InstallFolder ?? T["PcFolderAuto"])</code>
-    </div>
-    <div class="setting-control"><button id="pc-folder" @onclick="ChooseFolder">@T["PcFolderChange"]</button></div>
-    @if (_folderError)
-    {
-        <p id="pc-folder-error" class="setting-error" role="alert">@T["PcFolderInvalid"]</p>
-    }
-</div>
 
 <div class="setting-row">
     <div class="setting-text">
@@ -59,23 +48,12 @@
     <p id="pc-restart-note" class="notice info">@T["PcRestartNote"]</p>
 }
 
-<div class="setting-row">
-    <div class="setting-text"><div class="setting-label">@T["PcShortcuts"]</div><p class="hint">@T["PcShortcutsHint"]</p></div>
-    <div class="setting-control"><button id="pc-shortcuts" disabled="@_replacing" @onclick="ReplaceShortcutsAsync">@T["PcShortcutsButton"]</button></div>
-    @if (_shortcutsResult is { } ok)
-    {
-        <p class="@(ok ? "hint" : "setting-error")">@(ok ? T["PcShortcutsDone"] : T["PcShortcutsFailed"])</p>
-    }
-</div>
 
 @code {
     private string? _addressText;
     private bool _addressError;
-    private bool _folderError;
     private bool _acFolderError;
     private bool _restartNeeded;
-    private bool _replacing;
-    private bool? _shortcutsResult;
 
     /// <summary>An http(s) address with a host, e.g. <c>http://127.0.0.1:8888</c> (SimHub's port is in its settings).</summary>
     public static bool IsValidSimHubAddress(string text)
@@ -91,15 +69,6 @@
         _addressText = null;
     }
 
-    private void ChooseFolder()
-    {
-        var current = Settings.Load().CrewChiefFolder ?? State.Install?.Paths.InstallFolder;
-        if (FolderPicker.PickFolder(current) is not { } folder) return;
-
-        _folderError = !File.Exists(Path.Combine(folder, "CrewChiefV4.exe"));
-        if (!_folderError) Save(Settings.Load() with { CrewChiefFolder = folder });
-    }
-
     // Read at every comparison, so no restart is needed.
     private void ChooseAcFolder()
     {
@@ -109,21 +78,7 @@
         if (!_acFolderError) Save(Settings.Load() with { AssettoCorsaFolder = folder }, needsRestart: false);
     }
 
-    private async Task ReplaceShortcutsAsync()
-    {
-        _replacing = true;
-        try
-        {
-            _shortcutsResult = await Controller.Shortcuts.ReplaceAsync(); // never throws
-            Save(Settings.Load() with { ShortcutsAsked = true, ReplaceShortcuts = _shortcutsResult == true }, needsRestart: false);
-        }
-        finally
-        {
-            _replacing = false;
-        }
-    }
-
-    // Folder and SimHub address are read when PitChief starts (install lookup, SimHub source).
+    // The SimHub address is read when PitChief starts (SimHub source).
     private void Save(AppSettings settings, bool needsRestart = true)
     {
         try

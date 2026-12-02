@@ -4,7 +4,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PitChief.Core\PitChief.Core.csproj" />
-    <ProjectReference Include="..\PitChief.Settings\PitChief.Settings.csproj" />
     <ProjectReference Include="..\PitChief.SimHub\PitChief.SimHub.csproj" />
   </ItemGroup>
 </Project>

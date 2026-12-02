@@ -44,7 +44,7 @@ public sealed class LivePageTests : IDisposable
     }
 
     private static RaceState Racing(LiveFrame f, FuelEstimate? fuel = null)
-        => new(Key, fuel ?? FuelEstimate.None, At, null, InSession: true)
+        => new(Key, fuel ?? FuelEstimate.None, At, InSession: true)
         {
             Player = new PlayerTelemetry
             {
@@ -88,7 +88,6 @@ public sealed class LivePageTests : IDisposable
 
     private IRenderedComponent<Live> RenderLive(RaceState? state = null)
     {
-        _ctx.Activate();
         if (state is not null) _ctx.RaceStream.Current = state;
         return _ctx.RenderWithServices<Live>();
     }
@@ -106,7 +105,6 @@ public sealed class LivePageTests : IDisposable
     [Fact]
     public void Delta_bar_is_green_when_gaining_red_when_losing()
     {
-        _ctx.Activate();
         var gain = _ctx.RenderWithServices<PitChief.UI.Components.DeltaBar>(p => p
             .Add(c => c.Delta, new LiveDelta(-0.214, 82.886, SessionBest)));
 
@@ -125,7 +123,6 @@ public sealed class LivePageTests : IDisposable
     [Fact]
     public void Delta_uses_a_decimal_point_in_english()
     {
-        _ctx.Activate();
         _ctx.State.SetCulture(PitChief.UI.AppState.English);
         var cut = _ctx.RenderWithServices<PitChief.UI.Components.DeltaBar>(p => p
             .Add(c => c.Delta, new LiveDelta(-0.214, 82.886, SessionBest)));
@@ -354,7 +351,6 @@ public sealed class LivePageTests : IDisposable
     [Fact]
     public void Track_map_hidden_without_positions()
     {
-        _ctx.Activate();
         var nan = Enumerable.Range(0, 500).Select(i => new LapPoint(i, i, 0, 0, 0, 0, 0, float.NaN, float.NaN)).ToList();
         var cut = _ctx.RenderWithServices<PitChief.UI.Components.TrackMap>(p => p
             .Add(c => c.Outline, nan)
@@ -386,7 +382,7 @@ public sealed class LivePageTests : IDisposable
     [Fact]
     public void Nav_link_live_is_active()
     {
-        _ctx.Activate();
+        _ = _ctx.State; // registers the services before the navigation manager is read
         _ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("live");
         var cut = _ctx.RenderWithServices<NavMenu>();
 

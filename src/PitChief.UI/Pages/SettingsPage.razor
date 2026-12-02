@@ -1,22 +1,7 @@
 @page "/settings"
-@using PitChief.Settings
-@using PitChief.Settings.Apply
-@using PitChief.Settings.Draft
-@using PitChief.Settings.Schema
 @implements IDisposable
-@inject SettingsSession Session
-@inject ProfileStore Store
-@inject AppSettingsStore Settings
 @inject AppState State
 @inject Texts T
-@inject ILogger<SettingsPage> Logger
-
-@{
-    var culture = State.Culture;
-    var coordinator = Session.Coordinator;
-    var draft = _draft;
-    var applying = coordinator.State == ApplyState.Applying;
-}
 
 <section class="settings page">
     <header class="page-head">
@@ -24,356 +9,38 @@
         <p class="sub">@T["SettingsSubtitle"]</p>
     </header>
 
-    <div class="settings-toolbar card glass">
-        <label class="field">
-            <span>@T["SettingsGame"]</span>
-            <select id="settings-game" @onchange="OnGameChanged">
-                <option value="" selected="@(_gameId is null)">@T["SettingsAllGames"]</option>
-                @foreach (var game in GameCatalog.All)
-                {
-                    <option value="@game.Id" selected="@(game.Id == _gameId)">@game.DisplayName</option>
-                }
-            </select>
-        </label>
-        <label class="field">
-            <span>@T["SettingsProfile"]</span>
-            <select id="settings-profile" @key="_profileSelectVersion" disabled="@applying" @onchange="OnProfileChanged">
-                @foreach (var profile in _profiles)
-                {
-                    <option value="@profile" selected="@(profile == _profile)">@profile</option>
-                }
-            </select>
-        </label>
-        <ProfileMenu Profile="@_profile" GameId="@_gameId" RunningProfile="@Session.CrewChief.ProfileInUse" Disabled="@(applying || draft is { Count: > 0 })" Changed="OnProfilesChanged" />
-        <label class="field grow">
-            <span>@T["SettingsSearch"]</span>
-            <input id="settings-search" type="text" value="@_search" placeholder="@T["SettingsSearchPlaceholder"]" @oninput="OnSearch" />
-        </label>
-        <div class="toolbar-actions">
-            <button id="settings-undo" class="ghost" disabled="@(!coordinator.CanUndo || coordinator.ApplyBlocked || applying)"
-                    title="@T["SettingsUndoTooltip"]" @onclick="UndoAsync">@T["SettingsUndo"]</button>
-            <button id="settings-discard" disabled="@(draft is not { Count: > 0 } || applying)" @onclick="Discard">@T["SettingsDiscard"]</button>
-            <button id="settings-apply" class="primary" disabled="@(draft is not { Count: > 0 } || applying || coordinator.ApplyBlocked)"
-                    title="@(coordinator.ApplyBlocked ? T["SettingsApplyBlocked"] : null)" @onclick="ApplyAsync">@T.Format("SettingsApply", draft?.Count ?? 0)</button>
-        </div>
-    </div>
-
-    @if (Session.InstallDefaultsMissing)
-    {
-        <p id="settings-no-defaults" class="notice info">@T["SettingsNoDefaults"]</p>
-    }
-
-    @if (_corrupt)
-    {
-        <div id="profile-corrupt" class="notice warn" role="alert">
-            <span>@T.Format("SettingsProfileCorrupt", _profile ?? "")</span>
-            @if (_profile is not null && Store.LatestBackup(_profile) is not null)
+    <div class="settings-grid">
+        <nav class="settings-groups card glass" aria-label="@T["SettingsGroups"]">
+            @foreach (var g in new[] { VoiceGroup, PitChiefGroup })
             {
-                var inUse = string.Equals(Session.CrewChief.ProfileInUse, _profile, StringComparison.OrdinalIgnoreCase);
-                <button id="profile-restore" class="primary" disabled="@inUse" title="@(inUse ? T["ProfileLockedTooltip"] : null)"
-                        @onclick="RestoreLatestAsync">@T["SettingsRestoreBackup"]</button>
+                <button type="button" class="settings-group @(g == _group ? "selected" : null)" data-group="@g" @onclick="() => _group = g">
+                    <span>@T["SettingsGroup_" + g]</span>
+                </button>
+            }
+        </nav>
+
+        <div class="settings-body card glass">
+            @if (_group == VoiceGroup)
+            {
+                <VoiceSection />
             }
             else
             {
-                <span class="hint">@T["SettingsNoBackup"]</span>
+                <PitChiefSection />
             }
         </div>
-    }
-    else if (draft is not null)
-    {
-        var visible = Visible(draft).ToList();
-        var groups = SettingGroups.Ordered.Where(g => visible.Any(d => d.Group == g)).ToList();
-        var searching = _search.Trim().Length > 0;
-        var special = _group is ButtonsGroup or VoiceGroup or PitChiefGroup;
-        var group = groups.Contains(_group) || special ? _group : groups.FirstOrDefault() ?? SettingGroups.Ordered[0];
-
-        <div class="settings-grid">
-            <nav class="settings-groups card glass" aria-label="@T["SettingsGroups"]">
-                @foreach (var g in groups)
-                {
-                    var pending = visible.Count(d => d.Group == g && draft.IsPending(d.Key));
-                    <button type="button" class="settings-group @(g == group && !searching ? "selected" : null)" data-group="@g" @onclick="() => SelectGroup(g)">
-                        <span>@T["SettingsGroup_" + g]</span>
-                        @if (pending > 0)
-                        {
-                            <span class="count">@pending</span>
-                        }
-                    </button>
-                }
-                <span class="settings-groups-sep" aria-hidden="true"></span>
-                @foreach (var g in new[] { ButtonsGroup, VoiceGroup, PitChiefGroup })
-                {
-                    var pending = g == ButtonsGroup ? draft.BindingChanges.Count : 0;
-                    <button type="button" class="settings-group @(g == group && !searching ? "selected" : null)" data-group="@g" @onclick="() => SelectGroup(g)">
-                        <span>@T["SettingsGroup_" + g]</span>
-                        @if (pending > 0)
-                        {
-                            <span class="count">@pending</span>
-                        }
-                    </button>
-                }
-            </nav>
-
-            <fieldset class="settings-body card glass" disabled="@applying">
-                @if (searching)
-                {
-                    @if (visible.Count == 0)
-                    {
-                        <p class="hint">@T["SettingsNoResults"]</p>
-                    }
-                    @foreach (var g in groups)
-                    {
-                        <h2>@T["SettingsGroup_" + g]</h2>
-                        @foreach (var d in visible.Where(d => d.Group == g))
-                        {
-                            <SettingRow @key="d.Key" Definition="d" Draft="draft" Changed="StateHasChanged" />
-                        }
-                    }
-                }
-                else if (group == ButtonsGroup)
-                {
-                    <BindingsSection Draft="draft" Changed="StateHasChanged" />
-                }
-                else if (group == VoiceGroup)
-                {
-                    <VoiceSection />
-                }
-                else if (group == PitChiefGroup)
-                {
-                    <PitChiefSection />
-                }
-                else
-                {
-                    <h2>@T["SettingsGroup_" + group]</h2>
-                    @foreach (var d in visible.Where(d => d.Group == group && d.Level == SettingLevel.Core))
-                    {
-                        <SettingRow @key="d.Key" Definition="d" Draft="draft" Changed="StateHasChanged" />
-                    }
-                    var advanced = visible.Where(d => d.Group == group && d.Level == SettingLevel.Advanced).ToList();
-                    @if (advanced.Count > 0)
-                    {
-                        <details class="advanced">
-                            <summary>@T.Format("SettingsAdvanced", advanced.Count)</summary>
-                            @foreach (var d in advanced)
-                            {
-                                <SettingRow @key="d.Key" Definition="d" Draft="draft" Changed="StateHasChanged" />
-                            }
-                        </details>
-                    }
-                }
-            </fieldset>
-        </div>
-    }
-
-    @if (coordinator.State == ApplyState.AskWhen)
-    {
-        <div class="modal-backdrop">
-            <div id="apply-when" class="modal card glass" role="dialog" aria-modal="true">
-                <h2>@T["ApplyWhenTitle"]</h2>
-                <p>@T["ApplyWhenText"]</p>
-                <div class="actions">
-                    <button id="apply-in-pit" class="primary" @onclick="coordinator.ApplyInPit">@T["ApplyWhenInPit"]</button>
-                    <button id="apply-now" @onclick="ApplyNowAsync">@T["ApplyWhenNow"]</button>
-                    <button id="apply-when-cancel" class="ghost" @onclick="coordinator.CancelPending">@T["PendingCancel"]</button>
-                </div>
-            </div>
-        </div>
-    }
-
-    @if (_confirmProfile is not null)
-    {
-        <div class="modal-backdrop">
-            <div id="discard-confirm" class="modal card glass" role="dialog" aria-modal="true">
-                <p>@T.Format("SettingsDiscardConfirm", draft?.Count ?? 0)</p>
-                <div class="actions">
-                    <button id="discard-yes" class="danger" @onclick="ConfirmProfileChange">@T["SettingsDiscardYes"]</button>
-                    <button id="discard-no" @onclick="CancelProfileChange">@T["PendingCancel"]</button>
-                </div>
-            </div>
-        </div>
-    }
+    </div>
 </section>
 
 @code {
-    private const string ButtonsGroup = "buttons";
     private const string VoiceGroup = "voice";
     private const string PitChiefGroup = "pitchief";
 
-    private IReadOnlyList<string> _profiles = [];
-    private string? _gameId;
-    private string? _profile;
-    private string _search = "";
-    private string _group = "general";
-    private SettingsDraft? _draft;
-    private bool _corrupt;
-    private string? _confirmProfile;
-    private int _profileSelectVersion;
+    private string _group = VoiceGroup;
 
-    protected override void OnInitialized()
-    {
-        Session.Changed += OnChanged;
-        State.Changed += OnChanged;
-
-        var settings = Settings.Load();
-        _gameId = settings.LastGameId is { } game && GameCatalog.Find(game) is not null ? game : null;
-        _profiles = Session.Profiles.List();
-
-        var current = Session.Coordinator.Draft;
-        var preferred = current?.Profile ?? Session.CrewChief.Running?.ProfileName ?? settings.LastProfile;
-        _profile = _profiles.FirstOrDefault(p => string.Equals(p, preferred, StringComparison.OrdinalIgnoreCase)) ?? _profiles.FirstOrDefault();
-
-        // Coming back to the page keeps the edits of the draft being applied or waiting.
-        if (current is not null && current.Profile == _profile) _draft = current;
-        else Open();
-    }
-
-    private IEnumerable<SettingDefinition> Visible(SettingsDraft draft)
-    {
-        var culture = State.Culture;
-        var query = _search.Trim();
-        return draft.Definitions
-            .Where(d => d.AppliesTo(_gameId))
-            .Where(d => query.Length == 0
-                        || d.Key.Contains(query, StringComparison.OrdinalIgnoreCase)
-                        || d.Label.En.Contains(query, StringComparison.OrdinalIgnoreCase)
-                        || (d.Label.Pl?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false)
-                        || d.Description.Get(culture).Contains(query, StringComparison.CurrentCultureIgnoreCase))
-            .OrderBy(d => d.Label.Get(culture), StringComparer.Create(culture, ignoreCase: true));
-    }
-
-    private void Open()
-    {
-        _corrupt = false;
-        _draft = null;
-        if (_profile is null) return;
-        try
-        {
-            _draft = Session.OpenProfile(_profile);
-        }
-        catch (ProfileCorruptException e)
-        {
-            Logger.LogWarning(e, "Profile {Profile} could not be read", _profile);
-            _corrupt = true;
-        }
-        catch (ProfileNotFoundException e)
-        {
-            Logger.LogWarning(e, "Profile {Profile} disappeared", _profile);
-            _profiles = Session.Profiles.List();
-        }
-    }
-
-    private void OnGameChanged(ChangeEventArgs e)
-        => _gameId = e.Value?.ToString() is { Length: > 0 } id ? id : null;
-
-    private void OnProfileChanged(ChangeEventArgs e)
-    {
-        var profile = e.Value?.ToString();
-        if (profile is null || profile == _profile) return;
-        if (_draft is { Count: > 0 })
-        {
-            _confirmProfile = profile;
-            return;
-        }
-
-        _profile = profile;
-        Open();
-    }
-
-    private void ConfirmProfileChange()
-    {
-        _profile = _confirmProfile;
-        _confirmProfile = null;
-        Open();
-    }
-
-    private void CancelProfileChange()
-    {
-        _confirmProfile = null;
-        _profileSelectVersion++; // the select shows the profile still being edited
-    }
-
-    private void OnProfilesChanged(string? profile)
-    {
-        _profiles = Session.Profiles.List();
-        var wanted = profile ?? _profile;
-        _profile = _profiles.FirstOrDefault(p => string.Equals(p, wanted, StringComparison.OrdinalIgnoreCase)) ?? _profiles.FirstOrDefault();
-        _profileSelectVersion++;
-        Open();
-    }
-
-    private void OnSearch(ChangeEventArgs e) => _search = e.Value?.ToString() ?? "";
-
-    private void SelectGroup(string group)
-    {
-        _group = group;
-        _search = "";
-    }
-
-    private void Discard() => _draft?.Discard();
-
-    private async Task ApplyAsync()
-    {
-        try
-        {
-            await Session.Coordinator.RequestApplyAsync();
-        }
-        catch (Exception e)
-        {
-            Logger.LogWarning(e, "Applying settings failed");
-        }
-    }
-
-    private async Task ApplyNowAsync()
-    {
-        try
-        {
-            await Session.Coordinator.ApplyNowAsync();
-        }
-        catch (Exception e)
-        {
-            Logger.LogWarning(e, "Applying settings failed");
-        }
-    }
-
-    private async Task UndoAsync()
-    {
-        try
-        {
-            await Session.Coordinator.UndoLastAsync();
-        }
-        catch (Exception e)
-        {
-            Logger.LogWarning(e, "Undoing the last apply failed");
-        }
-    }
-
-    private Task RestoreLatestAsync()
-    {
-        // CrewChief rewrites the profile it uses on exit (M0/E7): never restore behind its back.
-        if (string.Equals(Session.CrewChief.ProfileInUse, _profile, StringComparison.OrdinalIgnoreCase)) return Task.CompletedTask;
-        if (_profile is not null && Store.LatestBackup(_profile) is { } backup)
-        {
-            try
-            {
-                Store.RestoreBackup(_profile, backup);
-                Logger.LogInformation("Restored profile {Profile} from {Backup}", _profile, backup);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                Logger.LogWarning(e, "Restoring profile {Profile} failed", _profile);
-            }
-
-            Open();
-        }
-
-        return Task.CompletedTask;
-    }
+    protected override void OnInitialized() => State.Changed += OnChanged; // a language switch
 
     private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
-    public void Dispose()
-    {
-        Session.Changed -= OnChanged;
-        State.Changed -= OnChanged;
-    }
+    public void Dispose() => State.Changed -= OnChanged;
 }
