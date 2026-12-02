@@ -1,0 +1,94 @@
+@* Settings → Voice: a new own voice from a sample file, with the owner's consent; the engine checks the sample. *@
+@using System.ComponentModel
+@using PitChief.Voice
+@implements IDisposable
+@inject VoiceGenService Generation
+@inject VoiceEngineInstaller Installer
+@inject IFilePicker Picker
+@inject AppSettingsStore Settings
+@inject Texts T
+@inject ILogger<AddVoiceForm> Logger
+
+@{ var ready = Installer.Status.State == EngineState.Ready; }
+<h3>@T["AddVoiceTitle"]</h3>
+<div class="setting-row add-voice">
+    <div class="setting-text">
+        <p class="hint">@T["AddVoiceHint"]</p>
+        @if (!ready)
+        {
+            <p id="add-voice-engine-hint" class="hint" role="status">@T["AddVoiceEngineHint"]</p>
+        }
+        <label class="setting-label" for="add-voice-name">@T["AddVoiceName"]</label>
+        <input id="add-voice-name" type="text" maxlength="40" value="@_name" @oninput="e => _name = e.Value?.ToString() ?? string.Empty" />
+
+        <div class="setting-label">@T["AddVoiceFile"]</div>
+        <button id="add-voice-file" class="ghost" disabled="@_busy" @onclick="PickFile">@T["AddVoiceChoose"]</button>
+        <span id="add-voice-file-name" class="hint">@_file</span>
+
+        <label class="setting-label consent">
+            <input id="add-voice-consent" type="checkbox" checked="@_consent" @onchange="e => _consent = e.Value is true" />
+            @T["AddVoiceConsent"]
+        </label>
+    </div>
+    <div class="setting-control">
+        <button id="add-voice-submit" class="primary" disabled="@(!ready || _busy || string.IsNullOrWhiteSpace(_name) || _file is null || !_consent)" @onclick="AddAsync">
+            @(_busy ? T["AddVoiceChecking"] : T["AddVoiceSubmit"])
+        </button>
+    </div>
+    @if (_error is not null)
+    {
+        <p id="add-voice-error" class="setting-error" role="alert">@_error</p>
+    }
+</div>
+
+@code {
+    private string _name = string.Empty;
+    private string? _file;
+    private bool _consent;
+    private bool _busy;
+    private string? _error;
+
+    protected override void OnInitialized() => Installer.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void PickFile()
+    {
+        try
+        {
+            if (Picker.PickFile(null, T["AddVoiceFileType"], ".wav;*.mp3") is { } file) _file = file;
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "The file dialog failed");
+            _error = T.Format("AddVoiceError", e.Message);
+        }
+    }
+
+    private async Task AddAsync()
+    {
+        if (_file is null) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            var settings = Settings.Load();
+            await Generation.AddVoiceAsync(_name.Trim(), _file, _consent, settings.VoiceLanguage ?? settings.Language, CancellationToken.None);
+            _name = string.Empty;
+            _file = null;
+            _consent = false;
+        }
+        catch (Exception e) when (e is VoiceSampleException or ArgumentException or InvalidOperationException or VoiceEngineFailedException
+                                      or IOException or UnauthorizedAccessException or Win32Exception)
+        {
+            Logger.LogWarning("The voice was not added: {Reason}", e.Message);
+            _error = T.Format("AddVoiceError", e.Message);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    public void Dispose() => Installer.Changed -= OnChanged;
+}

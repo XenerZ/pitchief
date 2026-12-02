@@ -109,7 +109,12 @@ public sealed class PhrasePack
     }
 
     /// <summary>The clips that say <paramref name="call"/>, in order, a random variant of each; null when one is missing.</summary>
-    public IReadOnlyList<PhraseClip>? Resolve(RadioCall call)
+    public IReadOnlyList<PhraseClip>? Resolve(RadioCall call) => Resolve(call, log: true);
+
+    /// <summary>As <see cref="Resolve"/>, without logging what is missing (a pack still being generated).</summary>
+    public IReadOnlyList<PhraseClip>? TryResolve(RadioCall call) => Resolve(call, log: false);
+
+    private IReadOnlyList<PhraseClip>? Resolve(RadioCall call, bool log)
     {
         ArgumentNullException.ThrowIfNull(call);
         var result = new List<PhraseClip>();
@@ -121,7 +126,7 @@ public sealed class PhrasePack
                 continue;
             }
 
-            if (_logger is not null && _logged.TryAdd(id, true))
+            if (log && _logger is not null && _logged.TryAdd(id, true))
                 _logger.LogWarning("Voice pack {Language} has no clip {Id}; the call is skipped", Language, id);
             return null;
         }

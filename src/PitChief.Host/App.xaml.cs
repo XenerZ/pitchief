@@ -82,6 +82,14 @@ public partial class App : System.Windows.Application
             {
                 _logger.LogError(ex, "Radio failed to start; PitChief's spotter and engineer are silent");
             }
+            try
+            {
+                await _services.GetRequiredService<VoiceGenService>().StartAsync(CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Voice generation failed to start; own voices are not generated");
+            }
             _services.GetRequiredService<DiagnosticsMonitor>().Start();
 
             // Detection runs synchronously up to the first await, so the first render already knows the install.

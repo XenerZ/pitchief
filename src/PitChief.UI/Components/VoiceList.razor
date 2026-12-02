@@ -1,0 +1,154 @@
+@* Settings → Voice: the voices the radio can speak with — pick the active one, follow and steer generation, delete. *@
+@using PitChief.Voice
+@implements IDisposable
+@inject VoiceLibrary Voices
+@inject VoiceGenService Generation
+@inject AppSettingsStore Settings
+@inject RadioService Radio
+@inject Texts T
+@inject ILogger<VoiceList> Logger
+
+@{
+    var settings = Settings.Load();
+    var language = settings.VoiceLanguage ?? settings.Language;
+    var other = language == "en" ? "pl" : "en";
+    var active = settings.ActiveVoice ?? VoiceInfo.BuiltInId;
+}
+<h3>@T["VoicesTitle"]</h3>
+<ul id="voice-list" class="voice-list">
+    @foreach (var voice in Voices.List())
+    {
+        var own = voice.Id != VoiceInfo.BuiltInId;
+        var states = own ? new[] { (Language: language, State: Generation.StateOf(voice.Id, language)), (Language: other, State: Generation.StateOf(voice.Id, other)) } : [];
+        <li class="voice-row setting-row" data-voice="@voice.Id" @key="voice.Id">
+            <div class="setting-text">
+                <label class="setting-label">
+                    <input type="radio" name="active-voice" checked="@(voice.Id == active)" @onchange="() => Select(voice.Id)" />
+                    @voice.Name
+                </label>
+                @if (!own)
+                {
+                    <p class="hint">@T["VoiceBuiltIn"]</p>
+                }
+                @foreach (var (lang, state) in states.Where((s, i) => i == 0 || s.State.Status != "idle"))
+                {
+                    <p class="hint voice-progress" role="status">@lang.ToUpperInvariant(): @StateText(state)</p>
+                }
+            </div>
+            @if (own)
+            {
+                <div class="setting-control actions">
+                    @if (states.Any(s => s.State.Status is "queued" or "generating" or "waiting-session"))
+                    {
+                        <button class="ghost voice-pause" @onclick="() => Generation.Pause(voice.Id)">@T["VoicePause"]</button>
+                    }
+                    @if (states.Any(s => s.State.Status is "paused" or "failed"))
+                    {
+                        <button class="ghost voice-resume" @onclick="() => Resume(voice.Id, states)">@T["VoiceResume"]</button>
+                    }
+                    @if (states[0].State.Status == "idle")
+                    {
+                        <button class="ghost voice-generate-@language" @onclick="() => Generation.Enqueue(voice.Id, language)">@T["VoiceGenerate_" + language]</button>
+                    }
+                    @if (states[1].State.Status == "idle")
+                    {
+                        <button class="ghost voice-generate-@other" @onclick="() => Generation.Enqueue(voice.Id, other)">@T["VoiceGenerate_" + other]</button>
+                    }
+                    @if (_deleting == voice.Id)
+                    {
+                        <span class="hint">@T.Format("VoiceDeleteConfirm", voice.Name)</span>
+                        <button class="danger voice-delete-yes" @onclick="() => DeleteAsync(voice.Id)">@T["VoiceDeleteYes"]</button>
+                        <button class="ghost voice-delete-no" @onclick="() => _deleting = null">@T["VoiceCancel"]</button>
+                    }
+                    else
+                    {
+                        <button class="ghost voice-delete" @onclick="() => _deleting = voice.Id">@T["VoiceDelete"]</button>
+                    }
+                </div>
+            }
+        </li>
+    }
+</ul>
+@if (_error is not null)
+{
+    <p id="voice-list-error" class="setting-error" role="alert">@_error</p>
+}
+
+@code {
+    private string? _deleting;
+    private string? _error;
+
+    protected override void OnInitialized()
+    {
+        Voices.Changed += OnChanged;
+        Generation.Changed += OnChanged;
+        Radio.Changed += OnChanged;
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private string StateText(VoiceGenState state)
+    {
+        var p = state.Progress;
+        var text = state.Status switch
+        {
+            "queued" when state.Error == "waiting-engine" => T["VoiceStateWaitingEngine"],
+            "queued" => T["VoiceStateQueued"],
+            "generating" when p is not null => T.Format("VoiceStateGenerating", p.Done, p.Total)
+                + (p.Remaining is { } left ? " · " + T.Format("VoiceStateRemaining", Math.Max(1, (int)Math.Ceiling(left.TotalMinutes))) : ""),
+            "generating" => T.Format("VoiceStateGenerating", 0, "…"),
+            "paused" when p is not null => T.Format("VoiceStatePaused", p.Done, p.Total),
+            "paused" => T["VoicePaused"],
+            "waiting-session" => T["VoiceStateWaitingSession"],
+            "failed" => T.Format("VoiceStateFailed", state.Error),
+            "done" when p is not null => T.Format("VoiceStateDone", p.Done, p.Total),
+            "done" => T["VoiceStateDoneNoCount"],
+            _ => T["VoiceStateIdle"],
+        };
+        return p?.RulesReady == true || (state.Status == "done" && p is null) ? text + " · " + T["VoiceRulesReady"] : text;
+    }
+
+    private void Select(string id)
+    {
+        try
+        {
+            Settings.Save(Settings.Load() with { ActiveVoice = id == VoiceInfo.BuiltInId ? null : id });
+            Radio.Reload();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(e, "Could not save the active voice");
+        }
+    }
+
+    private void Resume(string id, (string Language, VoiceGenState State)[] states)
+    {
+        Generation.Resume(id);
+        foreach (var (language, state) in states)
+        {
+            if (state.Status == "failed") Generation.Enqueue(id, language);
+        }
+    }
+
+    private async Task DeleteAsync(string id)
+    {
+        _deleting = null;
+        try
+        {
+            await Generation.DeleteVoiceAsync(id);
+            _error = null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogWarning(e, "Could not delete the voice {Voice}", id);
+            _error = T.Format("VoiceDeleteFailed", e.Message);
+        }
+    }
+
+    public void Dispose()
+    {
+        Voices.Changed -= OnChanged;
+        Generation.Changed -= OnChanged;
+        Radio.Changed -= OnChanged;
+    }
+}

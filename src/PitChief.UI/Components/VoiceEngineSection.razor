@@ -1,0 +1,105 @@
+@* Settings → Voice: the voice engine for own voices (S4a2), downloaded only after the user agrees to its size. *@
+@using PitChief.Voice
+@implements IDisposable
+@inject VoiceEngineInstaller Installer
+@inject Texts T
+@inject ILogger<VoiceEngineSection> Logger
+
+@{ var status = Installer.Status; }
+
+<div class="setting-row voice-engine">
+    <div class="setting-text">
+        <div class="setting-label">@T["VoiceEngineTitle"]</div>
+        <p class="hint">@T["VoiceEngineHint"]</p>
+        <p id="engine-status" class="hint" role="status"><b>@StatusText(status)</b></p>
+    </div>
+    <div class="setting-control">
+        @if (status.State is EngineState.Missing or EngineState.Failed && !_confirmInstall)
+        {
+            <button id="engine-install" class="primary" @onclick="() => _confirmInstall = true">@T["VoiceEngineInstall"]</button>
+        }
+        else if (status.State == EngineState.Installing)
+        {
+            <progress id="engine-progress" max="1" value="@status.Fraction.ToString(CultureInfo.InvariantCulture)"></progress>
+        }
+        else if (status.State == EngineState.Ready && !_confirmUninstall)
+        {
+            <button id="engine-uninstall" class="ghost" @onclick="() => _confirmUninstall = true">@T["VoiceEngineUninstall"]</button>
+        }
+    </div>
+    @if (_confirmInstall && status.State is EngineState.Missing or EngineState.Failed)
+    {
+        <div id="engine-consent" class="notice" role="alert">
+            <span class="notice-text">@T["VoiceEngineConsent"]</span>
+            <button id="engine-consent-yes" class="primary" @onclick="Install">@T["VoiceEngineConsentYes"]</button>
+            <button id="engine-consent-no" class="ghost" @onclick="() => _confirmInstall = false">@T["VoiceCancel"]</button>
+        </div>
+    }
+    @if (_confirmUninstall && status.State == EngineState.Ready)
+    {
+        <div id="engine-uninstall-confirm" class="notice" role="alert">
+            <span class="notice-text">@T["VoiceEngineUninstallConfirm"]</span>
+            <button id="engine-uninstall-yes" class="danger" @onclick="Uninstall">@T["VoiceEngineUninstallYes"]</button>
+            <button id="engine-uninstall-no" class="ghost" @onclick="() => _confirmUninstall = false">@T["VoiceCancel"]</button>
+        </div>
+    }
+    @if (_error is not null)
+    {
+        <p id="engine-error" class="setting-error" role="alert">@_error</p>
+    }
+</div>
+
+@code {
+    private bool _confirmInstall;
+    private bool _confirmUninstall;
+    private string? _error;
+
+    protected override void OnInitialized() => Installer.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private string StatusText(InstallStatus status) => status.State switch
+    {
+        EngineState.Ready => T["VoiceEngineReady"],
+        EngineState.Installing => T.Format("VoiceEngineInstalling", StepText(status.Step)),
+        EngineState.Failed when status.Error?.Contains("NVIDIA", StringComparison.Ordinal) == true => T["VoiceEngineNoCuda"],
+        EngineState.Failed => T.Format("VoiceEngineFailed", StepText(status.Step), status.Error),
+        _ => T["VoiceEngineMissing"],
+    };
+
+    private string StepText(string? step) => step is null ? "—" : T["VoiceEngineStep_" + step];
+
+    private void Install()
+    {
+        _confirmInstall = false;
+        _error = null;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Installer.InstallAsync(CancellationToken.None);
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e, "Voice engine install crashed");
+            }
+        });
+    }
+
+    private void Uninstall()
+    {
+        _confirmUninstall = false;
+        try
+        {
+            Installer.Uninstall();
+            _error = null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogWarning(e, "Could not remove the voice engine");
+            _error = T.Format("VoiceEngineUninstallFailed", e.Message);
+        }
+    }
+
+    public void Dispose() => Installer.Changed -= OnChanged;
+}

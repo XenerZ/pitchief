@@ -1396,4 +1396,166 @@ No: leave it running and show its window.</value>
   <data name="OwnSpotterLanguage" xml:space="preserve">
     <value>Voice</value>
   </data>
+  <data name="VoiceEngineTitle" xml:space="preserve">
+    <value>Voice engine</value>
+  </data>
+  <data name="VoiceEngineHint" xml:space="preserve">
+    <value>Makes own voices from a sample (Chatterbox Multilingual, on an NVIDIA card). Installed only when you ask.</value>
+  </data>
+  <data name="VoiceEngineMissing" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="VoiceEngineInstalling" xml:space="preserve">
+    <value>Installing: {0}</value>
+  </data>
+  <data name="VoiceEngineReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="VoiceEngineNoCuda" xml:space="preserve">
+    <value>Needs an NVIDIA graphics card</value>
+  </data>
+  <data name="VoiceEngineFailed" xml:space="preserve">
+    <value>The install failed ({0}): {1}</value>
+  </data>
+  <data name="VoiceEngineStep_uv" xml:space="preserve">
+    <value>the uv tool</value>
+  </data>
+  <data name="VoiceEngineStep_python" xml:space="preserve">
+    <value>Python 3.11</value>
+  </data>
+  <data name="VoiceEngineStep_venv" xml:space="preserve">
+    <value>Python environment</value>
+  </data>
+  <data name="VoiceEngineStep_packages" xml:space="preserve">
+    <value>packages (PyTorch CUDA)</value>
+  </data>
+  <data name="VoiceEngineStep_model" xml:space="preserve">
+    <value>Chatterbox model</value>
+  </data>
+  <data name="VoiceEngineStep_check" xml:space="preserve">
+    <value>graphics card check</value>
+  </data>
+  <data name="VoiceEngineInstall" xml:space="preserve">
+    <value>Download engine</value>
+  </data>
+  <data name="VoiceEngineConsent" xml:space="preserve">
+    <value>About 6 GB to download (PyTorch CUDA and the Chatterbox Multilingual model from Hugging Face), about 8.5 GB on disk in %LOCALAPPDATA%\PitChief\voicegen. Download?</value>
+  </data>
+  <data name="VoiceEngineConsentYes" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="VoiceCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="VoiceEngineUninstall" xml:space="preserve">
+    <value>Remove engine</value>
+  </data>
+  <data name="VoiceEngineUninstallConfirm" xml:space="preserve">
+    <value>Remove the engine (about 8.5 GB)? Your voices stay.</value>
+  </data>
+  <data name="VoiceEngineUninstallYes" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="VoiceEngineUninstallFailed" xml:space="preserve">
+    <value>Could not remove the engine: {0}</value>
+  </data>
+  <data name="VoicesTitle" xml:space="preserve">
+    <value>Voices</value>
+  </data>
+  <data name="VoiceBuiltIn" xml:space="preserve">
+    <value>PitChief's built-in voice</value>
+  </data>
+  <data name="VoicePause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="VoiceResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="VoiceGenerate_en" xml:space="preserve">
+    <value>Generate English</value>
+  </data>
+  <data name="VoiceGenerate_pl" xml:space="preserve">
+    <value>Generate Polish</value>
+  </data>
+  <data name="VoiceDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="VoiceDeleteConfirm" xml:space="preserve">
+    <value>Delete the voice "{0}" and its recordings?</value>
+  </data>
+  <data name="VoiceDeleteYes" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="VoiceDeleteFailed" xml:space="preserve">
+    <value>Could not delete the voice: {0}</value>
+  </data>
+  <data name="VoiceStateIdle" xml:space="preserve">
+    <value>Not generated</value>
+  </data>
+  <data name="VoiceStateQueued" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="VoiceStateWaitingEngine" xml:space="preserve">
+    <value>Waiting for the voice engine</value>
+  </data>
+  <data name="VoiceStateGenerating" xml:space="preserve">
+    <value>Generating {0}/{1}</value>
+  </data>
+  <data name="VoiceStateRemaining" xml:space="preserve">
+    <value>about {0} min left</value>
+  </data>
+  <data name="VoiceStatePaused" xml:space="preserve">
+    <value>Paused {0}/{1}</value>
+  </data>
+  <data name="VoicePaused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="VoiceStateWaitingSession" xml:space="preserve">
+    <value>Waiting for the session to end</value>
+  </data>
+  <data name="VoiceStateFailed" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="VoiceStateDone" xml:space="preserve">
+    <value>Done {0}/{1}</value>
+  </data>
+  <data name="VoiceStateDoneNoCount" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="VoiceRulesReady" xml:space="preserve">
+    <value>Ready to drive</value>
+  </data>
+  <data name="AddVoiceTitle" xml:space="preserve">
+    <value>Add a voice</value>
+  </data>
+  <data name="AddVoiceHint" xml:space="preserve">
+    <value>Recordings are made in the background while you are not driving; the phrases for driving come first.</value>
+  </data>
+  <data name="AddVoiceEngineHint" xml:space="preserve">
+    <value>Download the voice engine first.</value>
+  </data>
+  <data name="AddVoiceName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AddVoiceFile" xml:space="preserve">
+    <value>Sample file (WAV/MP3, 5–60 s)</value>
+  </data>
+  <data name="AddVoiceChoose" xml:space="preserve">
+    <value>Choose a file…</value>
+  </data>
+  <data name="AddVoiceFileType" xml:space="preserve">
+    <value>Voice sample</value>
+  </data>
+  <data name="AddVoiceConsent" xml:space="preserve">
+    <value>This is my voice or I have the consent of the person whose voice it is</value>
+  </data>
+  <data name="AddVoiceChecking" xml:space="preserve">
+    <value>Checking the sample…</value>
+  </data>
+  <data name="AddVoiceSubmit" xml:space="preserve">
+    <value>Add and generate</value>
+  </data>
+  <data name="AddVoiceError" xml:space="preserve">
+    <value>The voice was not added: {0}</value>
+  </data>
 </root>

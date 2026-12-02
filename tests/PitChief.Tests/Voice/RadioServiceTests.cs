@@ -48,7 +48,7 @@ public sealed class RadioServiceTests : IDisposable
             CopyFolder(pack.Path, Path.Combine(voice, "pl"));
         }
 
-        var service = new RadioService(_stream, _field, _settings, _audio, _time, _log, voice)
+        var service = new RadioService(_stream, _field, _settings, _audio, _time, _log, new VoiceLibrary(Path.Combine(_root, "voices"), voice, _time))
         {
             Delay = (_, _) => Task.CompletedTask,
         };

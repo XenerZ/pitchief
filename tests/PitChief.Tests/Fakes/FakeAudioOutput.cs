@@ -13,6 +13,9 @@ public sealed class FakeAudioOutput : IAudioOutput
         get { lock (_played) return [.. _played]; }
     }
 
+    /// <summary>The full path of each file played, in order (to tell voices apart).</summary>
+    public List<string> PlayedFiles { get; } = [];
+
     public int Attempts { get; private set; }
 
     public bool Unavailable { get; set; }
@@ -57,7 +60,11 @@ public sealed class FakeAudioOutput : IAudioOutput
             }
         }
 
-        lock (_played) _played.Add(name);
+        lock (_played)
+        {
+            _played.Add(name);
+            PlayedFiles.Add(wavFile);
+        }
         LastOptions = (deviceId, volume);
         AfterPlay?.Invoke(name);
     }

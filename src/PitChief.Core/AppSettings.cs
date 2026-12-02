@@ -34,6 +34,9 @@ public sealed record AppSettings
     /// <summary>0–1.</summary>
     public double RadioVolume { get; init; } = 0.8;
 
+    /// <summary>The voice the radio speaks with (a <c>VoiceLibrary</c> id); null = the built-in Piper voice.</summary>
+    public string? ActiveVoice { get; init; }
+
     /// <summary>The voice pack language (<c>pl</c>, <c>en</c>); null = the app's language.</summary>
     public string? VoiceLanguage { get; init; }
 
@@ -65,6 +68,7 @@ public sealed record AppSettings
             && AudioDevice == other.AudioDevice
             && RadioVolume.Equals(other.RadioVolume)
             && VoiceLanguage == other.VoiceLanguage
+            && ActiveVoice == other.ActiveVoice
             && CrewChiefVolumesBeforeMute.Count == other.CrewChiefVolumesBeforeMute.Count
             && CrewChiefVolumesBeforeMute.All(p => other.CrewChiefVolumesBeforeMute.TryGetValue(p.Key, out var v) && v.Equals(p.Value))
             && LastLaunchedPid == other.LastLaunchedPid

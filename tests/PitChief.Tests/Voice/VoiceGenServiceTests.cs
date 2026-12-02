@@ -1,0 +1,290 @@
+using PitChief.Bridge.State;
+using PitChief.Core;
+using PitChief.Core.Radio;
+using PitChief.Tests.Fakes;
+using PitChief.Tests.TestSupport;
+using PitChief.Voice;
+
+namespace PitChief.Tests.Voice;
+
+/// <summary>The generation service: queue, session pause, resume after a restart — fake engine, temp folders.</summary>
+public sealed class VoiceGenServiceTests : IAsyncDisposable
+{
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "pitchief-genservice-" + Guid.NewGuid().ToString("N"));
+    private readonly ManualTimeProvider _time = new(new DateTimeOffset(2026, 11, 10, 12, 0, 0, TimeSpan.Zero));
+    private readonly FakeVoiceEngine _engine = new();
+    private readonly FakeRaceStateStream _race = new();
+    private readonly AppSettingsStore _settings;
+    private readonly VoiceLibrary _voices;
+    private readonly RadioService _radio;
+    private readonly string _phrases;
+    private readonly string _engineFolder;
+    private readonly List<VoiceGenService> _services = [];
+    private long _free = 50L << 30;
+    private int _radioChanges;
+
+    public VoiceGenServiceTests()
+    {
+        Directory.CreateDirectory(_root);
+        _settings = new AppSettingsStore(Path.Combine(_root, "settings.json"));
+        _settings.Save(_settings.Load() with { VoiceLanguage = "pl" });
+        _voices = new VoiceLibrary(Path.Combine(_root, "voices"), Path.Combine(_root, "app-voice"), _time);
+        _radio = new RadioService(new FakeRaceStateStream(), new FakeFieldService(), _settings, new FakeAudioOutput(), _time, new LogSink<RadioService>(), _voices);
+        _radio.Reload();
+        _radio.Changed += () => Interlocked.Increment(ref _radioChanges);
+        _phrases = Path.Combine(_root, "app-voice");
+        Directory.CreateDirectory(_phrases);
+        File.WriteAllLines(Path.Combine(_phrases, "phrases.pl.txt"),
+        [
+            $"{PhraseIds.SpotLeft}\tlewa",
+            $"{PhraseIds.SpotRight}\tprawa",
+            $"{PhraseIds.SpotClear}\tczysto",
+            "acknowledge/OK\tokej",
+            "acknowledge/understood\tzrozumiałem",
+            "gap_1_2\tjeden przecinek dwa",
+        ]);
+        _engineFolder = Path.Combine(_root, "voicegen");
+        EngineReady(true);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var service in _services) await service.DisposeAsync();
+        await _radio.DisposeAsync();
+        try
+        {
+            Directory.Delete(_root, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private void EngineReady(bool ready)
+    {
+        Directory.CreateDirectory(_engineFolder);
+        var installed = Path.Combine(_engineFolder, "installed.json");
+        if (ready) File.WriteAllText(installed, "{}");
+        else File.Delete(installed);
+    }
+
+    private VoiceGenService Service()
+    {
+        var installer = new VoiceEngineInstaller(_engineFolder, _root, null!, null!, _ => _free, _ => Task.FromResult(new EngineHello("cuda", 10)), new LogSink<VoiceEngineInstaller>());
+        var service = new VoiceGenService(_voices, () => _engine, installer, _race, _radio, _settings, _phrases, _ => _free, _time, new LogSink<VoiceGenService>())
+        {
+            Delay = (_, ct) => Task.Delay(5, ct),
+        };
+        _services.Add(service);
+        return service;
+    }
+
+    private VoiceInfo Voice()
+    {
+        var sample = Path.Combine(_root, "sample.wav");
+        File.WriteAllBytes(sample, VoicePackFolder.SilentWav());
+        return _voices.Add("Ja", sample, consent: true);
+    }
+
+    private static async Task Until(Func<bool> condition)
+    {
+        var deadline = DateTime.UtcNow + Patience;
+        while (!condition())
+        {
+            if (DateTime.UtcNow > deadline) throw new TimeoutException("The condition never came true.");
+            await Task.Delay(10);
+        }
+    }
+
+    private static RaceState Session(bool inSession) => RaceState.Empty with { InSession = inSession };
+
+    [Fact]
+    public async Task A_queued_voice_is_generated_and_reported_done()
+    {
+        var voice = Voice();
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "done");
+
+        Assert.Equal(6, _engine.Said.Count);
+        Assert.True(_voices.HasPack(voice.Id, "pl"));
+        Assert.Equal(6, service.StateOf(voice.Id, "pl").Progress?.Done);
+    }
+
+    [Fact]
+    public async Task The_job_waits_during_a_session_and_resumes_ten_seconds_after_it()
+    {
+        var voice = Voice();
+        _race.Publish(Session(true));
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "waiting-session");
+        _race.Publish(Session(false));
+        _time.Advance(TimeSpan.FromSeconds(9));
+        await Task.Delay(200);
+        Assert.Empty(_engine.Said);
+
+        _time.Advance(TimeSpan.FromSeconds(2));
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "done");
+    }
+
+    [Fact]
+    public async Task A_session_flicker_does_not_resume_before_ten_seconds()
+    {
+        var voice = Voice();
+        _race.Publish(Session(true));
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "waiting-session");
+
+        _race.Publish(Session(false));
+        _time.Advance(TimeSpan.FromSeconds(6));
+        _race.Publish(Session(true));
+        _race.Publish(Session(false));
+        _time.Advance(TimeSpan.FromSeconds(6));
+        await Task.Delay(200);
+
+        Assert.Empty(_engine.Said);
+        Assert.Equal("waiting-session", service.StateOf(voice.Id, "pl").Status);
+        _time.Advance(TimeSpan.FromSeconds(5));
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "done");
+    }
+
+    [Fact]
+    public async Task An_unfinished_queue_resumes_after_a_restart()
+    {
+        var voice = Voice();
+        EngineReady(false);
+        var first = Service();
+        await first.StartAsync(CancellationToken.None);
+        first.Enqueue(voice.Id, "pl");
+        await first.DisposeAsync();
+        Assert.Empty(_engine.Said);
+
+        EngineReady(true);
+        var second = Service();
+        await second.StartAsync(CancellationToken.None);
+
+        await Until(() => second.StateOf(voice.Id, "pl").Status == "done");
+        Assert.Equal(6, _engine.Said.Count);
+    }
+
+    [Fact]
+    public async Task Deleting_a_voice_that_is_generating_stops_it_first()
+    {
+        var voice = Voice();
+        _settings.Save(_settings.Load() with { ActiveVoice = voice.Id });
+        var service = Service();
+        Task? deleting = null;
+        _engine.BeforeSay = n =>
+        {
+            if (n == 2) deleting = service.DeleteVoiceAsync(voice.Id);
+        };
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => deleting is not null);
+        await deleting!;
+
+        Assert.Equal(2, _engine.Said.Count);
+        Assert.False(Directory.Exists(_voices.VoiceFolder(voice.Id)));
+        Assert.Null(_voices.Find(voice.Id));
+        Assert.Null(_settings.Load().ActiveVoice);
+        Assert.Equal("idle", service.StateOf(voice.Id, "pl").Status);
+        Assert.DoesNotContain(voice.Id, File.ReadAllText(Path.Combine(_voices.VoicesFolder, "queue.json")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_radio_is_told_about_new_recordings_at_most_every_thirty_seconds()
+    {
+        var voice = Voice();
+        _settings.Save(_settings.Load() with { ActiveVoice = voice.Id });
+        _radio.Reload();
+        _radioChanges = 0;
+        _engine.BeforeSay = _ => _time.Advance(TimeSpan.FromSeconds(10));
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "done");
+
+        // Six phrases 10 s apart: at 30 s, at 60 s, and once more at the end.
+        Assert.Equal(3, _radioChanges);
+        Assert.Equal("Ja", _radio.ActiveVoiceName);
+    }
+
+    [Fact]
+    public async Task Without_a_ready_engine_jobs_wait()
+    {
+        var voice = Voice();
+        EngineReady(false);
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Error == "waiting-engine");
+        await Task.Delay(100);
+
+        Assert.Equal("queued", service.StateOf(voice.Id, "pl").Status);
+        Assert.Empty(_engine.Said);
+    }
+
+    [Fact]
+    public async Task Manual_pause_survives_a_restart()
+    {
+        var voice = Voice();
+        EngineReady(false);
+        var first = Service();
+        await first.StartAsync(CancellationToken.None);
+        first.Enqueue(voice.Id, "pl");
+        first.Pause(voice.Id);
+        await first.DisposeAsync();
+
+        EngineReady(true);
+        var second = Service();
+        await second.StartAsync(CancellationToken.None);
+        await Task.Delay(200);
+
+        Assert.Equal("paused", second.StateOf(voice.Id, "pl").Status);
+        Assert.Empty(_engine.Said);
+        second.Resume(voice.Id);
+        await Until(() => second.StateOf(voice.Id, "pl").Status == "done");
+    }
+
+    [Fact]
+    public async Task A_sample_the_engine_rejects_is_not_added()
+    {
+        var sample = Path.Combine(_root, "short.wav");
+        File.WriteAllBytes(sample, VoicePackFolder.SilentWav());
+        _engine.SampleError = "too short";
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        var error = await Assert.ThrowsAsync<VoiceSampleException>(() => service.AddVoiceAsync("Krótki", sample, true, "pl", CancellationToken.None));
+
+        Assert.Equal("too short", error.Message);
+        Assert.Single(_voices.List());
+    }
+
+    [Fact]
+    public async Task Too_little_disk_space_fails_the_job_before_it_starts()
+    {
+        var voice = Voice();
+        _free = 400L << 20;
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "failed");
+
+        Assert.Contains("disk", service.StateOf(voice.Id, "pl").Error, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(_engine.Said);
+    }
+}

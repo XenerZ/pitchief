@@ -1,0 +1,12 @@
+# PitChief voice engine (S4a2): the versions that worked in the spike (docs/superpowers/spikes/2026-11-10-s4a2-chatterbox-spike.md).
+# requirements.txt is compiled from this file with hashes:
+#   uv pip compile requirements.in --generate-hashes --python-version 3.11 --python-platform windows
+#     --index-url https://download.pytorch.org/whl/cu124 --extra-index-url https://pypi.org/simple
+#     --index-strategy unsafe-best-match -o requirements.txt
+chatterbox-tts==0.1.7
+torch==2.6.0+cu124
+torchaudio==2.6.0+cu124
+setuptools==80.10.2
+numpy==1.26.4
+transformers==5.2.0
+resemble-perth==1.0.1

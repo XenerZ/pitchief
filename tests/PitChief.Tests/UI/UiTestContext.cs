@@ -117,6 +117,27 @@ public sealed class UiTestContext : BunitContext
 
     public RadioService Radio => EnsureServices().GetRequiredService<RadioService>();
 
+    /// <summary>The voice engine's install: fake downloads and commands, in <see cref="EngineFolder"/>.</summary>
+    public FakeDownloader InstallDownloads { get; } = new();
+
+    public FakeCommandRunner InstallRunner { get; } = new();
+
+    /// <summary>The engine the generation service gets (no Python).</summary>
+    public FakeVoiceEngine VoiceEngine { get; } = new();
+
+    public string EngineFolder => Path.Combine(Root, "voicegen");
+
+    /// <summary>Makes the engine count as installed; call before the installer is first read.</summary>
+    public void MarkEngineReady()
+    {
+        Directory.CreateDirectory(EngineFolder);
+        File.WriteAllText(Path.Combine(EngineFolder, "installed.json"), "{}");
+    }
+
+    public VoiceLibrary Voices => EnsureServices().GetRequiredService<VoiceLibrary>();
+
+    public VoiceGenService VoiceGen => EnsureServices().GetRequiredService<VoiceGenService>();
+
     /// <summary>A pack with silent clips for <paramref name="ids"/> in <see cref="VoiceFolder"/>/<paramref name="language"/>.</summary>
     public void InstallVoicePack(string language, params string[] ids)
     {
@@ -241,12 +262,23 @@ public sealed class UiTestContext : BunitContext
             Services.AddSingleton<IWindowChrome>(WindowChrome);
             Services.AddSingleton<AppController>();
             Services.AddSingleton<IAudioOutput>(Audio);
+            Services.AddSingleton(sp => new VoiceLibrary(Path.Combine(Root, "voices"), VoiceFolder, sp.GetRequiredService<TimeProvider>()));
             Services.AddSingleton(sp => new RadioService(
                 RaceStream, Field, SettingsStore, Audio, sp.GetRequiredService<TimeProvider>(),
-                sp.GetRequiredService<ILogger<RadioService>>(), VoiceFolder)
+                sp.GetRequiredService<ILogger<RadioService>>(), sp.GetRequiredService<VoiceLibrary>())
             {
                 Delay = (_, _) => Task.CompletedTask,
             });
+            Services.AddSingleton(sp => new VoiceEngineInstaller(
+                EngineFolder, Path.Combine(Root, "app-voicegen"), InstallDownloads, InstallRunner, _ => 50L << 30,
+                _ => Task.FromResult(new EngineHello("cuda", 10)), sp.GetRequiredService<ILogger<VoiceEngineInstaller>>())
+            {
+                UvSha256 = InstallDownloads.ContentSha256,
+            });
+            Services.AddSingleton(sp => new VoiceGenService(
+                sp.GetRequiredService<VoiceLibrary>(), () => VoiceEngine, sp.GetRequiredService<VoiceEngineInstaller>(), RaceStream,
+                sp.GetRequiredService<RadioService>(), SettingsStore, VoiceFolder, _ => 50L << 30, sp.GetRequiredService<TimeProvider>(),
+                sp.GetRequiredService<ILogger<VoiceGenService>>()));
         }
 
         return Services;
