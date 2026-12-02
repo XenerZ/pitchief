@@ -48,8 +48,9 @@ public partial class MainWindow : Window
         var activation = services.GetRequiredService<WindowActivation>();
         Activated += (_, _) => activation.RaiseActivated();
 
-        using (var png = new MemoryStream(AppIcon.CreatePng(64)))
-            Icon = BitmapFrame.Create(png, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+        // The whole .ico: WPF hands Windows every frame, so the title bar and taskbar get their size at any scaling.
+        using (var ico = AppIcon.OpenIco())
+            Icon = BitmapFrame.Create(ico, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
 
         WebView.Services = services;
         WebView.RootComponents.Add(new RootComponent { Selector = "#app", ComponentType = typeof(Routes) });

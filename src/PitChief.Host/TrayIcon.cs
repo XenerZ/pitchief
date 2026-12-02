@@ -1,7 +1,4 @@
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
-using System.Drawing.Text;
 using System.Windows.Forms;
 using System.Windows.Threading;
 using PitChief.UI;
@@ -78,54 +75,22 @@ public sealed class TrayIcon : IDisposable
     }
 }
 
-/// <summary>PitChief's icon, drawn at runtime: an accent-yellow disc with a dark "P".</summary>
+/// <summary>
+/// PitChief's mark (voice wave, racing line, car) from <c>assets/brand/pitchief.ico</c>, embedded in the exe; the file
+/// holds 16-256 px, so each place picks the size it needs (the 16-24 px frames show the wave only).
+/// </summary>
 public static class AppIcon
 {
+    private const string Resource = "PitChief.Host.pitchief.ico";
+
+    public static Stream OpenIco()
+        => typeof(AppIcon).Assembly.GetManifestResourceStream(Resource)
+           ?? throw new InvalidOperationException($"Embedded icon {Resource} is missing.");
+
+    /// <summary>The tray's size (16 px at 100 %, more at higher scaling).</summary>
     public static Icon CreateIcon()
     {
-        var png = CreatePng(32);
-        using var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true))
-        {
-            // ICONDIR + one ICONDIRENTRY pointing at PNG data (supported since Windows Vista).
-            writer.Write((short)0);
-            writer.Write((short)1);
-            writer.Write((short)1);
-            writer.Write((byte)32);
-            writer.Write((byte)32);
-            writer.Write((byte)0);
-            writer.Write((byte)0);
-            writer.Write((short)1);
-            writer.Write((short)32);
-            writer.Write(png.Length);
-            writer.Write(6 + 16);
-            writer.Write(png);
-        }
-
-        stream.Position = 0;
-        return new Icon(stream);
-    }
-
-    public static byte[] CreatePng(int size)
-    {
-        using var bitmap = new Bitmap(size, size, PixelFormat.Format32bppArgb);
-        using (var graphics = Graphics.FromImage(bitmap))
-        {
-            graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            graphics.Clear(Color.Transparent);
-
-            using var disc = new SolidBrush(ColorTranslator.FromHtml(Theme.Accent));
-            graphics.FillEllipse(disc, 1, 1, size - 2, size - 2);
-
-            using var font = new Font("Segoe UI", size * 0.5f, System.Drawing.FontStyle.Bold, GraphicsUnit.Pixel);
-            using var text = new SolidBrush(ColorTranslator.FromHtml(Theme.Background));
-            using var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            graphics.DrawString("P", font, text, new RectangleF(0, 0, size, size + 1), format);
-        }
-
-        using var output = new MemoryStream();
-        bitmap.Save(output, ImageFormat.Png);
-        return output.ToArray();
+        using var stream = OpenIco();
+        return new Icon(stream, SystemInformation.SmallIconSize);
     }
 }
