@@ -38,9 +38,10 @@ function Render([string]$svgName, [int]$size, [string]$target) {
     [IO.File]::WriteAllText($html, $page, (New-Object Text.UTF8Encoding $false))
     $arguments = @(
         '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
-        "--user-data-dir=$(Join-Path $work 'profile')", '--force-device-scale-factor=1',
+        # Quoted: Windows PowerShell joins -ArgumentList with spaces and a TEMP path may contain one ("C:\Users\Jan Kowalski").
+        "--user-data-dir=`"$(Join-Path $work 'profile')`"", '--force-device-scale-factor=1',
         '--default-background-color=00000000', "--window-size=$canvas,$canvas",
-        "--screenshot=$shot", ([Uri]$html).AbsoluteUri)
+        "--screenshot=`"$shot`"", ([Uri]$html).AbsoluteUri)
     $process = Start-Process -FilePath $Edge -ArgumentList $arguments -Wait -PassThru -WindowStyle Hidden
     if (-not (Test-Path $shot)) { throw "Edge made no screenshot for $size px (exit $($process.ExitCode))" }
 
