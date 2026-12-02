@@ -23,28 +23,23 @@ public sealed class VoiceSectionTests : IDisposable
 
         cut.Find("#voice-own-spotter").Change(false);
         cut.Find("#voice-own-engineer").Change(false);
-        cut.Find("#voice-crewchief").Change(true);
         cut.Find("#voice-volume").Change("50");
         cut.Find("#voice-language").Change("en");
 
         var saved = _ctx.SettingsStore.Load();
         Assert.False(saved.OwnSpotter);
         Assert.False(saved.OwnEngineer);
-        Assert.True(saved.CrewChiefVoice);
         Assert.Equal(0.5, saved.RadioVolume, 3);
         Assert.Equal("en", saved.VoiceLanguage);
     }
 
     [Fact]
-    public void Both_spotters_on_shows_the_warning()
+    public void There_is_no_crewchief_voice_switch()
     {
         var cut = Render();
+
+        Assert.Empty(cut.FindAll("#voice-crewchief"));
         Assert.Empty(cut.FindAll("#voice-both-warning"));
-
-        cut.Find("#voice-crewchief").Change(true);
-
-        Assert.Contains("jednocześnie", cut.Find("#voice-both-warning").TextContent);
-        Assert.NotEmpty(cut.FindAll("#voice-crewchief-note"));
     }
 
     [Fact]

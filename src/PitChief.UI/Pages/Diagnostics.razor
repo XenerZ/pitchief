@@ -6,7 +6,6 @@
 @inject DiagnosticsFolders Folders
 @inject ITelemetryStore Store
 @inject AppSettingsStore Settings
-@inject ProfileStore Profiles
 @inject IFilePicker FilePicker
 @inject Texts T
 @inject ILogger<Diagnostics> Logger
@@ -14,7 +13,6 @@
 @{
     var reading = Monitor.Current;
     var stats = reading.Stats;
-    var shm = reading.SharedMemory;
 }
 
 <section id="diagnostics" class="diagnostics page">
@@ -22,8 +20,6 @@
         <h1>@T["NavDiagnostics"]</h1>
         <p class="sub">@T["DiagnosticsSubtitle"]</p>
     </header>
-
-    <WaitingForTelemetry ShowChecklist="true" />
 
     @if (reading.BridgeError is { } bridgeError)
     {
@@ -57,46 +53,6 @@
                     data-problem="@reading.TelemetryStore">@T.StoreProblem(reading.TelemetryStore)</dd>
             </dl>
         </div>
-
-        <div class="card glass">
-            <h2>@T["DiagSharedMemoryTitle"]</h2>
-            <dl>
-                <dt>@T["DiagCrewChief"]</dt>
-                <dd id="cc-online" class="@(reading.CrewChiefOnline ? "ok" : "dim")">@(reading.CrewChiefOnline ? T["DiagOnline"] : T["DiagOffline"])</dd>
-                <dt>UpdateStatus</dt>
-                <dd id="shm-update-status">@(shm?.UpdateStatus.ToString(CultureInfo.InvariantCulture) ?? "-")</dd>
-                <dt>TickCount</dt>
-                <dd id="shm-tick-count">@(shm?.TickCount.ToString(CultureInfo.InvariantCulture) ?? "-")</dd>
-                <dt>@T["DiagHeartbeat"]</dt>
-                <dd id="heartbeat">@(reading.HeartbeatMoving ? T["DiagTicking"] : T["DiagNotTicking"])</dd>
-                <dt>IsPlaying</dt>
-                <dd id="shm-is-playing">@(shm is null ? "-" : shm.IsPlaying ? T["DiagYes"] : T["DiagNo"])</dd>
-            </dl>
-        </div>
-    </div>
-
-    <div class="card glass">
-        <h2>@T["DiagRadioTitle"]</h2>
-        @if (_ttsNeverProfile is { } quietProfile)
-        {
-            <p id="tts-hint" class="hint">@T.Format("TtsNeverHint", quietProfile)</p>
-        }
-
-        <h3>@T["RadioLogTitle"]</h3>
-        <ol id="radio-log" class="radio-log">
-            @if (reading.Radio.Count == 0)
-            {
-                <li class="hint">@T["RadioLogEmpty"]</li>
-            }
-            @foreach (var entry in reading.Radio)
-            {
-                <li class="radio-entry voice-@entry.Voice.ToString().ToLowerInvariant()">
-                    <span class="time">@entry.Time.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)</span>
-                    <span class="voice">@VoiceLabel(entry.Voice)</span>
-                    <span class="text">@entry.Text</span>
-                </li>
-            }
-        </ol>
     </div>
 
     <div class="card glass">
@@ -139,13 +95,9 @@
             }
             else
             {
-                <button id="replay-button" disabled="@(State.IsCrewChiefActive || Bridge.IsReplaying)" @onclick="ReplayAsync">@T["ReplayButton"]</button>
+                <button id="replay-button" disabled="@Bridge.IsReplaying" @onclick="ReplayAsync">@T["ReplayButton"]</button>
             }
         </div>
-        @if (State.IsCrewChiefActive && _replay is null)
-        {
-            <p id="replay-hint" class="hint">@T["ReplayDisabledHint"]</p>
-        }
         @if (_replayStatus is not null)
         {
             <p id="replay-status" class="@(_replayFailed ? "error" : "hint")">@_replayStatus</p>
@@ -173,18 +125,12 @@
         <h2>@T["DiagLogsTitle"] <button id="refresh-logs" class="small" @onclick="RefreshLogs">@T["LogsRefresh"]</button></h2>
         <h3>@T["PitChiefLogTitle"]</h3>
         <pre id="pitchief-log" class="logbox">@LogText(_pitChiefLog)</pre>
-        <h3>@T["CrewChiefLogTitle"]</h3>
-        <pre id="crewchief-log" class="logbox">@LogText(_crewChiefLog)</pre>
     </div>
 </section>
 
 @code {
     private const int LogLines = 30;
     private const string RecordingExtension = ".pcrec";
-
-    private bool _ttsChecked;
-    private string? _ttsProfileChecked;
-    private string? _ttsNeverProfile;
 
     private bool _recordBusy;
     private string? _recordError;
@@ -201,14 +147,12 @@
     private bool _replayFailed;
 
     private IReadOnlyList<string> _pitChiefLog = [];
-    private IReadOnlyList<string> _crewChiefLog = [];
 
     protected override void OnInitialized()
     {
         Monitor.Changed += OnChanged;
         State.Changed += OnChanged;
         Bridge.ReplayChanged += OnChanged;
-        CheckTts();
         RefreshLogs();
     }
 
@@ -250,18 +194,7 @@
         }
     }
 
-    private void OnChanged() => _ = InvokeAsync(() =>
-    {
-        CheckTts();
-        StateHasChanged();
-    });
-
-    private string VoiceLabel(PhraseVoice voice) => T[voice switch
-    {
-        PhraseVoice.Spotter => "VoiceSpotter",
-        PhraseVoice.You => "VoiceYou",
-        _ => "VoiceChief",
-    }];
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
 
     private string LogText(IReadOnlyList<string> lines)
         => lines.Count == 0 ? T["LogEmpty"] : string.Join(Environment.NewLine, lines);
@@ -269,46 +202,6 @@
     private void RefreshLogs()
     {
         _pitChiefLog = LogTail.FromNewestFile(Folders.LogsFolder, LogLines);
-        _crewChiefLog = State.Install is { } install ? LogTail.FromNewestFile(install.Paths.DebugLogsFolder, LogLines) : [];
-    }
-
-    /// <summary>
-    /// M0/E8: CrewChief ignores /coach text while its TTS setting is NEVER. Checks the profile CrewChief runs, or else the
-    /// last one chosen on Start; re-reads only when that name changes. PitChief never changes the setting itself.
-    /// </summary>
-    private void CheckTts()
-    {
-        string? profile;
-        try
-        {
-            profile = State.Status.Request?.ProfileName ?? Settings.Load().LastProfile;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            profile = null;
-        }
-
-        if (_ttsChecked && profile == _ttsProfileChecked) return;
-        _ttsChecked = true;
-        _ttsProfileChecked = profile;
-        _ttsNeverProfile = profile is not null && IsTtsNever(profile) ? profile : null;
-    }
-
-    private bool IsTtsNever(string profile)
-    {
-        try
-        {
-            var value = Profiles.Read(profile)["userSettings"]?["tts_setting_listprop"];
-            return value is System.Text.Json.Nodes.JsonValue json
-                && json.TryGetValue<string>(out var text)
-                && string.Equals(text, "NEVER", StringComparison.OrdinalIgnoreCase);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException
-            or ProfileCorruptException or InvalidOperationException)
-        {
-            Logger.LogWarning(e, "Could not read the TTS setting of profile {Profile}", profile);
-            return false;
-        }
     }
 
     private async Task StartRecordingAsync()
@@ -362,7 +255,7 @@
     private async Task ReplayAsync()
     {
         // Live and replayed data would mix in the same bridge.
-        if (_replay is not null || State.IsCrewChiefActive || Bridge.IsReplaying) return;
+        if (_replay is not null || Bridge.IsReplaying) return;
 
         // An exception escaping an event handler would break the BlazorWebView renderer: everything is caught here.
         var cts = new CancellationTokenSource();

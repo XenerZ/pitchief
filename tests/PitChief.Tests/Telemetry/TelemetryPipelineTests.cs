@@ -2,7 +2,6 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
 using PitChief.Bridge;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.SimHub;
@@ -44,8 +43,7 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
         var clock = new SystemClock();
         var (recorded, _) = await SimHubRecording.ReplayAsync(SimHubRecording.Ac);
 
-        await using var bridge = new BridgeService(
-            new NullSharedMemory(), new RaceStateBuilder(clock, new FuelStrategy()), new RadioLog(), clock);
+        await using var bridge = new BridgeService(new RaceStateBuilder(clock, new FuelStrategy()), clock);
         await bridge.StartAsync(CancellationToken.None);
 
         var store = new SqliteTelemetryStore(Path.Combine(_dir, "sessions.db"), clock);
@@ -137,11 +135,6 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
         return (long)command.ExecuteScalar()!;
     }
 
-    private sealed class NullSharedMemory : ISharedMemorySource
-    {
-        public CrewChiefSharedSnapshot? TryRead() => null;
-    }
-
     /// <summary>The bridge's race-state stream without its lifetime (as in CompositionRoot).</summary>
     private sealed class PassThroughStream(IRaceStateStream inner) : IRaceStateStream
     {
@@ -155,7 +148,6 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
     {
         public Dictionary<int, double> PreviousLapTimes { get; } = [];
 
-
         public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)
         {
             if (SimHubParser.Parse(gameData, leaderboard, receivedAt).Snapshot?.Player is { CurrentLap: { } lap, LastLapTime: > 0 } p)
@@ -163,6 +155,5 @@ public sealed class TelemetryPipelineTests(ITestOutputHelper output) : IAsyncLif
             inner.OnSimHub(gameData, leaderboard, receivedAt);
         }
 
-        public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot) => inner.OnSharedMemory(snapshot);
     }
 }

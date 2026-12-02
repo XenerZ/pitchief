@@ -1,4 +1,4 @@
-@* Start page: PitChief's own spotter, switched on and off like CrewChief (the same setting as Settings → Voice). *@
+@* Start page: PitChief's own spotter, switched on and off (the same setting as Settings → Voice). *@
 @using PitChief.Voice
 @implements IDisposable
 @inject AppSettingsStore Settings
@@ -10,16 +10,16 @@
 @{
     var settings = Settings.Load();
     var noPack = Radio.PackStatus == VoicePackStatus.Missing;
-    var state = noPack ? SupervisorState.Error : settings.OwnSpotter ? SupervisorState.Running : SupervisorState.Stopped;
+    var state = noPack ? OrbState.Error : settings.OwnSpotter ? OrbState.Running : OrbState.Stopped;
     var language = settings.VoiceLanguage ?? settings.Language;
 }
 <div id="own-spotter-card" class="hero glass own-spotter">
-    <div id="own-spotter-orb" class="orb @(state switch { SupervisorState.Running => "orb-running", SupervisorState.Error => "orb-error", _ => "orb-stopped" })" aria-hidden="true">
+    <div id="own-spotter-orb" class="orb @(state switch { OrbState.Running => "orb-running", OrbState.Error => "orb-error", _ => "orb-stopped" })" aria-hidden="true">
         <OrbGlyph State="state" />
     </div>
 
     <div class="hero-body">
-        <div id="own-spotter-status" class="status @(state switch { SupervisorState.Running => "ok", SupervisorState.Error => "bad", _ => "idle" })">
+        <div id="own-spotter-status" class="status @(state switch { OrbState.Running => "ok", OrbState.Error => "bad", _ => "idle" })">
             <span class="status-label">@T["OwnSpotterLabel"]</span>
             <strong class="status-text">@(noPack ? T["OwnSpotterNoPack"] : settings.OwnSpotter ? T["OwnSpotterOn"] : T["OwnSpotterOff"])</strong>
         </div>
@@ -41,10 +41,6 @@
         <button id="own-spotter-test" class="ghost" disabled="@(_testing || noPack)" @onclick="TestAsync">@T["VoiceTest"]</button>
     </div>
 
-    @if (settings.OwnSpotter && settings.CrewChiefVoice)
-    {
-        <p id="own-spotter-both-warning" class="hint hero-note" role="alert">@T["VoiceBothWarning"]</p>
-    }
     @if (_testFailed)
     {
         <p id="own-spotter-test-message" class="hint hero-note" role="status">@T["VoiceTestFailed"]</p>

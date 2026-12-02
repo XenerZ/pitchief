@@ -145,7 +145,7 @@ public sealed class TelemetryServiceTests : IAsyncLifetime
     private void Push(PlayerTelemetry frame, int stepMs = 48)
     {
         _clock.Advance(TimeSpan.FromMilliseconds(stepMs));
-        _stream.Push(new RaceState(_key, FuelEstimate.None, _clock.UtcNow, null, true) { Player = frame });
+        _stream.Push(new RaceState(_key, FuelEstimate.None, _clock.UtcNow, true) { Player = frame });
     }
 
     /// <summary>Drives one full lap (its first frame completes the previous lap).</summary>

@@ -42,7 +42,7 @@ public sealed class FieldServiceTests : IAsyncDisposable
     {
         var at = _clock.UtcNow;
         var snapshot = new SimSnapshot(at, at, Info, player, drivers, fieldKnown);
-        _stream.Publish(new RaceState(key, FuelEstimate.None, at, null, true)
+        _stream.Publish(new RaceState(key, FuelEstimate.None, at, true)
         {
             Info = Info, Player = player, Drivers = drivers, Snapshot = snapshot,
         });
@@ -245,7 +245,7 @@ public sealed class FieldServiceTests : IAsyncDisposable
             var rivals = s.Drivers.Where(d => !d.IsPlayer).ToList();
             var drivers = s.Drivers.Concat(rivals.Take(13).Select(d => d with { Key = d.Key + "+", Position = d.Position + 20 })).ToList();
             var snapshot = s with { ReceivedAt = s.ReceivedAt + shift, PacketTime = s.PacketTime + shift, Drivers = drivers };
-            states.Add(new RaceState(Key1, FuelEstimate.None, snapshot.ReceivedAt, null, true)
+            states.Add(new RaceState(Key1, FuelEstimate.None, snapshot.ReceivedAt, true)
             {
                 Info = s.Session, Player = s.Player, Drivers = drivers, Snapshot = snapshot,
             });

@@ -185,7 +185,7 @@ progress { accent-color: var(--amber); width: 160px; height: 8px; }
 
 .chip b { color: var(--ink); font-weight: 600; }
 
-/* Status orb: colour by CrewChief state (--orb is an "r, g, b" triplet). */
+/* Status orb: colour by state (--orb is an "r, g, b" triplet). */
 .orb {
     --orb: 244, 246, 251;
     position: relative;

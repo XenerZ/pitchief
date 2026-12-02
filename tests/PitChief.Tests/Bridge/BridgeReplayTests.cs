@@ -1,7 +1,5 @@
-using System.Text;
 using PitChief.Bridge;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Tests.Fakes;
 
@@ -10,18 +8,14 @@ namespace PitChief.Tests.Bridge;
 /// <summary>Replay mode (R26): replays are isolated from live input and start from a clean state.</summary>
 public sealed class BridgeReplayTests : IDisposable
 {
-    private static readonly DateTimeOffset T0 = new(2026, 10, 30, 12, 0, 0, TimeSpan.Zero);
-
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "PitChiefTests", Guid.NewGuid().ToString("N"));
     private readonly FakeClock _clock = new();
-    private readonly RadioLog _radio = new();
     private readonly BridgeService _service;
 
     public BridgeReplayTests()
     {
         Directory.CreateDirectory(_folder);
-        _service = new BridgeService(
-            new NullSharedMemory(), new RaceStateBuilder(_clock, new FuelStrategy()), _radio, _clock);
+        _service = new BridgeService(new RaceStateBuilder(_clock, new FuelStrategy()), _clock);
     }
 
     public void Dispose()
@@ -31,19 +25,7 @@ public sealed class BridgeReplayTests : IDisposable
         catch (IOException) { }
     }
 
-    private sealed class NullSharedMemory : ISharedMemorySource
-    {
-        public CrewChiefSharedSnapshot? TryRead() => null;
-    }
-
-    private static SharedPhrase Phrase(int second, string text)
-        => new(0, T0.AddSeconds(second), "Spotter", text, PhraseVoice.Spotter);
-
-    private static CrewChiefSharedSnapshot Snapshot(long ticks, params SharedPhrase[] phrases) => new(2, 40, ticks, 0, phrases, false);
-
     private string Telemetry() => SimHubJson.Game(3);
-
-    private IReadOnlyList<string> RadioTexts() => _radio.Entries.Select(e => e.Text).ToArray();
 
     private static async Task<int> CountEvents(string path)
     {
@@ -53,24 +35,22 @@ public sealed class BridgeReplayTests : IDisposable
     }
 
     [Fact]
-    public async Task Replay_after_recording_in_the_same_run_shows_the_recorded_phrases()
+    public async Task Replay_after_recording_in_the_same_run_ends_where_the_recording_ended()
     {
         var path = Path.Combine(_folder, "live.pcrec");
         var recorder = new SessionRecorder(_clock);
         await recorder.StartAsync(path);
         _service.Recorder = recorder;
 
-        _service.OnSharedMemory(Snapshot(1, Phrase(0, "Car left")));
-        _service.OnSharedMemory(Snapshot(2, Phrase(0, "Car left"), Phrase(5, "Clear left")));
-        _service.OnSharedMemory(Snapshot(3, Phrase(0, "Car left"), Phrase(5, "Clear left"), Phrase(9, "Three wide")));
+        foreach (var lap in new[] { 1, 2, 3 }) _service.OnSimHub(SimHubJson.Game(lap), null, _clock.UtcNow);
         _service.ProcessPending();
         _service.Recorder = null;
         await recorder.StopAsync();
 
-        // Said live after the recording stopped: not part of the replay.
-        _service.OnSharedMemory(Snapshot(4, Phrase(20, "Box this lap")));
+        // Driven live after the recording stopped: not part of the replay.
+        _service.OnSimHub(SimHubJson.Game(9), null, _clock.UtcNow);
         _service.ProcessPending();
-        Assert.Equal(["Car left", "Clear left", "Three wide", "Box this lap"], RadioTexts());
+        Assert.Equal(9, _service.Current.Player!.CurrentLap);
 
         var input = _service.BeginReplay();
         try
@@ -83,8 +63,7 @@ public sealed class BridgeReplayTests : IDisposable
             _service.EndReplay();
         }
 
-        // The log was cleared, so the same phrases are not deduplicated away; the live-only one is gone.
-        Assert.Equal(["Car left", "Clear left", "Three wide"], RadioTexts());
+        Assert.Equal(3, _service.Current.Player!.CurrentLap);
     }
 
     [Fact]
@@ -97,28 +76,17 @@ public sealed class BridgeReplayTests : IDisposable
 
         var input = _service.BeginReplay();
         _service.OnSimHub(Telemetry(), null, _clock.UtcNow);
-        _service.OnSharedMemory(Snapshot(500, Phrase(0, "live phrase")));
         _service.ProcessPending();
 
         Assert.Equal(0, _service.Stats.SnapshotsTotal);
-        Assert.Empty(_radio.Entries);
-        Assert.Null(_service.TickCount);
-        Assert.False(_service.TickExpected);
         Assert.Null(_service.Current.Session);
 
-        // Replayed input is processed, but never feeds the heartbeat nor the recorder.
-        var replayed = Snapshot(99, Phrase(1, "replayed phrase"));
-        input.OnSharedMemory(replayed);
+        // Replayed input is processed, but never reaches the recorder.
         input.OnSimHub(Telemetry(), null, _clock.UtcNow);
         _service.ProcessPending();
 
-        Assert.Equal(["replayed phrase"], RadioTexts());
-        Assert.Same(replayed, _service.Current.CrewChief);
         Assert.NotNull(_service.Current.Session);
         Assert.Equal(1, _service.Stats.SnapshotsTotal);
-        Assert.Null(_service.TickCount);
-        Assert.False(_service.TickExpected);
-        Assert.Null(_service.SharedMemory);
 
         _service.EndReplay();
         _service.Recorder = null;
@@ -126,19 +94,16 @@ public sealed class BridgeReplayTests : IDisposable
         Assert.Equal(0, await CountEvents(path));
 
         // Live input resumes; the replay input no longer gets through.
-        input.OnSharedMemory(Snapshot(7, Phrase(2, "late replayed")));
-        _service.OnSharedMemory(Snapshot(600));
+        input.OnSimHub(SimHubJson.Game(7), null, _clock.UtcNow);
+        _service.OnSimHub(SimHubJson.Game(6), null, _clock.UtcNow);
         _service.ProcessPending();
-        Assert.Equal(600, _service.TickCount);
-        Assert.True(_service.TickExpected);
-        Assert.DoesNotContain("late replayed", RadioTexts());
+        Assert.Equal(6, _service.Current.Player!.CurrentLap);
     }
 
     [Fact]
     public void Begin_replay_resets_the_race_state()
     {
         _service.OnSimHub(Telemetry(), null, _clock.UtcNow);
-        _service.OnSharedMemory(Snapshot(10));
         _service.ProcessPending();
         Assert.NotNull(_service.Current.Session);
 
@@ -148,7 +113,6 @@ public sealed class BridgeReplayTests : IDisposable
 
         Assert.Null(_service.Current.Session);
         Assert.Null(_service.Current.Player);
-        Assert.Null(_service.Current.CrewChief);
     }
 
     [Fact]
@@ -184,7 +148,5 @@ public sealed class BridgeReplayTests : IDisposable
         public int Count { get; private set; }
 
         public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt) => Count++;
-
-        public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot) => Count++;
     }
 }

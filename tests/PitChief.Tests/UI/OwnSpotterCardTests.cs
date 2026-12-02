@@ -55,16 +55,6 @@ public sealed class OwnSpotterCardTests : IDisposable
     }
 
     [Fact]
-    public void Both_spotters_speaking_is_warned()
-    {
-        _ctx.SaveSettings(new AppSettings { CrewChiefVoice = true });
-
-        var cut = Render();
-
-        Assert.Contains("jednocześnie", cut.Find("#own-spotter-both-warning").TextContent);
-    }
-
-    [Fact]
     public void Test_button_plays_left_and_clear()
     {
         _ctx.InstallVoicePack("pl", PhraseIds.SpotLeft, PhraseIds.SpotClear);

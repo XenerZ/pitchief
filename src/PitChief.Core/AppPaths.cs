@@ -7,7 +7,6 @@ public static class AppPaths
 
     public static string LogsFolder { get; } = Path.Combine(DataFolder, "logs");
 
-    public static string BackupsFolder { get; } = Path.Combine(DataFolder, "backups");
 
     public static string RecordingsFolder { get; } = Path.Combine(DataFolder, "recordings");
 

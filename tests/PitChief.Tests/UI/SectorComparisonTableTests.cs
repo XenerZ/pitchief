@@ -30,7 +30,6 @@ public sealed class SectorComparisonTableTests : IDisposable
     [Fact]
     public void Table_shows_differences_to_the_player_and_dashes_for_missing()
     {
-        _ctx.Activate();
         var cut = _ctx.RenderWithServices<SectorComparisonTable>(p => p
             .Add(x => x.Rows, Rows())
             .Add(x => x.Available, [("Bart", "Bart"), ("Frison", "Frison")]));
@@ -53,8 +52,7 @@ public sealed class SectorComparisonTableTests : IDisposable
             (SectorShade.None, SectorShade.None, SectorShade.None), null, 0, laps);
         var frison = Car("Frison", 1);
         var me = Car("Bart", 2, player: true);
-        _ctx.Activate();
-        _ctx.RaceStream.Current = new PitChief.Bridge.State.RaceState(Key, PitChief.Bridge.State.FuelEstimate.None, At, null, InSession: true);
+        _ctx.RaceStream.Current = new PitChief.Bridge.State.RaceState(Key, PitChief.Bridge.State.FuelEstimate.None, At, InSession: true);
         _ctx.Field.Current = new StandingsView(Key, [Row(frison, Lap(frison, 2, 60.6)), Row(me, Lap(me, 2, 61.9))], SectorTimes.Empty, 60.6);
         var cut = _ctx.RenderWithServices<Standings>();
 
@@ -84,7 +82,6 @@ public sealed class SectorComparisonTableTests : IDisposable
         s.SavedFieldLaps[5] = [fieldLap];
         s.FieldPaths[50] = [.. Enumerable.Range(0, 501).Select(i => new FieldSample(i * 6f, (float)(i * 60.6 / 500),
             (float)(501 * Math.Cos(i / 500.0 * 2 * Math.PI)), (float)(501 * Math.Sin(i / 500.0 * 2 * Math.PI)), 50f))];
-        _ctx.Activate();
         var cut = _ctx.RenderWithServices<TelemetryPage>();
         cut.WaitForElement("[data-session-id='1']").Click();
         cut.WaitForElement("[data-lap-id='10']").Click();
@@ -103,8 +100,7 @@ public sealed class SectorComparisonTableTests : IDisposable
         DriverState Car(string key, int position, bool player = false) => new() { Key = key, Name = key, Position = position, BestLap = 60 + position, IsPlayer = player };
         StandingsRow Row(DriverState d) => new(d, SectorTimes.Empty, SectorTimes.Empty, SectorTimes.Empty,
             (SectorShade.None, SectorShade.None, SectorShade.None), null, 0, []);
-        _ctx.Activate();
-        _ctx.RaceStream.Current = new PitChief.Bridge.State.RaceState(Key, PitChief.Bridge.State.FuelEstimate.None, At, null, InSession: true);
+        _ctx.RaceStream.Current = new PitChief.Bridge.State.RaceState(Key, PitChief.Bridge.State.FuelEstimate.None, At, InSession: true);
         _ctx.Field.Current = new StandingsView(Key, [Row(Car("Frison", 1)), Row(Car("Bart", 2, player: true)), Row(Car("Fabre", 3))], SectorTimes.Empty, 61);
         var cut = _ctx.RenderWithServices<Standings>();
         cut.Find("#standings-tab-compare").Click();
@@ -120,7 +116,6 @@ public sealed class SectorComparisonTableTests : IDisposable
     public void A_faster_rival_is_red_like_in_the_rival_list()
     {
         // Final review: the rival list shows a faster rival in red (bad for me); the table showed it green.
-        _ctx.Activate();
         var cut = _ctx.RenderWithServices<SectorComparisonTable>(p => p
             .Add(x => x.Rows, Rows())
             .Add(x => x.Available, [("Bart", "Bart"), ("Frison", "Frison")]));

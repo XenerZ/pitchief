@@ -68,7 +68,6 @@ public sealed class TelemetryPageTests : IDisposable
 
     private IRenderedComponent<TelemetryPage> RenderPage(TimeSpan? refreshEvery = null)
     {
-        _ctx.Activate();
         return refreshEvery is { } interval
             ? _ctx.RenderWithServices<TelemetryPage>(p => p.Add(c => c.RefreshInterval, interval))
             : _ctx.RenderWithServices<TelemetryPage>();

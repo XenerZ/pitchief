@@ -1,6 +1,6 @@
-namespace PitChief.Supervisor;
+namespace PitChief.UI;
 
-/// <summary>Reads the end of CrewChief's newest debug log, for error reports.</summary>
+/// <summary>Reads the end of the newest log file in a folder (PitChief's own log on the Diagnostics page).</summary>
 public static class LogTail
 {
     /// <summary>
@@ -22,7 +22,7 @@ public static class LogTail
                 .FirstOrDefault();
             if (newest is null) return [];
 
-            // CrewChief keeps its log open for writing while it runs.
+            // The log may still be open for writing.
             using var stream = new FileStream(
                 newest.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var reader = new StreamReader(stream);

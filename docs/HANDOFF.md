@@ -1,13 +1,14 @@
 # PitChief — handoff for the next AI model
 
 Read this first. **Update it after every finished task** (what changed, the state, the next step): the user wants any
-model to be able to pick the work up from this file alone. Last updated: 2026-11-04, after the map player and S3c (ideal line) were merged to `master`.
+model to be able to pick the work up from this file alone. Last updated: 2026-12-02, after S4c (CrewChief removed from PitChief) on branch `feat/s4c-no-crewchief`.
 
 ## What PitChief is
 
 A Windows companion app for sim racing (AC = Assetto Corsa, LMU = Le Mans Ultimate). All live data comes from
-**SimHub** (web API on port 8888; works with the Free licence at 10 Hz and the paid one at 60 Hz). **CrewChief V4**
-(E:\GRY\CrewChief) stays only as the spotter/radio; the app is built so CrewChief can be dropped later. UI in **Polish and
+**SimHub** (web API on port 8888; works with the Free licence at 10 Hz and the paid one at 60 Hz). The radio (spotter and
+race engineer) is PitChief's own (S4a, S4a2). **Since S4c PitChief has nothing to do with CrewChief V4** (no start,
+watchdog, updates, profiles, shared memory); only its phrase ids and recorded-phrase catalogue live on as data. UI in **Polish and
 English**. The user writes in Polish; answer in Polish.
 
 - Repo: `E:\GRY\PitChief` (git, **no remote — never push**). CrewChief install: `E:\GRY\CrewChief`. SimHub:
@@ -20,11 +21,12 @@ English**. The user writes in Polish; answer in Polish.
 
 | Project | What it holds |
 |---|---|
-| PitChief.Core | Neutral race model `Core/Race` (SessionInfo, PlayerTelemetry, DriverState, SectorTimes, SimSnapshot), IClock, input |
+| PitChief.Core | Neutral race model `Core/Race` (SessionInfo, PlayerTelemetry, DriverState, SectorTimes, SimSnapshot), IClock, AppSettings, phrase ids |
 | PitChief.SimHub | SimHubParser (GetGamedata + GetLeaderboarddata → SimSnapshot), SimHubSource (polling), rate detector, prune |
-| PitChief.Bridge | BridgeService (queue, replay, recording .pcrec), RaceStateBuilder/RaceState, SessionTracker, Spotter (CrewChief shared memory, launch step) |
+| PitChief.Bridge | BridgeService (queue, 100 ms session tick, replay, recording .pcrec), RaceStateBuilder/RaceState, SessionTracker |
 | PitChief.Telemetry | Player laps (LapRecorder, analysis, corners), Storage (SqliteTelemetryStore), **Field** (rivals, S2) |
-| PitChief.UI | Blazor pages (Start, Live, Standings, Telemetry, Settings, Diagnostics), components, resx strings |
+| PitChief.UI | Blazor pages (Start = own spotter card, Live, Standings, Telemetry, Settings = Voice + PitChief, Diagnostics), components, resx strings |
+| PitChief.Voice | Own radio (RadioService, spotter, engineer, phrase packs), own voices (VoiceLibrary, Chatterbox engine, installer, generation service) |
 | PitChief.Host | WPF app, `CompositionRoot.cs` (the only place services are wired; mirrored in `tests/PitChief.Tests/UI/UiTestContext.cs`) |
 | tools/SimHubCapture | capture / snapshot / prune of SimHub recordings into test fixtures |
 
@@ -49,10 +51,12 @@ English**. The user writes in Polish; answer in Polish.
   `docs/superpowers/plans/2026-11-04-pitchief-s3c-ideal-line.md`, smoke `docs/superpowers/spikes/2026-11-04-smoke-s3c.md`,
   decisions and review findings `docs/superpowers/spikes/2026-11-04-s3c-decisions.md`. Branches deleted.
 - **S4a** (own spotter + engineer from recorded phrases instead of CrewChief's voice): done, tested in game by the user (sides fixed after the first test), **merged to `master`** (ff864a8, 2026-11-10). Spec `docs/superpowers/specs/2026-11-04-pitchief-s4-spotter-design.md` (§9 = later user decisions), plan `docs/superpowers/plans/2026-11-04-pitchief-s4a-spotter-engineer.md` (addendum at the end), in-game checklist `docs/superpowers/spikes/2026-11-05-smoke-s4a.md`, ledger + final review `docs/superpowers/spikes/2026-11-04-s4a-decisions.md`. Branch deleted.
-- **Next (user decision 2026-11-04): S4a2 — voice generated in PitChief from the user's voice sample** (Chatterbox Multilingual, MIT, Polish, GPU; Python + model ~4–5 GB downloaded only after consent; the whole catalogue generated locally in the background, rules phrases first, paused during a session; also a full local Piper pack). Spec §9 point 4. Not designed in detail yet — start with a short spec. After it: S4b (voice conversation; live Piper for free-text answers is the default), S4c (CrewChief removal), more engineer rules from the catalogue.
+- **S4a2** (own voices from a sample, Chatterbox): merged to `master` (185eed2, 2026-12-02) before its sample test and final review (user's choice). See Current work.
+- **S4c** (CrewChief removed from PitChief, user decision 2026-12-02 "odłączamy crewchiefa od aplikacji całkowicie"): done on branch `feat/s4c-no-crewchief` (290b2ee), suite 790/790, solution builds with 0 warnings; **not merged, not checked in the running app yet**. Next: S4b (voice conversation), more engineer rules from the catalogue.
 
 ## Current work
 
+- **S4c, 2026-12-02, branch `feat/s4c-no-crewchief` from `master` 185eed2** (no spec: the user asked to remove every CrewChief connection and setting, no clean-up of CrewChief itself — its profiles may stay muted (`messages_volume` 0) and its shortcuts replaced, the user does not care). Removed: projects `PitChief.Supervisor` and `PitChief.Settings`, `tools/SchemaGen`; Bridge `Spotter/` (shared-memory reader, layout, snapshot, RadioLog, launch step), `BridgeHeartbeat`, `IHeartbeatSource`, `RaceState.CrewChief`, `IBridgeInput.OnSharedMemory`; Core `CrewChiefPaths`, `GameCatalog`, `IPreLaunchStep`, `LaunchRequest`, `Input/*`, `AppPaths.BackupsFolder`; Host `Input/*` (DirectInput, key sender; `Vortice.DirectInput` package gone); UI onboarding, CrewChief hero/update/shortcut parts of Start, profile editor + buttons in Settings, RadioPreview, WaitingForTelemetry, PendingChangesBar, ShortcutReplacer, CrewChiefSession, WindowActivation, the CrewChief folder/shortcut rows, the "CrewChief voice" switch and both-spotters warning, Diagnostics shared-memory card, radio log, CrewChief log, TTS hint, sidebar heartbeat; 181 unused strings per language; CrewChief test fixtures. Kept on purpose: `AcCrewChiefExCheck` + its banner (AC's CrewChiefEx app is SimHub's source of AC opponents, not CrewChief), `CrewChiefCatalog`/phrase ids (data of the own radio), legacy comments about sessions stored from CrewChief. Behaviour changes: closing the window exits PitChief (no hide-to-tray, the tray only shows/exits); `AppSettings` is a plain record now (old keys ignored on read, dropped on save); the bridge enqueues a session tick every 100 ms (was the shared-memory poll) so `InSession` turning false is still published; `.pcrec` files with `shm`/`mqtt` events replay with those skipped (`SkippedLegacy`); Start = page head + own spotter card; Settings = Voice and PitChief groups (both pages re-render on a language switch). Next: the user checks the app (started by the user, never from an agent shell — see the MSIX note below), then merge to `master`. Nothing of S4a2's open items changed.
 - **2026-12-02: `feat/brand-logo` and `feat/s4a2-voices` are both merged into `master`** (S4a2 merged before its Task 9 sample test and its final review, at the user's choice, so that S4c — CrewChief removal — starts from one base). Still open for S4a2: the user's voice sample test, the fresh-install size check, the final whole-branch review. The user confirmed the built-in voice works in game.
 - Brand (2026-12-02, merged to `master` 14dfdea, spec `docs/superpowers/specs/2026-12-02-pitchief-logo-icon-design.md`, plan `docs/superpowers/plans/2026-12-02-pitchief-logo-icon.md`): the PitChief mark = amber tile with the race engineer's voice wave, a light racing line and a formula car seen from above (chosen by the user from mockups). Sources `assets/brand/*.svg` (`pitchief-mark.svg`, `pitchief-mark-small.svg` = wave only for 16–24 px, `pitchief-logo.svg` / `-light.svg` with the name); generated `assets/brand/pitchief.ico` (16–256 px, PNG frames) and `assets/brand/png/pitchief-{256,512,1024}.png` — regenerate after any SVG change with `powershell -ExecutionPolicy Bypass -File tools\brand\render-icons.ps1` (headless Edge, nothing downloaded; `BrandIconTests` checks the files). Used by: `ApplicationIcon` (exe, taskbar pins, shortcuts), `AppIcon` (embedded `.ico` for the window and tray; the old runtime-drawn "P" is gone), the sidebar `.mark` (inline SVG in `NavMenu.razor`). Sidebar subtitle is now "inżynier wyścigowy" / "race engineer". Windows caches exe icons: if Explorer or the Start menu still shows the old/default icon after a build, run `ie4uinit.exe -show` or sign out and in.
 - S4a2 (merged to `master` 2026-12-02; was branch `feat/s4a2-voices`, Native execution of `docs/superpowers/plans/2026-11-10-pitchief-s4a2-voice-from-sample.md`; ledger `.superpowers/sdd/2026-11-10-pitchief-s4a2-voice-from-sample/progress.md`, git-ignored). Done: Task 1 (`SpeechTrim`), Task 2 (`VoiceLibrary`, `AppSettings.ActiveVoice`, `AppPaths.LocalFolder/VoiceGenFolder/VoicesFolder`), Task 3 (`RadioService` speaks `ActiveVoice` with whole-call fallback to the built-in pack; `PhrasePack.TryResolve`, `NotifyPackChanged`, `ActiveVoiceName`), Task 4 (`ChatterboxEngine` + `IVoiceProcess` + `assets/voicegen/voicegen.py`, checked on the spike env: hello cuda, voice 26.5 s, say ~6 s, `.pkuseg` lands in the engine home), Task 5 (`VoiceGenJob`), Task 6 (`VoiceEngineInstaller`: uv 0.13.7 SHA-256 checked → `uv python install 3.11` → venv → `uv pip install --require-hashes -r voicegen\requirements.txt` (cu124 index first, PyPI extra, `unsafe-best-match`) → `voicegen.py --download` → CUDA check; resumable via `install-steps.json`, done = `installed.json`; 10 GB free needed; `assets/voicegen/requirements.in/.txt` pinned with hashes), Task 7 (`VoiceGenService`: one job at a time, `voices\queue.json` survives restarts with manual pauses, no generation in a session nor 10 s after it, radio told at most every 30 s and before "done", one shared engine process released 5 min idle, Pause cancels the job and it resumes from the manifest, Delete waits for the job then clears `ActiveVoice`; wired in `CompositionRoot`/`App`, phrase lists copied to `voice\phrases.<lang>.txt`), Task 8 (Settings → Voice: `VoiceEngineSection` with size consent and uninstall confirm, `VoiceList` with active radio, progress, pause/resume, generate the other language, delete confirm, `AddVoiceForm` with consent checkbox; Start chip shows the active voice name). Task 9 in progress (real install, user's sample, in-game test). Suite 1212/1212 (Telemetry page bUnit tests flake now and then on re-render with `UnknownEventHandlerIdException`; green on rerun). Spike env (uv, Python 3.11, chatterbox) only in the session scratchpad; it wrote `%USERPROFILE%\.pkuseg` (91 MB) and `%USERPROFILE%\.local\bin\python3.11.exe` (remove both with the user's consent).
@@ -167,12 +171,12 @@ English**. The user writes in Polish; answer in Polish.
 
 ## Build, test, run
 
-- Tests: `dotnet test tests/PitChief.Tests` (818 tests, ~15 s). Must be green before every commit.
+- Tests: `dotnet test tests/PitChief.Tests` (790 tests after S4c, ~20 s). Must be green before every commit.
 - Host build while PitChief runs: `dotnet build src/PitChief.Host -p:OutDir=<temp>/hostbuild/` (0 warnings required;
   TreatWarningsAsErrors is on).
-- Run: `src/PitChief.Host/bin/Debug/net10.0-windows10.0.17763.0/PitChief.exe` (close the running one first, with OK).
+- Run: `src/PitChief.Host/bin/Debug/net10.0-windows10.0.17763.0/PitChief.exe` (close the running one first, with OK). The user starts it; an agent-started PitChief writes AppData into the Claude app's private copy (MSIX redirection).
 - Fixtures: `tests/PitChief.Tests/Fixtures/SimHub/` (`ac-laps`, `lmu-laps`, `ac-field`, `lmu-field` .pcrec = gzip,
-  one RecordedEvent JSON per line; kinds `simhub`, `simhub-lb`, `shm`). Test helper `TestSupport/SimHubRecording.cs`.
+  one RecordedEvent JSON per line; kinds `simhub`, `simhub-lb`; old `shm`/`mqtt` lines are skipped on replay). Test helper `TestSupport/SimHubRecording.cs`.
 - Executor workspace (git-ignored): `.superpowers/sdd/<plan>/progress.md` = ledger of rulings per task.
 
 ## Open items

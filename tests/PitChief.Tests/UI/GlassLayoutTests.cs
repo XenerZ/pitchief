@@ -1,14 +1,12 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
-using PitChief.Core;
-using PitChief.Supervisor;
 using PitChief.UI.Layout;
 using PitChief.UI.Pages;
 
 namespace PitChief.Tests.UI;
 
-/// <summary>The Liquid Glass shell: custom title bar with window controls, sidebar and the Start page's status orb.</summary>
+/// <summary>The Liquid Glass shell: custom title bar with window controls, sidebar and the Start page's spotter orb.</summary>
 [Collection(UiCollection.Name)]
 public sealed class GlassLayoutTests : IDisposable
 {
@@ -112,7 +110,6 @@ public sealed class GlassLayoutTests : IDisposable
     [Fact]
     public void Nav_links_keep_their_names_when_the_sidebar_shows_icons_only()
     {
-        _ctx.Activate();
         var cut = _ctx.RenderWithServices<NavMenu>();
 
         var links = cut.FindAll("a.nav-link");
@@ -123,7 +120,6 @@ public sealed class GlassLayoutTests : IDisposable
     [Fact]
     public void Sidebar_links_every_section_including_settings()
     {
-        _ctx.Activate();
         var cut = _ctx.RenderWithServices<NavMenu>();
 
         Assert.Empty(cut.FindAll(".nav-link.soon"));
@@ -131,48 +127,30 @@ public sealed class GlassLayoutTests : IDisposable
     }
 
     [Fact]
-    public void Sidebar_status_card_shows_simhub_and_heartbeat()
+    public void Sidebar_status_card_shows_simhub_only()
     {
         var cut = RenderLayout();
 
         Assert.Contains("Nie działa", cut.Find("#side-simhub").TextContent);
         Assert.Contains("bad", cut.Find("#side-simhub").ClassList);
-        Assert.Contains("stoi", cut.Find("#side-heartbeat").TextContent);
+        Assert.Empty(cut.FindAll("#side-heartbeat"));
         Assert.Empty(cut.FindAll("#side-broker"));
     }
 
     [Theory]
-    [InlineData(SupervisorState.Stopped, "orb-stopped")]
-    [InlineData(SupervisorState.Starting, "orb-starting")]
-    [InlineData(SupervisorState.Running, "orb-running")]
-    [InlineData(SupervisorState.Hung, "orb-error")]
-    [InlineData(SupervisorState.Restarting, "orb-starting")]
-    [InlineData(SupervisorState.Error, "orb-error")]
-    [InlineData(SupervisorState.ForeignRunning, "orb-foreign")]
-    public void Status_orb_is_coloured_by_CrewChief_state(SupervisorState state, string expected)
+    [InlineData(true, "orb-running")]
+    [InlineData(false, "orb-stopped")]
+    public void Spotter_orb_is_coloured_by_the_spotter_switch(bool on, string expected)
     {
-        var request = state is SupervisorState.Stopped or SupervisorState.ForeignRunning ? null : new LaunchRequest("LMU", "PitChief-Spike");
-        _ctx.Supervisor.Status = new SupervisorStatus(state, request, null, []);
-        _ctx.Activate();
+        _ctx.InstallVoicePack("pl", PitChief.Core.Radio.PhraseIds.SpotLeft);
+        _ctx.SaveSettings(_ctx.SettingsStore.Load() with { OwnSpotter = on });
 
         var cut = _ctx.RenderWithServices<Start>();
 
-        var orb = cut.Find("#status-orb");
+        var orb = cut.Find("#own-spotter-orb");
         Assert.Contains("orb", orb.ClassList);
         Assert.Contains(expected, orb.ClassList);
         Assert.Single(orb.ClassList, c => c.StartsWith("orb-", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void Hero_shows_the_running_game_and_profile()
-    {
-        _ctx.Supervisor.Status = new SupervisorStatus(SupervisorState.Running, new LaunchRequest("LMU", "PitChief-Spike"), null, []);
-        _ctx.Activate();
-
-        var cut = _ctx.RenderWithServices<Start>();
-
-        Assert.Contains("Le Mans Ultimate", cut.Find("#status-game").TextContent);
-        Assert.Contains("PitChief-Spike", cut.Find("#status-profile").TextContent);
     }
 
     private IRenderedComponent<MainLayout> RenderLayout()

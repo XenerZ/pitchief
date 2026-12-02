@@ -10,7 +10,7 @@ using PitChief.Voice;
 namespace PitChief.Host;
 
 /// <summary>
-/// Startup, tray, exit and global error handling. An unexpected error is logged and shown, but never stops CrewChief: the
+/// Startup, tray, exit and global error handling. An unexpected error is logged and shown: the
 /// next PitChief start adopts the running instance.
 /// </summary>
 public partial class App : System.Windows.Application
@@ -25,7 +25,6 @@ public partial class App : System.Windows.Application
     private MainWindow? _window;
     private TrayIcon? _tray;
     private bool _exiting;
-    private bool _balloonShown;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -53,8 +52,8 @@ public partial class App : System.Windows.Application
             _state = _services.GetRequiredService<AppState>();
             _controller = _services.GetRequiredService<AppController>();
 
-            // The bridge (SimHub source, CrewChief's shared memory) starts before the supervisor exists: it is the
-            // watchdog's heartbeat. A failed start is logged and shown in Diagnostics; never throws.
+            // The bridge (SimHub source) starts first: every service below subscribes to it. A failed start is logged
+            // and shown in Diagnostics; never throws.
             await _services.GetRequiredService<TelemetryBridge>().StartAsync(CancellationToken.None);
 
             // Live telemetry analysis subscribes to the bridge; a failure here must not block the rest of the startup.
@@ -92,12 +91,11 @@ public partial class App : System.Windows.Application
             }
             _services.GetRequiredService<DiagnosticsMonitor>().Start();
 
-            // Detection runs synchronously up to the first await, so the first render already knows the install.
+            // The saved language, before the first render.
             var startup = _controller.StartupAsync(CancellationToken.None);
 
             _window = new MainWindow(_services);
             _window.ExitRequested += async (_, _) => await ExitAsync();
-            _window.HiddenToTray += (_, _) => OnHiddenToTray();
             MainWindow = _window;
 
             _tray = new TrayIcon(_state, Dispatcher);
@@ -122,53 +120,11 @@ public partial class App : System.Windows.Application
         base.OnExit(e);
     }
 
-    private void OnHiddenToTray()
-    {
-        if (_balloonShown || _tray is null || _state is null) return;
-        _balloonShown = true;
-        _tray.ShowBalloon(Texts.Get("TrayHiddenBalloon", _state.Culture));
-    }
-
-    /// <summary>
-    /// Exits PitChief. While CrewChief runs the user chooses: stop it, or leave it running with its window shown (it would
-    /// otherwise stay invisible, with no tray icon to reach it). Cancel keeps PitChief open.
-    /// </summary>
+    /// <summary>Exits PitChief.</summary>
     private async Task ExitAsync()
     {
         if (_exiting) return;
         _exiting = true;
-
-        try
-        {
-            if (_state is { IsCrewChiefActive: true, Supervisor: { } supervisor })
-            {
-                var answer = System.Windows.MessageBox.Show(
-                    Texts.Get("ExitStopQuestion", _state.Culture), "PitChief",
-                    MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
-                if (answer == MessageBoxResult.Cancel)
-                {
-                    _exiting = false;
-                    return;
-                }
-
-                if (answer == MessageBoxResult.Yes)
-                {
-                    _logger?.LogInformation("Exit: stopping CrewChief");
-                    await supervisor.StopAsync(CancellationToken.None);
-                }
-                else
-                {
-                    _logger?.LogInformation("Exit: leaving CrewChief running and showing its window");
-                    await supervisor.ShowCrewChiefWindowAsync();
-                }
-            }
-
-            if (_controller is not null) await _controller.ShutdownAsync();
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogError(ex, "Error while exiting");
-        }
 
         _logger?.LogInformation("PitChief exiting");
         _tray?.Dispose();
@@ -191,7 +147,7 @@ public partial class App : System.Windows.Application
     {
         DispatcherUnhandledException += (_, e) =>
         {
-            e.Handled = true; // keep PitChief (and CrewChief) running
+            e.Handled = true; // keep PitChief running
             ReportUnexpected(e.Exception, "Unhandled exception on the UI thread");
         };
 

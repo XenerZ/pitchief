@@ -2,22 +2,11 @@ using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PitChief.Bridge;
-using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
-using PitChief.Core.Input;
 using PitChief.Core.Logging;
 using PitChief.Core.Race;
-using PitChief.Host.Input;
-using PitChief.Settings;
-using PitChief.Settings.Controllers;
 using PitChief.SimHub;
-using PitChief.Supervisor;
-using PitChief.Supervisor.Installation;
-using PitChief.Supervisor.Processes;
-using PitChief.Supervisor.Shortcuts;
-using PitChief.Supervisor.Updates;
-using PitChief.Supervisor.Watchdog;
 using PitChief.Telemetry.Analysis;
 using PitChief.Telemetry.Comparison;
 using PitChief.Telemetry.Field;
@@ -67,7 +56,6 @@ public static class CompositionRoot
     {
         var services = new ServiceCollection();
         var clock = new SystemClock();
-        var documentsFolder = CrewChiefPaths.DefaultDocumentsFolder();
 
         services.AddSingleton<IClock>(clock);
         services.AddLogging(logging => logging
@@ -87,34 +75,11 @@ public static class CompositionRoot
                 new ProductInfoHeaderValue("PitChief", typeof(CompositionRoot).Assembly.GetName().Version?.ToString(3)));
             return http;
         });
-        services.AddSingleton(sp => new ProfileStore(
-            new CrewChiefPaths(string.Empty, documentsFolder).ProfilesFolder, AppPaths.BackupsFolder, sp.GetRequiredService<IClock>()));
-        services.AddSingleton(sp => new CrewChiefLocator(
-            new WindowsInstallSources(sp.GetRequiredService<AppSettingsStore>()),
-            WindowsInstallSources.ReadExeVersion,
-            documentsFolder));
-        services.AddSingleton(sp => new UpdateChecker(sp.GetRequiredService<HttpClient>(), UpdateChecker.DefaultMirrors));
-        services.AddSingleton(_ => new ShortcutManager(
-            new WindowsShellLinks(), ShortcutManager.DefaultSearchFolders(), ShortcutManager.ElevatedCmdDelete()));
-        services.AddSingleton(_ => new ShortcutLocations(
-            Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "PitChief.exe"),
-            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Environment.GetFolderPath(Environment.SpecialFolder.Programs)));
-        services.AddSingleton<ShortcutReplacer>();
         services.AddSingleton<IFolderPicker, FolderPicker>();
         services.AddSingleton<IFilePicker, FilePicker>();
-        services.AddSingleton<IButtonListener, DirectInputButtonListener>();
-        services.AddSingleton<IKeySender, WindowsKeySender>();
-        services.AddSingleton(sp => new ControllerDataStore(
-            new CrewChiefPaths(string.Empty, documentsFolder).ControllerDataFolder, AppPaths.BackupsFolder, sp.GetRequiredService<IClock>()));
-        services.AddSingleton<SupervisorCrewChiefControl>();
-        services.AddSingleton<RaceDrivingStatus>();
-        services.AddSingleton<SettingsSession>();
         services.AddSingleton(DiagnosticsFolders.Default);
-        services.AddSingleton<IProcessHost, WindowsProcessHost>();
 
-        // One bridge for the whole run. App starts it (TelemetryBridge.StartAsync) before the supervisor is created, and
-        // the container disposes it on exit, after AppController.ShutdownAsync has disposed the supervisor.
+        // One bridge for the whole run. App starts it (TelemetryBridge.StartAsync); the container disposes it on exit.
         // SimHub's web API: its own HttpClient (no shared default headers; the source sets a 1 s timeout per request).
         // The address is read once at startup (Settings → PitChief says a change needs a restart).
         services.AddSingleton<ISimDataSource>(sp =>
@@ -125,15 +90,13 @@ public static class CompositionRoot
         services.AddSingleton(sp =>
         {
             var bridgeClock = sp.GetRequiredService<IClock>();
-            var radio = new RadioLog();
             var service = new BridgeService(
-                new SharedMemoryReader(), new RaceStateBuilder(bridgeClock, new FuelStrategy()), radio, bridgeClock,
-                sp.GetRequiredService<ISimDataSource>());
+                new RaceStateBuilder(bridgeClock, new FuelStrategy()), bridgeClock, sp.GetRequiredService<ISimDataSource>());
             return new TelemetryBridge(
-                service, radio, sp.GetRequiredService<DiagnosticsFolders>(), bridgeClock, sp.GetRequiredService<ILogger<TelemetryBridge>>());
+                service, sp.GetRequiredService<DiagnosticsFolders>(), bridgeClock, sp.GetRequiredService<ILogger<TelemetryBridge>>());
         });
         services.AddSingleton(sp => new DiagnosticsMonitor(
-            sp.GetRequiredService<AppState>(), sp.GetRequiredService<TelemetryBridge>(), sp.GetRequiredService<ITelemetryStore>()));
+            sp.GetRequiredService<TelemetryBridge>(), sp.GetRequiredService<ITelemetryStore>()));
         // The live view reads the race state the bridge folds together (fuel, frame, session). Wrapped so the container
         // does not dispose the bridge's BridgeService a second time (TelemetryBridge owns it).
         services.AddSingleton<IRaceStateStream>(sp => new BridgeRaceStateStream(sp.GetRequiredService<TelemetryBridge>().Service));
@@ -219,46 +182,8 @@ public static class CompositionRoot
             sp.GetRequiredService<TimeProvider>(),
             sp.GetRequiredService<ILogger<VoiceGenService>>()));
 
-        // The supervisor needs a located install, which onboarding may provide only later, so it is created on demand.
-        services.AddSingleton<Func<CrewChiefInstall, CrewChiefSession>>(sp => install =>
-        {
-            var processHost = sp.GetRequiredService<IProcessHost>();
-            var bridge = sp.GetRequiredService<TelemetryBridge>();
-            var profiles = sp.GetRequiredService<ProfileStore>();
-
-            // CrewChief is the spotter only: shared memory on (radio log, heartbeat), MQTT off, the game allowed.
-            List<IPreLaunchStep> steps =
-            [
-                new ProfileLaunchStep(profiles),
-                new SpotterLaunchStep(profiles, sp.GetRequiredService<ControllerDataStore>(), sp.GetRequiredService<AppSettingsStore>()),
-            ];
-            IHeartbeatSource heartbeat = NullHeartbeatSource.Instance;
-            if (bridge.IsStarted)
-            {
-                heartbeat = bridge.Service;
-            }
-            else
-            {
-                sp.GetRequiredService<ILogger<TelemetryBridge>>().LogWarning(
-                    "Supervisor created without the telemetry bridge: no heartbeat");
-            }
-
-            var supervisor = new CrewChiefSupervisor(
-                new CrewChiefLauncher(processHost, install),
-                processHost,
-                install,
-                new WatchdogPolicy(),
-                steps,
-                heartbeat,
-                sp.GetRequiredService<AppSettingsStore>(),
-                sp.GetRequiredService<IClock>());
-            var updater = new UpdateInstaller(sp.GetRequiredService<HttpClient>(), processHost, supervisor);
-            return new CrewChiefSession(supervisor, updater);
-        });
-
         services.AddSingleton<AppState>();
         services.AddSingleton<Texts>();
-        services.AddSingleton<WindowActivation>();
         // The main window attaches itself to it when created (after the container is built).
         services.AddSingleton<WindowChromeService>();
         services.AddSingleton<IWindowChrome>(sp => sp.GetRequiredService<WindowChromeService>());

@@ -10,7 +10,7 @@ public sealed class SessionReplayer(IClock? clock = null)
 {
     private readonly IClock _clock = clock ?? new SystemClock();
 
-    /// <summary>CrewChief MQTT events the last replay skipped (recordings made before SimHub).</summary>
+    /// <summary>CrewChief events the last replay skipped (MQTT from before SimHub, shared memory from before PitChief dropped CrewChief).</summary>
     public int SkippedLegacy { get; private set; }
 
     /// <summary>
@@ -76,15 +76,15 @@ public sealed class SessionReplayer(IClock? clock = null)
                 continue;
             }
 
-            if (ev.Kind == RecordedEvent.MqttKind)
+            if (ev.Kind is RecordedEvent.MqttKind or RecordedEvent.SharedMemoryKind)
             {
-                // CrewChief MQTT telemetry from before SimHub: nothing reads it any more.
+                // CrewChief data from older recordings: nothing reads it any more.
                 SkippedLegacy++;
                 continue;
             }
 
-            if (!Deliver(ev, target)) break;
-            count++;
+            // An unknown kind: a file from a newer PitChief, or a damaged one.
+            break;
         }
 
         if (gameData is not null)
@@ -94,25 +94,6 @@ public sealed class SessionReplayer(IClock? clock = null)
         }
 
         return count;
-    }
-
-    private bool Deliver(RecordedEvent ev, IBridgeInput target)
-    {
-        try
-        {
-            switch (ev.Kind)
-            {
-                case RecordedEvent.SharedMemoryKind:
-                    target.OnSharedMemory(RecordedEvent.DeserializeSnapshot(ev.Payload));
-                    return true;
-                default:
-                    return false;
-            }
-        }
-        catch (JsonException)
-        {
-            return false;
-        }
     }
 
     private static bool TryParse(string line, out RecordedEvent ev)

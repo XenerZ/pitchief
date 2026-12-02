@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using PitChief.Bridge;
-using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core;
 using PitChief.Tests.Fakes;
@@ -13,32 +12,19 @@ public sealed class BridgeServiceTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
-    private sealed class FakeSharedMemory : ISharedMemorySource
-    {
-        public CrewChiefSharedSnapshot? Snapshot { get; set; }
-        public CrewChiefSharedSnapshot? TryRead() => Snapshot;
-    }
-
     private sealed class Rig
     {
         public Rig(IClock? clock = null)
         {
             Clock = clock ?? new FakeClock();
-            Radio = new RadioLog();
-            Service = new BridgeService(Shm, new RaceStateBuilder(Clock, new FuelStrategy()), Radio, Clock, Source);
+            Service = new BridgeService(new RaceStateBuilder(Clock, new FuelStrategy()), Clock, Source);
         }
 
         public IClock Clock { get; }
         public FakeClock Fake => (FakeClock)Clock;
         public FakeSimDataSource Source { get; } = new();
-        public FakeSharedMemory Shm { get; } = new();
-        public RadioLog Radio { get; }
         public BridgeService Service { get; }
     }
-
-
-    private static CrewChiefSharedSnapshot Snapshot(int status = 2, long ticks = 10, params SharedPhrase[] phrases) =>
-        new(status, 40, ticks, 0, phrases, false);
 
     [Fact]
     public void Subscriber_with_10Hz_gets_at_most_10_states_per_second()
@@ -196,26 +182,6 @@ public sealed class BridgeServiceTests
     }
 
     [Fact]
-    public void Shared_memory_snapshots_feed_radio_log_and_state()
-    {
-        var rig = new Rig();
-        var states = new List<RaceState>();
-        using var _ = rig.Service.Subscribe(states.Add, 0);
-        var phrase = new SharedPhrase(0, new DateTimeOffset(2026, 10, 30, 12, 0, 5, TimeSpan.Zero), "Jim (default)",
-            "box this lap", PhraseVoice.Chief);
-        var snapshot = Snapshot(2, 77, phrase);
-
-        rig.Service.OnSharedMemory(snapshot);
-        Assert.Empty(rig.Radio.Entries);
-        rig.Service.ProcessPending();
-
-        Assert.Equal("box this lap", Assert.Single(rig.Radio.Entries).Text);
-        Assert.Same(snapshot, rig.Service.Current.CrewChief);
-        Assert.Same(snapshot, Assert.Single(states).CrewChief);
-        Assert.Equal(77, rig.Service.Stats.LastTickCount);
-    }
-
-    [Fact]
     public void Simhub_data_updates_state_and_stats()
     {
         var rig = new Rig();
@@ -236,7 +202,7 @@ public sealed class BridgeServiceTests
     }
 
     [Fact]
-    public void In_session_expiry_is_published_on_the_next_shared_memory_poll()
+    public void In_session_expiry_is_published_on_the_next_tick()
     {
         var rig = new Rig();
         var states = new List<RaceState>();
@@ -246,12 +212,12 @@ public sealed class BridgeServiceTests
         rig.Service.ProcessPending();
         Assert.True(Assert.Single(states).InSession);
 
-        rig.Service.OnSharedMemory(null);
+        rig.Service.Tick();
         rig.Service.ProcessPending();
         Assert.Single(states);
 
         rig.Fake.Advance(TimeSpan.FromSeconds(3));
-        rig.Service.OnSharedMemory(null);
+        rig.Service.Tick();
         rig.Service.ProcessPending();
 
         Assert.Equal(2, states.Count);
@@ -292,7 +258,7 @@ public sealed class BridgeServiceTests
         await rig.Service.DisposeAsync();
 
         rig.Service.OnSimHub(SimHubJson.Game(1), null, rig.Clock.UtcNow);
-        rig.Service.OnSharedMemory(Snapshot());
+        rig.Service.Tick();
         rig.Service.ProcessPending();
 
         Assert.Same(RaceState.Empty, rig.Service.Current);
@@ -325,21 +291,25 @@ public sealed class BridgeServiceTests
     }
 
     [Fact]
-    public async Task Start_polls_shared_memory_into_heartbeat_and_radio_log()
+    public async Task Started_bridge_publishes_the_end_of_a_session_without_new_input()
     {
-        var rig = new Rig(new SystemClock());
+        var rig = new Rig();
         await using var service = rig.Service;
-        var phrase = new SharedPhrase(0, DateTimeOffset.UtcNow, "Jim (default)", "gap ahead", PhraseVoice.Chief);
-        rig.Shm.Snapshot = Snapshot(2, 123, phrase);
-        var seen = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var _ = service.Subscribe(s => { if (s.CrewChief is not null) seen.TrySetResult(); }, 0);
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = false;
+        using var _ = service.Subscribe(s =>
+        {
+            if (s.InSession) started = true;
+            else if (started) ended.TrySetResult();
+        }, 0);
 
         await service.StartAsync(CancellationToken.None);
-        await seen.Task.WaitAsync(Timeout);
+        rig.Source.Raise(SimHubJson.Game(1), null, rig.Clock.UtcNow);
+        var deadline = DateTime.UtcNow + Timeout;
+        while (!Volatile.Read(ref started) && DateTime.UtcNow < deadline) await Task.Delay(10);
+        rig.Fake.Advance(TimeSpan.FromSeconds(3));
 
-        Assert.Equal(123, service.TickCount);
-        Assert.True(service.TickExpected);
-        Assert.Equal("gap ahead", Assert.Single(rig.Radio.Entries).Text);
+        await ended.Task.WaitAsync(Timeout);
     }
 
     [Fact]

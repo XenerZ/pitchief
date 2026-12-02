@@ -2,7 +2,6 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
-using PitChief.Bridge.Spotter;
 using PitChief.Core;
 
 namespace PitChief.Bridge.Recording;
@@ -85,12 +84,6 @@ public sealed class SessionRecorder : IBridgeInput, IAsyncDisposable
         if (writer is null) return;
         run?.Channel.Writer.TryComplete();
         await writer.ConfigureAwait(false);
-    }
-
-    public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot)
-    {
-        if (_active is not { } run) return;
-        Enqueue(run, RecordedEvent.SharedMemoryKind, null, RecordedEvent.SerializeSnapshot(snapshot));
     }
 
     public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt)

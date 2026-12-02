@@ -203,7 +203,6 @@ public class LapRecorderTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.False(lap.Valid);
     }
 
-
     [Fact]
     public void Session_change_discards_current_lap()
     {

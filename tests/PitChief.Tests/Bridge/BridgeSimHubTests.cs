@@ -1,7 +1,6 @@
 using System.IO.Compression;
 using PitChief.Bridge;
 using PitChief.Bridge.Recording;
-using PitChief.Bridge.Spotter;
 using PitChief.Bridge.State;
 using PitChief.Core.Race;
 using PitChief.Tests.Fakes;
@@ -23,8 +22,7 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
     public BridgeSimHubTests()
     {
         Directory.CreateDirectory(_folder);
-        _service = new BridgeService(new NullShm(), new RaceStateBuilder(_clock, new FuelStrategy()),
-            new RadioLog(), _clock, _source);
+        _service = new BridgeService(new RaceStateBuilder(_clock, new FuelStrategy()), _clock, _source);
     }
 
     public async ValueTask DisposeAsync()
@@ -33,17 +31,9 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
         Directory.Delete(_folder, recursive: true);
     }
 
-    private sealed class NullShm : ISharedMemorySource
-    {
-        public CrewChiefSharedSnapshot? TryRead() => null;
-    }
-
     private sealed class Sink : IBridgeInput
     {
         public List<(string Game, string? Field)> SimHub { get; } = [];
-
-
-        public void OnSharedMemory(CrewChiefSharedSnapshot? snapshot) { }
 
         public void OnSimHub(string gameData, string? leaderboard, DateTimeOffset receivedAt) => SimHub.Add((gameData, leaderboard));
     }
@@ -97,14 +87,13 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task Recording_round_trips_simhub_and_shm_events()
+    public async Task Recording_round_trips_simhub_events()
     {
         var path = Path.Combine(_folder, "r.pcrec");
         await using (var recorder = new SessionRecorder(_clock))
         {
             await recorder.StartAsync(path);
             recorder.OnSimHub(Game, Field, _clock.UtcNow);
-            recorder.OnSharedMemory(null);
             recorder.OnSimHub(Game, null, _clock.UtcNow);
             await recorder.StopAsync();
         }
@@ -112,12 +101,12 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
         var sink = new Sink();
         var count = await new SessionReplayer().ReplayAsync(path, sink, 0, CancellationToken.None);
 
-        Assert.Equal(3, count);
+        Assert.Equal(2, count);
         Assert.Equal([(Game, (string?)Field), (Game, null)], sink.SimHub);
     }
 
     [Fact]
-    public async Task Legacy_mqtt_events_are_skipped_and_counted()
+    public async Task Legacy_crewchief_events_are_skipped_and_counted()
     {
         // A recording from before SimHub: CrewChief MQTT telemetry next to shared memory.
         var path = Path.Combine(_folder, "old.pcrec");
@@ -129,8 +118,8 @@ public sealed class BridgeSimHubTests : IAsyncDisposable
         }
 
         var replayer = new SessionReplayer();
-        Assert.Equal(1, await replayer.ReplayAsync(path, new Sink(), 0, CancellationToken.None));
-        Assert.Equal(2, replayer.SkippedLegacy);
+        Assert.Equal(0, await replayer.ReplayAsync(path, new Sink(), 0, CancellationToken.None));
+        Assert.Equal(3, replayer.SkippedLegacy);
     }
 
     [Fact]
