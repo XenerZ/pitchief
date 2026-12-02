@@ -12,6 +12,8 @@
     <AssemblyName>PitChief</AssemblyName>
     <!-- Required by the LibraryImport source generator (dwmapi/user32 calls of the custom window frame). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The PitChief mark (assets/brand, made by tools/brand/render-icons.ps1): Explorer, taskbar pins, shortcuts. -->
+    <ApplicationIcon>..\..\assets\brand\pitchief.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <!-- WPF and WinForms both define Application, MessageBox, ...; WinForms is used only for the tray icon. -->
@@ -40,5 +42,7 @@
     <!-- The radio's recorded voice packs (assets/voice/<language>/), next to PitChief.exe in voice/<language>/. -->
     <None Include="..\..\assets\voice\pl\**" LinkBase="voice\pl" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\voice\en\**" LinkBase="voice\en" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The same icon for the window and the tray (AppIcon), every size in one file. -->
+    <EmbeddedResource Include="..\..\assets\brand\pitchief.ico" LogicalName="PitChief.Host.pitchief.ico" />
   </ItemGroup>
 </Project>
