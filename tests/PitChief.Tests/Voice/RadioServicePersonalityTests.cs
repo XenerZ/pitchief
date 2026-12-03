@@ -202,13 +202,53 @@ public sealed class RadioServicePersonalityTests : IDisposable
         _random = 0.5;
         var first = OwnVoice("Pierwszy", Chattiness.Often, [Aside("jeden")]);
         var second = OwnVoice("Drugi", Chattiness.Often, [Aside("dwa")]);
+        _settings.Save(_settings.Load() with { ActiveVoice = first.Id });
         var service = Service();
         InSession(service);
 
+        _settings.Save(_settings.Load() with { ActiveVoice = second.Id });
+        service.Reload();
         _time.Advance(TimeSpan.FromSeconds(63));
         await service.StepAsync(CancellationToken.None);
 
         Assert.True(PlayedOwn(second));
         Assert.False(PlayedOwn(first));
+    }
+
+    [Fact]
+    public async Task An_own_phrase_queued_when_the_voice_changes_is_dropped()
+    {
+        // Review I3: ids are numbered per voice, so custom/1 of the old voice would be said as custom/1 of the new one.
+        var first = OwnVoice("Pierwszy", Chattiness.Often, [FollowUp(PhraseMoment.PersonalBest)]);
+        var second = OwnVoice("Drugi", Chattiness.Often, [Aside("dwa")]);
+        _settings.Save(_settings.Load() with { ActiveVoice = first.Id });
+        var service = Service();
+        service.Queue.Enqueue(Call(PhraseIds.EngBestLap));
+        await service.StepAsync(CancellationToken.None);   // the follow-up custom/1 of the first voice waits now
+
+        _settings.Save(_settings.Load() with { ActiveVoice = second.Id });
+        service.Reload();
+        service.Calm = true;
+        await service.StepAsync(CancellationToken.None);
+
+        Assert.False(PlayedOwn(second));
+        Assert.False(PlayedOwn(first));
+    }
+
+    [Fact]
+    public async Task An_edited_phrase_is_not_said_with_its_old_recording()
+    {
+        // Review I1: the radio kept the old recording in memory until the new one was generated.
+        _random = 0.5;
+        var voice = OwnVoice("Ja", Chattiness.Often, [Aside("stare")]);
+        var service = Service();
+        InSession(service);
+
+        _voices.SavePhrases(voice.Id, Chattiness.Often, [voice.CustomPhrases[0] with { Text = "nowe" }]);
+        service.NotifyPackChanged();
+        _time.Advance(TimeSpan.FromSeconds(63));
+        await service.StepAsync(CancellationToken.None);
+
+        Assert.False(PlayedOwn(voice));
     }
 }

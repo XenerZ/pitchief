@@ -147,6 +147,7 @@ public sealed class VoiceGenService(
             .Concat(Directory.Exists(folder) ? Directory.EnumerateDirectories(folder).Select(Path.GetFileName).OfType<string>() : [])
             .Distinct(StringComparer.Ordinal);
         foreach (var language in languages) Enqueue(voiceId, language);
+        if (settings.Load().ActiveVoice == voiceId) radio.NotifyPackChanged();   // edited phrases lost their old recordings
         Raise();
         return voice;
     }

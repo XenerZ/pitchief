@@ -49,6 +49,13 @@ public sealed class RadioQueue
         lock (_gate) return _calls.Any(c => c.Priority > playing);
     }
 
+    /// <summary>Drops every waiting call that matches (e.g. the old voice's own phrases when the voice changes).</summary>
+    public void RemoveWhere(Func<RadioCall, bool> match)
+    {
+        ArgumentNullException.ThrowIfNull(match);
+        lock (_gate) _calls.RemoveAll(c => match(c));
+    }
+
     public void Clear()
     {
         lock (_gate) _calls.Clear();

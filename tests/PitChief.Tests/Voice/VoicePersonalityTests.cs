@@ -98,6 +98,16 @@ public sealed class VoicePersonalityTests
     }
 
     [Fact]
+    public void A_handed_out_phrase_reserves_the_gap_before_it_is_said()
+    {
+        // Review I2: two follow-ups queued back to back used to play one after the other.
+        var personality = Personality(Chattiness.Often, FollowUp(1, PhraseMoment.Finish), FollowUp(2, PhraseMoment.PersonalBest));
+
+        Assert.NotNull(personality.AfterSaid(Said(PhraseIds.EngChequered)));
+        Assert.Null(personality.AfterSaid(Said(PhraseIds.EngBestLap)));
+    }
+
+    [Fact]
     public void No_follow_up_within_the_minimum_gap()
     {
         var personality = Personality(Chattiness.Often, FollowUp(1, PhraseMoment.PersonalBest));

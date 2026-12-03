@@ -70,6 +70,7 @@ public sealed class VoicePersonality(Func<double> random, TimeProvider time)
             if (candidates.Count == 0 || random() >= _rules.FollowUpChance) return null;
             var pick = Pick(candidates, _lastFollowUp);
             _lastFollowUp = pick.Id;
+            _lastOwn = now;   // the gap starts when a phrase is handed out, so two queued ones cannot play back to back
             return Own(pick, now);
         }
     }
@@ -86,11 +87,12 @@ public sealed class VoicePersonality(Func<double> random, TimeProvider time)
             if (candidates.Count == 0) return null;
             var pick = Pick(candidates, _lastAside);
             _lastAside = pick.Id;
+            _lastOwn = now;
             return Own(pick, now);
         }
     }
 
-    /// <summary>The radio said an own phrase: the minimum gap counts from now.</summary>
+    /// <summary>The radio finished saying an own phrase: the minimum gap counts from now (it already ran from the hand-out).</summary>
     public void Said(RadioCall call)
     {
         ArgumentNullException.ThrowIfNull(call);

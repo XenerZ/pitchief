@@ -133,6 +133,8 @@ public sealed class RadioService(
         var key = voice is null ? null : voice.Id + "/" + language;
         if (force || key != _activeKey)
         {
+            // Own phrases are numbered per voice: one still waiting belongs to the voice that is going away.
+            if (key != _activeKey) Queue.RemoveWhere(VoicePersonality.IsOwn);
             _activeKey = key;
             _active = voice is not null && voices.HasPack(voice.Id, language) ? PhrasePack.Load(voices.PackFolder(voice.Id, language), logger) : null;
         }

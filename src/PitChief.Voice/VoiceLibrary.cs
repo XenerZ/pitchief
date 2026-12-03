@@ -125,8 +125,9 @@ public sealed class VoiceLibrary(string voicesFolder, string builtInFolder, Time
             saved.Add(phrase with { Id = phraseId, Text = text, Moments = moments });
         }
 
-        var kept = saved.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        foreach (var removed in voice.CustomPhrases.Where(p => !kept.Contains(p.Id))) RemoveRecordings(id, removed.Id);
+        // A removed phrase, and an edited one: its old recording must never answer for the new text (it is generated again).
+        var now = saved.ToDictionary(p => p.Id, p => p.Text, StringComparer.Ordinal);
+        foreach (var old in voice.CustomPhrases.Where(p => !now.TryGetValue(p.Id, out var text) || text != p.Text)) RemoveRecordings(id, old.Id);
 
         var updated = voice with { Chattiness = chattiness, CustomPhrases = saved, NextPhraseNumber = next };
         var file = Path.Combine(VoiceFolder(id), VoiceFile);

@@ -129,6 +129,29 @@ public sealed class CustomPhrasesTests : IDisposable
     }
 
     [Fact]
+    public void Editing_a_phrase_removes_its_old_recording()
+    {
+        var voice = Voice();
+        var saved = _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("jeden"), Aside("dwa")]);
+        var pack = _voices.PackFolder(voice.Id, "pl");
+        Directory.CreateDirectory(pack);
+        File.WriteAllBytes(Path.Combine(pack, "custom__1__1.wav"), VoicePackFolder.SilentWav());
+        File.WriteAllBytes(Path.Combine(pack, "custom__2__1.wav"), VoicePackFolder.SilentWav());
+        File.WriteAllText(Path.Combine(pack, "phrases.json"), """
+            { "version": 1, "phrases": [
+              { "id": "custom/1", "text": "jeden", "file": "custom__1__1.wav" },
+              { "id": "custom/2", "text": "dwa", "file": "custom__2__1.wav" } ] }
+            """);
+
+        _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [saved.CustomPhrases[0] with { Text = "  jeden i pół " }, saved.CustomPhrases[1] with { Text = " dwa " }]);
+
+        Assert.False(File.Exists(Path.Combine(pack, "custom__1__1.wav")));
+        Assert.True(File.Exists(Path.Combine(pack, "custom__2__1.wav")));   // the same text, only spaces around it
+        var ids = JsonNode.Parse(File.ReadAllText(Path.Combine(pack, "phrases.json")))!["phrases"]!.AsArray().Select(p => (string?)p!["id"]);
+        Assert.Equal(["custom/2"], ids);
+    }
+
+    [Fact]
     public void The_built_in_voice_has_no_phrases()
     {
         Assert.Throws<InvalidOperationException>(() => _voices.SavePhrases(VoiceInfo.BuiltInId, Chattiness.Often, [Aside("nie")]));
