@@ -14,7 +14,7 @@ public sealed class VoiceGenStoppedException(string message) : Exception(message
 
 /// <summary>
 /// Generates one voice pack (one voice, one language) phrase by phrase: the rules' phrases first, then the rest of
-/// the catalogue. Every recording is trimmed (<see cref="SpeechTrim"/>) and listed in the pack's manifest, which is
+/// the catalogue, with the voice's own phrases (S4a3) between the two. Every recording is trimmed (<see cref="SpeechTrim"/>) and listed in the pack's manifest, which is
 /// written atomically every <see cref="ManifestEvery"/> recordings and at the end; a resumed job skips recordings whose
 /// hash (text, voice, settings) is in the manifest with their file.
 /// </summary>
@@ -26,14 +26,18 @@ public sealed class VoiceGenJob(
     string voiceId,
     string language,
     TimeProvider time,
-    ILogger logger)
+    ILogger logger,
+    IReadOnlyList<(string Id, string Text)>? extra = null)
 {
     public const int ManifestEvery = 10;
     public const int MaxFailuresInARow = 20;
     public const int SampleRate = 24000;
     private static readonly string Settings = $"{ChatterboxEngine.Temperature:0.0}/{ChatterboxEngine.Cfg:0.0}".Replace(',', '.');
 
-    /// <summary>The phrases in generation order: every variant of the rules' ids first, then the rest, list order kept.</summary>
+    /// <summary>
+    /// The phrases in generation order: every variant of the rules' ids first, then the voice's own phrases (variant 1
+    /// each), then the rest of the list, list order kept.
+    /// </summary>
     public IReadOnlyList<(string Id, int Variant, string Text)> Order()
     {
         var variants = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -45,7 +49,8 @@ public sealed class VoiceGenJob(
         }
 
         var rules = PhraseCatalog.RequiredIds().ToHashSet(StringComparer.Ordinal);
-        return [.. all.Where(p => rules.Contains(p.Id)), .. all.Where(p => !rules.Contains(p.Id))];
+        var own = (extra ?? []).Select(p => (p.Id, 1, p.Text));
+        return [.. all.Where(p => rules.Contains(p.Id)), .. own, .. all.Where(p => !rules.Contains(p.Id))];
     }
 
     public async Task RunAsync(Func<CancellationToken, Task> waitWhilePaused, IProgress<VoiceGenProgress> progress, CancellationToken ct)

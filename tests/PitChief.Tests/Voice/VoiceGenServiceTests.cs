@@ -337,4 +337,60 @@ public sealed class VoiceGenServiceTests : IAsyncDisposable
         Assert.Contains("disk", service.StateOf(voice.Id, "pl").Error, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(_engine.Said);
     }
+
+    private static CustomPhrase Aside(string text, string language = "pl") => new("", text, CustomPhraseKind.Aside, [], language);
+
+    [Fact]
+    public async Task Saving_phrases_queues_the_voice_even_when_its_pack_is_done()
+    {
+        var voice = Voice();
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "done");
+        _engine.Said.Clear();
+
+        await service.SavePhrasesAsync(voice.Id, Chattiness.Often, [Aside("Pyszności!")]);
+
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "done" && _engine.Said.Count > 0);
+        Assert.Equal(["Pyszności!"], _engine.Said);
+        Assert.Equal(Chattiness.Often, _voices.Find(voice.Id)!.Chattiness);
+    }
+
+    [Fact]
+    public async Task Saving_phrases_while_the_voice_generates_restarts_the_job_with_them()
+    {
+        var voice = Voice();
+        var service = Service();
+        Task? saving = null;
+        _engine.BeforeSay = n =>
+        {
+            // Once: the cancelled phrase is not counted, so the restarted job sees n == 1 again.
+            if (n == 1 && saving is null) saving = service.SavePhrasesAsync(voice.Id, Chattiness.Sometimes, [Aside("Pyszności!")]);
+        };
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => saving is not null);
+        await saving!;
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "done");
+
+        Assert.Contains("Pyszności!", _engine.Said);
+        Assert.True(File.Exists(Path.Combine(_voices.PackFolder(voice.Id, "pl"), "custom__1__1.wav")));
+    }
+
+    [Fact]
+    public async Task Only_the_phrases_of_the_jobs_language_are_generated()
+    {
+        var voice = Voice();
+        _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("Pyszności!"), Aside("Delicious!", "en")]);
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "done");
+
+        Assert.Contains("Pyszności!", _engine.Said);
+        Assert.DoesNotContain("Delicious!", _engine.Said);
+    }
 }

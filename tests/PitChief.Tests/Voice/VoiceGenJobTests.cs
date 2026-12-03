@@ -44,10 +44,11 @@ public sealed class VoiceGenJobTests : IDisposable
         }
     }
 
-    private VoiceGenJob Job() => new(_engine, Path.Combine(_root, "sample.wav"), _list, _pack, "ja-1a2b", "pl", TimeProvider.System, _log);
+    private VoiceGenJob Job(IReadOnlyList<(string Id, string Text)>? extra = null)
+        => new(_engine, Path.Combine(_root, "sample.wav"), _list, _pack, "ja-1a2b", "pl", TimeProvider.System, _log, extra);
 
-    private Task RunAsync(CancellationToken ct = default, Func<CancellationToken, Task>? wait = null)
-        => Job().RunAsync(wait ?? (_ => Task.CompletedTask), new SyncProgress(_progress), ct);
+    private Task RunAsync(CancellationToken ct = default, Func<CancellationToken, Task>? wait = null, IReadOnlyList<(string Id, string Text)>? extra = null)
+        => Job(extra).RunAsync(wait ?? (_ => Task.CompletedTask), new SyncProgress(_progress), ct);
 
     private JsonArray Manifest() => JsonNode.Parse(File.ReadAllText(Path.Combine(_pack, PhrasePack.ManifestFile)))!["phrases"]!.AsArray();
 
@@ -176,5 +177,27 @@ public sealed class VoiceGenJobTests : IDisposable
         });
 
         Assert.Equal(6, waits);
+    }
+
+    [Fact]
+    public void Own_phrases_come_right_after_the_rule_phrases()
+    {
+        var order = Job([("custom/1", "Pyszności!"), ("custom/2", "A teraz rozmaryn.")]).Order();
+
+        Assert.Equal(["lewa", "z lewej", "czysto", "jeden przecinek dwa", "Pyszności!", "A teraz rozmaryn.", "okej", "zrozumiałem"], order.Select(o => o.Text));
+        Assert.Equal(("custom/1", 1), (order[4].Id, order[4].Variant));
+    }
+
+    [Fact]
+    public async Task An_edited_phrase_is_generated_again_and_an_unchanged_one_is_not()
+    {
+        await RunAsync(extra: [("custom/1", "Pyszności!"), ("custom/2", "Rozmaryn.")]);
+        Assert.Equal(8, Manifest().Count);
+        _engine.Said.Clear();
+
+        await RunAsync(extra: [("custom/1", "Wyśmienicie!"), ("custom/2", "Rozmaryn.")]);
+
+        Assert.Equal(["Wyśmienicie!"], _engine.Said);
+        Assert.Equal("Wyśmienicie!", (string?)Manifest().Single(p => (string?)p!["id"] == "custom/1")!["text"]);
     }
 }

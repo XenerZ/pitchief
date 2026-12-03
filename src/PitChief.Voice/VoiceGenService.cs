@@ -129,6 +129,28 @@ public sealed class VoiceGenService(
         return voice;
     }
 
+    /// <summary>
+    /// Saves a voice's own phrases and chattiness (<see cref="VoiceLibrary.SavePhrases"/>) and generates what changed:
+    /// a running job of that voice starts over (finished recordings are skipped by their hash), and every language
+    /// that has phrases or a pack is queued again.
+    /// </summary>
+    /// <exception cref="ArgumentException">A phrase is refused (see <see cref="VoiceLibrary.SavePhrases"/>).</exception>
+    public async Task<VoiceInfo> SavePhrasesAsync(string voiceId, Chattiness chattiness, IReadOnlyList<CustomPhrase> phrases)
+    {
+        var voice = voices.SavePhrases(voiceId, chattiness, phrases);
+        Running? running;
+        lock (_gate) running = _running?.Job.VoiceId == voiceId ? _running : null;
+        if (running is not null) await running.Cancel.CancelAsync().ConfigureAwait(false);   // it stays queued and starts over
+
+        var folder = voices.VoiceFolder(voiceId);
+        var languages = voice.CustomPhrases.Select(p => p.Language)
+            .Concat(Directory.Exists(folder) ? Directory.EnumerateDirectories(folder).Select(Path.GetFileName).OfType<string>() : [])
+            .Distinct(StringComparer.Ordinal);
+        foreach (var language in languages) Enqueue(voiceId, language);
+        Raise();
+        return voice;
+    }
+
     /// <summary>Queues the pack of a voice in a language (nothing when it is already queued or paused).</summary>
     public void Enqueue(string voiceId, string language)
     {
@@ -294,7 +316,8 @@ public sealed class VoiceGenService(
                 voice.Id,
                 job.Language,
                 time,
-                logger);
+                logger,
+                [.. voice.CustomPhrases.Where(p => p.Language == job.Language).Select(p => (p.Id, p.Text))]);
             var progress = new Reporter(this, job);
             await generation.RunAsync(c => WaitWhileInSessionAsync(job, c), progress, cancel.Token).ConfigureAwait(false);
             if (IsActive(job)) radio.NotifyPackChanged();
