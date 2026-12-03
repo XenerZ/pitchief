@@ -252,6 +252,15 @@ public sealed class RadioService(
         return true;
     }
 
+    /// <summary>Plays one recording of a voice (the phrases editor's ▶) on the chosen output; false when it is missing or could not play.</summary>
+    public async Task<bool> PreviewAsync(string voiceId, string phraseId, string language, CancellationToken ct)
+    {
+        var file = Path.Combine(voices.PackFolder(voiceId, language), PhrasePack.FileName(phraseId, 1));
+        if (!File.Exists(file)) return false;
+        _audioDownUntil = null;
+        return await PlayAsync(file, _settings, ct).ConfigureAwait(false);
+    }
+
     private async Task<bool> PlayAsync(string file, AppSettings settings, CancellationToken ct)
     {
         try

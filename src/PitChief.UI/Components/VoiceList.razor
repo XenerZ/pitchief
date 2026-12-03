@@ -65,7 +65,13 @@
                     {
                         <button class="ghost voice-delete" @onclick="() => _deleting = voice.Id">@T["VoiceDelete"]</button>
                     }
+                    <button class="ghost voice-phrases" aria-expanded="@(_phrasesOpen == voice.Id ? "true" : "false")"
+                            @onclick="() => _phrasesOpen = _phrasesOpen == voice.Id ? null : voice.Id">@T["PhrasesButton"]</button>
                 </div>
+                @if (_phrasesOpen == voice.Id)
+                {
+                    <CustomPhrasesEditor VoiceId="@voice.Id" />
+                }
             }
         </li>
     }
@@ -77,6 +83,7 @@
 
 @code {
     private string? _deleting;
+    private string? _phrasesOpen;   // the voice whose own phrases are open
     private string? _error;
 
     protected override void OnInitialized()

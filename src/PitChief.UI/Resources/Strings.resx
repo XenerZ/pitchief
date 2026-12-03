@@ -1012,4 +1012,103 @@
   <data name="AddVoiceError" xml:space="preserve">
     <value>The voice was not added: {0}</value>
   </data>
+  <data name="PhrasesButton" xml:space="preserve">
+    <value>Own phrases</value>
+  </data>
+  <data name="PhrasesHint" xml:space="preserve">
+    <value>A follow-up comes after a chosen moment, an aside in a quiet moment of a session. Chattiness decides how often.</value>
+  </data>
+  <data name="PhrasesChattiness" xml:space="preserve">
+    <value>Chattiness</value>
+  </data>
+  <data name="Chattiness_off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Chattiness_rarely" xml:space="preserve">
+    <value>Rarely</value>
+  </data>
+  <data name="Chattiness_sometimes" xml:space="preserve">
+    <value>Sometimes</value>
+  </data>
+  <data name="Chattiness_often" xml:space="preserve">
+    <value>Often</value>
+  </data>
+  <data name="PhraseText" xml:space="preserve">
+    <value>Phrase text</value>
+  </data>
+  <data name="PhraseKind_followUp" xml:space="preserve">
+    <value>Follow-up</value>
+  </data>
+  <data name="PhraseKind_aside" xml:space="preserve">
+    <value>Aside</value>
+  </data>
+  <data name="Moment_raceStart" xml:space="preserve">
+    <value>Race start</value>
+  </data>
+  <data name="Moment_personalBest" xml:space="preserve">
+    <value>Personal best</value>
+  </data>
+  <data name="Moment_lastLap" xml:space="preserve">
+    <value>Last lap</value>
+  </data>
+  <data name="Moment_finish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="Moment_yellowFlag" xml:space="preserve">
+    <value>Yellow flag</value>
+  </data>
+  <data name="Moment_blueFlag" xml:space="preserve">
+    <value>Blue flag</value>
+  </data>
+  <data name="Moment_blackFlag" xml:space="preserve">
+    <value>Black flag</value>
+  </data>
+  <data name="Moment_lowFuel" xml:space="preserve">
+    <value>Low fuel</value>
+  </data>
+  <data name="Moment_clearAfterFight" xml:space="preserve">
+    <value>Clear after a fight</value>
+  </data>
+  <data name="Moment_positionGained" xml:space="preserve">
+    <value>Position gained</value>
+  </data>
+  <data name="Moment_positionLost" xml:space="preserve">
+    <value>Position lost</value>
+  </data>
+  <data name="PhrasesAdd" xml:space="preserve">
+    <value>Add phrase</value>
+  </data>
+  <data name="PhrasesSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="PhrasePlay" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="PhraseStateNew" xml:space="preserve">
+    <value>not saved</value>
+  </data>
+  <data name="PhraseStateReady" xml:space="preserve">
+    <value>ready</value>
+  </data>
+  <data name="PhraseStateWaiting" xml:space="preserve">
+    <value>waiting</value>
+  </data>
+  <data name="PhraseStateFailed" xml:space="preserve">
+    <value>error: {0}</value>
+  </data>
+  <data name="PhraseErrorEmpty" xml:space="preserve">
+    <value>A phrase cannot be empty.</value>
+  </data>
+  <data name="PhraseErrorTooLong" xml:space="preserve">
+    <value>A phrase can have at most 200 characters.</value>
+  </data>
+  <data name="PhraseErrorNoMoment" xml:space="preserve">
+    <value>A follow-up needs at least one moment.</value>
+  </data>
+  <data name="PhraseErrorTooMany" xml:space="preserve">
+    <value>At most 50 phrases.</value>
+  </data>
+  <data name="PhrasesSaveFailed" xml:space="preserve">
+    <value>Not saved: {0}</value>
+  </data>
 </root>

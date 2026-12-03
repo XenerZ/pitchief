@@ -855,3 +855,12 @@ button.key-a:hover, button.key-b:hover { border-color: var(--ink-3); }
 .add-voice .setting-text { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .add-voice > p { flex-basis: 100%; margin: 0; }
 .add-voice .consent { display: flex; align-items: flex-start; gap: 8px; }
+
+/* Settings → Voice → own phrases (S4a3). */
+.voice-row .phrases-editor { flex-basis: 100%; display: flex; flex-direction: column; gap: 10px; padding: 10px 0 4px 26px; }
+.phrases-editor .phrases-chattiness { display: flex; align-items: center; gap: 10px; }
+.phrase-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.phrase-row .phrase-text { flex: 1 1 260px; min-width: 0; }
+.phrase-row .phrase-moments { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.phrase-row .phrase-moment-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.phrase-row .phrase-state { margin-right: auto; }

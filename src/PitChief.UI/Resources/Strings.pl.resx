@@ -1012,4 +1012,103 @@
   <data name="AddVoiceError" xml:space="preserve">
     <value>Nie dodano głosu: {0}</value>
   </data>
+  <data name="PhrasesButton" xml:space="preserve">
+    <value>Własne frazy</value>
+  </data>
+  <data name="PhrasesHint" xml:space="preserve">
+    <value>Dopowiedzenie pada po wybranym momencie, wtrącenie w spokojnej chwili sesji. Jak często, decyduje gadatliwość.</value>
+  </data>
+  <data name="PhrasesChattiness" xml:space="preserve">
+    <value>Gadatliwość</value>
+  </data>
+  <data name="Chattiness_off" xml:space="preserve">
+    <value>Wyłączona</value>
+  </data>
+  <data name="Chattiness_rarely" xml:space="preserve">
+    <value>Rzadko</value>
+  </data>
+  <data name="Chattiness_sometimes" xml:space="preserve">
+    <value>Czasem</value>
+  </data>
+  <data name="Chattiness_often" xml:space="preserve">
+    <value>Często</value>
+  </data>
+  <data name="PhraseText" xml:space="preserve">
+    <value>Tekst frazy</value>
+  </data>
+  <data name="PhraseKind_followUp" xml:space="preserve">
+    <value>Dopowiedzenie</value>
+  </data>
+  <data name="PhraseKind_aside" xml:space="preserve">
+    <value>Wtrącenie</value>
+  </data>
+  <data name="Moment_raceStart" xml:space="preserve">
+    <value>Start wyścigu</value>
+  </data>
+  <data name="Moment_personalBest" xml:space="preserve">
+    <value>Najlepsze okrążenie</value>
+  </data>
+  <data name="Moment_lastLap" xml:space="preserve">
+    <value>Ostatnie okrążenie</value>
+  </data>
+  <data name="Moment_finish" xml:space="preserve">
+    <value>Meta</value>
+  </data>
+  <data name="Moment_yellowFlag" xml:space="preserve">
+    <value>Żółta flaga</value>
+  </data>
+  <data name="Moment_blueFlag" xml:space="preserve">
+    <value>Niebieska flaga</value>
+  </data>
+  <data name="Moment_blackFlag" xml:space="preserve">
+    <value>Czarna flaga</value>
+  </data>
+  <data name="Moment_lowFuel" xml:space="preserve">
+    <value>Mało paliwa</value>
+  </data>
+  <data name="Moment_clearAfterFight" xml:space="preserve">
+    <value>Czysto po walce</value>
+  </data>
+  <data name="Moment_positionGained" xml:space="preserve">
+    <value>Zyskana pozycja</value>
+  </data>
+  <data name="Moment_positionLost" xml:space="preserve">
+    <value>Stracona pozycja</value>
+  </data>
+  <data name="PhrasesAdd" xml:space="preserve">
+    <value>Dodaj frazę</value>
+  </data>
+  <data name="PhrasesSave" xml:space="preserve">
+    <value>Zapisz</value>
+  </data>
+  <data name="PhrasePlay" xml:space="preserve">
+    <value>Odsłuchaj</value>
+  </data>
+  <data name="PhraseStateNew" xml:space="preserve">
+    <value>niezapisana</value>
+  </data>
+  <data name="PhraseStateReady" xml:space="preserve">
+    <value>gotowa</value>
+  </data>
+  <data name="PhraseStateWaiting" xml:space="preserve">
+    <value>w kolejce</value>
+  </data>
+  <data name="PhraseStateFailed" xml:space="preserve">
+    <value>błąd: {0}</value>
+  </data>
+  <data name="PhraseErrorEmpty" xml:space="preserve">
+    <value>Fraza nie może być pusta.</value>
+  </data>
+  <data name="PhraseErrorTooLong" xml:space="preserve">
+    <value>Fraza może mieć najwyżej 200 znaków.</value>
+  </data>
+  <data name="PhraseErrorNoMoment" xml:space="preserve">
+    <value>Dopowiedzenie potrzebuje co najmniej jednego momentu.</value>
+  </data>
+  <data name="PhraseErrorTooMany" xml:space="preserve">
+    <value>Najwyżej 50 fraz.</value>
+  </data>
+  <data name="PhrasesSaveFailed" xml:space="preserve">
+    <value>Nie zapisano: {0}</value>
+  </data>
 </root>

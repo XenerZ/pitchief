@@ -1,0 +1,197 @@
+@* Settings → Voice: one own voice's phrases (S4a3) — chattiness (saved at once) and the list (saved with Save). *@
+@using System.Text.Json
+@using PitChief.Voice
+@implements IDisposable
+@inject VoiceLibrary Voices
+@inject VoiceGenService Generation
+@inject RadioService Radio
+@inject AppSettingsStore Settings
+@inject Texts T
+@inject ILogger<CustomPhrasesEditor> Logger
+
+@if (Voices.Find(VoiceId) is { } voice)
+{
+    <div id="phrases-@VoiceId" class="phrases-editor">
+        <p class="hint">@T["PhrasesHint"]</p>
+        <label class="setting-label phrases-chattiness">
+            @T["PhrasesChattiness"]
+            <select id="phrases-chattiness" @onchange="SaveChattiness">
+                @foreach (var level in Enum.GetValues<Chattiness>())
+                {
+                    <option value="@Key(level)" selected="@(level == voice.Chattiness)">@T["Chattiness_" + Key(level)]</option>
+                }
+            </select>
+        </label>
+
+        @foreach (var row in _rows)
+        {
+            <div class="phrase-row" @key="row">
+                <input class="phrase-text" type="text" maxlength="@(VoiceLibrary.MaxPhraseLength + 20)" aria-label="@T["PhraseText"]"
+                       value="@row.Text" @onchange="e => row.Text = e.Value?.ToString() ?? string.Empty" />
+                <select class="phrase-kind" @onchange="e => row.Kind = Enum.Parse<CustomPhraseKind>(e.Value?.ToString() ?? nameof(CustomPhraseKind.FollowUp), ignoreCase: true)">
+                    @foreach (var kind in Enum.GetValues<CustomPhraseKind>())
+                    {
+                        <option value="@Key(kind)" selected="@(kind == row.Kind)">@T["PhraseKind_" + Key(kind)]</option>
+                    }
+                </select>
+                @if (row.Kind == CustomPhraseKind.FollowUp)
+                {
+                    <div class="phrase-moments">
+                        @foreach (var moment in Enum.GetValues<PhraseMoment>())
+                        {
+                            <label class="phrase-moment-label">
+                                <input class="phrase-moment" type="checkbox" data-moment="@Key(moment)" checked="@row.Moments.Contains(moment)"
+                                       @onchange="e => Toggle(row, moment, e.Value is true)" />
+                                @T["Moment_" + Key(moment)]
+                            </label>
+                        }
+                    </div>
+                }
+                <span class="phrase-state hint">@StateText(voice, row)</span>
+                @if (Recorded(row) is not null)
+                {
+                    <button class="ghost phrase-play" @onclick="() => PlayAsync(row)" aria-label="@T["PhrasePlay"]">▶ @T["PhrasePlay"]</button>
+                }
+                <button class="ghost phrase-delete" @onclick="() => _rows.Remove(row)">@T["VoiceDelete"]</button>
+            </div>
+        }
+
+        <div class="actions">
+            <button id="phrases-add" class="ghost" disabled="@(_rows.Count >= VoiceLibrary.MaxPhrases)" @onclick="Add">@T["PhrasesAdd"]</button>
+            <button id="phrases-save" class="primary" disabled="@_saving" @onclick="SaveAsync">@T["PhrasesSave"]</button>
+        </div>
+        @if (_error is not null)
+        {
+            <p id="phrases-error" class="setting-error" role="alert">@_error</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string VoiceId { get; set; } = "";
+
+    private readonly List<Row> _rows = [];
+    private string? _error;
+    private bool _saving;
+
+    private sealed class Row
+    {
+        public string Id { get; set; } = "";
+        public string Text { get; set; } = "";
+        public CustomPhraseKind Kind { get; set; } = CustomPhraseKind.FollowUp;
+        public HashSet<PhraseMoment> Moments { get; } = [];
+        public string Language { get; set; } = "";
+    }
+
+    protected override void OnInitialized()
+    {
+        Load();
+        Generation.Changed += OnChanged;
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private static string Key<TEnum>(TEnum value) where TEnum : struct, Enum => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
+
+    private string RadioLanguage()
+    {
+        var settings = Settings.Load();
+        return settings.VoiceLanguage ?? settings.Language;
+    }
+
+    private void Load()
+    {
+        _rows.Clear();
+        foreach (var phrase in Voices.Find(VoiceId)?.CustomPhrases ?? [])
+        {
+            var row = new Row { Id = phrase.Id, Text = phrase.Text, Kind = phrase.Kind, Language = phrase.Language };
+            row.Moments.UnionWith(phrase.Moments);
+            _rows.Add(row);
+        }
+    }
+
+    private void Add() => _rows.Add(new Row { Language = RadioLanguage() });
+
+    private static void Toggle(Row row, PhraseMoment moment, bool on)
+    {
+        if (on) row.Moments.Add(moment);
+        else row.Moments.Remove(moment);
+    }
+
+    // The recording of a saved phrase, when it exists.
+    private string? Recorded(Row row)
+    {
+        if (row.Id.Length == 0) return null;
+        var file = Path.Combine(Voices.PackFolder(VoiceId, row.Language), PhrasePack.FileName(row.Id, 1));
+        return File.Exists(file) ? file : null;
+    }
+
+    private string StateText(VoiceInfo voice, Row row)
+    {
+        if (row.Id.Length == 0 || voice.CustomPhrases.FirstOrDefault(p => p.Id == row.Id) is not { } saved || saved.Text != row.Text.Trim())
+            return T["PhraseStateNew"];
+        if (Recorded(row) is not null) return T["PhraseStateReady"];
+        var state = Generation.StateOf(VoiceId, row.Language);
+        return state.Status == "failed" ? T.Format("PhraseStateFailed", state.Error) : T["PhraseStateWaiting"];
+    }
+
+    private string? Validate()
+    {
+        if (_rows.Count > VoiceLibrary.MaxPhrases) return T["PhraseErrorTooMany"];
+        foreach (var row in _rows)
+        {
+            var text = row.Text.Trim();
+            if (text.Length == 0) return T["PhraseErrorEmpty"];
+            if (text.Length > VoiceLibrary.MaxPhraseLength) return T["PhraseErrorTooLong"];
+            if (row.Kind == CustomPhraseKind.FollowUp && row.Moments.Count == 0) return T["PhraseErrorNoMoment"];
+        }
+
+        return null;
+    }
+
+    private IReadOnlyList<CustomPhrase> Phrases()
+        => [.. _rows.Select(r => new CustomPhrase(r.Id, r.Text, r.Kind, [.. r.Moments.Order()], r.Language))];
+
+    private async Task SaveAsync()
+    {
+        _error = Validate();
+        if (_error is not null || Voices.Find(VoiceId) is not { } voice) return;
+        _saving = true;
+        try
+        {
+            await Generation.SavePhrasesAsync(VoiceId, voice.Chattiness, Phrases());
+            Load();
+            Radio.Reload();   // the radio picks up the new list at once (recordings follow as they are generated)
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            Logger.LogWarning(e, "Could not save the phrases of {Voice}", VoiceId);
+            _error = T.Format("PhrasesSaveFailed", e.Message);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    // The level is saved at once, with the phrases as they were last saved (unsaved edits stay in the form). Nothing
+    // to generate, so the engine is not woken.
+    private void SaveChattiness(ChangeEventArgs e)
+    {
+        if (Voices.Find(VoiceId) is not { } voice || !Enum.TryParse<Chattiness>(e.Value?.ToString(), ignoreCase: true, out var level)) return;
+        try
+        {
+            Voices.SavePhrases(VoiceId, level, voice.CustomPhrases);
+            Radio.Reload();
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            Logger.LogWarning(ex, "Could not save the chattiness of {Voice}", VoiceId);
+            _error = T.Format("PhrasesSaveFailed", ex.Message);
+        }
+    }
+
+    private async Task PlayAsync(Row row) => await Radio.PreviewAsync(VoiceId, row.Id, row.Language, CancellationToken.None);
+
+    public void Dispose() => Generation.Changed -= OnChanged;
+}
