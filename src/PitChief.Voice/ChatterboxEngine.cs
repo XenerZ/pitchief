@@ -41,6 +41,7 @@ public sealed class ChatterboxEngine(IVoiceProcessFactory factory, string engine
     public static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(120);
 
     private IVoiceProcess? _process;
+    private long _nextId;
     private string? _sample;
 
     public string ScriptPath { get; init; } = Path.Combine(AppContext.BaseDirectory, "voicegen", "voicegen.py");
@@ -75,11 +76,19 @@ public sealed class ChatterboxEngine(IVoiceProcessFactory factory, string engine
 
     public async Task<double> LoadVoiceAsync(string sampleFile, CancellationToken ct)
     {
-        var reply = await AskAsync(new JsonObject { ["cmd"] = "voice", ["sample"] = sampleFile }, ct).ConfigureAwait(false)
-            ?? throw new VoiceEngineFailedException("The voice engine did not answer.");
-        if ((bool?)reply["ok"] != true) throw new VoiceSampleException((string?)reply["error"] ?? "The sample was refused.");
-        _sample = sampleFile;
-        return (double?)reply["seconds"] ?? 0;
+        for (var restarts = 0; ; restarts++)
+        {
+            if (await AskAsync(new JsonObject { ["cmd"] = "voice", ["sample"] = sampleFile }, ct).ConfigureAwait(false) is { } reply)
+            {
+                if ((bool?)reply["ok"] != true) throw new VoiceSampleException((string?)reply["error"] ?? "The sample was refused.");
+                _sample = sampleFile;
+                return (double?)reply["seconds"] ?? 0;
+            }
+
+            if (restarts == MaxRestarts) throw new VoiceEngineFailedException($"The voice engine failed {MaxRestarts} times in a row.");
+            logger.LogWarning("Voice engine crashed or did not answer while loading a voice; restarting");
+            await RestartAsync(ct).ConfigureAwait(false);
+        }
     }
 
     public async Task<SayResult> SayAsync(string text, string language, string outFile, CancellationToken ct)
@@ -116,22 +125,37 @@ public sealed class ChatterboxEngine(IVoiceProcessFactory factory, string engine
         if (_sample is { } sample) await AskAsync(new JsonObject { ["cmd"] = "voice", ["sample"] = sample }, ct).ConfigureAwait(false);
     }
 
-    // The answer to one command, or null when the process is gone or silent for AnswerTimeout.
+    // The answer to one command: the output line carrying its id. Anything else on stdout (a library's own print, a late
+    // answer to an earlier command) is skipped. Null when the process is gone or silent for AnswerTimeout. Without an
+    // answer (null, cancellation, an error) the process is stopped: a read may still be waiting on its output, and the
+    // next command must not get this one's answer — it starts a fresh process instead.
     private async Task<JsonObject?> AskAsync(JsonObject command, CancellationToken ct)
     {
         if (_process is not { HasExited: false } process) return null;
+        var id = ++_nextId;
+        command["id"] = id;
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var answered = false;
         try
         {
             await process.WriteLineAsync(command.ToJsonString(), ct).ConfigureAwait(false);
-            var read = process.ReadLineAsync(stop.Token);
             var limit = Wait(AnswerTimeout, stop.Token);
-            var first = await Task.WhenAny(read, limit).ConfigureAwait(false);
-            ct.ThrowIfCancellationRequested();
-            if (first != read) return null;
-            return await read.ConfigureAwait(false) is { } line ? JsonNode.Parse(line)?.AsObject() : null;
+            while (true)
+            {
+                var read = process.ReadLineAsync(stop.Token);
+                var first = await Task.WhenAny(read, limit).ConfigureAwait(false);
+                ct.ThrowIfCancellationRequested();
+                if (first != read || await read.ConfigureAwait(false) is not { } line) return null;
+                if (Parse(line) is { } reply && (long?)reply["id"] == id)
+                {
+                    answered = true;
+                    return reply;
+                }
+
+                logger.LogDebug("Voice engine output skipped: {Line}", line);
+            }
         }
-        catch (Exception e) when (e is IOException or JsonException or InvalidOperationException)
+        catch (Exception e) when (e is IOException or InvalidOperationException)
         {
             logger.LogWarning("Voice engine answer unreadable: {Reason}", e.Message);
             return null;
@@ -139,6 +163,20 @@ public sealed class ChatterboxEngine(IVoiceProcessFactory factory, string engine
         finally
         {
             await stop.CancelAsync().ConfigureAwait(false);
+            if (!answered) Stop();
+        }
+    }
+
+    private static JsonObject? Parse(string line)
+    {
+        if (!line.StartsWith('{')) return null;
+        try
+        {
+            return JsonNode.Parse(line) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 

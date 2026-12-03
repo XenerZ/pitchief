@@ -8,7 +8,7 @@ using PitChief.Core;
 namespace PitChief.Voice;
 
 /// <summary>
-/// Where one voice pack stands. <paramref name="Status"/> is "idle", "queued", "generating", "paused",
+/// Where one voice pack stands. <paramref name="Status"/> is "idle", "checking" (the new voice's sample is being checked), "queued", "generating", "paused",
 /// "waiting-session", "failed" or "done"; a queued job without a ready engine has <paramref name="Error"/> "waiting-engine".
 /// </summary>
 public sealed record VoiceGenState(string Status, VoiceGenProgress? Progress, string? Error);
@@ -42,6 +42,7 @@ public sealed class VoiceGenService(
 
     private readonly Lock _gate = new();
     private readonly List<Job> _queue = [];
+    private readonly HashSet<string> _adding = [];   // voices whose sample the engine is still checking
     private readonly Dictionary<(string Voice, string Language), VoiceGenState> _states = [];
     private readonly SemaphoreSlim _wake = new(0);
     private readonly SemaphoreSlim _engineLock = new(1, 1);
@@ -92,6 +93,8 @@ public sealed class VoiceGenService(
     {
         if (installer.Status.State != EngineState.Ready) throw new InvalidOperationException("The voice engine is not installed.");
         var voice = voices.Add(name, sampleFile, consent);
+        lock (_gate) _adding.Add(voice.Id);
+        Raise();
         try
         {
             var engine = await AcquireEngineAsync(ct).ConfigureAwait(false);
@@ -106,10 +109,22 @@ public sealed class VoiceGenService(
         }
         catch
         {
-            voices.Delete(voice.Id);
+            lock (_gate) _adding.Remove(voice.Id);
+            try
+            {
+                voices.Delete(voice.Id);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // The sample's error is what the user needs; the folder is left behind and can be deleted from the list.
+                logger.LogWarning(e, "Could not remove the refused voice {Voice}", voice.Id);
+            }
+
+            Raise();
             throw;
         }
 
+        lock (_gate) _adding.Remove(voice.Id);
         Enqueue(voice.Id, language);
         return voice;
     }
@@ -119,7 +134,8 @@ public sealed class VoiceGenService(
     {
         lock (_gate)
         {
-            if (voices.Find(voiceId) is null || _queue.Any(j => j.Same(voiceId, language))) return;
+            // A voice whose sample is still being checked is queued by AddVoiceAsync itself once it passes.
+            if (_adding.Contains(voiceId) || voices.Find(voiceId) is null || _queue.Any(j => j.Same(voiceId, language))) return;
             var job = new Job(voiceId, language);
             _queue.Add(job);
             _states[job.Key] = new VoiceGenState("queued", null, null);
@@ -202,6 +218,7 @@ public sealed class VoiceGenService(
     {
         lock (_gate)
         {
+            if (_adding.Contains(voiceId)) return new VoiceGenState("checking", null, null);
             if (_states.TryGetValue((voiceId, language), out var state)) return state;
         }
 

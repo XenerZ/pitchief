@@ -23,6 +23,9 @@ public sealed class FakeVoiceProcessFactory : IVoiceProcessFactory
     /// <summary>Commands for which the process never answers.</summary>
     public Func<JsonObject, bool> SilentOn { get; set; } = _ => false;
 
+    /// <summary>Lines the process prints before its answer (a library's own output, a late answer to an old command).</summary>
+    public Func<JsonObject, IEnumerable<string>> Before { get; set; } = _ => [];
+
     public static string? Default(JsonObject cmd) => (string?)cmd["cmd"] switch
     {
         "hello" => """{"ok":true,"version":1,"device":"cuda","vram_total_gb":10.0}""",
@@ -56,23 +59,48 @@ public sealed class FakeVoiceProcessFactory : IVoiceProcessFactory
                 return Task.CompletedTask;
             }
 
+            foreach (var noise in owner.Before(cmd)) Reply(noise);
             if (owner.SilentOn(cmd)) return Task.CompletedTask;
             if (owner.Answer(cmd) is { } reply)
             {
-                lock (_replies) _replies.Enqueue(reply);
-                _ready.Release();
+                // Like voicegen.py: the answer carries the command's id.
+                var answer = JsonNode.Parse(reply)!.AsObject();
+                if (cmd["id"] is { } id && !answer.ContainsKey("id")) answer["id"] = id.DeepClone();
+                Reply(answer.ToJsonString());
             }
 
             return Task.CompletedTask;
         }
 
-        public async Task<string?> ReadLineAsync(CancellationToken ct)
+        private void Reply(string line)
         {
-            await _ready.WaitAsync(ct);
+            lock (_replies) _replies.Enqueue(line);
+            _ready.Release();
+        }
+
+        // Like a Windows pipe under StreamReader: a cancelled read keeps waiting underneath, and reading again while it
+        // waits throws "The stream is currently in use by a previous operation on the stream."
+        public Task<string?> ReadLineAsync(CancellationToken ct)
+        {
+            if (_pending is { IsCompleted: false })
+                throw new InvalidOperationException("The stream is currently in use by a previous operation on the stream.");
+            _pending = ReadCoreAsync();
+            return _pending.WaitAsync(ct);
+        }
+
+        private Task<string?>? _pending;
+
+        private async Task<string?> ReadCoreAsync()
+        {
+            await _ready.WaitAsync();
             lock (_replies) return _replies.Count > 0 ? _replies.Dequeue() : null;
         }
 
-        public void Kill() => HasExited = true;
+        public void Kill()
+        {
+            HasExited = true;
+            _ready.Release();
+        }
 
         public void Dispose() => _ready.Dispose();
     }

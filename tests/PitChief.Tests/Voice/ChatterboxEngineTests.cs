@@ -118,6 +118,69 @@ public sealed class ChatterboxEngineTests
     }
 
     [Fact]
+    public async Task Lines_that_are_not_answers_are_skipped()
+    {
+        // Seen for real: a library printed "loaded PerthNet ..." on stdout while the voice loaded.
+        await using var engine = Engine();
+        await engine.StartAsync(CancellationToken.None);
+        _factory.Before = cmd => (string?)cmd["cmd"] == "voice" ? ["loaded PerthNet (Implicit) at step 250,000", ""] : [];
+
+        Assert.Equal(20.0, await engine.LoadVoiceAsync(@"C:\s.wav", CancellationToken.None));
+        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None);
+
+        Assert.True(result.Ok);
+        Assert.Equal(1.5, result.Seconds);
+        Assert.Single(_factory.Starts);
+    }
+
+    [Fact]
+    public async Task An_answer_to_an_older_command_is_not_taken_for_the_current_one()
+    {
+        await using var engine = Engine();
+        await engine.StartAsync(CancellationToken.None);
+        _factory.Before = cmd => (string?)cmd["cmd"] == "say" ? ["""{"id":-5,"ok":true,"seconds":7.0}"""] : [];
+
+        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None);
+
+        Assert.Equal(1.5, result.Seconds);
+        Assert.All(_factory.Commands, c => Assert.NotNull(c["id"]));
+        Assert.Equal(_factory.Commands.Count, _factory.Commands.Select(c => (long)c["id"]!).Distinct().Count());
+    }
+
+    [Fact]
+    public async Task A_cancelled_command_leaves_no_answer_behind_for_the_next_one()
+    {
+        await using var engine = Engine();
+        await engine.StartAsync(CancellationToken.None);
+        _factory.SilentOn = cmd => (string?)cmd["cmd"] == "voice";
+        using var cancel = new CancellationTokenSource();
+        var loading = engine.LoadVoiceAsync(@"C:\a.wav", cancel.Token);
+        await cancel.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => loading);
+
+        _factory.SilentOn = _ => false;
+        Assert.Equal(20.0, await engine.LoadVoiceAsync(@"C:\b.wav", CancellationToken.None));
+        Assert.True((await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None)).Ok);
+    }
+
+    [Fact]
+    public async Task Loading_a_voice_restarts_a_crashed_process()
+    {
+        await using var engine = Engine();
+        await engine.StartAsync(CancellationToken.None);
+        var dieOnce = true;
+        _factory.DieOn = cmd =>
+        {
+            if ((string?)cmd["cmd"] != "voice" || !dieOnce) return false;
+            dieOnce = false;
+            return true;
+        };
+
+        Assert.Equal(20.0, await engine.LoadVoiceAsync(@"C:\s.wav", CancellationToken.None));
+        Assert.Equal(2, _factory.Starts.Count);
+    }
+
+    [Fact]
     public async Task A_bad_sample_is_reported_not_thrown_as_a_crash()
     {
         await using var engine = Engine();

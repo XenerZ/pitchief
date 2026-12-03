@@ -163,6 +163,24 @@ public sealed class VoiceLibraryUiTests : IDisposable
     }
 
     [Fact]
+    public async Task A_voice_whose_sample_is_being_checked_offers_no_actions()
+    {
+        _ctx.MarkEngineReady();
+        var check = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _ctx.VoiceEngine.BeforeLoad = () => check.Task;
+        var cut = _ctx.RenderWithServices<VoiceList>();
+
+        var adding = _ctx.VoiceGen.AddVoiceAsync("Ja", Sample(), true, "pl", CancellationToken.None);
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".voice-row").Count));
+        var row = cut.FindAll(".voice-row")[1];
+        Assert.Contains("Sprawdzam próbkę", row.QuerySelector(".voice-progress")!.TextContent);
+        Assert.Empty(row.QuerySelectorAll("button"));
+        check.SetResult();
+        await adding;
+    }
+
+    [Fact]
     public void A_queued_voice_can_be_paused_and_resumed()
     {
         _ctx.MarkEngineReady();

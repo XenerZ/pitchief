@@ -75,6 +75,7 @@ public sealed class VoiceGenJob(
                 var file = PhrasePack.FileName(phrase.Id, phrase.Variant);
                 var raw = Path.Combine(packFolder, Path.GetFileNameWithoutExtension(file) + ".raw.wav");
                 var result = await engine.SayAsync(phrase.Text, language, raw, ct).ConfigureAwait(false);
+                if (result.Ok && !File.Exists(raw)) result = new SayResult(false, 0, "the engine wrote no recording");
                 if (!result.Ok)
                 {
                     logger.LogWarning("Voice {Voice}: phrase {Id} skipped: {Error}", voiceId, phrase.Id, result.Error);

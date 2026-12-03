@@ -274,6 +274,56 @@ public sealed class VoiceGenServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_voice_whose_sample_is_being_checked_is_not_queued_from_the_list()
+    {
+        var sample = Path.Combine(_root, "long.wav");
+        File.WriteAllBytes(sample, VoicePackFolder.SilentWav());
+        var check = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _engine.BeforeLoad = () => check.Task;
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        var adding = service.AddVoiceAsync("Ja", sample, true, "pl", CancellationToken.None);
+        await Until(() => _voices.List().Count == 2);
+        var id = _voices.List()[1].Id;
+        Assert.Equal("checking", service.StateOf(id, "pl").Status);
+        service.Enqueue(id, "pl");
+        service.Enqueue(id, "en");
+        await Task.Delay(100);
+        Assert.Empty(_engine.Said);
+        Assert.Equal("checking", service.StateOf(id, "pl").Status);
+
+        check.SetResult();
+        await adding;
+
+        await Until(() => service.StateOf(id, "pl").Status == "done");
+        Assert.Equal("idle", service.StateOf(id, "en").Status);
+        // The sample check, then the job itself (it loads the voice it generates).
+        Assert.Equal(2, _engine.Samples.Count(s => s.Contains(id, StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task A_refused_sample_is_reported_even_when_its_copy_cannot_be_deleted()
+    {
+        var sample = Path.Combine(_root, "locked.wav");
+        File.WriteAllBytes(sample, VoicePackFolder.SilentWav());
+        File.SetAttributes(sample, FileAttributes.ReadOnly);   // the copy is read-only too: deleting its folder fails
+        _engine.SampleError = "too short";
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+        try
+        {
+            var error = await Assert.ThrowsAsync<VoiceSampleException>(() => service.AddVoiceAsync("Ja", sample, true, "pl", CancellationToken.None));
+
+            Assert.Equal("too short", error.Message);
+        }
+        finally
+        {
+            foreach (var file in Directory.GetFiles(_root, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
     public async Task Too_little_disk_space_fails_the_job_before_it_starts()
     {
         var voice = Voice();

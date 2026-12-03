@@ -16,6 +16,9 @@ public sealed class FakeVoiceEngine : IVoiceEngine
 
     public HashSet<string> Refuse { get; } = [];
 
+    /// <summary>Texts answered "ok" without a file written (seen when answers went to the wrong commands).</summary>
+    public HashSet<string> NoFile { get; } = [];
+
     /// <summary>Thrown by LoadVoiceAsync (a refused sample).</summary>
     public string? SampleError { get; set; }
 
@@ -26,11 +29,15 @@ public sealed class FakeVoiceEngine : IVoiceEngine
 
     public Task<EngineHello> StartAsync(CancellationToken ct) => Task.FromResult(new EngineHello("cuda", 10));
 
-    public Task<double> LoadVoiceAsync(string sampleFile, CancellationToken ct)
+    /// <summary>Awaited before a voice loads (to hold an add in its sample check).</summary>
+    public Func<Task>? BeforeLoad { get; set; }
+
+    public async Task<double> LoadVoiceAsync(string sampleFile, CancellationToken ct)
     {
+        if (BeforeLoad is { } wait) await wait();
         if (SampleError is { } error) throw new VoiceSampleException(error);
         Samples.Add(sampleFile);
-        return Task.FromResult(20.0);
+        return 20.0;
     }
 
     public Task<SayResult> SayAsync(string text, string language, string outFile, CancellationToken ct)
@@ -40,6 +47,7 @@ public sealed class FakeVoiceEngine : IVoiceEngine
         ct.ThrowIfCancellationRequested();
         Said.Add(text);
         if (Refuse.Contains(text)) return Task.FromResult(new SayResult(false, 0, "refused"));
+        if (NoFile.Contains(text)) return Task.FromResult(new SayResult(true, 1.0, null));
         var wav = Wav(0.2, 0.05 * text.Length, 0.5, 0.3);
         File.WriteAllBytes(outFile, wav);
         return Task.FromResult(new SayResult(true, (wav.Length - 44) / 2.0 / Rate, null));

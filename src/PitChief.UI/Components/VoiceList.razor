@@ -30,12 +30,13 @@
                 {
                     <p class="hint">@T["VoiceBuiltIn"]</p>
                 }
-                @foreach (var (lang, state) in states.Where((s, i) => i == 0 || s.State.Status != "idle"))
+                @foreach (var (lang, state) in states.Where((s, i) => i == 0 || s.State.Status is not ("idle" or "checking")))
                 {
                     <p class="hint voice-progress" role="status">@lang.ToUpperInvariant(): @StateText(state)</p>
                 }
             </div>
-            @if (own)
+            @* While the engine checks a new voice's sample nothing may touch it (not even delete: the engine has the file open). *@
+            @if (own && states[0].State.Status != "checking")
             {
                 <div class="setting-control actions">
                     @if (states.Any(s => s.State.Status is "queued" or "generating" or "waiting-session"))
@@ -92,6 +93,7 @@
         var p = state.Progress;
         var text = state.Status switch
         {
+            "checking" => T["AddVoiceChecking"],
             "queued" when state.Error == "waiting-engine" => T["VoiceStateWaitingEngine"],
             "queued" => T["VoiceStateQueued"],
             "generating" when p is not null => T.Format("VoiceStateGenerating", p.Done, p.Total)

@@ -140,6 +140,18 @@ public sealed class VoiceGenJobTests : IDisposable
     }
 
     [Fact]
+    public async Task An_ok_without_a_recording_is_a_failed_phrase_not_a_failed_job()
+    {
+        _engine.NoFile.Add("czysto");
+
+        await RunAsync();
+
+        Assert.Equal(5, Manifest().Count);
+        Assert.DoesNotContain(Manifest(), p => (string?)p!["text"] == "czysto");
+        Assert.Empty(Directory.GetFiles(_pack, "*.raw.wav"));
+    }
+
+    [Fact]
     public async Task Cancelling_writes_the_manifest()
     {
         using var cts = new CancellationTokenSource();

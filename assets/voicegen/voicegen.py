@@ -1,7 +1,8 @@
 # PitChief voice engine helper: Chatterbox Multilingual (Resemble AI, MIT) behind a line-based JSON protocol.
 #
 # Started by PitChief (ChatterboxEngine) from its own Python 3.11 environment in %LOCALAPPDATA%\PitChief\voicegen.
-# One JSON object per line on stdin, one answer per line on stdout; messages and errors go to stderr.
+# One JSON object per line on stdin, one answer per line on stdout; messages and errors go to stderr. A command's "id" is
+# echoed in its answer. Only answers are written to the real stdout: anything the libraries print goes to stderr.
 #
 #   {"cmd":"hello"}                                     -> {"ok":true,"version":1,"device":"cuda","vram_total_gb":10.0}
 #   {"cmd":"voice","sample":"C:\\...\\sample.wav"}      -> {"ok":true,"seconds":21.4} | {"ok":false,"error":"..."}
@@ -29,9 +30,16 @@ def log(message):
     print(message, file=sys.stderr, flush=True)
 
 
-def answer(obj):
-    sys.stdout.write(json.dumps(obj) + "\n")
-    sys.stdout.flush()
+# The protocol channel. sys.stdout is pointed at stderr in main(), so that a library's print (e.g. "loaded PerthNet ...")
+# never reaches PitChief as an answer.
+PROTOCOL = sys.stdout
+
+
+def answer(obj, cmd=None):
+    if isinstance(cmd, dict) and "id" in cmd:
+        obj["id"] = cmd["id"]
+    PROTOCOL.write(json.dumps(obj) + "\n")
+    PROTOCOL.flush()
 
 
 def download():
@@ -104,6 +112,7 @@ def main():
         download()
         return
 
+    sys.stdout = sys.stderr
     engine = Engine()
     handlers = {"hello": engine.hello, "voice": engine.voice, "say": engine.say}
     for line in sys.stdin:
@@ -120,13 +129,13 @@ def main():
             break
         handler = handlers.get(name)
         if handler is None:
-            answer({"ok": False, "error": f"unknown command: {name}"})
+            answer({"ok": False, "error": f"unknown command: {name}"}, cmd)
             continue
         try:
-            answer(handler(cmd))
+            answer(handler(cmd), cmd)
         except Exception as e:  # every failure is an answer; the process keeps running
             log(traceback.format_exc())
-            answer({"ok": False, "error": f"{type(e).__name__}: {e}"})
+            answer({"ok": False, "error": f"{type(e).__name__}: {e}"}, cmd)
 
 
 if __name__ == "__main__":
