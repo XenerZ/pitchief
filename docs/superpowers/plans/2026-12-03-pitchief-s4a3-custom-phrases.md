@@ -52,7 +52,7 @@ Branch: `feat/s4a3-custom-phrases` (from `fix/voicegen-answers`, which is not me
 
 ### Task 2: A call's own life (`RadioCall`)
 
-**Files:** Modify `src/PitChief.Core/Radio/RadioCall.cs`; test `tests/PitChief.Tests/Radio/RadioQueueTests.cs` (extend).
+**Files:** Modify `src/PitChief.Core/Radio/RadioCall.cs`; test `tests/PitChief.Tests/Radio/RadioCallTests.cs` (extend).
 
 **Interfaces — Produces:** `RadioCall` gains `public TimeSpan? Life { get; init; }`; `ExpiresAt` = `At + (Life ?? per-priority default)`.
 
