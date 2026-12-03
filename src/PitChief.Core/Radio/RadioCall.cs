@@ -46,8 +46,11 @@ public sealed record RadioCall(IReadOnlyList<RadioPart> Parts, RadioPriority Pri
     /// <summary>The same words give the same key (the time does not count): a waiting duplicate is not queued again.</summary>
     public string Key => string.Join('|', Parts.Select(p => p.KeyText));
 
-    /// <summary>After this the call is stale and dropped unsaid: spotter 1 s, urgent 15 s, normal 8 s.</summary>
-    public DateTimeOffset ExpiresAt => At + Priority switch
+    /// <summary>How long the call may wait before it is stale; null = the priority's default (see <see cref="ExpiresAt"/>).</summary>
+    public TimeSpan? Life { get; init; }
+
+    /// <summary>After this the call is stale and dropped unsaid: its <see cref="Life"/>, else spotter 1 s, urgent 15 s, normal 8 s.</summary>
+    public DateTimeOffset ExpiresAt => At + Life ?? At + Priority switch
     {
         RadioPriority.Spotter => TimeSpan.FromSeconds(1),
         RadioPriority.Urgent => TimeSpan.FromSeconds(15),

@@ -10,6 +10,27 @@ public sealed class RadioCallTests
         => new([new Phrase(PhraseIds.EngGapAhead), new Seconds(seconds)], priority, at);
 
     [Fact]
+    public void A_call_with_its_own_life_expires_after_it()
+    {
+        var queue = new PitChief.Voice.RadioQueue();
+        var call = new RadioCall([new Phrase("custom/1")], RadioPriority.Normal, At) { Life = TimeSpan.FromSeconds(3) };
+
+        Assert.Equal(At.AddSeconds(3), call.ExpiresAt);
+        queue.Enqueue(call);
+        Assert.Same(call, queue.Next(At.AddSeconds(2.9), calm: true));
+        queue.Enqueue(call);
+        Assert.Null(queue.Next(At.AddSeconds(3), calm: true));
+    }
+
+    [Fact]
+    public void Without_a_life_the_priority_default_applies()
+    {
+        Assert.Equal(At.AddSeconds(8), Gap(1, At).ExpiresAt);
+        Assert.Equal(At.AddSeconds(1), Gap(1, At, RadioPriority.Spotter).ExpiresAt);
+        Assert.Equal(At.AddSeconds(15), Gap(1, At, RadioPriority.Urgent).ExpiresAt);
+    }
+
+    [Fact]
     public void Calls_with_the_same_parts_have_the_same_key()
     {
         Assert.Equal(Gap(1.2, At).Key, Gap(1.2, At.AddSeconds(3)).Key);
