@@ -188,4 +188,20 @@ public sealed class VoicePersonalityTests
         Assert.Equal(new ChattinessRules(0.35, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(40)), ChattinessRules.For(Chattiness.Sometimes));
         Assert.Equal(new ChattinessRules(0.60, TimeSpan.FromSeconds(90), TimeSpan.FromSeconds(25)), ChattinessRules.For(Chattiness.Often));
     }
+
+    [Fact]
+    public void The_next_aside_keeps_its_time_when_the_pack_grows()
+    {
+        // RadioService calls Use again every time the pack grows (every 30 s while it generates).
+        _random = 0.5;
+        var voice = new VoiceInfo("ja-1a2b", "Ja", "chatterbox", T0, true, "sample.wav") { Chattiness = Chattiness.Often, CustomPhrases = [Aside(1)] };
+        _recorded.Add("custom/1");
+        var personality = new VoicePersonality(() => _random, _time);
+        personality.Use(voice, "pl", id => _recorded.Contains(id));
+        _time.Advance(TimeSpan.FromSeconds(40));
+        personality.Use(voice, "pl", id => _recorded.Contains(id));
+        _time.Advance(TimeSpan.FromSeconds(23));
+
+        Assert.NotNull(personality.Aside(idleAndCalm: true));
+    }
 }

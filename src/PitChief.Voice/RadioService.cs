@@ -52,6 +52,8 @@ public sealed class RadioService(
     private RadioPriority? _playing;
     private CancellationTokenSource? _cutClip;
     private DateTimeOffset? _audioDownUntil;
+    private DateTimeOffset _lastPlayedAt = DateTimeOffset.MinValue;
+    private volatile bool _inSession;
     private bool _audioDownLogged;
 
     /// <summary>Raised when the pack or the settings were reloaded.</summary>
@@ -70,6 +72,12 @@ public sealed class RadioService(
 
     /// <summary>The pause between clips; tests replace it.</summary>
     internal Func<TimeSpan, CancellationToken, Task> Delay { get; init; } = (span, ct) => Task.Delay(span, time, ct);
+
+    /// <summary>An aside waits for this much quiet after the last call (spec S4a3 §5).</summary>
+    public static readonly TimeSpan AsideQuiet = TimeSpan.FromSeconds(20);
+
+    /// <summary>The active voice's own phrases: follow-ups and asides (S4a3); tests give it a fixed random source.</summary>
+    internal VoicePersonality Personality { get; init; } = new(Random.Shared.NextDouble, time);
 
     public Task StartAsync(CancellationToken ct)
     {
@@ -123,18 +131,27 @@ public sealed class RadioService(
         var voice = settings.ActiveVoice is { } id && id != VoiceInfo.BuiltInId ? voices.Find(id) : null;
         _activeName = voice?.Name ?? voices.List()[0].Name;
         var key = voice is null ? null : voice.Id + "/" + language;
-        if (!force && key == _activeKey) return;
-        _activeKey = key;
-        _active = voice is not null && voices.HasPack(voice.Id, language) ? PhrasePack.Load(voices.PackFolder(voice.Id, language), logger) : null;
+        if (force || key != _activeKey)
+        {
+            _activeKey = key;
+            _active = voice is not null && voices.HasPack(voice.Id, language) ? PhrasePack.Load(voices.PackFolder(voice.Id, language), logger) : null;
+        }
+
+        // The voice's own phrases may have changed even when the pack did not (they are re-read with the voice).
+        var pack = _active;
+        Personality.Use(voice, language, id => pack?.TryResolve(new RadioCall([new Phrase(id)], RadioPriority.Normal, default)) is not null);
     }
 
     // The whole call in the active voice, else the whole call in the built-in voice.
-    private IReadOnlyList<PhraseClip>? Pick(RadioCall call) => _active?.TryResolve(call) ?? _pack.Resolve(call);
+    // An own phrase only in the active voice; anything else whole in the active voice, else whole in the built-in one.
+    private IReadOnlyList<PhraseClip>? Pick(RadioCall call)
+        => VoicePersonality.IsOwn(call) ? _active?.TryResolve(call) : _active?.TryResolve(call) ?? _pack.Resolve(call);
 
     /// <summary>One race state (what the subscription delivers, on the bridge's thread).</summary>
     internal void OnState(RaceState state)
     {
         var now = time.GetUtcNow();
+        _inSession = state.InSession;
         var settings = _settings;
         if (state.Player is { X: { } x, Z: { } z } player && _motion.Update(x, z, player.SpeedMs ?? 0, now) is { } motion)
             Calm = motion.Calm;
@@ -168,6 +185,12 @@ public sealed class RadioService(
     internal async Task StepAsync(CancellationToken ct)
     {
         var now = time.GetUtcNow();
+        if (Queue.Count == 0 && _settings.OwnEngineer)
+        {
+            var idle = _inSession && Calm && now - _lastPlayedAt >= AsideQuiet;
+            if (Personality.Aside(idle) is { } aside) Queue.Enqueue(aside);
+        }
+
         if (Queue.Next(now, Calm) is not { } call) return;
         if (_audioDownUntil is { } until && now < until) return; // dropped: the device is still gone
         if (Pick(call) is not { } clips) return;
@@ -190,8 +213,14 @@ public sealed class RadioService(
                     await Delay(ClipGap, cut.Token).ConfigureAwait(false);
                 }
 
+                _lastPlayedAt = time.GetUtcNow();
                 if (!await PlayAsync(clips[i].File, settings, cut.Token).ConfigureAwait(false)) return;
+                _lastPlayedAt = time.GetUtcNow();
             }
+
+            // Said whole: an own phrase starts the minimum gap; anything else may get a follow-up.
+            if (VoicePersonality.IsOwn(call)) Personality.Said(call);
+            else if (Personality.AfterSaid(call) is { } followUp) Queue.Enqueue(followUp);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

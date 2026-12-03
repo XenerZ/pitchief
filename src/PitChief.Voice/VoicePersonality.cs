@@ -45,11 +45,15 @@ public sealed class VoicePersonality(Func<double> random, TimeProvider time)
         ArgumentNullException.ThrowIfNull(recorded);
         lock (_gate)
         {
+            // Called again whenever the pack grows (every 30 s while it generates): the next aside keeps its time
+            // unless the level changed.
+            var rules = ChattinessRules.For(voice?.Chattiness ?? Chattiness.Off);
+            var reschedule = _nextAside is null || rules != _rules;
             _phrases = voice?.CustomPhrases ?? [];
-            _rules = ChattinessRules.For(voice?.Chattiness ?? Chattiness.Off);
+            _rules = rules;
             _language = language;
             _recorded = recorded;
-            _nextAside = NextAside(time.GetUtcNow());
+            if (reschedule) _nextAside = NextAside(time.GetUtcNow());
         }
     }
 
