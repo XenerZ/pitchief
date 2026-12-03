@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
 namespace PitChief.Voice;
 
@@ -9,6 +11,15 @@ namespace PitChief.Voice;
 public sealed record VoiceInfo(string Id, string Name, string Engine, DateTimeOffset Created, bool Consent, string SampleFile)
 {
     public const string BuiltInId = "builtin";
+
+    /// <summary>How often the voice says its own phrases (S4a3); a voice.json without it reads as Sometimes.</summary>
+    public Chattiness Chattiness { get; init; } = Chattiness.Sometimes;
+
+    /// <summary>The voice's own phrases, in the order the user wrote them.</summary>
+    public IReadOnlyList<CustomPhrase> CustomPhrases { get; init; } = [];
+
+    /// <summary>The n of the next <c>custom/&lt;n&gt;</c>: a number is never given twice, so an old recording never answers for a new text.</summary>
+    public int NextPhraseNumber { get; init; } = 1;
 }
 
 /// <summary>
@@ -21,7 +32,14 @@ public sealed class VoiceLibrary(string voicesFolder, string builtInFolder, Time
     public const string VoiceFile = "voice.json";
     public const string ChatterboxEngine = "chatterbox";
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+    public const int MaxPhrases = 50;
+    public const int MaxPhraseLength = 200;
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
 
     public event Action? Changed;
 
@@ -78,6 +96,70 @@ public sealed class VoiceLibrary(string voicesFolder, string builtInFolder, Time
         var folder = Path.Combine(voicesFolder, id);
         if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// Replaces a voice's own phrases and chattiness. New phrases (empty id) get the next <c>custom/&lt;n&gt;</c>; the
+    /// recordings and manifest entries of phrases no longer listed are removed from every language folder.
+    /// </summary>
+    /// <exception cref="ArgumentException">Empty or too long text, a follow-up without a moment, or too many phrases.</exception>
+    /// <exception cref="InvalidOperationException">The built-in voice, or a voice that does not exist.</exception>
+    public VoiceInfo SavePhrases(string id, Chattiness chattiness, IReadOnlyList<CustomPhrase> phrases)
+    {
+        ArgumentNullException.ThrowIfNull(phrases);
+        if (id == VoiceInfo.BuiltInId) throw new InvalidOperationException("The built-in voice has no own phrases.");
+        var voice = Find(id) ?? throw new InvalidOperationException($"No voice {id}.");
+        if (phrases.Count > MaxPhrases) throw new ArgumentException($"At most {MaxPhrases} phrases.", nameof(phrases));
+
+        var next = voice.NextPhraseNumber;
+        var saved = new List<CustomPhrase>();
+        foreach (var phrase in phrases)
+        {
+            var text = phrase.Text?.Trim() ?? "";
+            if (text.Length == 0) throw new ArgumentException("A phrase cannot be empty.", nameof(phrases));
+            if (text.Length > MaxPhraseLength) throw new ArgumentException($"A phrase has at most {MaxPhraseLength} characters.", nameof(phrases));
+            var moments = phrase.Kind == CustomPhraseKind.FollowUp ? phrase.Moments.Distinct().ToList() : [];
+            if (phrase.Kind == CustomPhraseKind.FollowUp && moments.Count == 0)
+                throw new ArgumentException("A follow-up needs at least one moment.", nameof(phrases));
+            var phraseId = string.IsNullOrEmpty(phrase.Id) ? CustomPhrase.IdPrefix + next++.ToString(CultureInfo.InvariantCulture) : phrase.Id;
+            saved.Add(phrase with { Id = phraseId, Text = text, Moments = moments });
+        }
+
+        var kept = saved.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var removed in voice.CustomPhrases.Where(p => !kept.Contains(p.Id))) RemoveRecordings(id, removed.Id);
+
+        var updated = voice with { Chattiness = chattiness, CustomPhrases = saved, NextPhraseNumber = next };
+        var file = Path.Combine(VoiceFolder(id), VoiceFile);
+        var temp = file + ".tmp";
+        File.WriteAllText(temp, JsonSerializer.Serialize(updated, Json));
+        File.Move(temp, file, overwrite: true);
+        Changed?.Invoke();
+        return updated;
+    }
+
+    // A phrase's recordings (every variant) and manifest entry, in every language folder of the voice.
+    private void RemoveRecordings(string voiceId, string phraseId)
+    {
+        var first = PhrasePack.FileName(phraseId, 1);
+        var pattern = first[..first.LastIndexOf("__", StringComparison.Ordinal)] + "__*.wav";
+        foreach (var pack in Directory.EnumerateDirectories(VoiceFolder(voiceId)))
+        {
+            foreach (var recording in Directory.EnumerateFiles(pack, pattern)) File.Delete(recording);
+            var manifest = Path.Combine(pack, PhrasePack.ManifestFile);
+            if (!File.Exists(manifest)) continue;
+            try
+            {
+                if (JsonNode.Parse(File.ReadAllText(manifest)) is not JsonObject root || root["phrases"] is not JsonArray entries) continue;
+                foreach (var entry in entries.Where(e => (string?)e?["id"] == phraseId).ToList()) entries.Remove(entry);
+                var temp = manifest + ".tmp";
+                File.WriteAllText(temp, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+                File.Move(temp, manifest, overwrite: true);
+            }
+            catch (JsonException)
+            {
+                // A broken manifest is rebuilt by the next generation of that pack.
+            }
+        }
     }
 
     public string VoiceFolder(string id) => id == VoiceInfo.BuiltInId ? builtInFolder : Path.Combine(voicesFolder, id);
