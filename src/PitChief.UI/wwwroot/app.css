@@ -811,4 +811,6 @@ button.key-a:hover, button.key-b:hover { border-color: var(--ink-3); }
 .phrase-row .phrase-text { flex: 1 1 260px; min-width: 0; }
 .phrase-row .phrase-moments { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .phrase-row .phrase-moment-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.phrase-row .phrase-delivery { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.phrase-row .phrase-delivery-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
 .phrase-row .phrase-state { margin-right: auto; }

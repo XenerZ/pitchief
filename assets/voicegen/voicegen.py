@@ -6,7 +6,7 @@
 #
 #   {"cmd":"hello"}                                     -> {"ok":true,"version":1,"device":"cuda","vram_total_gb":10.0}
 #   {"cmd":"voice","sample":"C:\\...\\sample.wav"}      -> {"ok":true,"seconds":21.4} | {"ok":false,"error":"..."}
-#   {"cmd":"say","text":"lewa","lang":"pl","out":"C:\\...\\x.wav","temperature":0.5,"cfg":0.3}
+#   {"cmd":"say","text":"lewa","lang":"pl","out":"C:\\...\\x.wav","temperature":0.5,"cfg":0.3,"speed":1.0,"exaggeration":0.5}
 #                                                       -> {"ok":true,"ms":6200,"seconds":2.36} | {"ok":false,"error":"..."}
 #   {"cmd":"quit"}                                      -> the process ends
 #
@@ -98,7 +98,14 @@ class Engine:
             language_id=cmd.get("lang", "pl"),
             temperature=float(cmd.get("temperature", 0.5)),
             cfg_weight=float(cmd.get("cfg", 0.3)),
+            exaggeration=float(cmd.get("exaggeration", 0.5)),
         )
+        speed = float(cmd.get("speed", 1.0))
+        if speed != 1.0:
+            # Chatterbox has no speed of its own: stretch the recording, keeping its pitch.
+            import librosa
+
+            wav = self.torch.from_numpy(librosa.effects.time_stretch(wav.squeeze(0).cpu().numpy(), rate=speed)).unsqueeze(0)
         torchaudio.save(cmd["out"], wav.cpu(), self.model.sr, encoding="PCM_S", bits_per_sample=16)
         return {
             "ok": True,

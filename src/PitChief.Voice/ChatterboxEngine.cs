@@ -24,8 +24,9 @@ public interface IVoiceEngine : IAsyncDisposable
     /// <exception cref="VoiceSampleException">The sample is refused.</exception>
     Task<double> LoadVoiceAsync(string sampleFile, CancellationToken ct);
 
+    /// <summary>Says <paramref name="text"/> at <paramref name="speed"/> (1 = as generated) with Chatterbox's <paramref name="expression"/>.</summary>
     /// <exception cref="VoiceEngineFailedException">The engine failed <see cref="ChatterboxEngine.MaxRestarts"/> times in a row.</exception>
-    Task<SayResult> SayAsync(string text, string language, string outFile, CancellationToken ct);
+    Task<SayResult> SayAsync(string text, string language, string outFile, double speed, double expression, CancellationToken ct);
 }
 
 /// <summary>
@@ -91,7 +92,7 @@ public sealed class ChatterboxEngine(IVoiceProcessFactory factory, string engine
         }
     }
 
-    public async Task<SayResult> SayAsync(string text, string language, string outFile, CancellationToken ct)
+    public async Task<SayResult> SayAsync(string text, string language, string outFile, double speed, double expression, CancellationToken ct)
     {
         var command = new JsonObject
         {
@@ -101,6 +102,8 @@ public sealed class ChatterboxEngine(IVoiceProcessFactory factory, string engine
             ["out"] = outFile,
             ["temperature"] = Temperature,
             ["cfg"] = Cfg,
+            ["speed"] = speed,
+            ["exaggeration"] = expression,
         };
         for (var restarts = 0; ; restarts++)
         {

@@ -1,4 +1,5 @@
 @* Settings → Voice: one own voice's phrases (S4a3) — chattiness (saved at once) and the list (saved with Save). *@
+@using System.Globalization
 @using System.Text.Json
 @using PitChief.Voice
 @implements IDisposable
@@ -47,6 +48,20 @@
                         }
                     </div>
                 }
+                <div class="phrase-delivery">
+                    <label class="phrase-delivery-label">
+                        @T["PhraseSpeed"]
+                        <input class="phrase-speed" type="range" min="@Invariant(CustomPhrase.MinSpeed)" max="@Invariant(CustomPhrase.MaxSpeed)" step="0.05"
+                               value="@Invariant(row.Speed)" @onchange="e => row.Speed = Parse(e, row.Speed)" />
+                        <span class="phrase-speed-value hint">@row.Speed.ToString("0.00", CultureInfo.CurrentCulture)×</span>
+                    </label>
+                    <label class="phrase-delivery-label">
+                        @T["PhraseExpression"]
+                        <input class="phrase-expression" type="range" min="@Invariant(CustomPhrase.MinExpression)" max="@Invariant(CustomPhrase.MaxExpression)" step="0.05"
+                               value="@Invariant(row.Expression)" @onchange="e => row.Expression = Parse(e, row.Expression)" />
+                        <span class="phrase-expression-value hint">@T[ExpressionKey(row.Expression)]</span>
+                    </label>
+                </div>
                 <span class="phrase-state hint">@StateText(voice, row)</span>
                 @if (Recorded(row) is not null)
                 {
@@ -81,7 +96,18 @@
         public CustomPhraseKind Kind { get; set; } = CustomPhraseKind.FollowUp;
         public HashSet<PhraseMoment> Moments { get; } = [];
         public string Language { get; set; } = "";
+        public double Speed { get; set; } = CustomPhrase.DefaultSpeed;
+        public double Expression { get; set; } = CustomPhrase.DefaultExpression;
     }
+
+    // A range input speaks invariant numbers whatever the UI language.
+    private static string Invariant(double value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static double Parse(ChangeEventArgs e, double current)
+        => double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : current;
+
+    private static string ExpressionKey(double expression)
+        => expression < 0.45 ? "PhraseExpressionCalm" : expression <= 0.6 ? "PhraseExpressionNormal" : "PhraseExpressionLively";
 
     protected override void OnInitialized()
     {
@@ -104,7 +130,7 @@
         _rows.Clear();
         foreach (var phrase in Voices.Find(VoiceId)?.CustomPhrases ?? [])
         {
-            var row = new Row { Id = phrase.Id, Text = phrase.Text, Kind = phrase.Kind, Language = phrase.Language };
+            var row = new Row { Id = phrase.Id, Text = phrase.Text, Kind = phrase.Kind, Language = phrase.Language, Speed = phrase.Speed, Expression = phrase.Expression };
             row.Moments.UnionWith(phrase.Moments);
             _rows.Add(row);
         }
@@ -128,7 +154,8 @@
 
     private string StateText(VoiceInfo voice, Row row)
     {
-        if (row.Id.Length == 0 || voice.CustomPhrases.FirstOrDefault(p => p.Id == row.Id) is not { } saved || saved.Text != row.Text.Trim())
+        if (row.Id.Length == 0 || voice.CustomPhrases.FirstOrDefault(p => p.Id == row.Id) is not { } saved
+            || saved.SoundsDifferentFrom(saved with { Text = row.Text.Trim(), Speed = row.Speed, Expression = row.Expression }))
             return T["PhraseStateNew"];
         if (Recorded(row) is not null) return T["PhraseStateReady"];
         var state = Generation.StateOf(VoiceId, row.Language);
@@ -150,7 +177,7 @@
     }
 
     private IReadOnlyList<CustomPhrase> Phrases()
-        => [.. _rows.Select(r => new CustomPhrase(r.Id, r.Text, r.Kind, [.. r.Moments.Order()], r.Language))];
+        => [.. _rows.Select(r => new CustomPhrase(r.Id, r.Text, r.Kind, [.. r.Moments.Order()], r.Language, r.Speed, r.Expression))];
 
     private async Task SaveAsync()
     {

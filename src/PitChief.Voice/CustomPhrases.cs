@@ -36,9 +36,28 @@ public enum CustomPhraseKind
 
 /// <summary>
 /// One of a voice's own phrases. <paramref name="Id"/> is <c>custom/&lt;n&gt;</c> (empty for a phrase not saved yet);
-/// <paramref name="Language"/> is the radio language it was written in, the only one it is said in.
+/// <paramref name="Language"/> is the radio language it was written in, the only one it is said in. <paramref name="Speed"/>
+/// stretches the recording (1 = as generated) and <paramref name="Expression"/> is Chatterbox's exaggeration.
 /// </summary>
-public sealed record CustomPhrase(string Id, string Text, CustomPhraseKind Kind, IReadOnlyList<PhraseMoment> Moments, string Language)
+public sealed record CustomPhrase(
+    string Id,
+    string Text,
+    CustomPhraseKind Kind,
+    IReadOnlyList<PhraseMoment> Moments,
+    string Language,
+    double Speed = CustomPhrase.DefaultSpeed,
+    double Expression = CustomPhrase.DefaultExpression)
 {
     public const string IdPrefix = "custom/";
+    public const double DefaultSpeed = 1.0;
+    public const double MinSpeed = 0.75;
+    public const double MaxSpeed = 1.25;
+
+    /// <summary>What every built-in phrase is generated with (voicegen.py loads the voice with it).</summary>
+    public const double DefaultExpression = 0.5;
+    public const double MinExpression = 0.25;
+    public const double MaxExpression = 1.25;
+
+    /// <summary>The recording no longer fits the phrase: another text, speed or expression.</summary>
+    public bool SoundsDifferentFrom(CustomPhrase other) => Text != other.Text || Speed != other.Speed || Expression != other.Expression;
 }

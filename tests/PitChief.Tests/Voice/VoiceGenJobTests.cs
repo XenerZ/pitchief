@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Nodes;
 using PitChief.Core.Radio;
 using PitChief.Tests.Fakes;
@@ -44,10 +46,12 @@ public sealed class VoiceGenJobTests : IDisposable
         }
     }
 
-    private VoiceGenJob Job(IReadOnlyList<(string Id, string Text)>? extra = null)
+    private static CustomPhrase Own(string id, string text) => new(id, text, CustomPhraseKind.Aside, [], "pl");
+
+    private VoiceGenJob Job(IReadOnlyList<CustomPhrase>? extra = null)
         => new(_engine, Path.Combine(_root, "sample.wav"), _list, _pack, "ja-1a2b", "pl", TimeProvider.System, _log, extra);
 
-    private Task RunAsync(CancellationToken ct = default, Func<CancellationToken, Task>? wait = null, IReadOnlyList<(string Id, string Text)>? extra = null)
+    private Task RunAsync(CancellationToken ct = default, Func<CancellationToken, Task>? wait = null, IReadOnlyList<CustomPhrase>? extra = null)
         => Job(extra).RunAsync(wait ?? (_ => Task.CompletedTask), new SyncProgress(_progress), ct);
 
     private JsonArray Manifest() => JsonNode.Parse(File.ReadAllText(Path.Combine(_pack, PhrasePack.ManifestFile)))!["phrases"]!.AsArray();
@@ -182,7 +186,7 @@ public sealed class VoiceGenJobTests : IDisposable
     [Fact]
     public void Own_phrases_come_right_after_the_rule_phrases()
     {
-        var order = Job([("custom/1", "Pyszności!"), ("custom/2", "A teraz rozmaryn.")]).Order();
+        var order = Job([Own("custom/1", "Pyszności!"), Own("custom/2", "A teraz rozmaryn.")]).Order();
 
         Assert.Equal(["lewa", "z lewej", "czysto", "jeden przecinek dwa", "Pyszności!", "A teraz rozmaryn.", "okej", "zrozumiałem"], order.Select(o => o.Text));
         Assert.Equal(("custom/1", 1), (order[4].Id, order[4].Variant));
@@ -191,13 +195,44 @@ public sealed class VoiceGenJobTests : IDisposable
     [Fact]
     public async Task An_edited_phrase_is_generated_again_and_an_unchanged_one_is_not()
     {
-        await RunAsync(extra: [("custom/1", "Pyszności!"), ("custom/2", "Rozmaryn.")]);
+        await RunAsync(extra: [Own("custom/1", "Pyszności!"), Own("custom/2", "Rozmaryn.")]);
         Assert.Equal(8, Manifest().Count);
         _engine.Said.Clear();
 
-        await RunAsync(extra: [("custom/1", "Wyśmienicie!"), ("custom/2", "Rozmaryn.")]);
+        await RunAsync(extra: [Own("custom/1", "Wyśmienicie!"), Own("custom/2", "Rozmaryn.")]);
 
         Assert.Equal(["Wyśmienicie!"], _engine.Said);
         Assert.Equal("Wyśmienicie!", (string?)Manifest().Single(p => (string?)p!["id"] == "custom/1")!["text"]);
+    }
+
+    [Fact]
+    public async Task An_own_phrase_is_said_with_its_speed_and_expression_and_the_rest_with_the_defaults()
+    {
+        await RunAsync(extra: [Own("custom/1", "Pyszności!") with { Speed = 1.2, Expression = 0.9 }]);
+
+        Assert.Contains(("Pyszności!", 1.2, 0.9), _engine.Deliveries);
+        Assert.Contains(("lewa", CustomPhrase.DefaultSpeed, CustomPhrase.DefaultExpression), _engine.Deliveries);
+    }
+
+    [Fact]
+    public async Task A_changed_speed_or_expression_generates_the_phrase_again()
+    {
+        await RunAsync(extra: [Own("custom/1", "Pyszności!")]);
+        _engine.Said.Clear();
+
+        await RunAsync(extra: [Own("custom/1", "Pyszności!") with { Speed = 0.8 }]);
+        await RunAsync(extra: [Own("custom/1", "Pyszności!") with { Speed = 0.8, Expression = 1.0 }]);
+
+        Assert.Equal(["Pyszności!", "Pyszności!"], _engine.Said);
+    }
+
+    [Fact]
+    public async Task The_default_delivery_keeps_the_hash_of_packs_made_before_it()
+    {
+        // Otherwise every pack made so far would be generated again.
+        await RunAsync(extra: [Own("custom/1", "Pyszności!")]);
+
+        var old = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("Pyszności!\nja-1a2b\n0.5/0.3")));
+        Assert.Equal(old, (string?)Manifest().Single(p => (string?)p!["id"] == "custom/1")!["hash"]);
     }
 }

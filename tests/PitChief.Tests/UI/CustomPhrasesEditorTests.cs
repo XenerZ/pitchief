@@ -74,6 +74,28 @@ public sealed class CustomPhrasesEditorTests : IDisposable
     }
 
     [Fact]
+    public void Speed_and_expression_are_saved_with_the_phrase()
+    {
+        var voice = Voice();
+        var cut = Open(voice);
+
+        cut.Find("#phrases-add").Click();
+        cut.Find(".phrase-row .phrase-text").Change("Rozmaryn.");
+        cut.Find(".phrase-row .phrase-kind").Change("aside");
+        cut.Find(".phrase-row .phrase-speed").Change("1.2");
+        cut.Find(".phrase-row .phrase-expression").Change("0.9");
+        cut.Find("#phrases-save").Click();
+
+        cut.WaitForAssertion(() =>
+        {
+            var phrase = Assert.Single(_ctx.Voices.Find(voice.Id)!.CustomPhrases);
+            Assert.Equal((1.2, 0.9), (phrase.Speed, phrase.Expression));
+        });
+        Assert.Equal("1.2", cut.Find(".phrase-row .phrase-speed").GetAttribute("value"));
+        Assert.Contains("1,20", cut.Find(".phrase-row .phrase-speed-value").TextContent);
+    }
+
+    [Fact]
     public void A_follow_up_without_a_moment_is_not_saved()
     {
         var voice = Voice();

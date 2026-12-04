@@ -152,6 +152,54 @@ public sealed class CustomPhrasesTests : IDisposable
     }
 
     [Fact]
+    public void Speed_and_expression_round_trip_and_phrases_saved_before_them_get_the_defaults()
+    {
+        var voice = Voice();
+        _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("szybko") with { Speed = 1.2, Expression = 0.9 }, Aside("zwykle")]);
+        var file = Path.Combine(_voices.VoiceFolder(voice.Id), VoiceLibrary.VoiceFile);
+        var json = JsonNode.Parse(File.ReadAllText(file))!;
+        json["customPhrases"]![1]!.AsObject().Remove("speed");
+        json["customPhrases"]![1]!.AsObject().Remove("expression");
+        File.WriteAllText(file, json.ToJsonString());
+
+        var read = _voices.Find(voice.Id)!;
+
+        Assert.Equal((1.2, 0.9), (read.CustomPhrases[0].Speed, read.CustomPhrases[0].Expression));
+        Assert.Equal((CustomPhrase.DefaultSpeed, CustomPhrase.DefaultExpression), (read.CustomPhrases[1].Speed, read.CustomPhrases[1].Expression));
+    }
+
+    [Theory]
+    [InlineData(0.7, 0.5)]
+    [InlineData(1.3, 0.5)]
+    [InlineData(double.NaN, 0.5)]
+    [InlineData(1.0, 0.2)]
+    [InlineData(1.0, 1.3)]
+    [InlineData(1.0, double.NaN)]
+    public void Speed_and_expression_out_of_range_are_refused(double speed, double expression)
+    {
+        var voice = Voice();
+
+        Assert.Throws<ArgumentException>(() => _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("nie") with { Speed = speed, Expression = expression }]));
+    }
+
+    [Fact]
+    public void Changing_the_speed_or_expression_removes_the_old_recording()
+    {
+        var voice = Voice();
+        var saved = _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("jeden"), Aside("dwa"), Aside("trzy")]);
+        var pack = _voices.PackFolder(voice.Id, "pl");
+        Directory.CreateDirectory(pack);
+        foreach (var n in new[] { 1, 2, 3 }) File.WriteAllBytes(Path.Combine(pack, $"custom__{n}__1.wav"), VoicePackFolder.SilentWav());
+
+        _voices.SavePhrases(voice.Id, Chattiness.Sometimes,
+            [saved.CustomPhrases[0] with { Speed = 1.1 }, saved.CustomPhrases[1] with { Expression = 0.8 }, saved.CustomPhrases[2]]);
+
+        Assert.False(File.Exists(Path.Combine(pack, "custom__1__1.wav")));
+        Assert.False(File.Exists(Path.Combine(pack, "custom__2__1.wav")));
+        Assert.True(File.Exists(Path.Combine(pack, "custom__3__1.wav")));
+    }
+
+    [Fact]
     public void The_built_in_voice_has_no_phrases()
     {
         Assert.Throws<InvalidOperationException>(() => _voices.SavePhrases(VoiceInfo.BuiltInId, Chattiness.Often, [Aside("nie")]));

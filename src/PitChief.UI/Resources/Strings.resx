@@ -1033,6 +1033,21 @@
   <data name="Chattiness_often" xml:space="preserve">
     <value>Often</value>
   </data>
+  <data name="PhraseSpeed" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="PhraseExpression" xml:space="preserve">
+    <value>Tone</value>
+  </data>
+  <data name="PhraseExpressionCalm" xml:space="preserve">
+    <value>calm</value>
+  </data>
+  <data name="PhraseExpressionNormal" xml:space="preserve">
+    <value>normal</value>
+  </data>
+  <data name="PhraseExpressionLively" xml:space="preserve">
+    <value>lively</value>
+  </data>
   <data name="PhraseText" xml:space="preserve">
     <value>Phrase text</value>
   </data>

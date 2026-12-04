@@ -121,13 +121,18 @@ public sealed class VoiceLibrary(string voicesFolder, string builtInFolder, Time
             var moments = phrase.Kind == CustomPhraseKind.FollowUp ? phrase.Moments.Distinct().ToList() : [];
             if (phrase.Kind == CustomPhraseKind.FollowUp && moments.Count == 0)
                 throw new ArgumentException("A follow-up needs at least one moment.", nameof(phrases));
+            // Written so that NaN fails too.
+            if (!(phrase.Speed >= CustomPhrase.MinSpeed && phrase.Speed <= CustomPhrase.MaxSpeed))
+                throw new ArgumentException($"Speed is {CustomPhrase.MinSpeed} to {CustomPhrase.MaxSpeed}.", nameof(phrases));
+            if (!(phrase.Expression >= CustomPhrase.MinExpression && phrase.Expression <= CustomPhrase.MaxExpression))
+                throw new ArgumentException($"Expression is {CustomPhrase.MinExpression} to {CustomPhrase.MaxExpression}.", nameof(phrases));
             var phraseId = string.IsNullOrEmpty(phrase.Id) ? CustomPhrase.IdPrefix + next++.ToString(CultureInfo.InvariantCulture) : phrase.Id;
             saved.Add(phrase with { Id = phraseId, Text = text, Moments = moments });
         }
 
-        // A removed phrase, and an edited one: its old recording must never answer for the new text (it is generated again).
-        var now = saved.ToDictionary(p => p.Id, p => p.Text, StringComparer.Ordinal);
-        foreach (var old in voice.CustomPhrases.Where(p => !now.TryGetValue(p.Id, out var text) || text != p.Text)) RemoveRecordings(id, old.Id);
+        // A removed phrase, and an edited one: its old recording must never answer for the new text or delivery (it is generated again).
+        var now = saved.ToDictionary(p => p.Id, StringComparer.Ordinal);
+        foreach (var old in voice.CustomPhrases.Where(p => !now.TryGetValue(p.Id, out var kept) || kept.SoundsDifferentFrom(p))) RemoveRecordings(id, old.Id);
 
         var updated = voice with { Chattiness = chattiness, CustomPhrases = saved, NextPhraseNumber = next };
         var file = Path.Combine(VoiceFolder(id), VoiceFile);

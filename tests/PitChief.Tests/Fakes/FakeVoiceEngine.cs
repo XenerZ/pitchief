@@ -14,6 +14,9 @@ public sealed class FakeVoiceEngine : IVoiceEngine
 
     public List<string> Samples { get; } = [];
 
+    /// <summary>Every phrase with the speed and expression it was asked for.</summary>
+    public List<(string Text, double Speed, double Expression)> Deliveries { get; } = [];
+
     public HashSet<string> Refuse { get; } = [];
 
     /// <summary>Texts answered "ok" without a file written (seen when answers went to the wrong commands).</summary>
@@ -43,12 +46,13 @@ public sealed class FakeVoiceEngine : IVoiceEngine
         return 20.0;
     }
 
-    public Task<SayResult> SayAsync(string text, string language, string outFile, CancellationToken ct)
+    public Task<SayResult> SayAsync(string text, string language, string outFile, double speed, double expression, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         BeforeSay?.Invoke(Said.Count);
         ct.ThrowIfCancellationRequested();
         Said.Add(text);
+        Deliveries.Add((text, speed, expression));
         if (Refuse.Contains(text)) return Task.FromResult(new SayResult(false, 0, "refused"));
         if (NoFile.Contains(text)) return Task.FromResult(new SayResult(true, 1.0, null));
         var wav = Wav(0.2, 0.05 * text.Length, 0.5, 0.3);

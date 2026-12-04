@@ -39,7 +39,7 @@ public sealed class ChatterboxEngineTests
         await using var engine = Engine();
         await engine.StartAsync(CancellationToken.None);
 
-        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None);
+        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", 1.2, 0.9, CancellationToken.None);
 
         Assert.True(result.Ok);
         Assert.Equal(1.5, result.Seconds);
@@ -50,6 +50,8 @@ public sealed class ChatterboxEngineTests
         Assert.Equal(@"C:\out\a.wav", (string?)say["out"]);
         Assert.Equal(0.5, (double)say["temperature"]!);
         Assert.Equal(0.3, (double)say["cfg"]!);
+        Assert.Equal(1.2, (double)say["speed"]!);
+        Assert.Equal(0.9, (double)say["exaggeration"]!);
     }
 
     [Fact]
@@ -60,7 +62,7 @@ public sealed class ChatterboxEngineTests
         await engine.StartAsync(CancellationToken.None);
 
         await engine.LoadVoiceAsync(@"C:\Głosy\mój głos.mp3", CancellationToken.None);
-        await engine.SayAsync("żółta flaga, uważaj", "pl", @"C:\Głosy\Głos ligowy\pl\flags__yellow_flag__1.wav", CancellationToken.None);
+        await engine.SayAsync("żółta flaga, uważaj", "pl", @"C:\Głosy\Głos ligowy\pl\flags__yellow_flag__1.wav", 1.0, 0.5, CancellationToken.None);
 
         Assert.Equal(@"C:\Głosy\mój głos.mp3", (string?)_factory.Commands.Single(c => (string?)c["cmd"] == "voice")["sample"]);
         Assert.Equal("żółta flaga, uważaj", (string?)_factory.Commands.Last()["text"]);
@@ -76,7 +78,7 @@ public sealed class ChatterboxEngineTests
         var crashed = false;
         _factory.DieOn = cmd => (string?)cmd["cmd"] == "say" && !crashed && (crashed = true);
 
-        var result = await engine.SayAsync("lewa", "pl", @"C:outa.wav", CancellationToken.None);
+        var result = await engine.SayAsync("lewa", "pl", @"C:outa.wav", 1.0, 0.5, CancellationToken.None);
 
         Assert.True(result.Ok);
         Assert.Equal(2, _factory.Starts.Count);
@@ -98,7 +100,7 @@ public sealed class ChatterboxEngineTests
             return true;
         };
 
-        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None);
+        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", 1.0, 0.5, CancellationToken.None);
 
         Assert.True(result.Ok);
         Assert.Equal(2, _factory.Starts.Count);
@@ -113,7 +115,7 @@ public sealed class ChatterboxEngineTests
         _factory.SilentOn = cmd => (string?)cmd["cmd"] == "say";
         _timeout.TrySetResult();
 
-        await Assert.ThrowsAsync<VoiceEngineFailedException>(() => engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None));
+        await Assert.ThrowsAsync<VoiceEngineFailedException>(() => engine.SayAsync("lewa", "pl", @"C:\out\a.wav", 1.0, 0.5, CancellationToken.None));
         Assert.Equal(1 + ChatterboxEngine.MaxRestarts, _factory.Starts.Count);
     }
 
@@ -126,7 +128,7 @@ public sealed class ChatterboxEngineTests
         _factory.Before = cmd => (string?)cmd["cmd"] == "voice" ? ["loaded PerthNet (Implicit) at step 250,000", ""] : [];
 
         Assert.Equal(20.0, await engine.LoadVoiceAsync(@"C:\s.wav", CancellationToken.None));
-        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None);
+        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", 1.0, 0.5, CancellationToken.None);
 
         Assert.True(result.Ok);
         Assert.Equal(1.5, result.Seconds);
@@ -140,7 +142,7 @@ public sealed class ChatterboxEngineTests
         await engine.StartAsync(CancellationToken.None);
         _factory.Before = cmd => (string?)cmd["cmd"] == "say" ? ["""{"id":-5,"ok":true,"seconds":7.0}"""] : [];
 
-        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None);
+        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", 1.0, 0.5, CancellationToken.None);
 
         Assert.Equal(1.5, result.Seconds);
         Assert.All(_factory.Commands, c => Assert.NotNull(c["id"]));
@@ -160,7 +162,7 @@ public sealed class ChatterboxEngineTests
 
         _factory.SilentOn = _ => false;
         Assert.Equal(20.0, await engine.LoadVoiceAsync(@"C:\b.wav", CancellationToken.None));
-        Assert.True((await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None)).Ok);
+        Assert.True((await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", 1.0, 0.5, CancellationToken.None)).Ok);
     }
 
     [Fact]
@@ -200,7 +202,7 @@ public sealed class ChatterboxEngineTests
         await engine.StartAsync(CancellationToken.None);
         _factory.Answer = cmd => (string?)cmd["cmd"] == "say" ? """{"ok":false,"error":"CUDA out of memory"}""" : FakeVoiceProcessFactory.Default(cmd);
 
-        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", CancellationToken.None);
+        var result = await engine.SayAsync("lewa", "pl", @"C:\out\a.wav", 1.0, 0.5, CancellationToken.None);
 
         Assert.False(result.Ok);
         Assert.Contains("out of memory", result.Error, StringComparison.Ordinal);

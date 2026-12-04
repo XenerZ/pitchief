@@ -318,7 +318,7 @@ public sealed class VoiceGenService(
                 job.Language,
                 time,
                 logger,
-                [.. voice.CustomPhrases.Where(p => p.Language == job.Language).Select(p => (p.Id, p.Text))]);
+                [.. voice.CustomPhrases.Where(p => p.Language == job.Language)]);
             var progress = new Reporter(this, job);
             await generation.RunAsync(c => WaitWhileInSessionAsync(job, c), progress, cancel.Token).ConfigureAwait(false);
             if (IsActive(job)) radio.NotifyPackChanged();
@@ -607,7 +607,7 @@ public sealed class VoiceGenService(
             }
         }
 
-        public async Task<SayResult> SayAsync(string text, string language, string outFile, CancellationToken ct)
+        public async Task<SayResult> SayAsync(string text, string language, string outFile, double speed, double expression, CancellationToken ct)
         {
             await shared.Calls.WaitAsync(ct).ConfigureAwait(false);
             try
@@ -618,7 +618,7 @@ public sealed class VoiceGenService(
                     shared.Loaded = sample;
                 }
 
-                return await shared.Engine.SayAsync(text, language, outFile, ct).ConfigureAwait(false);
+                return await shared.Engine.SayAsync(text, language, outFile, speed, expression, ct).ConfigureAwait(false);
             }
             finally
             {

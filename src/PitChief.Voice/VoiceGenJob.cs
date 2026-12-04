@@ -16,7 +16,7 @@ public sealed class VoiceGenStoppedException(string message) : Exception(message
 /// Generates one voice pack (one voice, one language) phrase by phrase: the rules' phrases first, then the rest of
 /// the catalogue, with the voice's own phrases (S4a3) between the two. Every recording is trimmed (<see cref="SpeechTrim"/>) and listed in the pack's manifest, which is
 /// written atomically every <see cref="ManifestEvery"/> recordings and at the end; a resumed job skips recordings whose
-/// hash (text, voice, settings) is in the manifest with their file.
+/// hash (text, voice, settings, an own phrase's speed and expression) is in the manifest with their file.
 /// </summary>
 public sealed class VoiceGenJob(
     IVoiceEngine engine,
@@ -27,8 +27,10 @@ public sealed class VoiceGenJob(
     string language,
     TimeProvider time,
     ILogger logger,
-    IReadOnlyList<(string Id, string Text)>? extra = null)
+    IReadOnlyList<CustomPhrase>? extra = null)
 {
+    private readonly Dictionary<string, CustomPhrase> _own = (extra ?? []).ToDictionary(p => p.Id, StringComparer.Ordinal);
+
     public const int ManifestEvery = 10;
     public const int MaxFailuresInARow = 20;
     public const int SampleRate = 24000;
@@ -79,7 +81,9 @@ public sealed class VoiceGenJob(
                 var started = time.GetTimestamp();
                 var file = PhrasePack.FileName(phrase.Id, phrase.Variant);
                 var raw = Path.Combine(packFolder, Path.GetFileNameWithoutExtension(file) + ".raw.wav");
-                var result = await engine.SayAsync(phrase.Text, language, raw, ct).ConfigureAwait(false);
+                var own = _own.GetValueOrDefault(phrase.Id);
+                var result = await engine.SayAsync(phrase.Text, language, raw, own?.Speed ?? CustomPhrase.DefaultSpeed,
+                    own?.Expression ?? CustomPhrase.DefaultExpression, ct).ConfigureAwait(false);
                 if (result.Ok && !File.Exists(raw)) result = new SayResult(false, 0, "the engine wrote no recording");
                 if (!result.Ok)
                 {
@@ -93,7 +97,7 @@ public sealed class VoiceGenJob(
                 var trimmed = SpeechTrim.KeepFirstUtterance(File.ReadAllBytes(raw));
                 File.WriteAllBytes(Path.Combine(packFolder, file), trimmed);
                 File.Delete(raw);
-                done[file] = new Entry(phrase.Id, phrase.Text, file, (int)((trimmed.Length - 44) * 1000L / (SampleRate * 2)), Hash(phrase.Text));
+                done[file] = new Entry(phrase.Id, phrase.Text, file, (int)((trimmed.Length - 44) * 1000L / (SampleRate * 2)), Hash(phrase));
                 finished++;
                 if (rules.Contains(phrase.Id)) rulesDone++;
 
@@ -117,11 +121,17 @@ public sealed class VoiceGenJob(
     private bool IsDone(Dictionary<string, Entry> done, (string Id, int Variant, string Text) phrase)
     {
         var file = PhrasePack.FileName(phrase.Id, phrase.Variant);
-        return done.TryGetValue(file, out var entry) && entry.Hash == Hash(phrase.Text) && File.Exists(Path.Combine(packFolder, file));
+        return done.TryGetValue(file, out var entry) && entry.Hash == Hash(phrase) && File.Exists(Path.Combine(packFolder, file));
     }
 
-    private string Hash(string text)
-        => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text + "\n" + voiceId + "\n" + Settings)));
+    // The default delivery adds nothing, so packs made before speed and expression existed keep their recordings.
+    private string Hash((string Id, int Variant, string Text) phrase)
+    {
+        var key = phrase.Text + "\n" + voiceId + "\n" + Settings;
+        if (_own.TryGetValue(phrase.Id, out var own) && (own.Speed != CustomPhrase.DefaultSpeed || own.Expression != CustomPhrase.DefaultExpression))
+            key += FormattableString.Invariant($"\n{own.Speed:0.###}/{own.Expression:0.###}");
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
+    }
 
     private string ManifestPath => Path.Combine(packFolder, PhrasePack.ManifestFile);
 

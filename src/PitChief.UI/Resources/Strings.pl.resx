@@ -1033,6 +1033,21 @@
   <data name="Chattiness_often" xml:space="preserve">
     <value>Często</value>
   </data>
+  <data name="PhraseSpeed" xml:space="preserve">
+    <value>Tempo</value>
+  </data>
+  <data name="PhraseExpression" xml:space="preserve">
+    <value>Ton</value>
+  </data>
+  <data name="PhraseExpressionCalm" xml:space="preserve">
+    <value>spokojnie</value>
+  </data>
+  <data name="PhraseExpressionNormal" xml:space="preserve">
+    <value>zwykle</value>
+  </data>
+  <data name="PhraseExpressionLively" xml:space="preserve">
+    <value>z przejęciem</value>
+  </data>
   <data name="PhraseText" xml:space="preserve">
     <value>Tekst frazy</value>
   </data>
