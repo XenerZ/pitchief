@@ -481,10 +481,10 @@ progress { accent-color: var(--accent); width: 160px; height: 8px; }
 
 @media (max-width: 900px) { .telemetry-grid { grid-template-columns: minmax(0, 1fr); } }
 
-.session-list, .lap-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+.session-list, .lap-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; overflow-x: hidden; }
 
 .session-item, .lap-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; width: 100%; min-width: 0;
     padding: 8px 12px; border-radius: var(--r-ctl); border: 1px solid var(--line);
     background: var(--surface-1); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
@@ -503,9 +503,9 @@ progress { accent-color: var(--accent); width: 160px; height: 8px; }
 
 .lap-row .lap-no { min-width: 4.5em; color: var(--ink-2); }
 
-.lap-row .lap-time { font-variant-numeric: tabular-nums; font-weight: 500; flex: 1; }
+.lap-row .lap-time { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; flex: 1; }
 
-.lap-flags { display: flex; gap: 8px; }
+.lap-flags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; min-width: 0; }
 
 .lap-flag { font-family: var(--mono); font-size: 12px; padding: 0 8px; border-radius: 4px; border: 1px solid currentColor; }
 

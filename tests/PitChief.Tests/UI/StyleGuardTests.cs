@@ -105,4 +105,17 @@ public sealed class StyleGuardTests
         Assert.True(start >= 0);
         Assert.Contains("flex-shrink: 0", css[start..css.IndexOf('}', start)]);
     }
+
+    [Fact]
+    public void Lap_rows_wrap_their_flags_instead_of_overflowing_the_card()
+    {
+        // Telemetry, 2026-12-04: three flags (invalid, pit, partial) pushed a lap row past the narrow card and the list
+        // got a horizontal scrollbar.
+        var css = Read("app.css");
+        string Rule(string selector) { var a = css.IndexOf(selector + " {", StringComparison.Ordinal); Assert.True(a >= 0, selector); return css[a..css.IndexOf('}', a)]; }
+
+        Assert.Contains("flex-wrap: wrap", Rule(".lap-row"));
+        Assert.Contains("flex-wrap: wrap", Rule(".lap-flags"));
+        Assert.Contains("overflow-x: hidden", Rule(".session-list, .lap-list"));
+    }
 }
