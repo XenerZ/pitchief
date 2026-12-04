@@ -221,5 +221,10 @@ public sealed class FakeFilePicker : IFilePicker
 
     public string? PickFile(string? initialFolder, string description, string extension)
         => Throw is { } e ? throw e : NextResult;
+
+    /// <summary>What the Save dialog returns (null = cancelled).</summary>
+    public string? NextSave { get; set; }
+
+    public string? SaveFile(string description, string extension, string fileName) => NextSave;
 }
 

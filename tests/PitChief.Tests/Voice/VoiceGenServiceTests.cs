@@ -101,6 +101,24 @@ public sealed class VoiceGenServiceTests : IAsyncDisposable
     private static RaceState Session(bool inSession) => RaceState.Empty with { InSession = inSession };
 
     [Fact]
+    public async Task An_imported_voice_without_a_sample_is_never_queued()
+    {
+        var voice = Voice();
+        Directory.CreateDirectory(_voices.PackFolder(voice.Id, "pl"));
+        File.WriteAllText(Path.Combine(_voices.PackFolder(voice.Id, "pl"), "phrases.json"), """{ "version": 1, "phrases": [] }""");
+        var file = Path.Combine(_root, "ja.pcvoice");
+        _voices.ExportPackage(voice.Id, ["pl"], file);
+        var imported = _voices.ImportPackage(file);
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(imported.Id, "en");
+
+        Assert.Equal("idle", service.StateOf(imported.Id, "en").Status);
+        Assert.Empty(_engine.Said);
+    }
+
+    [Fact]
     public async Task A_queued_voice_is_generated_and_reported_done()
     {
         var voice = Voice();

@@ -8,4 +8,7 @@ public interface IFilePicker
     /// <paramref name="description"/>; returns the chosen file, or null when the user cancelled.
     /// </summary>
     string? PickFile(string? initialFolder, string description, string extension);
+
+    /// <summary>Shows the "save as" dialog proposing <paramref name="fileName"/>; returns the chosen path, or null when cancelled.</summary>
+    string? SaveFile(string description, string extension, string fileName);
 }

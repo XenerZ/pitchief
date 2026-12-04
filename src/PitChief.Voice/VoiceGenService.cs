@@ -158,7 +158,7 @@ public sealed class VoiceGenService(
         lock (_gate)
         {
             // A voice whose sample is still being checked is queued by AddVoiceAsync itself once it passes.
-            if (_adding.Contains(voiceId) || voices.Find(voiceId) is null || _queue.Any(j => j.Same(voiceId, language))) return;
+            if (_adding.Contains(voiceId) || voices.Find(voiceId) is not { CanGenerate: true } || _queue.Any(j => j.Same(voiceId, language))) return;
             var job = new Job(voiceId, language);
             _queue.Add(job);
             _states[job.Key] = new VoiceGenState("queued", null, null);

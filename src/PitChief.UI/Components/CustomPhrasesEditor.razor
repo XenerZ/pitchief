@@ -12,8 +12,9 @@
 
 @if (Voices.Find(VoiceId) is { } voice)
 {
+    var locked = !voice.CanGenerate;
     <div id="phrases-@VoiceId" class="phrases-editor">
-        <p class="hint">@T["PhrasesHint"]</p>
+        <p class="hint">@(locked ? T["PhrasesImportedHint"] : T["PhrasesHint"])</p>
         <label class="setting-label phrases-chattiness">
             @T["PhrasesChattiness"]
             <select id="phrases-chattiness" @onchange="SaveChattiness">
@@ -27,9 +28,9 @@
         @foreach (var row in _rows)
         {
             <div class="phrase-row" @key="row">
-                <input class="phrase-text" type="text" maxlength="@(VoiceLibrary.MaxPhraseLength + 20)" aria-label="@T["PhraseText"]"
+                <input class="phrase-text" type="text" disabled="@locked" maxlength="@(VoiceLibrary.MaxPhraseLength + 20)" aria-label="@T["PhraseText"]"
                        value="@row.Text" @onchange="e => row.Text = e.Value?.ToString() ?? string.Empty" />
-                <select class="phrase-kind" @onchange="e => row.Kind = Enum.Parse<CustomPhraseKind>(e.Value?.ToString() ?? nameof(CustomPhraseKind.FollowUp), ignoreCase: true)">
+                <select class="phrase-kind" disabled="@locked" @onchange="e => row.Kind = Enum.Parse<CustomPhraseKind>(e.Value?.ToString() ?? nameof(CustomPhraseKind.FollowUp), ignoreCase: true)">
                     @foreach (var kind in Enum.GetValues<CustomPhraseKind>())
                     {
                         <option value="@Key(kind)" selected="@(kind == row.Kind)">@T["PhraseKind_" + Key(kind)]</option>
@@ -41,7 +42,7 @@
                         @foreach (var moment in Enum.GetValues<PhraseMoment>())
                         {
                             <label class="phrase-moment-label">
-                                <input class="phrase-moment" type="checkbox" data-moment="@Key(moment)" checked="@row.Moments.Contains(moment)"
+                                <input class="phrase-moment" type="checkbox" disabled="@locked" data-moment="@Key(moment)" checked="@row.Moments.Contains(moment)"
                                        @onchange="e => Toggle(row, moment, e.Value is true)" />
                                 @T["Moment_" + Key(moment)]
                             </label>
@@ -51,13 +52,13 @@
                 <div class="phrase-delivery">
                     <label class="phrase-delivery-label">
                         @T["PhraseSpeed"]
-                        <input class="phrase-speed" type="range" min="@Invariant(CustomPhrase.MinSpeed)" max="@Invariant(CustomPhrase.MaxSpeed)" step="0.05"
+                        <input class="phrase-speed" type="range" disabled="@locked" min="@Invariant(CustomPhrase.MinSpeed)" max="@Invariant(CustomPhrase.MaxSpeed)" step="0.05"
                                value="@Invariant(row.Speed)" @onchange="e => row.Speed = Parse(e, row.Speed)" />
                         <span class="phrase-speed-value hint">@row.Speed.ToString("0.00", CultureInfo.CurrentCulture)×</span>
                     </label>
                     <label class="phrase-delivery-label">
                         @T["PhraseExpression"]
-                        <input class="phrase-expression" type="range" min="@Invariant(CustomPhrase.MinExpression)" max="@Invariant(CustomPhrase.MaxExpression)" step="0.05"
+                        <input class="phrase-expression" type="range" disabled="@locked" min="@Invariant(CustomPhrase.MinExpression)" max="@Invariant(CustomPhrase.MaxExpression)" step="0.05"
                                value="@Invariant(row.Expression)" @onchange="e => row.Expression = Parse(e, row.Expression)" />
                         <span class="phrase-expression-value hint">@T[ExpressionKey(row.Expression)]</span>
                     </label>
@@ -67,14 +68,20 @@
                 {
                     <button class="ghost phrase-play" @onclick="() => PlayAsync(row)" aria-label="@T["PhrasePlay"]">▶ @T["PhrasePlay"]</button>
                 }
-                <button class="ghost phrase-delete" @onclick="() => _rows.Remove(row)">@T["VoiceDelete"]</button>
+                @if (!locked)
+                {
+                    <button class="ghost phrase-delete" @onclick="() => _rows.Remove(row)">@T["VoiceDelete"]</button>
+                }
             </div>
         }
 
+        @if (!locked)
+        {
         <div class="actions">
             <button id="phrases-add" class="ghost" disabled="@(_rows.Count >= VoiceLibrary.MaxPhrases)" @onclick="Add">@T["PhrasesAdd"]</button>
             <button id="phrases-save" class="primary" disabled="@_saving" @onclick="SaveAsync">@T["PhrasesSave"]</button>
         </div>
+        }
         @if (_error is not null)
         {
             <p id="phrases-error" class="setting-error" role="alert">@_error</p>

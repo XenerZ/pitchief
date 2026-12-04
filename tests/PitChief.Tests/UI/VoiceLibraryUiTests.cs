@@ -35,6 +35,88 @@ public sealed class VoiceLibraryUiTests : IDisposable
         return cut;
     }
 
+    private VoiceInfo GeneratedVoice()
+    {
+        var voice = Voice("Makłowicz");
+        using var pack = new VoicePackFolder([PhraseIds.SpotLeft]);
+        Directory.CreateDirectory(_ctx.Voices.PackFolder(voice.Id, "pl"));
+        foreach (var file in Directory.GetFiles(pack.Path)) File.Copy(file, Path.Combine(_ctx.Voices.PackFolder(voice.Id, "pl"), Path.GetFileName(file)));
+        return voice;
+    }
+
+    // Through the renderer: an import or export re-renders the list from another thread.
+    private static void Click(IRenderedComponent<VoiceList> cut, string selector) => cut.InvokeAsync(() => cut.Find(selector).Click()).GetAwaiter().GetResult();
+
+    private static void OpenMenu(IRenderedComponent<VoiceList> cut, string voiceId) => Click(cut, $".voice-row[data-voice='{voiceId}'] .voice-menu-toggle");
+
+    [Fact]
+    public void Sharing_a_voice_needs_the_owners_consent_and_writes_the_package()
+    {
+        var voice = GeneratedVoice();
+        var target = Path.Combine(_ctx.Root, "out", "Makłowicz.pcvoice");
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        _ctx.FilePicker.NextSave = target;
+        var cut = _ctx.RenderWithServices<VoiceList>();
+
+        OpenMenu(cut, voice.Id);
+        cut.Find(".voice-share").Click();
+        Assert.True(cut.Find(".voice-share-yes").HasAttribute("disabled"));
+        cut.Find(".voice-share-consent").Change(true);
+        cut.Find(".voice-share-yes").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("Zapisano", cut.Find("#voice-package-status").TextContent));
+        Assert.True(File.Exists(target));
+    }
+
+    [Fact]
+    public void A_voice_without_a_finished_language_cannot_be_shared()
+    {
+        var voice = Voice();
+        var cut = _ctx.RenderWithServices<VoiceList>();
+
+        OpenMenu(cut, voice.Id);
+
+        Assert.Empty(cut.FindAll(".voice-share"));
+    }
+
+    [Fact]
+    public void An_imported_package_appears_in_the_list_without_generation_and_with_read_only_phrases()
+    {
+        var voice = GeneratedVoice();
+        _ctx.Voices.SavePhrases(voice.Id, Chattiness.Often, [new CustomPhrase("", "Rozmaryn.", CustomPhraseKind.Aside, [], "pl")]);
+        var file = Path.Combine(_ctx.Root, "Makłowicz.pcvoice");
+        _ctx.Voices.ExportPackage(voice.Id, ["pl"], file);
+        _ctx.FilePicker.NextResult = file;
+        var cut = _ctx.RenderWithServices<VoiceList>();
+
+        cut.Find("#voice-import").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".voice-row").Count(r => r.TextContent.Contains("Makłowicz", StringComparison.Ordinal))));
+        var imported = _ctx.Voices.List().Single(v => v.Name == "Makłowicz" && !v.CanGenerate);
+        OpenMenu(cut, imported.Id);
+        Assert.Empty(cut.FindAll($".voice-row[data-voice='{imported.Id}'] [class*='voice-generate-']"));
+        Click(cut, $".voice-row[data-voice='{imported.Id}'] .voice-phrases");
+        Assert.Empty(cut.FindAll("#phrases-save"));
+        Assert.Empty(cut.FindAll("#phrases-add"));
+        Assert.True(cut.Find(".phrase-row .phrase-text").HasAttribute("disabled"));
+        Assert.NotEmpty(cut.FindAll("#phrases-chattiness"));
+    }
+
+    [Fact]
+    public void A_damaged_package_shows_an_error_and_adds_nothing()
+    {
+        var file = Path.Combine(_ctx.Root, "zly.pcvoice");
+        Directory.CreateDirectory(_ctx.Root);
+        File.WriteAllText(file, "to nie jest paczka");
+        _ctx.FilePicker.NextResult = file;
+        var cut = _ctx.RenderWithServices<VoiceList>();
+
+        cut.Find("#voice-import").Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("uszkodzona", cut.Find("#voice-package-status").TextContent));
+        Assert.Single(_ctx.Voices.List());
+    }
+
     [Fact]
     public void Engine_missing_offers_download_with_size_and_consent()
     {

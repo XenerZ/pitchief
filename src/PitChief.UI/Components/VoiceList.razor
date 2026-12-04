@@ -6,6 +6,7 @@
 @inject AppSettingsStore Settings
 @inject RadioService Radio
 @inject Texts T
+@inject IFilePicker Picker
 @inject ILogger<VoiceList> Logger
 
 @{
@@ -30,6 +31,10 @@
                 {
                     <p class="hint">@T["VoiceBuiltIn"]</p>
                 }
+                else if (!voice.CanGenerate)
+                {
+                    <p class="hint voice-imported">@T["VoiceImported"]</p>
+                }
                 @foreach (var (lang, state) in states.Where((s, i) => i == 0 || s.State.Status is not ("idle" or "checking")))
                 {
                     <p class="hint voice-progress" role="status">@lang.ToUpperInvariant(): @StateText(state)</p>
@@ -53,13 +58,34 @@
                             {
                                 <button role="menuitem" class="menu-item voice-resume" @onclick="() => Choose(() => Resume(voice.Id, states))">@IconPlay @T["VoiceResume"]</button>
                             }
-                            @if (states[0].State.Status == "idle")
+                            @if (voice.CanGenerate && states[0].State.Status == "idle")
                             {
                                 <button role="menuitem" class="menu-item voice-generate-@language" @onclick="() => Choose(() => Generation.Enqueue(voice.Id, language))">@IconGlobe @T["VoiceGenerate_" + language]</button>
                             }
-                            @if (states[1].State.Status == "idle")
+                            @if (voice.CanGenerate && states[1].State.Status == "idle")
                             {
                                 <button role="menuitem" class="menu-item voice-generate-@other" @onclick="() => Choose(() => Generation.Enqueue(voice.Id, other))">@IconGlobe @T["VoiceGenerate_" + other]</button>
+                            }
+                            @if (states.Any(s => s.State.Status == "done"))
+                            {
+                                @if (_sharing == voice.Id)
+                                {
+                                    <div class="menu-confirm">
+                                        <label class="hint">
+                                            <input class="voice-share-consent" type="checkbox" checked="@_shareConsent" @onchange="e => _shareConsent = e.Value is true" />
+                                            @T.Format("VoiceShareConsent", voice.Name)
+                                        </label>
+                                        <div class="actions">
+                                            <button class="primary small voice-share-yes" disabled="@(!_shareConsent)"
+                                                    @onclick="() => ShareAsync(voice, Done(states))">@T["VoiceShareSave"]</button>
+                                            <button class="ghost small voice-share-no" @onclick="() => _sharing = null">@T["VoiceCancel"]</button>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <button role="menuitem" class="menu-item voice-share" @onclick="() => { _sharing = voice.Id; _shareConsent = false; }">@IconShare @T["VoiceShare"]</button>
+                                }
                             }
                             <button role="menuitem" class="menu-item voice-phrases" @onclick="() => Choose(() => _phrasesOpen = _phrasesOpen == voice.Id ? null : voice.Id)">@IconText @T["PhrasesButton"]</button>
                             @if (_deleting == voice.Id)
@@ -87,6 +113,13 @@
         </li>
     }
 </ul>
+<div class="actions">
+    <button id="voice-import" class="ghost" disabled="@_packaging" @onclick="ImportAsync">@T["VoiceImport"]</button>
+</div>
+@if (_packageStatus is not null)
+{
+    <p id="voice-package-status" class="hint" role="status">@_packageStatus</p>
+}
 @if (_error is not null)
 {
     <p id="voice-list-error" class="setting-error" role="alert">@_error</p>
@@ -97,6 +130,10 @@
     private string? _menuOpen;      // the voice whose actions menu is open
     private string? _phrasesOpen;   // the voice whose own phrases are open
     private string? _error;
+    private string? _sharing;          // the voice whose share confirmation is open
+    private bool _shareConsent;
+    private bool _packaging;           // a package is being written or read
+    private string? _packageStatus;
 
     protected override void OnInitialized()
     {
@@ -155,6 +192,84 @@
     {
         _menuOpen = null;
         _deleting = null;
+        _sharing = null;
+    }
+
+    private static string[] Done((string Language, VoiceGenState State)[] states) => [.. states.Where(s => s.State.Status == "done").Select(s => s.Language)];
+
+    // Writing ~200 MB per language: off the UI thread.
+    private async Task ShareAsync(VoiceInfo voice, IReadOnlyList<string> languages)
+    {
+        CloseMenu();
+        string? file;
+        try
+        {
+            file = Picker.SaveFile(T["VoicePackageType"], VoicePackageFile.Extension, voice.Name + VoicePackageFile.Extension);
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "The save dialog failed");
+            _packageStatus = T.Format("VoiceShareFailed", e.Message);
+            return;
+        }
+
+        if (file is null) return;
+        _packaging = true;
+        _packageStatus = T["VoiceSharing"];
+        StateHasChanged();
+        try
+        {
+            await Task.Run(() => Voices.ExportPackage(voice.Id, languages, file));
+            _packageStatus = T.Format("VoiceShared", file);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Logger.LogWarning(e, "Could not share the voice {Voice}", voice.Id);
+            _packageStatus = T.Format("VoiceShareFailed", e.Message);
+        }
+        finally
+        {
+            _packaging = false;
+        }
+    }
+
+    private async Task ImportAsync()
+    {
+        string? file;
+        try
+        {
+            file = Picker.PickFile(null, T["VoicePackageType"], VoicePackageFile.Extension);
+        }
+        catch (Exception e)
+        {
+            Logger.LogWarning(e, "The file dialog failed");
+            _packageStatus = T.Format("VoiceImportFailed", e.Message);
+            return;
+        }
+
+        if (file is null) return;
+        _packaging = true;
+        _packageStatus = T["VoiceImporting"];
+        StateHasChanged();
+        try
+        {
+            var voice = await Task.Run(() => Voices.ImportPackage(file));
+            _packageStatus = T.Format("VoiceImported_Done", voice.Name);
+        }
+        catch (InvalidDataException e)
+        {
+            Logger.LogWarning(e, "Not a voice package: {File}", file);
+            _packageStatus = T["VoiceImportDamaged"];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogWarning(e, "Could not import {File}", file);
+            _packageStatus = T.Format("VoiceImportFailed", e.Message);
+        }
+        finally
+        {
+            _packaging = false;
+        }
     }
 
     private void OnMenuKey(KeyboardEventArgs e)
@@ -199,6 +314,7 @@
     private static readonly RenderFragment IconPlay = Icon("<path d=\"M4.5 3l8 5-8 5z\" />");
     private static readonly RenderFragment IconGlobe = Icon("<circle cx=\"8\" cy=\"8\" r=\"6\" /><path d=\"M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12\" />");
     private static readonly RenderFragment IconText = Icon("<path d=\"M2.5 4h11M2.5 8h11M2.5 12h7\" />");
+    private static readonly RenderFragment IconShare = Icon("<path d=\"M8 10V2.5M5 5.5l3-3 3 3M3 9v4.5h10V9\" />");
     private static readonly RenderFragment IconTrash = Icon("<path d=\"M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5\" />");
 
     public void Dispose()

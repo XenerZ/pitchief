@@ -3,11 +3,12 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace PitChief.Voice;
 
 /// <summary>A voice the radio can speak with: the built-in Piper voice or one made from the user's sample.</summary>
-/// <param name="SampleFile">The copied sample's file name inside the voice folder (empty for the built-in voice).</param>
+/// <param name="SampleFile">The copied sample's file name inside the voice folder (empty for the built-in voice and an imported one).</param>
 public sealed record VoiceInfo(string Id, string Name, string Engine, DateTimeOffset Created, bool Consent, string SampleFile)
 {
     public const string BuiltInId = "builtin";
@@ -20,6 +21,10 @@ public sealed record VoiceInfo(string Id, string Name, string Engine, DateTimeOf
 
     /// <summary>The n of the next <c>custom/&lt;n&gt;</c>: a number is never given twice, so an old recording never answers for a new text.</summary>
     public int NextPhraseNumber { get; init; } = 1;
+
+    /// <summary>Recordings can be made for it: an own voice with its sample (not one imported from a package).</summary>
+    [JsonIgnore]
+    public bool CanGenerate => Id != BuiltInId && SampleFile.Length > 0;
 }
 
 /// <summary>
@@ -27,7 +32,7 @@ public sealed record VoiceInfo(string Id, string Name, string Engine, DateTimeOf
 /// voices, each in <c>&lt;voicesFolder&gt;\&lt;id&gt;\</c> with <c>voice.json</c>, a copy of the sample and one pack
 /// folder per language (the PhrasePack format).
 /// </summary>
-public sealed class VoiceLibrary(string voicesFolder, string builtInFolder, TimeProvider time)
+public sealed partial class VoiceLibrary(string voicesFolder, string builtInFolder, TimeProvider time)
 {
     public const string VoiceFile = "voice.json";
     public const string ChatterboxEngine = "chatterbox";
@@ -130,6 +135,11 @@ public sealed class VoiceLibrary(string voicesFolder, string builtInFolder, Time
             saved.Add(phrase with { Id = phraseId, Text = text, Moments = moments, Speed = speed, Expression = expression });
         }
 
+        // Without its sample nothing can be generated again: an imported voice keeps what its phrases say.
+        if (!voice.CanGenerate && (saved.Count != voice.CustomPhrases.Count
+                                   || saved.Zip(voice.CustomPhrases).Any(p => p.First.Id != p.Second.Id || p.First.SoundsDifferentFrom(p.Second))))
+            throw new InvalidOperationException("The phrases of an imported voice cannot be changed.");
+
         // A removed phrase, and an edited one: its old recording must never answer for the new text or delivery (it is generated again).
         var now = saved.ToDictionary(p => p.Id, StringComparer.Ordinal);
         foreach (var old in voice.CustomPhrases.Where(p => !now.TryGetValue(p.Id, out var kept) || kept.SoundsDifferentFrom(p))) RemoveRecordings(id, old.Id);
@@ -173,6 +183,85 @@ public sealed class VoiceLibrary(string voicesFolder, string builtInFolder, Time
     public string PackFolder(string id, string language) => Path.Combine(VoiceFolder(id), language);
 
     public bool HasPack(string id, string language) => File.Exists(Path.Combine(PackFolder(id, language), PhrasePack.ManifestFile));
+
+    /// <summary>
+    /// Writes the voice's packs of <paramref name="languages"/> and its own phrases in them to a <c>.pcvoice</c> package
+    /// (<see cref="VoicePackageFile"/>). Never the sample.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The built-in voice, a voice that does not exist, or a language without a pack.</exception>
+    public void ExportPackage(string id, IReadOnlyList<string> languages, string file)
+    {
+        ArgumentNullException.ThrowIfNull(languages);
+        if (id == VoiceInfo.BuiltInId) throw new InvalidOperationException("The built-in voice cannot be shared.");
+        var voice = Find(id) ?? throw new InvalidOperationException($"No voice {id}.");
+        if (languages.Count == 0 || languages.Any(l => !HasPack(id, l))) throw new InvalidOperationException("Only generated languages can be shared.");
+
+        var shared = voice with { Id = "", SampleFile = "", CustomPhrases = [.. voice.CustomPhrases.Where(p => languages.Contains(p.Language))] };
+        VoicePackageFile.Write(file, Entries());
+
+        IEnumerable<(string, Stream)> Entries()
+        {
+            yield return (VoiceFile, new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(shared, Json)));
+            foreach (var language in languages)
+            {
+                foreach (var path in Directory.EnumerateFiles(PackFolder(id, language)).Order(StringComparer.Ordinal))
+                {
+                    var name = language + "/" + Path.GetFileName(path);
+                    if (PackageEntry().IsMatch(name)) yield return (name, File.OpenRead(path));   // not .raw.wav or .tmp leftovers
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Adds the voice in a <c>.pcvoice</c> package as a new voice without a sample (<see cref="VoiceInfo.CanGenerate"/>
+    /// false). It is unpacked into a staging folder and moved into place only when complete.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Not a package, changed or damaged, or without a name or a language.</exception>
+    public VoiceInfo ImportPackage(string file)
+    {
+        var staging = Path.Combine(voicesFolder, ".import-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(staging);
+            VoicePackageFile.Read(file, staging, PackageEntry().IsMatch);
+            VoiceInfo? read;
+            try
+            {
+                read = JsonSerializer.Deserialize<VoiceInfo>(File.ReadAllText(Path.Combine(staging, VoiceFile)), Json);
+            }
+            catch (Exception e) when (e is IOException or JsonException)
+            {
+                throw new InvalidDataException("The voice package has no readable voice.json.", e);
+            }
+
+            var languages = Directory.GetDirectories(staging).Select(Path.GetFileName).Where(l => File.Exists(Path.Combine(staging, l!, PhrasePack.ManifestFile))).ToList();
+            if (read is null || string.IsNullOrWhiteSpace(read.Name) || languages.Count == 0)
+                throw new InvalidDataException("The voice package has no name or no language.");
+
+            var id = Slug(read.Name) + "-" + Guid.NewGuid().ToString("N")[..4];
+            var phrases = (read.CustomPhrases ?? []).Where(p => p.Id.StartsWith(CustomPhrase.IdPrefix, StringComparison.Ordinal) && languages.Contains(p.Language))
+                .Take(MaxPhrases).ToList();
+            var voice = new VoiceInfo(id, read.Name.Trim(), ChatterboxEngine, read.Created, true, "")
+            {
+                Chattiness = read.Chattiness,
+                CustomPhrases = phrases,
+                NextPhraseNumber = read.NextPhraseNumber,
+            };
+            File.WriteAllText(Path.Combine(staging, VoiceFile), JsonSerializer.Serialize(voice, Json));
+            Directory.Move(staging, Path.Combine(voicesFolder, id));
+            Changed?.Invoke();
+            return voice;
+        }
+        finally
+        {
+            if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+        }
+    }
+
+    // What a package may hold: voice.json, and per language its manifest and recordings.
+    [GeneratedRegex(@"^(voice\.json|[a-z]{2}/(phrases\.json|[A-Za-z0-9_-]+\.wav))$")]
+    private static partial Regex PackageEntry();
 
     /// <summary>Lower-case ASCII, Polish letters without accents, other characters to dashes.</summary>
     private static string Slug(string name)

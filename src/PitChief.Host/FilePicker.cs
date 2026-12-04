@@ -23,4 +23,20 @@ public sealed class FilePicker : IFilePicker
         var accepted = owner is not null ? dialog.ShowDialog(owner) : dialog.ShowDialog();
         return accepted == true ? dialog.FileName : null;
     }
+
+    public string? SaveFile(string description, string extension, string fileName)
+    {
+        var pattern = "*" + extension;
+        var dialog = new SaveFileDialog
+        {
+            Filter = $"{description} ({pattern})|{pattern}",
+            DefaultExt = extension,
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = fileName,
+        };
+        var owner = System.Windows.Application.Current?.MainWindow;
+        var accepted = owner is not null ? dialog.ShowDialog(owner) : dialog.ShowDialog();
+        return accepted == true ? dialog.FileName : null;
+    }
 }

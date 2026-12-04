@@ -1051,6 +1051,48 @@
   <data name="PhraseExpressionLively" xml:space="preserve">
     <value>lively</value>
   </data>
+  <data name="VoiceImported" xml:space="preserve">
+    <value>Imported from a package: no sample, nothing can be generated for it.</value>
+  </data>
+  <data name="PhrasesImportedHint" xml:space="preserve">
+    <value>Imported voice: its phrases can be played, not changed (there is no sample to generate them again).</value>
+  </data>
+  <data name="VoiceShare" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="VoiceShareConsent" xml:space="preserve">
+    <value>I have the consent of the person whose voice {0} is to share it</value>
+  </data>
+  <data name="VoiceShareSave" xml:space="preserve">
+    <value>Save…</value>
+  </data>
+  <data name="VoiceSharing" xml:space="preserve">
+    <value>Writing the voice package…</value>
+  </data>
+  <data name="VoiceShared" xml:space="preserve">
+    <value>Saved: {0}</value>
+  </data>
+  <data name="VoiceShareFailed" xml:space="preserve">
+    <value>Could not share the voice: {0}</value>
+  </data>
+  <data name="VoicePackageType" xml:space="preserve">
+    <value>PitChief voice package</value>
+  </data>
+  <data name="VoiceImport" xml:space="preserve">
+    <value>Import a voice package…</value>
+  </data>
+  <data name="VoiceImporting" xml:space="preserve">
+    <value>Importing the voice package…</value>
+  </data>
+  <data name="VoiceImported_Done" xml:space="preserve">
+    <value>Imported: {0}</value>
+  </data>
+  <data name="VoiceImportDamaged" xml:space="preserve">
+    <value>This is not a PitChief voice package, or it is damaged.</value>
+  </data>
+  <data name="VoiceImportFailed" xml:space="preserve">
+    <value>Could not import the voice: {0}</value>
+  </data>
   <data name="PhraseText" xml:space="preserve">
     <value>Phrase text</value>
   </data>

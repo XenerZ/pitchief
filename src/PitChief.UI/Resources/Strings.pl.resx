@@ -1051,6 +1051,48 @@
   <data name="PhraseExpressionLively" xml:space="preserve">
     <value>z przejęciem</value>
   </data>
+  <data name="VoiceImported" xml:space="preserve">
+    <value>Zaimportowany z paczki: bez próbki, nic dla niego nie wygenerujesz.</value>
+  </data>
+  <data name="PhrasesImportedHint" xml:space="preserve">
+    <value>Głos zaimportowany: frazy można odsłuchać, ale nie zmienić (nie ma próbki, żeby wygenerować je od nowa).</value>
+  </data>
+  <data name="VoiceShare" xml:space="preserve">
+    <value>Udostępnij</value>
+  </data>
+  <data name="VoiceShareConsent" xml:space="preserve">
+    <value>Mam zgodę osoby, której głos to {0}, na jego udostępnienie</value>
+  </data>
+  <data name="VoiceShareSave" xml:space="preserve">
+    <value>Zapisz…</value>
+  </data>
+  <data name="VoiceSharing" xml:space="preserve">
+    <value>Zapisuję paczkę głosu…</value>
+  </data>
+  <data name="VoiceShared" xml:space="preserve">
+    <value>Zapisano: {0}</value>
+  </data>
+  <data name="VoiceShareFailed" xml:space="preserve">
+    <value>Nie udało się udostępnić głosu: {0}</value>
+  </data>
+  <data name="VoicePackageType" xml:space="preserve">
+    <value>Paczka głosu PitChief</value>
+  </data>
+  <data name="VoiceImport" xml:space="preserve">
+    <value>Importuj paczkę głosu…</value>
+  </data>
+  <data name="VoiceImporting" xml:space="preserve">
+    <value>Importuję paczkę głosu…</value>
+  </data>
+  <data name="VoiceImported_Done" xml:space="preserve">
+    <value>Zaimportowano: {0}</value>
+  </data>
+  <data name="VoiceImportDamaged" xml:space="preserve">
+    <value>To nie jest paczka głosu PitChief albo jest uszkodzona.</value>
+  </data>
+  <data name="VoiceImportFailed" xml:space="preserve">
+    <value>Nie udało się zaimportować głosu: {0}</value>
+  </data>
   <data name="PhraseText" xml:space="preserve">
     <value>Tekst frazy</value>
   </data>
