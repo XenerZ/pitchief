@@ -85,6 +85,17 @@ public sealed class GlassLayoutTests : IDisposable
     }
 
     [Fact]
+    public void The_layout_has_no_animated_scene_behind_the_content()
+    {
+        var cut = RenderLayout();
+
+        Assert.Empty(cut.FindAll(".scene, .blob"));
+        Assert.NotNull(cut.Find(".titlebar"));
+        Assert.NotNull(cut.Find(".side"));
+        Assert.NotNull(cut.Find(".main"));
+    }
+
+    [Fact]
     public async Task Layout_pauses_animations_while_the_window_is_not_active()
     {
         var cut = RenderLayout();

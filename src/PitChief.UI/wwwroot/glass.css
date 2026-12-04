@@ -1,43 +1,54 @@
 /*
- * PitChief "Liquid Glass" — part 1: design tokens, the background scene, the glass material and the window shell
- * (title bar, sidebar, main area). Components (buttons, fields, cards, notices, pages) are in app.css.
+ * PitChief graphite theme — part 1: design tokens and the window shell (title bar, sidebar, main area).
+ * Components (buttons, fields, cards, notices, pages) are in app.css. The file keeps its old name; `.glass` and
+ * `.glass-lite` are now flat surfaces so the markup did not have to change.
  * The colour values match PitChief.UI.Theme (the host uses Theme.Background for the native window and WebView2).
  */
 
 /* ---------- Tokens ---------- */
 :root {
-    --bg: #07090F;
-    --bg-2: #141B2E;
-    --ink: #F4F6FB;
-    --ink-2: rgba(244, 246, 251, 0.80);
-    --ink-3: rgba(244, 246, 251, 0.74);
+    --bg: #141415;
+    --surface-0: #0f0f10;
+    --surface-1: #19191b;
+    --surface-2: #232325;
+    --line: rgba(237, 237, 237, 0.08);
+    --ink: #ededed;
+    --ink-2: #a1a1a6;
+    --ink-3: #8e8e94;
 
-    --glass: rgba(255, 255, 255, 0.06);
-    --glass-2: rgba(255, 255, 255, 0.10);
-    /* Dark tint under the white glass: keeps text >= 4.5:1 even over the amber blob (see the report for the numbers). */
-    --tint: rgba(8, 10, 18, 0.60);
-    --glass-3: rgba(255, 255, 255, 0.18);
-    --edge: rgba(255, 255, 255, 0.22);
-    --edge-soft: rgba(255, 255, 255, 0.10);
-    --well: rgba(0, 0, 0, 0.22);
+    --accent: #FFB21E;
+    --on-accent: #1B1405;
+    --ok: #4cc38a;
+    --bad: #e5484d;
 
-    --amber: #FFC83D;
-    --green: #3DDC84;
-    --violet: #B57BFF;
-    --red: #FF5A4E;
-    --cyan: #5BD6FF;
-
-    --r-xl: 28px;
-    --r-lg: 20px;
-    --r-md: 14px;
-    --r-pill: 999px;
-
-    --blur: saturate(170%) blur(26px);
-    --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    --r-card: 12px;
+    --r-ctl: 8px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
     --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     --mono: "Cascadia Mono", Consolas, monospace;
+
+    /* Legacy names, kept until app.css no longer uses them (removed in the Live/Telemetry pass). */
+    --bg-2: var(--bg);
+    --amber: var(--accent);
+    --green: var(--ok);
+    --red: var(--bad);
+    --violet: #B57BFF;
+    --cyan: #5BD6FF;
+    --glass: var(--surface-1);
+    --glass-2: var(--surface-2);
+    --glass-3: var(--surface-2);
+    --tint: transparent;
+    --edge: rgba(237, 237, 237, 0.16);
+    --edge-soft: var(--line);
+    --well: rgba(0, 0, 0, 0.25);
+    --r-xl: var(--r-card);
+    --r-lg: var(--r-card);
+    --r-md: var(--r-ctl);
+    --r-pill: var(--r-ctl);
+    --blur: none;
+    --shadow: none;
+    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
     color-scheme: dark;
 }
@@ -51,70 +62,23 @@ html, body {
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font);
-    font-size: 15px;
+    font-size: 14px;
 }
 
 #app { height: 100%; }
 
-/* ---------- Scene: what shows through the glass ---------- */
-.scene {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 120%, var(--bg-2) 0%, var(--bg) 60%);
-}
-
-.blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(70px);
-    opacity: 0.75;
-    will-change: transform; /* the blurred layer is rasterized once and only moved */
-    animation: drift 26s ease-in-out infinite alternate;
-}
-
-.b1 { width: 520px; height: 520px; left: -120px; top: -140px; background: #FFB21E; opacity: 0.5; }
-.b2 { width: 460px; height: 460px; right: -100px; top: 80px; background: #FF4B5C; opacity: 0.55; animation-delay: -8s; }
-.b3 { width: 560px; height: 420px; left: 30%; bottom: -220px; background: #2E7BFF; opacity: 0.6; animation-delay: -14s; }
-
-.track { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.16; }
-.track path { fill: none; stroke: #fff; stroke-width: 2; }
-
-@keyframes drift {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(60px, 40px) scale(1.12); }
-}
-
-/* ---------- Glass material ---------- */
-/* Full glass (backdrop blur): only the big surfaces — sidebar, hero, cards. */
+/* ---------- Surfaces ---------- */
 .glass {
     position: relative;
-    background: linear-gradient(180deg, var(--glass-2), var(--glass)), linear-gradient(var(--tint), var(--tint));
-    -webkit-backdrop-filter: var(--blur);
-    backdrop-filter: var(--blur);
-    border: 1px solid var(--edge-soft);
-    box-shadow: var(--highlight), var(--shadow);
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
 }
 
-/* Specular sheen. Content sits above it (z-index on children is not needed: the sheen ignores the pointer). */
-.glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(120deg,
-        rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 32%,
-        rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.04) 100%);
-}
-
-/* Light glass: same look, no blur — for small or numerous elements (chips, notices, mini cards). */
 .glass-lite {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.05));
-    border: 1px solid var(--edge-soft);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
 }
 
 /* ---------- Window ---------- */
@@ -124,6 +88,7 @@ html, body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    background: var(--bg);
 }
 
 /* Title bar: drag area + caption buttons (the system title bar is hidden by the host). */
@@ -140,39 +105,33 @@ html, body {
     flex: 1;
     display: flex;
     align-items: center;
-    padding: 0 22px;
+    padding: 0 24px;
     user-select: none;
     cursor: default;
 }
 
-/* --ink, not a dimmer shade: the title sits on the raw scene (no glass tint); worst case over the amber blob 5.46:1. */
-.titlebar-title { font-size: 12.5px; color: var(--ink); letter-spacing: 0.06em; }
+.titlebar-title { font-size: 13px; color: var(--ink-2); }
 
-.caption-buttons { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; }
+.caption-buttons { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px; }
 
 button.caption {
-    width: 42px;
+    width: 40px;
     height: 28px;
     padding: 0;
     display: grid;
     place-items: center;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-ctl);
     color: var(--ink-2);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--edge-soft);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 button.caption svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 
-button.caption:hover:not(:disabled) { color: var(--ink); background: rgba(255, 255, 255, 0.16); border-color: var(--edge); }
+button.caption:hover:not(:disabled) { color: var(--ink); background: var(--surface-2); }
 
-button.caption.close:hover:not(:disabled) {
-    color: #fff;
-    background: linear-gradient(180deg, rgba(255, 90, 78, 0.95), rgba(232, 17, 35, 0.85));
-    border-color: rgba(255, 140, 130, 0.6);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 16px rgba(255, 90, 78, 0.45);
-}
+button.caption.close:hover:not(:disabled) { color: #fff; background: var(--bad); }
 
 /* ---------- Shell: sidebar + main ---------- */
 .app {
@@ -181,41 +140,38 @@ button.caption.close:hover:not(:disabled) {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 232px minmax(0, 1fr);
-    gap: 18px;
-    padding: 0 18px 18px;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 0;
 }
 
-/* Maximized: no outer padding or rounding, the content fills the screen. */
-.window.maximized .app { padding: 0 18px 0 0; }
-.window.maximized .side { border-radius: 0 var(--r-xl) 0 0; border-left: 0; border-bottom: 0; }
-.window.maximized .main { padding-bottom: 18px; }
-
 .side {
-    border-radius: var(--r-xl);
-    padding: 18px 12px 14px;
+    background: var(--surface-0);
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+    padding: 16px 12px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     min-height: 0;
     overflow: auto;
 }
 
 .side .grow { flex: 1; }
 
-.brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px; }
+.brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 16px; }
 
-.brand b { display: block; font-size: 17px; letter-spacing: 0.02em; }
+.brand b { display: block; font-size: 16px; font-weight: 500; }
 
-.brand small { display: block; color: var(--ink-3); font-size: 11.5px; }
+.brand small { display: block; color: var(--ink-3); font-size: 12px; }
 
-/* The PitChief mark (inline SVG, its own amber tile); the glow follows the tile's rounded corners. */
+/* The PitChief mark (inline SVG, its own amber tile). */
 .mark {
     flex: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    box-shadow: 0 6px 18px rgba(255, 178, 30, 0.45);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
 }
 
 .mark svg { display: block; width: 100%; height: 100%; }
@@ -225,95 +181,91 @@ button.caption.close:hover:not(:disabled) {
 .nav-link {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 11px 12px;
-    border-radius: var(--r-md);
+    gap: 8px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: var(--r-ctl);
     color: var(--ink-2);
     text-decoration: none;
-    font-size: 14.5px;
-    transition: background 0.25s, color 0.25s;
+    font-size: 14px;
+    transition: background-color 150ms var(--ease), color 150ms var(--ease);
 }
 
-a.nav-link:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); }
+a.nav-link:hover { background: var(--surface-1); color: var(--ink); }
 
 .nav-link.active {
     color: var(--ink);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
+    background: var(--surface-2);
+    box-shadow: var(--highlight);
 }
 
 .nav-link.soon { opacity: 0.5; cursor: default; }
 
-.nav-link .ico { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.nav-link .ico { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .nav-link .ico .fill { fill: currentColor; stroke: none; }
 
-.nav-link.active .ico { color: var(--amber); }
+.nav-link.active .ico { color: var(--accent); }
 
 .tag {
     margin-left: auto;
-    font-size: 10.5px;
-    padding: 2px 7px;
-    border-radius: var(--r-pill);
-    background: rgba(255, 255, 255, 0.08);
+    font-family: var(--mono);
+    font-size: 12px;
     color: var(--ink-3);
 }
 
-.mini { margin: 6px; padding: 12px; border-radius: var(--r-lg); font-size: 12.5px; color: var(--ink-2); }
+.mini { margin: 4px; padding: 12px; border-radius: var(--r-card); font-size: 13px; color: var(--ink-2); }
 
-.mini-row { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0; }
+.mini-row { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0; }
 
 .mini-row span:last-child { font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
 
-.mini .ok { color: var(--green); }
+.mini .ok { color: var(--ok); }
 
-.mini .bad { color: var(--red); }
+.mini .bad { color: var(--bad); }
 
-.seg { display: flex; padding: 3px; border-radius: var(--r-pill); background: rgba(0, 0, 0, 0.25); margin: 8px 6px 0; }
+.seg { display: flex; padding: 2px; border-radius: var(--r-ctl); background: var(--surface-1); border: 1px solid var(--line); margin: 8px 4px 0; }
 
 .seg button.lang {
     flex: 1;
-    padding: 6px 0;
+    padding: 4px 0;
     border: 0;
-    border-radius: var(--r-pill);
+    border-radius: 6px;
     background: none;
     box-shadow: none;
     color: var(--ink-2);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
 }
 
-.seg button.lang:hover:not(:disabled) { color: var(--ink); background: rgba(255, 255, 255, 0.06); }
+.seg button.lang:hover:not(:disabled) { color: var(--ink); background: var(--surface-2); }
 
-.seg button.lang.active { background: rgba(255, 255, 255, 0.16); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.seg button.lang.active { background: var(--surface-2); color: var(--ink); box-shadow: var(--highlight); }
 
-.main { min-height: 0; overflow: auto; padding: 4px 6px 30px; }
+.main { min-height: 0; overflow: auto; padding: 24px 32px 32px; }
 
 /* Narrow window: icon-only sidebar. */
 @media (max-width: 820px) {
-    .app { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
-    .side { padding: 14px 8px; }
-    .brand { justify-content: center; padding: 4px 0 14px; }
+    .app { grid-template-columns: 72px minmax(0, 1fr); }
+    .side { padding: 12px 8px; }
+    .brand { justify-content: center; padding: 4px 0 12px; }
     .brand > div:last-child, .nav-link > span, .mini { display: none; }
-    .nav-link { justify-content: center; padding: 11px 0; }
-    .seg { flex-direction: column; margin: 8px 0 0; border-radius: var(--r-md); }
+    .nav-link { justify-content: center; padding: 0; }
+    .seg { flex-direction: column; margin: 8px 0 0; }
+    .main { padding: 16px; }
 }
 
 /* ---------- Motion ---------- */
-/*
- * Window not active (background, behind a fullscreen sim, minimized; set by MainLayout from IWindowChrome.IsActive):
- * every animation pauses, so the blobs stand still and the glass layers stop re-blurring a moving scene each frame.
- */
+/* Window not active (background, behind a fullscreen sim, minimized; set by MainLayout): animations pause. */
 .window.idle *, .window.idle *::before, .window.idle *::after { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
-    .blob { animation: none; }
-    *, *::before, *::after { transition: none !important; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* ---------- Scrollbars (thin glass) ---------- */
+/* ---------- Scrollbars ---------- */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: var(--r-pill); border: 3px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.26); border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: rgba(237, 237, 237, 0.16); border-radius: 8px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(237, 237, 237, 0.28); border: 3px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-corner { background: transparent; }

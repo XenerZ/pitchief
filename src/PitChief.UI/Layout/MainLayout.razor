@@ -7,16 +7,6 @@
 @inject ILogger<MainLayout> Logger
 
 <div class="window @(_maximized ? "maximized" : null) @(_active ? null : "idle")">
-    @* What shows through the glass: night graphite, drifting colour blobs and a faint track outline. *@
-    <div class="scene" aria-hidden="true">
-        <div class="blob b1"></div>
-        <div class="blob b2"></div>
-        <div class="blob b3"></div>
-        <svg class="track" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-            <path d="M120 620 C 240 420, 420 700, 560 520 S 760 160, 900 300 S 1120 520, 1080 640 S 760 760, 520 700 S 60 760, 120 620 Z" />
-        </svg>
-    </div>
-
     <TitleBar />
 
     <div class="app">
