@@ -25,10 +25,11 @@ public sealed class StyleGuardTests
     private static void AssertFlat(string name, string css)
     {
         Assert.False(css.Contains("backdrop-filter") || Regex.IsMatch(css, @"filter:\s*blur"), name + ": blur");
-        Assert.False(Regex.IsMatch(css, @"linear-gradient|radial-gradient"), name + ": gradient");
-        Assert.False(Regex.IsMatch(css, @"box-shadow:[^;]*\b0\s+0\s+\d+px"), name + ": glow");
+        Assert.False(Regex.IsMatch(css, @"(?<!repeating-)(linear|radial)-gradient"), name + ": gradient");
+        Assert.False(Regex.IsMatch(css, @"box-shadow:\s*0\s+0\s+[1-9]\d*px"), name + ": glow");
         Assert.False(css.Contains("999px") || css.Contains("--r-pill"), name + ": pill radius");
-        Assert.False(css.Contains("text-transform: uppercase"), name + ": uppercase");
+        Assert.False(css.Contains("text-transform: uppercase") || Regex.IsMatch(css, @"letter-spacing:\s*0?\.[1-9]"), name + ": shouting labels");
+        Assert.False(Regex.IsMatch(css, @"font-weight:\s*(6|7|8|9)\d\d"), name + ": heavy weight");
     }
 
     [Fact]
@@ -48,10 +49,28 @@ public sealed class StyleGuardTests
     }
 
     [Fact]
+    public void The_whole_app_stylesheet_is_flat()
+    {
+        AssertFlat("app.css", Read("app.css"));
+    }
+
+    [Fact]
+    public void Timing_figures_use_the_mono_font_with_tabular_digits()
+    {
+        var css = Read("app.css");
+        foreach (var selector in new[] { ".stat-value", ".delta-value", ".delta-predicted", ".diff", ".last-head b" })
+        {
+            var start = css.IndexOf(selector + " {", StringComparison.Ordinal);
+            Assert.True(start >= 0, selector);
+            var rule = css[start..css.IndexOf('}', start)];
+            Assert.Contains("font-family: var(--mono)", rule);
+            Assert.Contains("tabular-nums", rule);
+        }
+    }
+
+    [Fact]
     public void The_shell_stylesheet_is_flat()
     {
-        var css = Read("glass.css");
-        var legacy = css.IndexOf("/* Legacy names", StringComparison.Ordinal);
-        AssertFlat("glass.css", legacy < 0 ? css : css.Remove(legacy, css.IndexOf("color-scheme", legacy, StringComparison.Ordinal) - legacy));
+        AssertFlat("glass.css", Read("glass.css"));
     }
 }

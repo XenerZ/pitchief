@@ -28,26 +28,9 @@
     --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     --mono: "Cascadia Mono", Consolas, monospace;
 
-    /* Legacy names, kept until app.css no longer uses them (removed in the Live/Telemetry pass). */
-    --bg-2: var(--bg);
-    --amber: var(--accent);
-    --green: var(--ok);
-    --red: var(--bad);
-    --violet: #B57BFF;
-    --cyan: #5BD6FF;
-    --glass: var(--surface-1);
-    --glass-2: var(--surface-2);
-    --glass-3: var(--surface-2);
-    --tint: transparent;
     --edge: rgba(237, 237, 237, 0.16);
-    --edge-soft: var(--line);
-    --well: rgba(0, 0, 0, 0.25);
-    --r-xl: var(--r-card);
-    --r-lg: var(--r-card);
-    --r-md: var(--r-ctl);
-    --r-pill: var(--r-ctl);
-    --blur: none;
-    --shadow: none;
+    --cyan: #5BD6FF;      /* chart / voice colours that carry meaning */
+    --violet: #B57BFF;    /* session-best sector, as on a timing screen */
     --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
     color-scheme: dark;
