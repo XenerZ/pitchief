@@ -39,6 +39,15 @@ public sealed class StyleGuardTests
     }
 
     [Fact]
+    public void The_start_hero_is_flat_and_has_no_orb()
+    {
+        var hero = Section("/* ---------- Start: hero", "/* ---------- Notices and banners");
+        AssertFlat("start hero", hero);
+        Assert.DoesNotContain(".orb", hero);
+        Assert.DoesNotContain("@keyframes pulse", Read("app.css"));
+    }
+
+    [Fact]
     public void The_shell_stylesheet_is_flat()
     {
         var css = Read("glass.css");

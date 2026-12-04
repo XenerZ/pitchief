@@ -22,7 +22,7 @@ public sealed class OwnSpotterCardTests : IDisposable
         _ctx.InstallVoicePack("pl", PhraseIds.SpotLeft, PhraseIds.SpotClear);
         var cut = Render();
         Assert.Equal("Włączony", cut.Find("#own-spotter-status .status-text").TextContent.Trim());
-        Assert.Contains("orb-running", cut.Find("#own-spotter-orb").ClassList);
+        Assert.Contains("on", cut.Find("#own-spotter-onair").ClassList);
 
         cut.Find("#own-spotter-toggle").Click();
 
@@ -40,7 +40,7 @@ public sealed class OwnSpotterCardTests : IDisposable
         var cut = Render();
 
         Assert.Equal("Brak paczki głosu", cut.Find("#own-spotter-status .status-text").TextContent.Trim());
-        Assert.Contains("orb-error", cut.Find("#own-spotter-orb").ClassList);
+        Assert.Contains("bad", cut.Find("#own-spotter-onair").ClassList);
     }
 
     [Fact]

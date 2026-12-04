@@ -6,7 +6,7 @@ using PitChief.UI.Pages;
 
 namespace PitChief.Tests.UI;
 
-/// <summary>The Liquid Glass shell: custom title bar with window controls, sidebar and the Start page's spotter orb.</summary>
+/// <summary>The graphite shell: custom title bar with window controls, sidebar and the Start page's on-air bar.</summary>
 [Collection(UiCollection.Name)]
 public sealed class GlassLayoutTests : IDisposable
 {
@@ -149,19 +149,20 @@ public sealed class GlassLayoutTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true, "orb-running")]
-    [InlineData(false, "orb-stopped")]
-    public void Spotter_orb_is_coloured_by_the_spotter_switch(bool on, string expected)
+    [InlineData(true, "on")]
+    [InlineData(false, "off")]
+    public void Spotter_on_air_bar_follows_the_spotter_switch(bool on, string expected)
     {
         _ctx.InstallVoicePack("pl", PitChief.Core.Radio.PhraseIds.SpotLeft);
         _ctx.SaveSettings(_ctx.SettingsStore.Load() with { OwnSpotter = on });
 
         var cut = _ctx.RenderWithServices<Start>();
 
-        var orb = cut.Find("#own-spotter-orb");
-        Assert.Contains("orb", orb.ClassList);
-        Assert.Contains(expected, orb.ClassList);
-        Assert.Single(orb.ClassList, c => c.StartsWith("orb-", StringComparison.Ordinal));
+        var bar = cut.Find("#own-spotter-onair");
+        Assert.Contains("onair", bar.ClassList);
+        Assert.Contains(expected, bar.ClassList);
+        Assert.Single(bar.ClassList, c => c is "on" or "off" or "bad");
+        Assert.Empty(cut.FindAll(".orb"));
     }
 
     private IRenderedComponent<MainLayout> RenderLayout()

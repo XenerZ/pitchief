@@ -14,9 +14,7 @@
     var language = settings.VoiceLanguage ?? settings.Language;
 }
 <div id="own-spotter-card" class="hero glass own-spotter">
-    <div id="own-spotter-orb" class="orb @(state switch { OrbState.Running => "orb-running", OrbState.Error => "orb-error", _ => "orb-stopped" })" aria-hidden="true">
-        <OrbGlyph State="state" />
-    </div>
+    <span id="own-spotter-onair" class="onair @(state switch { OrbState.Running => "on", OrbState.Error => "bad", _ => "off" })" aria-hidden="true"></span>
 
     <div class="hero-body">
         <div id="own-spotter-status" class="status @(state switch { OrbState.Running => "ok", OrbState.Error => "bad", _ => "idle" })">
