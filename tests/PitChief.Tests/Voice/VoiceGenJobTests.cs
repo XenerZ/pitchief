@@ -235,4 +235,16 @@ public sealed class VoiceGenJobTests : IDisposable
         var old = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("Pyszności!\nja-1a2b\n0.5/0.3")));
         Assert.Equal(old, (string?)Manifest().Single(p => (string?)p!["id"] == "custom/1")!["hash"]);
     }
+
+    [Fact]
+    public async Task An_own_phrase_of_several_words_keeps_its_pauses_and_a_one_word_one_does_not()
+    {
+        // The fake says: speech, a 0.5 s pause, 0.3 s more. In "Fiu fiu, jazda" the second part is the phrase's own.
+        await RunAsync(extra: [Own("custom/1", "Fiu fiu, jazda"), Own("custom/2", "Jazda")]);
+
+        int Ms(string id) => (int)Manifest().First(p => (string?)p!["id"] == id)!["durationMs"]!;
+        Assert.True(Ms("custom/1") >= (0.05 * "Fiu fiu, jazda".Length + 0.5 + 0.3) * 1000 - 20, $"{Ms("custom/1")} ms");
+        Assert.True(Ms("custom/2") < (0.05 * "Jazda".Length + 0.2) * 1000, $"{Ms("custom/2")} ms");
+        Assert.True(Ms(PhraseIds.SpotLeft) < (0.05 * "lewa".Length + 0.2) * 1000, $"{Ms(PhraseIds.SpotLeft)} ms");
+    }
 }

@@ -121,13 +121,13 @@ public sealed class VoiceLibrary(string voicesFolder, string builtInFolder, Time
             var moments = phrase.Kind == CustomPhraseKind.FollowUp ? phrase.Moments.Distinct().ToList() : [];
             if (phrase.Kind == CustomPhraseKind.FollowUp && moments.Count == 0)
                 throw new ArgumentException("A follow-up needs at least one moment.", nameof(phrases));
-            // Written so that NaN fails too.
-            if (!(phrase.Speed >= CustomPhrase.MinSpeed && phrase.Speed <= CustomPhrase.MaxSpeed))
-                throw new ArgumentException($"Speed is {CustomPhrase.MinSpeed} to {CustomPhrase.MaxSpeed}.", nameof(phrases));
-            if (!(phrase.Expression >= CustomPhrase.MinExpression && phrase.Expression <= CustomPhrase.MaxExpression))
-                throw new ArgumentException($"Expression is {CustomPhrase.MinExpression} to {CustomPhrase.MaxExpression}.", nameof(phrases));
+            // Clamped, not refused: phrases saved with an earlier, wider range must still save (e.g. with a new chattiness).
+            var speed = double.IsNaN(phrase.Speed) ? CustomPhrase.DefaultSpeed : Math.Clamp(phrase.Speed, CustomPhrase.MinSpeed, CustomPhrase.MaxSpeed);
+            var expression = double.IsNaN(phrase.Expression)
+                ? CustomPhrase.DefaultExpression
+                : Math.Clamp(phrase.Expression, CustomPhrase.MinExpression, CustomPhrase.MaxExpression);
             var phraseId = string.IsNullOrEmpty(phrase.Id) ? CustomPhrase.IdPrefix + next++.ToString(CultureInfo.InvariantCulture) : phrase.Id;
-            saved.Add(phrase with { Id = phraseId, Text = text, Moments = moments });
+            saved.Add(phrase with { Id = phraseId, Text = text, Moments = moments, Speed = speed, Expression = expression });
         }
 
         // A removed phrase, and an edited one: its old recording must never answer for the new text or delivery (it is generated again).

@@ -51,6 +51,15 @@ public sealed class SpeechTrimTests
     }
 
     [Fact]
+    public void A_longer_pause_is_kept_when_the_caller_allows_it()
+    {
+        // An own phrase of several words: "Fiu fiu fiu, jazda" said with feeling pauses longer than 0.35 s.
+        var wav = Wav((0.4, 0.3), (0.5, 0), (0.4, 0.3), (0.3, 0));
+
+        Assert.Equal(1.3 + SpeechTrim.TailSeconds, Seconds(SpeechTrim.KeepFirstUtterance(wav, SpeechTrim.PhrasePauseSeconds)), 0.02);
+    }
+
+    [Fact]
     public void Sounds_after_a_pause_are_dropped()
     {
         // The tone starts at the first sample: no lead margin is available, only the tail.

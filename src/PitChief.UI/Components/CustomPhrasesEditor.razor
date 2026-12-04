@@ -130,7 +130,7 @@
         _rows.Clear();
         foreach (var phrase in Voices.Find(VoiceId)?.CustomPhrases ?? [])
         {
-            var row = new Row { Id = phrase.Id, Text = phrase.Text, Kind = phrase.Kind, Language = phrase.Language, Speed = phrase.Speed, Expression = phrase.Expression };
+            var row = new Row { Id = phrase.Id, Text = phrase.Text, Kind = phrase.Kind, Language = phrase.Language, Speed = phrase.Speed, Expression = Math.Min(phrase.Expression, CustomPhrase.MaxExpression) };
             row.Moments.UnionWith(phrase.Moments);
             _rows.Add(row);
         }

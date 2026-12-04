@@ -94,7 +94,8 @@ public sealed class VoiceGenJob(
                 }
 
                 failures = 0;
-                var trimmed = SpeechTrim.KeepFirstUtterance(File.ReadAllBytes(raw));
+                var several = own is not null && phrase.Text.Trim().Contains(' ', StringComparison.Ordinal);
+                var trimmed = SpeechTrim.KeepFirstUtterance(File.ReadAllBytes(raw), several ? SpeechTrim.PhrasePauseSeconds : SpeechTrim.PauseSeconds);
                 File.WriteAllBytes(Path.Combine(packFolder, file), trimmed);
                 File.Delete(raw);
                 done[file] = new Entry(phrase.Id, phrase.Text, file, (int)((trimmed.Length - 44) * 1000L / (SampleRate * 2)), Hash(phrase));

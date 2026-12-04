@@ -83,13 +83,13 @@ public sealed class CustomPhrasesEditorTests : IDisposable
         cut.Find(".phrase-row .phrase-text").Change("Rozmaryn.");
         cut.Find(".phrase-row .phrase-kind").Change("aside");
         cut.Find(".phrase-row .phrase-speed").Change("1.2");
-        cut.Find(".phrase-row .phrase-expression").Change("0.9");
+        cut.Find(".phrase-row .phrase-expression").Change("0.7");
         cut.Find("#phrases-save").Click();
 
         cut.WaitForAssertion(() =>
         {
             var phrase = Assert.Single(_ctx.Voices.Find(voice.Id)!.CustomPhrases);
-            Assert.Equal((1.2, 0.9), (phrase.Speed, phrase.Expression));
+            Assert.Equal((1.2, 0.7), (phrase.Speed, phrase.Expression));
         });
         Assert.Equal("1.2", cut.Find(".phrase-row .phrase-speed").GetAttribute("value"));
         Assert.Contains("1,20", cut.Find(".phrase-row .phrase-speed-value").TextContent);

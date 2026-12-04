@@ -155,7 +155,7 @@ public sealed class CustomPhrasesTests : IDisposable
     public void Speed_and_expression_round_trip_and_phrases_saved_before_them_get_the_defaults()
     {
         var voice = Voice();
-        _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("szybko") with { Speed = 1.2, Expression = 0.9 }, Aside("zwykle")]);
+        _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("szybko") with { Speed = 1.2, Expression = 0.7 }, Aside("zwykle")]);
         var file = Path.Combine(_voices.VoiceFolder(voice.Id), VoiceLibrary.VoiceFile);
         var json = JsonNode.Parse(File.ReadAllText(file))!;
         json["customPhrases"]![1]!.AsObject().Remove("speed");
@@ -164,22 +164,25 @@ public sealed class CustomPhrasesTests : IDisposable
 
         var read = _voices.Find(voice.Id)!;
 
-        Assert.Equal((1.2, 0.9), (read.CustomPhrases[0].Speed, read.CustomPhrases[0].Expression));
+        Assert.Equal((1.2, 0.7), (read.CustomPhrases[0].Speed, read.CustomPhrases[0].Expression));
         Assert.Equal((CustomPhrase.DefaultSpeed, CustomPhrase.DefaultExpression), (read.CustomPhrases[1].Speed, read.CustomPhrases[1].Expression));
     }
 
     [Theory]
-    [InlineData(0.7, 0.5)]
-    [InlineData(1.3, 0.5)]
-    [InlineData(double.NaN, 0.5)]
-    [InlineData(1.0, 0.2)]
-    [InlineData(1.0, 1.3)]
-    [InlineData(1.0, double.NaN)]
-    public void Speed_and_expression_out_of_range_are_refused(double speed, double expression)
+    [InlineData(0.7, 0.5, CustomPhrase.MinSpeed, 0.5)]
+    [InlineData(1.3, 0.5, CustomPhrase.MaxSpeed, 0.5)]
+    [InlineData(double.NaN, 0.5, CustomPhrase.DefaultSpeed, 0.5)]
+    [InlineData(1.0, 0.2, 1.0, CustomPhrase.MinExpression)]
+    [InlineData(1.0, 1.1, 1.0, CustomPhrase.MaxExpression)]
+    [InlineData(1.0, double.NaN, 1.0, CustomPhrase.DefaultExpression)]
+    public void Speed_and_expression_out_of_range_are_brought_into_it(double speed, double expression, double savedSpeed, double savedExpression)
     {
+        // Clamped, not refused: a phrase saved with the earlier, wider range (expression 1.1) must not block saving the chattiness.
         var voice = Voice();
 
-        Assert.Throws<ArgumentException>(() => _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("nie") with { Speed = speed, Expression = expression }]));
+        var saved = _voices.SavePhrases(voice.Id, Chattiness.Sometimes, [Aside("nie") with { Speed = speed, Expression = expression }]).CustomPhrases[0];
+
+        Assert.Equal((savedSpeed, savedExpression), (saved.Speed, saved.Expression));
     }
 
     [Fact]

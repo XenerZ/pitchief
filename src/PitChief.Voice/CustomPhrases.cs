@@ -56,7 +56,8 @@ public sealed record CustomPhrase(
     /// <summary>What every built-in phrase is generated with (voicegen.py loads the voice with it).</summary>
     public const double DefaultExpression = 0.5;
     public const double MinExpression = 0.25;
-    public const double MaxExpression = 1.25;
+    // Chatterbox gets unstable above about 0.8 (rushed, slurred, dropped words).
+    public const double MaxExpression = 0.8;
 
     /// <summary>The recording no longer fits the phrase: another text, speed or expression.</summary>
     public bool SoundsDifferentFrom(CustomPhrase other) => Text != other.Text || Speed != other.Speed || Expression != other.Expression;

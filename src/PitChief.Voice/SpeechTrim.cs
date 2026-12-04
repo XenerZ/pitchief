@@ -3,7 +3,8 @@ namespace PitChief.Voice;
 /// <summary>
 /// Keeps the first utterance of a generated phrase: Chatterbox adds sounds after short texts (spike S4a2). Speech =
 /// a <see cref="FrameSeconds"/> frame with RMS above <see cref="SpeechRms"/> (−1..1); the clip runs from
-/// <see cref="LeadSeconds"/> before the first speech frame to the first pause of <see cref="PauseSeconds"/>, plus
+/// <see cref="LeadSeconds"/> before the first speech frame to the first pause of <c>pauseSeconds</c> (<see cref="PauseSeconds"/>;
+/// <see cref="PhrasePauseSeconds"/> for an own phrase of several words, whose pauses with feeling run longer), plus
 /// <see cref="TailSeconds"/>. Works on 16-bit mono PCM WAV with a 44-byte header (what voicegen.py writes).
 /// </summary>
 public static class SpeechTrim
@@ -13,8 +14,9 @@ public static class SpeechTrim
     public const double PauseSeconds = 0.35;
     public const double LeadSeconds = 0.02;
     public const double TailSeconds = 0.06;
+    public const double PhrasePauseSeconds = 0.8;
 
-    public static byte[] KeepFirstUtterance(byte[] wav16)
+    public static byte[] KeepFirstUtterance(byte[] wav16, double pauseSeconds = PauseSeconds)
     {
         ArgumentNullException.ThrowIfNull(wav16);
         if (wav16.Length <= 44 || BitConverter.ToInt16(wav16, 22) != 1 || BitConverter.ToInt16(wav16, 34) != 16) return wav16;
@@ -24,7 +26,7 @@ public static class SpeechTrim
         var frame = Math.Max(1, (int)(rate * FrameSeconds));
         var frames = count / frame;
         int first = -1, end = -1, quiet = 0;
-        var pauseFrames = (int)Math.Round(PauseSeconds / FrameSeconds);
+        var pauseFrames = (int)Math.Round(pauseSeconds / FrameSeconds);
         for (var f = 0; f < frames; f++)
         {
             double energy = 0;
