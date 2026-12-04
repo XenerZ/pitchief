@@ -1,0 +1,65 @@
+@* Settings → PitChief: the version, a check for a newer one on GitHub and its installation. *@
+@using PitChief.UI.Updates
+@implements IDisposable
+@inject UpdateService Updates
+@inject AppSettingsStore Settings
+@inject Texts T
+@inject ILogger<UpdateSection> Logger
+
+@{ var settings = Settings.Load(); }
+<div class="setting-row">
+    <div class="setting-text">
+        <div class="setting-label">@T["UpdateTitle"]</div>
+        <p class="hint">@T.Format("UpdateVersion", Updates.Current.ToString(3))</p>
+        <p id="update-status" class="hint" role="status"><b>@StatusText()</b></p>
+    </div>
+    <div class="setting-control">
+        @if (Updates.State == UpdateState.Available || (Updates.State == UpdateState.Failed && Updates.Latest is not null))
+        {
+            <button id="update-install" class="primary" @onclick="() => _ = Updates.InstallAsync()">@T["UpdateInstall"]</button>
+        }
+        else
+        {
+            <button id="update-check" disabled="@Updates.IsBusy" @onclick="() => _ = Updates.CheckAsync()">@T["UpdateCheck"]</button>
+        }
+    </div>
+</div>
+
+<div class="setting-row">
+    <div class="setting-text"><div class="setting-label">@T["UpdateAuto"]</div><p class="hint">@T["UpdateAutoHint"]</p></div>
+    <div class="setting-control">
+        <input id="update-auto" type="checkbox" checked="@settings.CheckUpdates" @onchange="OnAutoChanged" />
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized() => Updates.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Updates.Changed -= OnChanged;
+
+    private string StatusText() => Updates.State switch
+    {
+        UpdateState.Checking => T["UpdateChecking"],
+        UpdateState.UpToDate => T["UpdateUpToDate"],
+        UpdateState.Available => T.Format("UpdateAvailable", Updates.Latest!.Version.ToString(3)),
+        UpdateState.Downloading => T.Format("UpdateDownloading", (Updates.Progress * 100).ToString("0", State.Culture)),
+        UpdateState.Failed => T["UpdateFailed"],
+        _ => "",
+    };
+
+    [Inject] private AppState State { get; set; } = default!;
+
+    private void OnAutoChanged(ChangeEventArgs e)
+    {
+        try
+        {
+            Settings.Save(Settings.Load() with { CheckUpdates = e.Value is true });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogError(ex, "Could not save the update setting");
+        }
+    }
+}

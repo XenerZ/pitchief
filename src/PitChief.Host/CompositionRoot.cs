@@ -15,6 +15,7 @@ using PitChief.Telemetry.Live;
 using PitChief.Telemetry.Storage;
 using PitChief.Telemetry.Track;
 using PitChief.UI;
+using PitChief.UI.Updates;
 using PitChief.Voice;
 
 namespace PitChief.Host;
@@ -181,6 +182,12 @@ public static class CompositionRoot
             FreeBytes,
             sp.GetRequiredService<TimeProvider>(),
             sp.GetRequiredService<ILogger<VoiceGenService>>()));
+
+        // Updates from the GitHub releases: the downloaded setup runs silently (it closes PitChief and starts it again).
+        services.AddSingleton(sp => new UpdateService(
+            sp.GetRequiredService<HttpClient>(), new HttpDownloader(sp.GetRequiredService<HttpClient>()),
+            typeof(CompositionRoot).Assembly.GetName().Version!, App.RunInstallerAndExit,
+            Path.Combine(AppPaths.LocalFolder, "updates"), sp.GetRequiredService<ILogger<UpdateService>>()));
 
         services.AddSingleton<AppState>();
         services.AddSingleton<Texts>();

@@ -2,9 +2,11 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using PitChief.Core;
 using PitChief.Telemetry.Field;
 using PitChief.Telemetry.Live;
 using PitChief.UI;
+using PitChief.UI.Updates;
 using PitChief.Voice;
 
 namespace PitChief.Host;
@@ -104,6 +106,10 @@ public partial class App : System.Windows.Application
 
             _window.Show();
             await startup;
+
+            // A quiet look for a newer PitChief; the result shows in the banner and in Settings.
+            if (_services.GetRequiredService<AppSettingsStore>().Load().CheckUpdates)
+                _ = _services.GetRequiredService<UpdateService>().CheckAsync();
         }
         catch (Exception ex)
         {
@@ -118,6 +124,16 @@ public partial class App : System.Windows.Application
         _singleInstance?.ReleaseMutex();
         _singleInstance?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>
+    /// Starts the downloaded setup silently and exits PitChief so it can replace the files; the setup starts PitChief again.
+    /// </summary>
+    public static async Task RunInstallerAndExit(string setup)
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(setup,
+            "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS") { UseShellExecute = true })?.Dispose();
+        if (Current is App app) await app.Dispatcher.InvokeAsync(app.ExitAsync).Task.Unwrap();
     }
 
     /// <summary>Exits PitChief.</summary>

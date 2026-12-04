@@ -14,6 +14,7 @@ using PitChief.Telemetry.Storage;
 using PitChief.Telemetry.Track;
 using PitChief.Tests.Fakes;
 using PitChief.UI;
+using PitChief.UI.Updates;
 using PitChief.Voice;
 
 namespace PitChief.Tests.UI;
@@ -81,6 +82,15 @@ public sealed class UiTestContext : BunitContext
 
     /// <summary>The engine the generation service gets (no Python).</summary>
     public FakeVoiceEngine VoiceEngine { get; } = new();
+
+    /// <summary>What GitHub's latest release says (tests never reach the network).</summary>
+    public FakeReleaseHandler Releases { get; } = new();
+
+    public FakeDownloader UpdateDownloads { get; } = new() { Content = "setup"u8.ToArray() };
+
+    public List<string> LaunchedSetups { get; } = [];
+
+    public UpdateService Updates => EnsureServices().GetRequiredService<UpdateService>();
 
     public string EngineFolder => Path.Combine(Root, "voicegen");
 
@@ -166,6 +176,9 @@ public sealed class UiTestContext : BunitContext
             {
                 Delay = (_, _) => Task.CompletedTask,
             });
+            Services.AddSingleton(sp => new UpdateService(
+                new HttpClient(Releases), UpdateDownloads, new Version(0, 1, 0), file => { LaunchedSetups.Add(file); return Task.CompletedTask; },
+                Path.Combine(Root, "updates"), sp.GetRequiredService<ILogger<UpdateService>>()));
             Services.AddSingleton(sp => new VoiceEngineInstaller(
                 EngineFolder, Path.Combine(Root, "app-voicegen"), InstallDownloads, InstallRunner, _ => 50L << 30,
                 _ => Task.FromResult(new EngineHello("cuda", 10)), sp.GetRequiredService<ILogger<VoiceEngineInstaller>>())

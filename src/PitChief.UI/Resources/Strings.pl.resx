@@ -1195,4 +1195,40 @@
   <data name="PhrasesSaveFailed" xml:space="preserve">
     <value>Nie zapisano: {0}</value>
   </data>
+  <data name="UpdateTitle" xml:space="preserve">
+    <value>Aktualizacje</value>
+  </data>
+  <data name="UpdateVersion" xml:space="preserve">
+    <value>Zainstalowana wersja {0}.</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>Sprawdź aktualizacje</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Sprawdzam GitHub…</value>
+  </data>
+  <data name="UpdateUpToDate" xml:space="preserve">
+    <value>PitChief jest aktualny.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Dostępna wersja {0}.</value>
+  </data>
+  <data name="UpdateInstall" xml:space="preserve">
+    <value>Zainstaluj i uruchom ponownie</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Pobieranie… {0}%</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Nie udało się sprawdzić lub zainstalować aktualizacji. Spróbuj później.</value>
+  </data>
+  <data name="UpdateAuto" xml:space="preserve">
+    <value>Sprawdzaj aktualizacje przy starcie</value>
+  </data>
+  <data name="UpdateAutoHint" xml:space="preserve">
+    <value>Pyta GitHub raz przy uruchomieniu PitChief; nic więcej nie wysyła.</value>
+  </data>
+  <data name="UpdateBanner" xml:space="preserve">
+    <value>Dostępny PitChief {0}. Instalacja zamyka PitChief i uruchamia go ponownie.</value>
+  </data>
 </root>

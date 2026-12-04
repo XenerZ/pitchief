@@ -31,4 +31,7 @@ public sealed record AppSettings
 
     /// <summary>The voice pack language (<c>pl</c>, <c>en</c>); null = the app's language.</summary>
     public string? VoiceLanguage { get; init; }
+
+    /// <summary>Ask GitHub for a newer PitChief when it starts.</summary>
+    public bool CheckUpdates { get; init; } = true;
 }

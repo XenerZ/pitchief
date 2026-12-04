@@ -1,0 +1,21 @@
+@* A newer PitChief is ready on GitHub: say so wherever the user is; installing restarts the app. *@
+@using PitChief.UI.Updates
+@implements IDisposable
+@inject UpdateService Updates
+@inject Texts T
+
+@if (Updates.State is UpdateState.Available or UpdateState.Downloading)
+{
+    <p id="update-banner" class="banner" role="status">
+        <span class="banner-text">@T.Format("UpdateBanner", Updates.Latest!.Version.ToString(3))</span>
+        <button id="update-banner-install" class="primary" disabled="@Updates.IsBusy" @onclick="() => _ = Updates.InstallAsync()">@T["UpdateInstall"]</button>
+    </p>
+}
+
+@code {
+    protected override void OnInitialized() => Updates.Changed += OnChanged;
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Updates.Changed -= OnChanged;
+}

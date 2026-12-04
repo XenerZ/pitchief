@@ -21,3 +21,6 @@ TestResults/
 # Packages
 *.nupkg
 packages/
+
+# Installer build output (tools/installer/build.ps1)
+/artifacts/

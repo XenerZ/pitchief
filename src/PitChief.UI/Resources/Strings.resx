@@ -1195,4 +1195,40 @@
   <data name="PhrasesSaveFailed" xml:space="preserve">
     <value>Not saved: {0}</value>
   </data>
+  <data name="UpdateTitle" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="UpdateVersion" xml:space="preserve">
+    <value>Installed version {0}.</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking GitHub…</value>
+  </data>
+  <data name="UpdateUpToDate" xml:space="preserve">
+    <value>PitChief is up to date.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="UpdateInstall" xml:space="preserve">
+    <value>Install and restart</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading… {0}%</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Could not check or install the update. Try again later.</value>
+  </data>
+  <data name="UpdateAuto" xml:space="preserve">
+    <value>Check for updates at startup</value>
+  </data>
+  <data name="UpdateAutoHint" xml:space="preserve">
+    <value>Asks GitHub once when PitChief starts; nothing else is sent.</value>
+  </data>
+  <data name="UpdateBanner" xml:space="preserve">
+    <value>PitChief {0} is available. Installing closes PitChief and starts it again.</value>
+  </data>
 </root>
