@@ -1099,6 +1099,24 @@
   <data name="VoiceImportFailed" xml:space="preserve">
     <value>Could not import the voice: {0}</value>
   </data>
+  <data name="VoiceCancelGeneration_en" xml:space="preserve">
+    <value>Cancel generating English</value>
+  </data>
+  <data name="VoiceCancelGeneration_pl" xml:space="preserve">
+    <value>Cancel generating Polish</value>
+  </data>
+  <data name="VoiceCancelConfirm_en" xml:space="preserve">
+    <value>Stop generating English? What was made so far is deleted.</value>
+  </data>
+  <data name="VoiceCancelConfirm_pl" xml:space="preserve">
+    <value>Stop generating Polish? What was made so far is deleted.</value>
+  </data>
+  <data name="VoiceCancelYes" xml:space="preserve">
+    <value>Stop and delete</value>
+  </data>
+  <data name="VoiceCancelFailed" xml:space="preserve">
+    <value>Could not cancel: {0}</value>
+  </data>
   <data name="PhraseText" xml:space="preserve">
     <value>Phrase text</value>
   </data>

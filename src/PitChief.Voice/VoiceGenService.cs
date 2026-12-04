@@ -207,6 +207,34 @@ public sealed class VoiceGenService(
     }
 
     /// <summary>
+    /// Cancels one language of a voice: its job leaves the queue, a running one is stopped and waited for, and the
+    /// language's pack (what it made so far) is removed, so it never reads as done. The voice and its other languages stay.
+    /// </summary>
+    public async Task CancelAsync(string voiceId, string language)
+    {
+        Running? running;
+        lock (_gate)
+        {
+            _queue.RemoveAll(j => j.Same(voiceId, language));
+            _states.Remove((voiceId, language));
+            running = _running?.Job.Same(voiceId, language) == true ? _running : null;
+            SaveQueue();
+        }
+
+        if (running is not null)
+        {
+            await running.Cancel.CancelAsync().ConfigureAwait(false);
+            await running.Done.Task.ConfigureAwait(false);
+            lock (_gate) _states.Remove((voiceId, language));   // the stopped job may have reported once more
+        }
+
+        var pack = voices.PackFolder(voiceId, language);
+        if (Directory.Exists(pack)) Directory.Delete(pack, recursive: true);
+        if (IsActive(new Job(voiceId, language))) radio.NotifyPackChanged();
+        Raise();
+    }
+
+    /// <summary>
     /// Deletes a voice: its jobs leave the queue, a running one is stopped and waited for, then its folder goes. When
     /// it was the active voice the radio goes back to the built-in one.
     /// </summary>

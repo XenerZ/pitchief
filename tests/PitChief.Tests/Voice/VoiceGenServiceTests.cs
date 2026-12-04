@@ -220,6 +220,46 @@ public sealed class VoiceGenServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Cancelling_a_language_stops_it_and_removes_what_it_made()
+    {
+        var voice = Voice();
+        var service = Service();
+        Task? cancelling = null;
+        _engine.BeforeSay = n =>
+        {
+            if (n == 2) cancelling = service.CancelAsync(voice.Id, "pl");
+        };
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => cancelling is not null);
+        await cancelling!;
+
+        Assert.Equal(2, _engine.Said.Count);
+        Assert.False(Directory.Exists(_voices.PackFolder(voice.Id, "pl")));
+        Assert.NotNull(_voices.Find(voice.Id));
+        Assert.Equal("idle", service.StateOf(voice.Id, "pl").Status);
+        Assert.DoesNotContain(voice.Id, File.ReadAllText(Path.Combine(_voices.VoicesFolder, "queue.json")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Cancelling_a_queued_language_leaves_the_other_one_queued()
+    {
+        var voice = Voice();
+        EngineReady(false);
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+        service.Enqueue(voice.Id, "pl");
+        service.Enqueue(voice.Id, "en");
+
+        await service.CancelAsync(voice.Id, "en");
+
+        Assert.Equal("queued", service.StateOf(voice.Id, "pl").Status);
+        Assert.Equal("idle", service.StateOf(voice.Id, "en").Status);
+        Assert.Empty(_engine.Said);
+    }
+
+    [Fact]
     public async Task The_radio_is_told_about_new_recordings_at_most_every_thirty_seconds()
     {
         var voice = Voice();

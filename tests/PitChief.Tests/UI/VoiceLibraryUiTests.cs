@@ -69,6 +69,22 @@ public sealed class VoiceLibraryUiTests : IDisposable
     }
 
     [Fact]
+    public void Generating_the_other_language_can_be_cancelled_after_a_confirmation()
+    {
+        var voice = GeneratedVoice();
+        _ctx.VoiceGen.Enqueue(voice.Id, "en");   // the engine is not ready: the job waits in the queue
+        var cut = _ctx.RenderWithServices<VoiceList>();
+
+        OpenMenu(cut, voice.Id);
+        Click(cut, ".voice-cancel-en");
+        Assert.Equal("queued", _ctx.VoiceGen.StateOf(voice.Id, "en").Status);
+        Click(cut, ".voice-cancel-yes");
+
+        cut.WaitForAssertion(() => Assert.Equal("idle", _ctx.VoiceGen.StateOf(voice.Id, "en").Status));
+        Assert.True(_ctx.Voices.HasPack(voice.Id, "pl"));
+    }
+
+    [Fact]
     public void A_voice_without_a_finished_language_cannot_be_shared()
     {
         var voice = Voice();

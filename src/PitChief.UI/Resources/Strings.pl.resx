@@ -1099,6 +1099,24 @@
   <data name="VoiceImportFailed" xml:space="preserve">
     <value>Nie udało się zaimportować głosu: {0}</value>
   </data>
+  <data name="VoiceCancelGeneration_en" xml:space="preserve">
+    <value>Anuluj generowanie angielskiego</value>
+  </data>
+  <data name="VoiceCancelGeneration_pl" xml:space="preserve">
+    <value>Anuluj generowanie polskiego</value>
+  </data>
+  <data name="VoiceCancelConfirm_en" xml:space="preserve">
+    <value>Przerwać generowanie angielskiego? To, co już powstało, zostanie usunięte.</value>
+  </data>
+  <data name="VoiceCancelConfirm_pl" xml:space="preserve">
+    <value>Przerwać generowanie polskiego? To, co już powstało, zostanie usunięte.</value>
+  </data>
+  <data name="VoiceCancelYes" xml:space="preserve">
+    <value>Przerwij i usuń</value>
+  </data>
+  <data name="VoiceCancelFailed" xml:space="preserve">
+    <value>Nie udało się anulować: {0}</value>
+  </data>
   <data name="PhraseText" xml:space="preserve">
     <value>Tekst frazy</value>
   </data>

@@ -66,6 +66,23 @@
                             {
                                 <button role="menuitem" class="menu-item voice-generate-@other" @onclick="() => Choose(() => Generation.Enqueue(voice.Id, other))">@IconGlobe @T["VoiceGenerate_" + other]</button>
                             }
+                            else if (states[1].State.Status is "queued" or "generating" or "paused" or "waiting-session" or "failed")
+                            {
+                                @if (_cancelling == voice.Id)
+                                {
+                                    <div class="menu-confirm">
+                                        <span class="hint">@T["VoiceCancelConfirm_" + other]</span>
+                                        <div class="actions">
+                                            <button class="danger small voice-cancel-yes" @onclick="() => CancelAsync(voice.Id, other)">@T["VoiceCancelYes"]</button>
+                                            <button class="ghost small voice-cancel-no" @onclick="() => _cancelling = null">@T["VoiceCancel"]</button>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <button role="menuitem" class="menu-item danger voice-cancel-@other" @onclick="() => _cancelling = voice.Id">@IconStop @T["VoiceCancelGeneration_" + other]</button>
+                                }
+                            }
                             @if (states.Any(s => s.State.Status == "done"))
                             {
                                 @if (_sharing == voice.Id)
@@ -130,6 +147,7 @@
     private string? _menuOpen;      // the voice whose actions menu is open
     private string? _phrasesOpen;   // the voice whose own phrases are open
     private string? _error;
+    private string? _cancelling;       // the voice whose other-language cancel confirmation is open
     private string? _sharing;          // the voice whose share confirmation is open
     private bool _shareConsent;
     private bool _packaging;           // a package is being written or read
@@ -193,6 +211,22 @@
         _menuOpen = null;
         _deleting = null;
         _sharing = null;
+        _cancelling = null;
+    }
+
+    private async Task CancelAsync(string voiceId, string language)
+    {
+        CloseMenu();
+        try
+        {
+            await Generation.CancelAsync(voiceId, language);
+            _error = null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Logger.LogWarning(e, "Could not cancel {Voice} ({Language})", voiceId, language);
+            _error = T.Format("VoiceCancelFailed", e.Message);
+        }
     }
 
     private static string[] Done((string Language, VoiceGenState State)[] states) => [.. states.Where(s => s.State.Status == "done").Select(s => s.Language)];
@@ -314,6 +348,7 @@
     private static readonly RenderFragment IconPlay = Icon("<path d=\"M4.5 3l8 5-8 5z\" />");
     private static readonly RenderFragment IconGlobe = Icon("<circle cx=\"8\" cy=\"8\" r=\"6\" /><path d=\"M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12\" />");
     private static readonly RenderFragment IconText = Icon("<path d=\"M2.5 4h11M2.5 8h11M2.5 12h7\" />");
+    private static readonly RenderFragment IconStop = Icon("<rect x=\"4\" y=\"4\" width=\"8\" height=\"8\" rx=\"1\" />");
     private static readonly RenderFragment IconShare = Icon("<path d=\"M8 10V2.5M5 5.5l3-3 3 3M3 9v4.5h10V9\" />");
     private static readonly RenderFragment IconTrash = Icon("<path d=\"M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5\" />");
 
