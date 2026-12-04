@@ -124,7 +124,7 @@
                 </div>
                 @if (_phrasesOpen == voice.Id)
                 {
-                    <CustomPhrasesEditor VoiceId="@voice.Id" />
+                    <CustomPhrasesEditor VoiceId="@voice.Id" OnClose="() => _phrasesOpen = null" />
                 }
             }
         </li>

@@ -14,6 +14,10 @@
 {
     var locked = !voice.CanGenerate;
     <div id="phrases-@VoiceId" class="phrases-editor">
+        <div class="phrases-head">
+            <h4 class="phrases-title">@T["PhrasesButton"]</h4>
+            <button type="button" class="ghost icon phrases-close" aria-label="@T["WinClose"]" title="@T["WinClose"]" @onclick="OnClose">@IconClose</button>
+        </div>
         <p class="hint">@(locked ? T["PhrasesImportedHint"] : T["PhrasesHint"])</p>
         <label class="setting-label phrases-chattiness">
             @T["PhrasesChattiness"]
@@ -117,6 +121,7 @@
 
 @code {
     [Parameter, EditorRequired] public string VoiceId { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
 
     private readonly List<Row> _rows = [];
     private string? _error;

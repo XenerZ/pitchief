@@ -32,6 +32,22 @@ public sealed class CustomPhrasesEditorTests : IDisposable
     }
 
     [Fact]
+    public void The_open_editor_has_a_title_and_an_X_that_closes_it()
+    {
+        var voice = Voice();
+        var cut = Open(voice);
+        var panel = $"#phrases-{voice.Id}";
+
+        Assert.Equal("Własne frazy", cut.Find($"{panel} .phrases-head .phrases-title").TextContent.Trim());
+        Assert.Equal("Zamknij", cut.Find($"{panel} .phrases-close").GetAttribute("aria-label"));
+
+        cut.Find($"{panel} .phrases-close").Click();
+
+        Assert.Empty(cut.FindAll(panel));
+        Assert.Empty(cut.FindAll($".voice-row[data-voice='{voice.Id}'] [role=menu]"));
+    }
+
+    [Fact]
     public void Own_voices_have_a_phrases_button_and_the_built_in_one_has_not()
     {
         var voice = Voice();
