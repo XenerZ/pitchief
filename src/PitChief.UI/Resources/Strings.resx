@@ -919,6 +919,9 @@
   <data name="VoiceBuiltIn" xml:space="preserve">
     <value>PitChief's built-in voice</value>
   </data>
+  <data name="VoiceMore" xml:space="preserve">
+    <value>More</value>
+  </data>
   <data name="VoicePause" xml:space="preserve">
     <value>Pause</value>
   </data>

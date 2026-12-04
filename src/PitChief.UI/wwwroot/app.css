@@ -798,6 +798,18 @@ button.key-a:hover, button.key-b:hover { border-color: var(--ink-3); }
 .voice-list { list-style: none; margin: 0; padding: 0; }
 .voice-row .setting-label { display: flex; align-items: center; gap: 8px; }
 .voice-row .actions { flex-wrap: wrap; gap: 8px; }
+
+/* One "more" button per voice; its actions sit in a popover menu. */
+.voice-actions { position: relative; }
+button.icon { width: 36px; padding: 0; display: grid; place-items: center; }
+.ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ico .fill { fill: currentColor; stroke: none; }
+.menu-backdrop { position: fixed; inset: 0; z-index: 10; background: transparent; }
+.menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 11; min-width: 208px; padding: 4px; display: flex; flex-direction: column; gap: 2px; background: var(--surface-2); border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+.menu-item { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 36px; padding: 0 12px; border: 0; background: transparent; box-shadow: none; font-weight: 400; text-align: left; }
+.menu-item:hover:not(:disabled) { background: #2b2b2e; border-color: transparent; }
+.menu-item.danger { color: var(--bad); }
+.menu-confirm { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px; }
 .voice-row .voice-progress { margin: 2px 0 0 24px; }
 .voice-engine > .notice { flex-basis: 100%; }
 .add-voice .setting-text { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }

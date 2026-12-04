@@ -25,6 +25,7 @@ public sealed class CustomPhrasesEditorTests : IDisposable
     private IRenderedComponent<VoiceList> Open(VoiceInfo voice)
     {
         var cut = _ctx.RenderWithServices<VoiceList>();
+        cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-menu-toggle").Click();
         cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-phrases").Click();
         return cut;
     }
@@ -35,8 +36,9 @@ public sealed class CustomPhrasesEditorTests : IDisposable
         var voice = Voice();
         var cut = _ctx.RenderWithServices<VoiceList>();
 
+        cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-menu-toggle").Click();
         Assert.NotEmpty(cut.FindAll($".voice-row[data-voice='{voice.Id}'] .voice-phrases"));
-        Assert.Empty(cut.FindAll($".voice-row[data-voice='{VoiceInfo.BuiltInId}'] .voice-phrases"));
+        Assert.Empty(cut.FindAll($".voice-row[data-voice='{VoiceInfo.BuiltInId}'] .voice-menu-toggle"));
         Assert.Empty(cut.FindAll($"#phrases-{voice.Id}"));
     }
 
@@ -165,6 +167,7 @@ public sealed class CustomPhrasesEditorTests : IDisposable
         var cut = Open(voice);
         cut.Find("#phrases-add").Click();
 
+        cut.Find(".voice-menu-toggle").Click();
         Assert.Contains("Own phrases", cut.Find(".voice-phrases").TextContent);
         Assert.Contains("Chattiness", cut.Markup);
         Assert.Contains("Personal best", cut.Markup);

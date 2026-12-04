@@ -189,7 +189,51 @@ public sealed class VoiceLibraryUiTests : IDisposable
             Assert.Contains("3/3", progress);
             Assert.Contains("Frazy do jazdy gotowe", progress);
         }, TimeSpan.FromSeconds(10));
+        OpenMenu(cut, voice);
         Assert.NotEmpty(cut.FindAll($".voice-row[data-voice='{voice.Id}'] .voice-generate-en"));
+    }
+
+    private static void OpenMenu(IRenderedComponent<VoiceList> cut, VoiceInfo voice)
+        => cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-menu-toggle").Click();
+
+    [Fact]
+    public void A_voices_actions_hide_under_one_menu_button()
+    {
+        _ctx.MarkEngineReady();
+        var voice = Voice();
+        _ctx.VoiceGen.Enqueue(voice.Id, "pl");
+        var cut = _ctx.RenderWithServices<VoiceList>();
+        var row = $".voice-row[data-voice='{voice.Id}']";
+
+        Assert.Single(cut.FindAll($"{row} button"));
+        var toggle = cut.Find($"{row} .voice-menu-toggle");
+        Assert.Equal("false", toggle.GetAttribute("aria-expanded"));
+        Assert.Equal("menu", toggle.GetAttribute("aria-haspopup"));
+        Assert.Empty(cut.FindAll($"{row} .voice-pause, {row} .voice-delete, {row} .voice-phrases"));
+
+        toggle.Click();
+
+        Assert.Equal("true", cut.Find($"{row} .voice-menu-toggle").GetAttribute("aria-expanded"));
+        Assert.NotEmpty(cut.FindAll($"{row} [role=menu] .voice-pause"));
+        Assert.NotEmpty(cut.FindAll($"{row} [role=menu] .voice-delete"));
+        Assert.NotEmpty(cut.FindAll($"{row} [role=menu] .voice-phrases"));
+
+        cut.Find($"{row} .menu-backdrop").Click();
+        Assert.Empty(cut.FindAll($"{row} [role=menu]"));
+    }
+
+    [Fact]
+    public void Choosing_a_menu_item_closes_the_menu()
+    {
+        _ctx.MarkEngineReady();
+        var voice = Voice();
+        _ctx.VoiceGen.Enqueue(voice.Id, "pl");
+        var cut = _ctx.RenderWithServices<VoiceList>();
+
+        OpenMenu(cut, voice);
+        cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-pause").Click();
+
+        Assert.Empty(cut.FindAll($".voice-row[data-voice='{voice.Id}'] [role=menu]"));
     }
 
     [Fact]
@@ -218,9 +262,11 @@ public sealed class VoiceLibraryUiTests : IDisposable
         _ctx.VoiceGen.Enqueue(voice.Id, "pl");
         var cut = _ctx.RenderWithServices<VoiceList>();
 
+        OpenMenu(cut, voice);
         cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-pause").Click();
 
         Assert.Equal("paused", _ctx.VoiceGen.StateOf(voice.Id, "pl").Status);
+        OpenMenu(cut, voice);
         cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-resume").Click();
         Assert.Equal("queued", _ctx.VoiceGen.StateOf(voice.Id, "pl").Status);
     }
@@ -231,6 +277,7 @@ public sealed class VoiceLibraryUiTests : IDisposable
         var voice = Voice();
         var cut = _ctx.RenderWithServices<VoiceList>();
 
+        OpenMenu(cut, voice);
         cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-generate-pl").Click();
 
         Assert.Equal("queued", _ctx.VoiceGen.StateOf(voice.Id, "pl").Status);
@@ -242,6 +289,7 @@ public sealed class VoiceLibraryUiTests : IDisposable
         var voice = Voice();
         var cut = _ctx.RenderWithServices<VoiceList>();
 
+        OpenMenu(cut, voice);
         cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-delete").Click();
 
         Assert.NotNull(_ctx.Voices.Find(voice.Id));

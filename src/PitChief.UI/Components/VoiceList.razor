@@ -38,35 +38,46 @@
             @* While the engine checks a new voice's sample nothing may touch it (not even delete: the engine has the file open). *@
             @if (own && states[0].State.Status != "checking")
             {
-                <div class="setting-control actions">
-                    @if (states.Any(s => s.State.Status is "queued" or "generating" or "waiting-session"))
+                <div class="setting-control voice-actions">
+                    <button class="ghost icon voice-menu-toggle" aria-haspopup="menu" aria-expanded="@(_menuOpen == voice.Id ? "true" : "false")"
+                            aria-label="@T["VoiceMore"]" title="@T["VoiceMore"]" @onclick="() => _menuOpen = _menuOpen == voice.Id ? null : voice.Id">@IconDots</button>
+                    @if (_menuOpen == voice.Id)
                     {
-                        <button class="ghost voice-pause" @onclick="() => Generation.Pause(voice.Id)">@T["VoicePause"]</button>
+                        <div class="menu-backdrop" @onclick="CloseMenu"></div>
+                        <div class="menu" role="menu" @onkeydown="OnMenuKey">
+                            @if (states.Any(s => s.State.Status is "queued" or "generating" or "waiting-session"))
+                            {
+                                <button role="menuitem" class="menu-item voice-pause" @onclick="() => Choose(() => Generation.Pause(voice.Id))">@IconPause @T["VoicePause"]</button>
+                            }
+                            @if (states.Any(s => s.State.Status is "paused" or "failed"))
+                            {
+                                <button role="menuitem" class="menu-item voice-resume" @onclick="() => Choose(() => Resume(voice.Id, states))">@IconPlay @T["VoiceResume"]</button>
+                            }
+                            @if (states[0].State.Status == "idle")
+                            {
+                                <button role="menuitem" class="menu-item voice-generate-@language" @onclick="() => Choose(() => Generation.Enqueue(voice.Id, language))">@IconGlobe @T["VoiceGenerate_" + language]</button>
+                            }
+                            @if (states[1].State.Status == "idle")
+                            {
+                                <button role="menuitem" class="menu-item voice-generate-@other" @onclick="() => Choose(() => Generation.Enqueue(voice.Id, other))">@IconGlobe @T["VoiceGenerate_" + other]</button>
+                            }
+                            <button role="menuitem" class="menu-item voice-phrases" @onclick="() => Choose(() => _phrasesOpen = _phrasesOpen == voice.Id ? null : voice.Id)">@IconText @T["PhrasesButton"]</button>
+                            @if (_deleting == voice.Id)
+                            {
+                                <div class="menu-confirm">
+                                    <span class="hint">@T.Format("VoiceDeleteConfirm", voice.Name)</span>
+                                    <div class="actions">
+                                        <button class="danger small voice-delete-yes" @onclick="() => DeleteAsync(voice.Id)">@T["VoiceDeleteYes"]</button>
+                                        <button class="ghost small voice-delete-no" @onclick="() => _deleting = null">@T["VoiceCancel"]</button>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <button role="menuitem" class="menu-item danger voice-delete" @onclick="() => _deleting = voice.Id">@IconTrash @T["VoiceDelete"]</button>
+                            }
+                        </div>
                     }
-                    @if (states.Any(s => s.State.Status is "paused" or "failed"))
-                    {
-                        <button class="ghost voice-resume" @onclick="() => Resume(voice.Id, states)">@T["VoiceResume"]</button>
-                    }
-                    @if (states[0].State.Status == "idle")
-                    {
-                        <button class="ghost voice-generate-@language" @onclick="() => Generation.Enqueue(voice.Id, language)">@T["VoiceGenerate_" + language]</button>
-                    }
-                    @if (states[1].State.Status == "idle")
-                    {
-                        <button class="ghost voice-generate-@other" @onclick="() => Generation.Enqueue(voice.Id, other)">@T["VoiceGenerate_" + other]</button>
-                    }
-                    @if (_deleting == voice.Id)
-                    {
-                        <span class="hint">@T.Format("VoiceDeleteConfirm", voice.Name)</span>
-                        <button class="danger voice-delete-yes" @onclick="() => DeleteAsync(voice.Id)">@T["VoiceDeleteYes"]</button>
-                        <button class="ghost voice-delete-no" @onclick="() => _deleting = null">@T["VoiceCancel"]</button>
-                    }
-                    else
-                    {
-                        <button class="ghost voice-delete" @onclick="() => _deleting = voice.Id">@T["VoiceDelete"]</button>
-                    }
-                    <button class="ghost voice-phrases" aria-expanded="@(_phrasesOpen == voice.Id ? "true" : "false")"
-                            @onclick="() => _phrasesOpen = _phrasesOpen == voice.Id ? null : voice.Id">@T["PhrasesButton"]</button>
                 </div>
                 @if (_phrasesOpen == voice.Id)
                 {
@@ -83,6 +94,7 @@
 
 @code {
     private string? _deleting;
+    private string? _menuOpen;      // the voice whose actions menu is open
     private string? _phrasesOpen;   // the voice whose own phrases are open
     private string? _error;
 
@@ -139,9 +151,26 @@
         }
     }
 
+    private void CloseMenu()
+    {
+        _menuOpen = null;
+        _deleting = null;
+    }
+
+    private void OnMenuKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") CloseMenu();
+    }
+
+    private void Choose(Action action)
+    {
+        CloseMenu();
+        action();
+    }
+
     private async Task DeleteAsync(string id)
     {
-        _deleting = null;
+        CloseMenu();
         try
         {
             await Generation.DeleteVoiceAsync(id);
@@ -153,6 +182,24 @@
             _error = T.Format("VoiceDeleteFailed", e.Message);
         }
     }
+
+    // Line icons (16 px, stroke 1.5) for the actions menu.
+    private static RenderFragment Icon(string path) => b =>
+    {
+        b.OpenElement(0, "svg");
+        b.AddAttribute(1, "class", "ico");
+        b.AddAttribute(2, "viewBox", "0 0 16 16");
+        b.AddAttribute(3, "aria-hidden", "true");
+        b.AddMarkupContent(4, path);
+        b.CloseElement();
+    };
+
+    private static readonly RenderFragment IconDots = Icon("<circle cx=\"8\" cy=\"3\" r=\"1\" class=\"fill\" /><circle cx=\"8\" cy=\"8\" r=\"1\" class=\"fill\" /><circle cx=\"8\" cy=\"13\" r=\"1\" class=\"fill\" />");
+    private static readonly RenderFragment IconPause = Icon("<path d=\"M5.5 3v10M10.5 3v10\" />");
+    private static readonly RenderFragment IconPlay = Icon("<path d=\"M4.5 3l8 5-8 5z\" />");
+    private static readonly RenderFragment IconGlobe = Icon("<circle cx=\"8\" cy=\"8\" r=\"6\" /><path d=\"M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12\" />");
+    private static readonly RenderFragment IconText = Icon("<path d=\"M2.5 4h11M2.5 8h11M2.5 12h7\" />");
+    private static readonly RenderFragment IconTrash = Icon("<path d=\"M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5\" />");
 
     public void Dispose()
     {
