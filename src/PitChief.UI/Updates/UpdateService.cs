@@ -21,7 +21,7 @@ public sealed partial class UpdateService(
     HttpClient http, IDownloader downloader, Version current, Func<string, Task> launchInstaller, string folder, ILogger<UpdateService> logger)
 {
     /// <summary>Owner and name of the GitHub repository that holds the releases.</summary>
-    public const string Repository = "OWNER/pitchief";
+    public const string Repository = "XenerZ/pitchief";
 
     private readonly Lock _gate = new();
 

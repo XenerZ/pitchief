@@ -60,8 +60,8 @@ public sealed class UpdateServiceTests : IDisposable
 
     [Theory]
     [InlineData("download outside the repository", "https://github.com/someone/else/releases/download/v0.2.0/PitChief-Setup-0.2.0.exe", "")]
-    [InlineData("not https", "http://github.com/OWNER/pitchief/releases/download/v0.2.0/PitChief-Setup-0.2.0.exe", "")]
-    [InlineData("another host", "https://evil.example/OWNER/pitchief/releases/download/v0.2.0/PitChief-Setup-0.2.0.exe", "")]
+    [InlineData("not https", "http://github.com/XenerZ/pitchief/releases/download/v0.2.0/PitChief-Setup-0.2.0.exe", "")]
+    [InlineData("another host", "https://evil.example/XenerZ/pitchief/releases/download/v0.2.0/PitChief-Setup-0.2.0.exe", "")]
     [InlineData("no digest", null, null)]
     [InlineData("a malformed digest", null, "sha256:zz")]
     public async Task A_release_that_cannot_be_trusted_is_refused(string why, string? url, string? digest)
