@@ -73,4 +73,25 @@ public sealed class StyleGuardTests
     {
         AssertFlat("glass.css", Read("glass.css"));
     }
+
+    private static double Luminance(string hex)
+    {
+        static double Channel(int v) { var c = v / 255.0; return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+        return 0.2126 * Channel(Convert.ToInt32(hex[1..3], 16)) + 0.7152 * Channel(Convert.ToInt32(hex[3..5], 16)) + 0.0722 * Channel(Convert.ToInt32(hex[5..7], 16));
+    }
+
+    private static string Token(string name) => Regex.Match(Read("glass.css"), @"--" + name + @":\s*(#[0-9A-Fa-f]{6})").Groups[1].Value;
+
+    [Theory]
+    [InlineData("ink-3", "surface-1")]
+    [InlineData("ink-3", "surface-2")]
+    [InlineData("ink-3", "surface-0")]
+    [InlineData("ink-2", "surface-2")]
+    [InlineData("on-accent", "accent")]
+    public void Text_has_at_least_4_5_to_1_contrast(string text, string surface)
+    {
+        var (a, b) = (Luminance(Token(text)), Luminance(Token(surface)));
+        var ratio = (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+        Assert.True(ratio >= 4.5, $"{text} on {surface}: {ratio:F2}:1");
+    }
 }
