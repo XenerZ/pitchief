@@ -94,4 +94,15 @@ public sealed class StyleGuardTests
         var ratio = (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
         Assert.True(ratio >= 4.5, $"{text} on {surface}: {ratio:F2}:1");
     }
+
+    [Fact]
+    public void Buttons_in_scrolling_lists_keep_their_height()
+    {
+        // A flex-column list with a max-height squeezed its buttons below their content once buttons got a min-height
+        // (Telemetry sessions overflowed their rows, 2026-12-04); a button must never shrink.
+        var css = Read("app.css");
+        var start = css.IndexOf("button {", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        Assert.Contains("flex-shrink: 0", css[start..css.IndexOf('}', start)]);
+    }
 }
