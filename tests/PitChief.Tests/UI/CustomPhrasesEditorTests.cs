@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using PitChief.Tests.TestSupport;
 using PitChief.UI;
 using PitChief.UI.Components;
@@ -53,6 +54,94 @@ public sealed class CustomPhrasesEditorTests : IDisposable
         cut.WaitForAssertion(() => Assert.Equal(Chattiness.Often, _ctx.Voices.Find(voice.Id)!.Chattiness));
     }
 
+    // The moments are chosen from a dropdown that opens from an empty field (a multi-select).
+    private static void PickMoment(IRenderedComponent<VoiceList> cut, string moment)
+    {
+        if (cut.FindAll(".phrase-row .moment-list").Count == 0) cut.Find(".phrase-row .moment-field").Click();
+        cut.Find($".phrase-row .moment-option[data-moment='{moment}']").Click();
+    }
+
+    [Fact]
+    public void Moments_are_an_empty_field_that_opens_a_list()
+    {
+        var voice = Voice();
+        var cut = Open(voice);
+        cut.Find("#phrases-add").Click();
+
+        Assert.Empty(cut.FindAll(".phrase-row input.phrase-moment"));
+        Assert.Empty(cut.FindAll(".phrase-row .moment-chip"));
+        Assert.Empty(cut.FindAll(".phrase-row .moment-list"));
+        var field = cut.Find(".phrase-row .moment-field");
+        Assert.Equal("combobox", field.GetAttribute("role"));
+        Assert.Equal("false", field.GetAttribute("aria-expanded"));
+
+        field.Click();
+
+        Assert.Equal("true", cut.Find(".phrase-row .moment-field").GetAttribute("aria-expanded"));
+        var options = cut.FindAll(".phrase-row .moment-list [role=option]");
+        Assert.Equal(Enum.GetValues<PhraseMoment>().Length, options.Count);
+        Assert.All(options, o => Assert.Equal("false", o.GetAttribute("aria-selected")));
+    }
+
+    [Fact]
+    public void A_picked_moment_becomes_a_chip_and_is_highlighted_in_the_list()
+    {
+        var voice = Voice();
+        var cut = Open(voice);
+        cut.Find("#phrases-add").Click();
+
+        PickMoment(cut, "personalBest");
+        PickMoment(cut, "lowFuel");
+
+        Assert.Equal(["Najlepsze okrążenie", "Mało paliwa"], cut.FindAll(".phrase-row .moment-chip").Select(c => c.QuerySelector(".moment-chip-label")!.TextContent.Trim()));
+        var picked = cut.Find(".phrase-row .moment-option[data-moment='personalBest']");
+        Assert.Equal("true", picked.GetAttribute("aria-selected"));
+        Assert.Contains("selected", picked.ClassList);
+        Assert.Equal("false", cut.Find(".phrase-row .moment-option[data-moment='finish']").GetAttribute("aria-selected"));
+        Assert.NotEmpty(cut.FindAll(".phrase-row .moment-list"));   // stays open for the next pick
+    }
+
+    [Fact]
+    public void A_chip_removes_its_moment_and_choosing_it_again_does_too()
+    {
+        var voice = Voice();
+        var cut = Open(voice);
+        cut.Find("#phrases-add").Click();
+        PickMoment(cut, "personalBest");
+        PickMoment(cut, "finish");
+
+        cut.Find(".phrase-row .moment-chip[data-moment='personalBest'] .moment-chip-remove").Click();
+        Assert.Equal(["finish"], cut.FindAll(".phrase-row .moment-chip").Select(c => c.GetAttribute("data-moment")));
+
+        PickMoment(cut, "finish");
+        Assert.Empty(cut.FindAll(".phrase-row .moment-chip"));
+    }
+
+    [Fact]
+    public void The_list_closes_on_click_away_and_on_escape()
+    {
+        var voice = Voice();
+        var cut = Open(voice);
+        cut.Find("#phrases-add").Click();
+        cut.Find(".phrase-row .moment-field").Click();
+
+        cut.Find(".phrase-row .menu-backdrop").Click();
+        Assert.Empty(cut.FindAll(".phrase-row .moment-list"));
+
+        cut.Find(".phrase-row .moment-field").Click();
+        cut.Find(".phrase-row .moment-picker").KeyDown(new KeyboardEventArgs { Key = "Escape" });
+        Assert.Empty(cut.FindAll(".phrase-row .moment-list"));
+    }
+
+    [Fact]
+    public void Saved_moments_show_as_chips()
+    {
+        var voice = _ctx.Voices.SavePhrases(Voice().Id, Chattiness.Sometimes, [new CustomPhrase("custom/1", "Hej", CustomPhraseKind.FollowUp, [PhraseMoment.Finish], "pl", CustomPhrase.DefaultSpeed, CustomPhrase.DefaultExpression)]);
+        var cut = Open(voice);
+
+        Assert.Equal(["finish"], cut.FindAll(".phrase-row .moment-chip").Select(c => c.GetAttribute("data-moment")));
+    }
+
     [Fact]
     public void Adding_and_saving_a_follow_up_queues_generation()
     {
@@ -62,7 +151,7 @@ public sealed class CustomPhrasesEditorTests : IDisposable
 
         cut.Find("#phrases-add").Click();
         cut.Find(".phrase-row .phrase-text").Change("Pyszności!");
-        cut.Find(".phrase-row .phrase-moment[data-moment='personalBest']").Change(true);
+        PickMoment(cut, "personalBest");
         cut.Find("#phrases-save").Click();
 
         cut.WaitForAssertion(() =>
@@ -170,7 +259,9 @@ public sealed class CustomPhrasesEditorTests : IDisposable
         cut.Find(".voice-menu-toggle").Click();
         Assert.Contains("Own phrases", cut.Find(".voice-phrases").TextContent);
         Assert.Contains("Chattiness", cut.Markup);
-        Assert.Contains("Personal best", cut.Markup);
+        Assert.Contains("Choose moments", cut.Find(".moment-field").TextContent);
+        cut.Find(".moment-field").Click();
+        Assert.Contains("Personal best", cut.Find(".moment-list").TextContent);
         Assert.Contains("Add phrase", cut.Find("#phrases-add").TextContent);
     }
 }

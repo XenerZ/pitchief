@@ -919,6 +919,12 @@
   <data name="VoiceBuiltIn" xml:space="preserve">
     <value>Wbudowany głos PitChiefa</value>
   </data>
+  <data name="PhraseMoments" xml:space="preserve">
+    <value>Momenty</value>
+  </data>
+  <data name="MomentsPlaceholder" xml:space="preserve">
+    <value>Wybierz momenty</value>
+  </data>
   <data name="VoiceMore" xml:space="preserve">
     <value>Więcej</value>
   </data>

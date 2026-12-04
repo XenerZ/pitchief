@@ -38,14 +38,40 @@
                 </select>
                 @if (row.Kind == CustomPhraseKind.FollowUp)
                 {
-                    <div class="phrase-moments">
-                        @foreach (var moment in Enum.GetValues<PhraseMoment>())
+                    <div class="moment-picker" @onkeydown="e => OnPickerKey(row, e)">
+                        <div class="moment-field @(row.PickerOpen ? "open" : null)" role="combobox" tabindex="@(locked ? -1 : 0)" aria-haspopup="listbox" aria-expanded="@(row.PickerOpen ? "true" : "false")"
+                             aria-label="@T["PhraseMoments"]" @onclick="() => { if (!locked) row.PickerOpen = !row.PickerOpen; }"
+                             @onkeydown="e => OnFieldKey(row, e, locked)">
+                            @foreach (var moment in row.Moments.Order())
+                            {
+                                <span class="moment-chip" data-moment="@Key(moment)">
+                                    <span class="moment-chip-label">@T["Moment_" + Key(moment)]</span>
+                                    @if (!locked)
+                                    {
+                                        <button type="button" class="moment-chip-remove" aria-label="@T["VoiceDelete"] @T["Moment_" + Key(moment)]" @onclick="() => Toggle(row, moment, false)" @onclick:stopPropagation="true">@IconClose</button>
+                                    }
+                                </span>
+                            }
+                            @if (row.Moments.Count == 0)
+                            {
+                                <span class="moment-placeholder">@T["MomentsPlaceholder"]</span>
+                            }
+                            <span class="moment-caret" aria-hidden="true">@IconChevron</span>
+                        </div>
+                        @if (row.PickerOpen)
                         {
-                            <label class="phrase-moment-label">
-                                <input class="phrase-moment" type="checkbox" disabled="@locked" data-moment="@Key(moment)" checked="@row.Moments.Contains(moment)"
-                                       @onchange="e => Toggle(row, moment, e.Value is true)" />
-                                @T["Moment_" + Key(moment)]
-                            </label>
+                            <div class="menu-backdrop" @onclick="() => row.PickerOpen = false"></div>
+                            <ul class="moment-list" role="listbox" aria-multiselectable="true" aria-label="@T["PhraseMoments"]">
+                                @foreach (var moment in Enum.GetValues<PhraseMoment>())
+                                {
+                                    var on = row.Moments.Contains(moment);
+                                    <li class="moment-option @(on ? "selected" : null)" role="option" aria-selected="@(on ? "true" : "false")" data-moment="@Key(moment)"
+                                        @onclick="() => Toggle(row, moment, !on)">
+                                        <span class="moment-check" aria-hidden="true">@(on ? IconCheck : null)</span>
+                                        @T["Moment_" + Key(moment)]
+                                    </li>
+                                }
+                            </ul>
                         }
                     </div>
                 }
@@ -102,6 +128,7 @@
         public string Text { get; set; } = "";
         public CustomPhraseKind Kind { get; set; } = CustomPhraseKind.FollowUp;
         public HashSet<PhraseMoment> Moments { get; } = [];
+        public bool PickerOpen { get; set; }
         public string Language { get; set; } = "";
         public double Speed { get; set; } = CustomPhrase.DefaultSpeed;
         public double Expression { get; set; } = CustomPhrase.DefaultExpression;
@@ -144,6 +171,16 @@
     }
 
     private void Add() => _rows.Add(new Row { Language = RadioLanguage() });
+
+    private static void OnPickerKey(Row row, KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") row.PickerOpen = false;
+    }
+
+    private static void OnFieldKey(Row row, KeyboardEventArgs e, bool locked)
+    {
+        if (!locked && e.Key is "Enter" or " " or "ArrowDown") row.PickerOpen = true;
+    }
 
     private static void Toggle(Row row, PhraseMoment moment, bool on)
     {
@@ -226,6 +263,21 @@
     }
 
     private async Task PlayAsync(Row row) => await Radio.PreviewAsync(VoiceId, row.Id, row.Language, CancellationToken.None);
+
+    // Line icons (16 px, stroke 1.5) for the moment picker.
+    private static RenderFragment Icon(string path) => b =>
+    {
+        b.OpenElement(0, "svg");
+        b.AddAttribute(1, "class", "ico");
+        b.AddAttribute(2, "viewBox", "0 0 16 16");
+        b.AddAttribute(3, "aria-hidden", "true");
+        b.AddMarkupContent(4, path);
+        b.CloseElement();
+    };
+
+    private static readonly RenderFragment IconClose = Icon("<path d=\"M4.5 4.5l7 7M11.5 4.5l-7 7\" />");
+    private static readonly RenderFragment IconChevron = Icon("<path d=\"M4 6.5l4 4 4-4\" />");
+    private static readonly RenderFragment IconCheck = Icon("<path d=\"M3.5 8.5l3 3 6-7\" />");
 
     public void Dispose() => Generation.Changed -= OnChanged;
 }

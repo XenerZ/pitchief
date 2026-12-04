@@ -821,8 +821,21 @@ button.icon { width: 36px; padding: 0; display: grid; place-items: center; }
 .phrases-editor .phrases-chattiness { display: flex; align-items: center; gap: 8px; }
 .phrase-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border-radius: var(--r-ctl); background: var(--surface-1); }
 .phrase-row .phrase-text { flex: 1 1 260px; min-width: 0; }
-.phrase-row .phrase-moments { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.phrase-row .phrase-moment-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+/* Moments: an empty field that opens a multi-select list; picked moments are chips in the field. */
+.phrase-row .moment-picker { flex-basis: 100%; position: relative; }
+.moment-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 36px; padding: 4px 36px 4px 8px; position: relative; border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--bg); cursor: pointer; transition: border-color 150ms var(--ease); }
+.moment-field:hover { border-color: var(--edge); }
+.moment-field.open, .moment-field:focus-visible { border-color: var(--accent); }
+.moment-placeholder { color: var(--ink-3); font-size: 14px; padding-left: 4px; }
+.moment-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px 0 8px; border-radius: 4px; background: var(--surface-2); font-size: 13px; }
+.moment-chip-remove { min-height: 20px; width: 20px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; box-shadow: none; color: var(--ink-3); border-radius: 4px; }
+.moment-chip-remove:hover:not(:disabled) { color: var(--ink); background: #2b2b2e; border-color: transparent; }
+.moment-caret { position: absolute; right: 8px; top: 50%; margin-top: -8px; color: var(--ink-3); pointer-events: none; }
+.moment-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 11; max-height: 280px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: var(--surface-2); border: 1px solid var(--edge); border-radius: var(--r-card); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+.moment-option { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px 0 8px; border-radius: var(--r-ctl); color: var(--ink-2); font-size: 14px; cursor: pointer; }
+.moment-option:hover { background: #2b2b2e; }
+.moment-option.selected { color: var(--ink); font-weight: 500; background: var(--surface-1); box-shadow: inset 3px 0 0 var(--accent); }
+.moment-check { flex: none; width: 16px; height: 16px; color: var(--accent); }
 .phrase-row .phrase-delivery { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .phrase-row .phrase-delivery-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
 .phrase-row .phrase-state { margin-right: auto; }
