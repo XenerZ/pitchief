@@ -216,6 +216,34 @@ public sealed class RadioServicePersonalityTests : IDisposable
     }
 
     [Fact]
+    public async Task A_pack_reload_racing_a_voice_switch_never_brings_the_old_voice_back()
+    {
+        // Audit 2: the generation thread's reload read the settings from before the switch and finished after it.
+        var first = OwnVoice("Pierwszy", Chattiness.Often, [Aside("jeden")]);
+        var second = OwnVoice("Drugi", Chattiness.Often, [Aside("dwa")]);
+        var service = Service();
+        for (var i = 0; i < 300; i++)
+        {
+            var from = i % 2 == 0 ? first : second;
+            var to = i % 2 == 0 ? second : first;
+            _settings.Save(_settings.Load() with { ActiveVoice = from.Id });
+            service.Reload();
+            using var go = new ManualResetEventSlim();
+            var reload = Task.Run(() =>
+            {
+                go.Wait();
+                service.NotifyPackChanged();
+            });
+            _settings.Save(_settings.Load() with { ActiveVoice = to.Id });
+            go.Set();
+            service.Reload();
+            await reload;
+
+            Assert.Equal(to.Name, service.ActiveVoiceName);
+        }
+    }
+
+    [Fact]
     public async Task An_own_phrase_queued_when_the_voice_changes_is_dropped()
     {
         // Review I3: ids are numbered per voice, so custom/1 of the old voice would be said as custom/1 of the new one.

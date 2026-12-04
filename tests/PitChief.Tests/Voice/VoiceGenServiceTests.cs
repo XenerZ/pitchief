@@ -259,6 +259,26 @@ public sealed class VoiceGenServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_pause_while_a_phrase_finishes_stays_paused()
+    {
+        // Audit 1: the finished phrase's progress used to overwrite "paused" with "generating" for good.
+        var voice = Voice();
+        var service = Service();
+        _engine.AfterSay = n =>
+        {
+            if (n == 2) service.Pause(voice.Id);
+        };
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => _engine.Said.Count >= 2);
+        await Task.Delay(200);
+
+        Assert.Equal("paused", service.StateOf(voice.Id, "pl").Status);
+        Assert.Equal(2, _engine.Said.Count);
+    }
+
+    [Fact]
     public async Task A_sample_the_engine_rejects_is_not_added()
     {
         var sample = Path.Combine(_root, "short.wav");
@@ -377,6 +397,38 @@ public sealed class VoiceGenServiceTests : IAsyncDisposable
 
         Assert.Contains("Pyszności!", _engine.Said);
         Assert.True(File.Exists(Path.Combine(_voices.PackFolder(voice.Id, "pl"), "custom__1__1.wav")));
+    }
+
+    [Fact]
+    public async Task Editing_the_phrase_being_generated_ends_with_its_new_text()
+    {
+        // Audit 4: the save deleted the recording the engine had just written and the job failed on it, or wrote
+        // the old text back into the manifest.
+        var voice = _voices.SavePhrases(Voice().Id, Chattiness.Sometimes, [Aside("stare")]);
+        var service = Service();
+        Task? saving = null;
+        _engine.AfterSay = _ =>
+        {
+            if (_engine.Said[^1] == "stare" && saving is null)
+                saving = service.SavePhrasesAsync(voice.Id, Chattiness.Sometimes, [voice.CustomPhrases[0] with { Text = "nowe" }]);
+        };
+        var states = new List<string>();
+        service.Changed += () =>
+        {
+            lock (states) states.Add(service.StateOf(voice.Id, "pl").Status);
+        };
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => saving is not null);
+        await saving!;
+        await Until(() => service.StateOf(voice.Id, "pl").Status is "done" or "failed");
+
+        Assert.Equal("done", service.StateOf(voice.Id, "pl").Status);
+        lock (states) Assert.DoesNotContain("failed", states);
+        var manifest = File.ReadAllText(Path.Combine(_voices.PackFolder(voice.Id, "pl"), PhrasePack.ManifestFile));
+        Assert.Contains("\"nowe\"", manifest, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"stare\"", manifest, StringComparison.Ordinal);
     }
 
     [Fact]

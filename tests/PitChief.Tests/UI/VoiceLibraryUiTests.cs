@@ -141,6 +141,36 @@ public sealed class VoiceLibraryUiTests : IDisposable
     }
 
     [Fact]
+    public async Task A_generating_voice_shows_the_time_left()
+    {
+        _ctx.MarkEngineReady();
+        Directory.CreateDirectory(_ctx.VoiceFolder);
+        File.WriteAllLines(Path.Combine(_ctx.VoiceFolder, "phrases.pl.txt"),
+            [$"{PhraseIds.SpotLeft}\tlewa", $"{PhraseIds.SpotClear}\tczysto", "acknowledge/OK\tokej"]);
+        var voice = Voice();
+        using var hold = new ManualResetEventSlim();
+        _ctx.VoiceEngine.BeforeSay = n => { if (n == 1) hold.Wait(TimeSpan.FromSeconds(10)); };
+        await _ctx.VoiceGen.StartAsync(CancellationToken.None);
+        var cut = _ctx.RenderWithServices<VoiceList>();
+
+        _ctx.VoiceGen.Enqueue(voice.Id, "pl");
+
+        try
+        {
+            cut.WaitForAssertion(() =>
+            {
+                var progress = cut.Find($".voice-row[data-voice='{voice.Id}'] .voice-progress").TextContent;
+                Assert.Contains("1/3", progress);
+                Assert.Contains("jeszcze ok.", progress);
+            }, TimeSpan.FromSeconds(10));
+        }
+        finally
+        {
+            hold.Set();
+        }
+    }
+
+    [Fact]
     public async Task Voice_rows_show_progress_and_rules_ready()
     {
         _ctx.MarkEngineReady();

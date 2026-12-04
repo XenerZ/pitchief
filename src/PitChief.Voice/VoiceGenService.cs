@@ -457,6 +457,7 @@ public sealed class VoiceGenService(
         lock (_gate)
         {
             if (!_queue.Contains(job) || _states.GetValueOrDefault(job.Key) == state) return;
+            if (job.Paused && state.Status == "generating") return;   // a phrase that finished after Pause must not undo it
             _states[job.Key] = state;
         }
 

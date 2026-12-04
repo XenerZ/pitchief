@@ -25,6 +25,9 @@ public sealed class FakeVoiceEngine : IVoiceEngine
     /// <summary>Runs before each phrase (e.g. to cancel the job mid-way).</summary>
     public Action<int>? BeforeSay { get; set; }
 
+    /// <summary>Runs after a phrase's file is written, before the answer (e.g. a pause that comes too late to stop it).</summary>
+    public Action<int>? AfterSay { get; set; }
+
     public bool Disposed { get; private set; }
 
     public Task<EngineHello> StartAsync(CancellationToken ct) => Task.FromResult(new EngineHello("cuda", 10));
@@ -50,6 +53,7 @@ public sealed class FakeVoiceEngine : IVoiceEngine
         if (NoFile.Contains(text)) return Task.FromResult(new SayResult(true, 1.0, null));
         var wav = Wav(0.2, 0.05 * text.Length, 0.5, 0.3);
         File.WriteAllBytes(outFile, wav);
+        AfterSay?.Invoke(Said.Count);
         return Task.FromResult(new SayResult(true, (wav.Length - 44) / 2.0 / Rate, null));
     }
 

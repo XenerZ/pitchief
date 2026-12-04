@@ -49,6 +49,7 @@ public sealed class RadioService(
     private Task? _loop;
     private readonly ConcurrentDictionary<string, bool> _unreadableLogged = new();
     private readonly Lock _playGate = new();
+    private readonly Lock _loadGate = new();   // Reload (UI) and NotifyPackChanged (generation thread) must not interleave
     private RadioPriority? _playing;
     private CancellationTokenSource? _cutClip;
     private DateTimeOffset? _audioDownUntil;
@@ -91,37 +92,45 @@ public sealed class RadioService(
     /// <summary>Reads the settings again (after the Voice section saved them) and the pack if its language changed.</summary>
     public void Reload()
     {
-        AppSettings settings;
-        try
+        lock (_loadGate)
         {
-            settings = settingsStore.Load();
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            logger.LogWarning(e, "Could not read the voice settings");
-            settings = _settings;
+            AppSettings settings;
+            try
+            {
+                settings = settingsStore.Load();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                logger.LogWarning(e, "Could not read the voice settings");
+                settings = _settings;
+            }
+
+            _settings = settings;
+            var language = settings.VoiceLanguage ?? settings.Language;
+            if (language != _packLanguage)
+            {
+                _pack = PhrasePack.Load(voices.PackFolder(VoiceInfo.BuiltInId, language), logger);
+                _packLanguage = language;
+                if (!_pack.IsComplete && !ReferenceEquals(_pack, PhrasePack.Empty))
+                    logger.LogWarning("Voice pack {Language} misses {Count} clips", language, _pack.Missing.Count);
+            }
+
+            LoadActive(settings, language, force: false);
+            if (!settings.OwnSpotter) Queue.Clear();
         }
 
-        _settings = settings;
-        var language = settings.VoiceLanguage ?? settings.Language;
-        if (language != _packLanguage)
-        {
-            _pack = PhrasePack.Load(voices.PackFolder(VoiceInfo.BuiltInId, language), logger);
-            _packLanguage = language;
-            if (!_pack.IsComplete && !ReferenceEquals(_pack, PhrasePack.Empty))
-                logger.LogWarning("Voice pack {Language} misses {Count} clips", language, _pack.Missing.Count);
-        }
-
-        LoadActive(settings, language, force: false);
-        if (!settings.OwnSpotter) Queue.Clear();
         Changed?.Invoke();
     }
 
     /// <summary>The active voice's pack got new recordings (the generation service calls this): load it again.</summary>
     public void NotifyPackChanged()
     {
-        var settings = _settings;
-        LoadActive(settings, settings.VoiceLanguage ?? settings.Language, force: true);
+        lock (_loadGate)
+        {
+            var settings = _settings;
+            LoadActive(settings, settings.VoiceLanguage ?? settings.Language, force: true);
+        }
+
         Changed?.Invoke();
     }
 
