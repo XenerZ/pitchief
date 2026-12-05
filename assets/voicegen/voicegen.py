@@ -49,6 +49,27 @@ def download():
     log(f"model ready in {path}")
 
 
+SPEECH_VOCAB_SIZE = 6561
+
+
+def keep_speech_tokens_only():
+    """Chatterbox 0.1.7's multilingual generate() drops only start/stop tokens, while tts.py also drops every token
+    from SPEECH_VOCAB_SIZE up. T3 sometimes ends a short phrase with such a token (e.g. "jazda": 7282); s3gen's
+    embedding then fails with "CUDA error: device-side assert triggered" and the process's CUDA context is lost."""
+    import chatterbox.mtl_tts as mtl
+
+    drop = mtl.drop_invalid_tokens
+    if getattr(drop, "keeps_speech_only", False):
+        return
+
+    def keep(tokens):
+        tokens = drop(tokens)
+        return tokens[tokens < SPEECH_VOCAB_SIZE]
+
+    keep.keeps_speech_only = True
+    mtl.drop_invalid_tokens = keep
+
+
 class Engine:
     def __init__(self):
         self.model = None
@@ -61,6 +82,7 @@ class Engine:
         from huggingface_hub import snapshot_download
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
+        keep_speech_tokens_only()
         self.torch = torch
         device = "cuda" if torch.cuda.is_available() else "cpu"
         ckpt = snapshot_download(repo_id=MODEL_REPO, revision=MODEL_REVISION, allow_patterns=MODEL_FILES)
