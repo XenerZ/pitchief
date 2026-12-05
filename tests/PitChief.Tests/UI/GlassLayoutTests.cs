@@ -165,6 +165,16 @@ public sealed class GlassLayoutTests : IDisposable
         Assert.Empty(cut.FindAll(".orb"));
     }
 
+    [Fact]
+    public void The_sidebar_ends_with_the_app_version()
+    {
+        var cut = RenderLayout();
+
+        var version = cut.Find(".side > #app-version");
+        Assert.Equal("v" + _ctx.Updates.Current.ToString(3), version.TextContent.Trim());
+        Assert.Equal("app-version", cut.Find(".side").LastElementChild!.Id);
+    }
+
     private IRenderedComponent<MainLayout> RenderLayout()
         => _ctx.RenderWithServices<MainLayout>(p => p.Add(l => l.Body, (RenderFragment)(b => b.AddContent(0, "body"))));
 }

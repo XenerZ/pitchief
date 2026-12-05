@@ -4,6 +4,7 @@
 @inject AppController Controller
 @inject IWindowChrome Chrome
 @inject Texts T
+@inject PitChief.UI.Updates.UpdateService Updates
 @inject ILogger<MainLayout> Logger
 
 <div class="window @(_maximized ? "maximized" : null) @(_active ? null : "idle")">
@@ -18,6 +19,7 @@
                 <button id="lang-pl" class="lang @(IsLanguage("pl") ? "active" : null)" aria-pressed="@(IsLanguage("pl") ? "true" : "false")" @onclick='() => SetLanguage("pl")'>PL</button>
                 <button id="lang-en" class="lang @(IsLanguage("en") ? "active" : null)" aria-pressed="@(IsLanguage("en") ? "true" : "false")" @onclick='() => SetLanguage("en")'>EN</button>
             </div>
+            <span id="app-version" class="app-version">v@(Updates.Current.ToString(3))</span>
         </aside>
 
         <main class="main">
