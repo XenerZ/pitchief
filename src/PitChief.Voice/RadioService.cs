@@ -145,7 +145,7 @@ public sealed class RadioService(
             // Own phrases are numbered per voice: one still waiting belongs to the voice that is going away.
             if (key != _activeKey) Queue.RemoveWhere(VoicePersonality.IsOwn);
             _activeKey = key;
-            _active = voice is not null && voices.HasPack(voice.Id, language) ? PhrasePack.Load(voices.PackFolder(voice.Id, language), logger) : null;
+            _active = voice is not null && voices.HasRecordings(voice.Id, language) ? PhrasePack.Load(voices.PackFolder(voice.Id, language), logger) : null;
         }
 
         // The voice's own phrases may have changed even when the pack did not (they are re-read with the voice).

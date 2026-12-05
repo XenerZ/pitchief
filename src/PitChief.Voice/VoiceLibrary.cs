@@ -182,6 +182,10 @@ public sealed partial class VoiceLibrary(string voicesFolder, string builtInFold
 
     public string PackFolder(string id, string language) => Path.Combine(VoiceFolder(id), language);
 
+    /// <summary>The pack has recordings the radio can say: generation may still go on (the rules' phrases come first).</summary>
+    public bool HasRecordings(string id, string language) => File.Exists(Path.Combine(PackFolder(id, language), PhrasePack.ManifestFile));
+
+    /// <summary>The pack is finished (no <see cref="PhrasePack.PartialFile"/>): shown as done, can be shared.</summary>
     public bool HasPack(string id, string language) =>
         File.Exists(Path.Combine(PackFolder(id, language), PhrasePack.ManifestFile)) && !File.Exists(Path.Combine(PackFolder(id, language), PhrasePack.PartialFile));
 

@@ -264,6 +264,21 @@ public sealed class RadioServicePersonalityTests : IDisposable
     }
 
     [Fact]
+    public async Task A_pack_still_being_generated_is_already_used_by_the_radio()
+    {
+        // Robercik: "ready for driving" while the rest was generated, yet the voice test spoke with the built-in voice,
+        // because the radio took only finished packs (no phrases.partial) since that marker was added.
+        var voice = OwnVoice("Ja", Chattiness.Off, [Aside()]);
+        File.WriteAllBytes(Path.Combine(_voices.PackFolder(voice.Id, "pl"), PhrasePack.PartialFile), []);
+        var service = Service();
+
+        service.Queue.Enqueue(Call(PhraseIds.SpotLeft, RadioPriority.Spotter));
+        await service.StepAsync(CancellationToken.None);
+
+        Assert.StartsWith(_voices.VoiceFolder(voice.Id), Assert.Single(_audio.PlayedFiles), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task An_edited_phrase_is_not_said_with_its_old_recording()
     {
         // Review I1: the radio kept the old recording in memory until the new one was generated.
