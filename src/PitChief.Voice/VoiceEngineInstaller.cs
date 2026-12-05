@@ -150,10 +150,20 @@ public sealed class VoiceEngineInstaller(
                 break;
             case "python":
                 // Only into the engine folder: no python3.11.exe in %USERPROFILE%\.local\bin, nothing in the registry.
-                await RunAsync(UvExe, ["python", "install", "3.11", "--no-bin", "--no-registry"], UvEnvironment, ct).ConfigureAwait(false);
+                try
+                {
+                    await RunAsync(UvExe, ["python", "install", "3.11", "--no-bin", "--no-registry"], UvEnvironment, ct).ConfigureAwait(false);
+                }
+                catch (InstallStepException e) when (e.Message.Contains("minor version link", StringComparison.Ordinal) && UnpackedPython() is not null)
+                {
+                    // Python is unpacked; only uv's cpython-3.11 junction was refused (seen on a Windows VM: os error 448,
+                    // "untrusted mount point"). The venv step uses the unpacked python.exe, so the junction is not needed.
+                    logger.LogWarning("uv could not link Python 3.11, using {Python}: {Reason}", UnpackedPython(), e.Message);
+                }
+
                 break;
             case "venv":
-                await RunAsync(UvExe, ["venv", "--python", "3.11", Path.Combine(engineFolder, "venv")], UvEnvironment, ct).ConfigureAwait(false);
+                await RunAsync(UvExe, ["venv", "--python", UnpackedPython() ?? "3.11", Path.Combine(engineFolder, "venv")], UvEnvironment, ct).ConfigureAwait(false);
                 break;
             case "packages":
                 await RunAsync(UvExe,
@@ -175,6 +185,20 @@ public sealed class VoiceEngineInstaller(
                 if (answer.Device != "cuda") throw new InstallStepException("The voice engine needs an NVIDIA graphics card (CUDA)");
                 break;
         }
+    }
+
+    /// <summary>python.exe of the newest Python 3.11 uv unpacked into the engine folder (never through a junction), or null.</summary>
+    private string? UnpackedPython()
+    {
+        var root = Path.Combine(engineFolder, "python");
+        if (!Directory.Exists(root)) return null;
+        return Directory.EnumerateDirectories(root, "cpython-3.11.*-windows-*")
+            .Select(d => new DirectoryInfo(d))
+            .Where(d => !d.Attributes.HasFlag(FileAttributes.ReparsePoint) && File.Exists(Path.Combine(d.FullName, "python.exe"))
+                        && Version.TryParse(d.Name.Split('-')[1], out _))
+            .OrderByDescending(d => Version.Parse(d.Name.Split('-')[1]))
+            .Select(d => Path.Combine(d.FullName, "python.exe"))
+            .FirstOrDefault();
     }
 
     private async Task RunAsync(string exe, IReadOnlyList<string> args, IReadOnlyDictionary<string, string> environment, CancellationToken ct)

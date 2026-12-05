@@ -147,6 +147,48 @@ public sealed class VoiceEngineInstallerTests : IDisposable
         Assert.Equal(Path.Combine(_engine, "hf"), model.Environment["HF_HOME"]);
     }
 
+    // What uv 0.13.7 printed on a Windows VM: Python was unpacked, then the 3.11 junction was refused (os error 448).
+    private int? MinorLinkRefused(string step, Action<string> output, bool unpacked)
+    {
+        if (step != "python") return null;
+        if (unpacked)
+        {
+            var folder = Path.Combine(_engine, "python", "cpython-3.11.18-windows-x86_64-none");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "python.exe"), "fake");
+        }
+
+        output("Downloaded cpython-3.11.18-windows-x86_64-none (download)");
+        output("error: Failed to create Python minor version link directory");
+        output("  Caused by: The path cannot be traversed because it contains an untrusted mount point. (os error 448)");
+        return 2;
+    }
+
+    [Fact]
+    public async Task A_refused_minor_version_link_is_not_fatal_and_the_venv_uses_the_unpacked_python()
+    {
+        _runner.Answer = (step, output) => MinorLinkRefused(step, output, unpacked: true);
+        var installer = Installer();
+
+        await installer.InstallAsync(CancellationToken.None);
+
+        Assert.Equal(EngineState.Ready, installer.Status.State);
+        var venv = _runner.Calls.Single(c => c.Step == "venv");
+        Assert.Equal(["venv", "--python", Path.Combine(_engine, "python", "cpython-3.11.18-windows-x86_64-none", "python.exe"), Path.Combine(_engine, "venv")], venv.Args);
+    }
+
+    [Fact]
+    public async Task A_refused_minor_version_link_without_an_unpacked_python_still_fails()
+    {
+        _runner.Answer = (step, output) => MinorLinkRefused(step, output, unpacked: false);
+        var installer = Installer();
+
+        await installer.InstallAsync(CancellationToken.None);
+
+        Assert.Equal(EngineState.Failed, installer.Status.State);
+        Assert.DoesNotContain(_runner.Calls, c => c.Step == "venv");
+    }
+
     [Fact]
     public async Task Python_is_installed_only_into_the_engine_folder()
     {
@@ -219,6 +261,9 @@ public sealed class VoiceEngineInstallerTests : IDisposable
 
         public string? FailOn { get; set; }
 
+        /// <summary>Answers a step itself (its output and exit code); null: the default answer.</summary>
+        public Func<string, Action<string>, int?>? Answer { get; set; }
+
         public Task<int> RunAsync(string exe, IReadOnlyList<string> args, IReadOnlyDictionary<string, string> environment, Action<string> output, CancellationToken ct)
         {
             var step = args.Contains("--download") ? "model"
@@ -228,7 +273,7 @@ public sealed class VoiceEngineInstallerTests : IDisposable
                 : "uv";
             Calls.Add((step, exe, args, environment));
             output("working on " + step);
-            return Task.FromResult(step == FailOn ? 1 : 0);
+            return Task.FromResult(Answer?.Invoke(step, output) ?? (step == FailOn ? 1 : 0));
         }
     }
 }
