@@ -402,6 +402,25 @@ public sealed class VoiceGenServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_pack_whose_engine_crashed_is_not_done_after_a_restart()
+    {
+        // Robercik: the engine died mid-pack, the failed job left the queue and the partial phrases.json read as done.
+        var voice = Voice();
+        _engine.BeforeSay = said => { if (said == 3) throw new VoiceEngineFailedException("the engine stopped"); };
+        var first = Service();
+        await first.StartAsync(CancellationToken.None);
+        first.Enqueue(voice.Id, "pl");
+        await Until(() => first.StateOf(voice.Id, "pl").Status == "failed");
+        await first.DisposeAsync();
+
+        var second = Service();
+        await second.StartAsync(CancellationToken.None);
+
+        Assert.Equal("idle", second.StateOf(voice.Id, "pl").Status);
+        Assert.False(_voices.HasPack(voice.Id, "pl"));
+    }
+
+    [Fact]
     public async Task Too_little_disk_space_fails_the_job_before_it_starts()
     {
         var voice = Voice();

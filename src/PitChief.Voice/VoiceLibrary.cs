@@ -182,7 +182,8 @@ public sealed partial class VoiceLibrary(string voicesFolder, string builtInFold
 
     public string PackFolder(string id, string language) => Path.Combine(VoiceFolder(id), language);
 
-    public bool HasPack(string id, string language) => File.Exists(Path.Combine(PackFolder(id, language), PhrasePack.ManifestFile));
+    public bool HasPack(string id, string language) =>
+        File.Exists(Path.Combine(PackFolder(id, language), PhrasePack.ManifestFile)) && !File.Exists(Path.Combine(PackFolder(id, language), PhrasePack.PartialFile));
 
     /// <summary>
     /// Writes the voice's packs of <paramref name="languages"/> and its own phrases in them to a <c>.pcvoice</c> package

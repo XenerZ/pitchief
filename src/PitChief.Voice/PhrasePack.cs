@@ -18,6 +18,9 @@ public sealed class PhrasePack
 {
     public const string ManifestFile = "phrases.json";
 
+    /// <summary>Lies next to the manifest while the pack is being generated: the manifest is saved along the way, so it alone does not mean done.</summary>
+    public const string PartialFile = "phrases.partial";
+
     private const string Separator = "__";
 
     private readonly IReadOnlyDictionary<string, PhraseClip[]> _clips;

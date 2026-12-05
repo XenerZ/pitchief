@@ -60,6 +60,8 @@ public sealed class VoiceGenJob(
         ArgumentNullException.ThrowIfNull(waitWhilePaused);
         ArgumentNullException.ThrowIfNull(progress);
         Directory.CreateDirectory(packFolder);
+        var partial = Path.Combine(packFolder, PhrasePack.PartialFile);
+        File.WriteAllBytes(partial, []);
         var order = Order();
         var rules = PhraseCatalog.RequiredIds().ToHashSet(StringComparer.Ordinal);
         var rulesTotal = order.Count(p => rules.Contains(p.Id));
@@ -117,6 +119,8 @@ public sealed class VoiceGenJob(
         {
             WriteManifest(order, done);
         }
+
+        File.Delete(partial);
     }
 
     private bool IsDone(Dictionary<string, Entry> done, (string Id, int Variant, string Text) phrase)
