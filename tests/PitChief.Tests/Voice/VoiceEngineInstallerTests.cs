@@ -189,6 +189,51 @@ public sealed class VoiceEngineInstallerTests : IDisposable
         Assert.DoesNotContain(_runner.Calls, c => c.Step == "venv");
     }
 
+    private string MinorLink => Path.Combine(_engine, "python", "cpython-3.11-windows-x86_64-none");
+
+    private string Unpacked => Path.Combine(_engine, "python", "cpython-3.11.18-windows-x86_64-none");
+
+    // uv's junction stands in as an empty folder (a test cannot make a junction without rights).
+    private void UnpackedPythonWithMinorLink()
+    {
+        Directory.CreateDirectory(Unpacked);
+        File.WriteAllText(Path.Combine(Unpacked, "python.exe"), "fake");
+        Directory.CreateDirectory(MinorLink);
+    }
+
+    [Fact]
+    public async Task The_minor_version_link_is_removed_before_the_venv_so_it_points_at_the_real_folder()
+    {
+        // VM: venv\pyvenv.cfg said home = ...\cpython-3.11-windows-x86_64-none (the junction), and Windows refused
+        // to traverse it (os error 448) when the packages step asked the venv's python.exe.
+        var linkAtVenv = true;
+        _runner.Answer = (step, _) =>
+        {
+            if (step == "python") UnpackedPythonWithMinorLink();
+            if (step == "venv") linkAtVenv = Directory.Exists(MinorLink);
+            return null;
+        };
+
+        await Installer().InstallAsync(CancellationToken.None);
+
+        Assert.False(linkAtVenv);
+        Assert.True(File.Exists(Path.Combine(Unpacked, "python.exe")));
+    }
+
+    [Fact]
+    public async Task A_venv_made_on_the_minor_version_link_is_made_again()
+    {
+        UnpackedPythonWithMinorLink();
+        Directory.CreateDirectory(Path.Combine(_engine, "venv"));
+        File.WriteAllText(Path.Combine(_engine, "venv", "pyvenv.cfg"), $"home = {MinorLink}\nversion_info = 3.11\n");
+        File.WriteAllText(Path.Combine(_engine, "install-steps.json"), """["uv","python","venv"]""");
+
+        await Installer().InstallAsync(CancellationToken.None);
+
+        Assert.Equal(["venv", "packages", "model"], _runner.Calls.Select(c => c.Step));
+        Assert.False(Directory.Exists(MinorLink));
+    }
+
     [Fact]
     public async Task Python_is_installed_only_into_the_engine_folder()
     {

@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 
 namespace PitChief.Voice;
@@ -36,7 +37,7 @@ public interface ICommandRunner
 /// and a check that the engine runs on CUDA. Finished steps are remembered; a new install resumes at the first
 /// unfinished one. Nothing happens without <see cref="RequiredFreeBytes"/> free on the disk.
 /// </summary>
-public sealed class VoiceEngineInstaller(
+public sealed partial class VoiceEngineInstaller(
     string engineFolder,
     string resourcesFolder,
     IDownloader downloader,
@@ -91,6 +92,13 @@ public sealed class VoiceEngineInstaller(
 
         Directory.CreateDirectory(engineFolder);
         var done = ReadSteps();
+        if (done.Contains("venv") && VenvOnMinorLink())
+        {
+            // Made before 0.1.4 on uv's junction, which some Windows machines refuse to traverse: make it again.
+            foreach (var step in Steps.SkipWhile(s => s != "venv")) done.Remove(step);
+            WriteSteps(done);
+        }
+
         var current = Steps[0];
         try
         {
@@ -163,6 +171,10 @@ public sealed class VoiceEngineInstaller(
 
                 break;
             case "venv":
+                // uv points the venv at its cpython-3.11 junction when there is one; without it, at the real folder.
+                RemoveMinorLinks();
+                var venv = Path.Combine(engineFolder, "venv");
+                if (Directory.Exists(venv)) Directory.Delete(venv, recursive: true);
                 await RunAsync(UvExe, ["venv", "--python", UnpackedPython() ?? "3.11", Path.Combine(engineFolder, "venv")], UvEnvironment, ct).ConfigureAwait(false);
                 break;
             case "packages":
@@ -184,6 +196,35 @@ public sealed class VoiceEngineInstaller(
                 var answer = await hello(ct).ConfigureAwait(false);
                 if (answer.Device != "cuda") throw new InstallStepException("The voice engine needs an NVIDIA graphics card (CUDA)");
                 break;
+        }
+    }
+
+    // uv's minor-version folders (cpython-3.11-windows-...) are junctions to the patch folder (cpython-3.11.18-...).
+    [GeneratedRegex(@"^cpython-\d+\.\d+-")]
+    private static partial Regex MinorLinkName();
+
+    private bool VenvOnMinorLink()
+    {
+        var config = Path.Combine(engineFolder, "venv", "pyvenv.cfg");
+        if (!File.Exists(config)) return false;
+        var home = File.ReadLines(config).Select(l => l.Split('=', 2)).FirstOrDefault(p => p.Length == 2 && p[0].Trim() == "home")?[1].Trim();
+        return home is not null && MinorLinkName().IsMatch(Path.GetFileName(home));
+    }
+
+    private void RemoveMinorLinks()
+    {
+        var root = Path.Combine(engineFolder, "python");
+        if (!Directory.Exists(root)) return;
+        foreach (var link in Directory.EnumerateDirectories(root).Where(d => MinorLinkName().IsMatch(Path.GetFileName(d))))
+        {
+            try
+            {
+                Directory.Delete(link);   // not recursive: a junction goes, the folder it points at stays
+            }
+            catch (IOException e)
+            {
+                logger.LogWarning("Could not remove {Link}: {Reason}", link, e.Message);
+            }
         }
     }
 
