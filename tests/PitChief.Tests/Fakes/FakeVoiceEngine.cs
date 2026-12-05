@@ -33,7 +33,17 @@ public sealed class FakeVoiceEngine : IVoiceEngine
 
     public bool Disposed { get; private set; }
 
-    public Task<EngineHello> StartAsync(CancellationToken ct) => Task.FromResult(new EngineHello("cuda", 10));
+    /// <summary>How often the engine was started (once per process the service made).</summary>
+    public int Starts { get; private set; }
+
+    /// <summary>An error answer for the phrase with this index (null: say it).</summary>
+    public Func<int, string?>? ErrorAt { get; set; }
+
+    public Task<EngineHello> StartAsync(CancellationToken ct)
+    {
+        Starts++;
+        return Task.FromResult(new EngineHello("cuda", 10));
+    }
 
     /// <summary>Awaited before a voice loads (to hold an add in its sample check).</summary>
     public Func<Task>? BeforeLoad { get; set; }
@@ -53,6 +63,7 @@ public sealed class FakeVoiceEngine : IVoiceEngine
         ct.ThrowIfCancellationRequested();
         Said.Add(text);
         Deliveries.Add((text, speed, expression));
+        if (ErrorAt?.Invoke(Said.Count - 1) is { } error) return Task.FromResult(new SayResult(false, 0, error));
         if (Refuse.Contains(text)) return Task.FromResult(new SayResult(false, 0, "refused"));
         if (NoFile.Contains(text)) return Task.FromResult(new SayResult(true, 1.0, null));
         var wav = Wav(0.2, 0.05 * text.Length, 0.5, 0.3);

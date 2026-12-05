@@ -420,6 +420,41 @@ public sealed class VoiceGenServiceTests : IAsyncDisposable
         Assert.False(_voices.HasPack(voice.Id, "pl"));
     }
 
+    private const string CudaError = "RuntimeError: CUDA error: device-side assert triggered";
+
+    [Fact]
+    public async Task A_cuda_error_restarts_the_engine_and_the_pack_goes_on()
+    {
+        // Robercik: one CUDA assert broke the engine process and every phrase after it failed (20 in a row).
+        var voice = Voice();
+        var failed = false;
+        _engine.ErrorAt = said => said == 3 && !failed && (failed = true) ? CudaError : null;
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status is "done" or "failed");
+
+        Assert.Equal("done", service.StateOf(voice.Id, "pl").Status);
+        Assert.Equal(2, _engine.Starts);
+        Assert.Equal(6, Directory.GetFiles(_voices.PackFolder(voice.Id, "pl"), "*.wav").Length);
+    }
+
+    [Fact]
+    public async Task An_engine_that_keeps_breaking_without_a_recording_fails_the_job()
+    {
+        var voice = Voice();
+        _engine.ErrorAt = _ => CudaError;
+        var service = Service();
+        await service.StartAsync(CancellationToken.None);
+
+        service.Enqueue(voice.Id, "pl");
+        await Until(() => service.StateOf(voice.Id, "pl").Status == "failed");
+
+        Assert.Equal(1 + VoiceGenService.MaxEngineRestarts, _engine.Starts);
+        Assert.Contains("CUDA", service.StateOf(voice.Id, "pl").Error, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Too_little_disk_space_fails_the_job_before_it_starts()
     {

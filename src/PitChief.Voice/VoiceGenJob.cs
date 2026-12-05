@@ -89,6 +89,8 @@ public sealed class VoiceGenJob(
                 if (result.Ok && !File.Exists(raw)) result = new SayResult(false, 0, "the engine wrote no recording");
                 if (!result.Ok)
                 {
+                    // A CUDA assert breaks the engine process for good: every later phrase would fail too.
+                    if (result.Error?.Contains("CUDA error", StringComparison.Ordinal) == true) throw new VoiceEngineFailedException(result.Error);
                     logger.LogWarning("Voice {Voice}: phrase {Id} skipped: {Error}", voiceId, phrase.Id, result.Error);
                     if (++failures >= MaxFailuresInARow)
                         throw new VoiceGenStoppedException($"{MaxFailuresInARow} phrases in a row failed; last: {result.Error}");

@@ -34,6 +34,9 @@ public sealed class VoiceGenService(
 {
     public const string QueueFile = "queue.json";
     public const long MinFreeBytes = 500L << 20;
+
+    /// <summary>Engine restarts in a row (none of them made a recording) before a job fails.</summary>
+    public const int MaxEngineRestarts = 3;
     public static readonly TimeSpan SessionCoolDown = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan RadioEvery = TimeSpan.FromSeconds(30);
     public static readonly TimeSpan EngineIdle = TimeSpan.FromMinutes(5);
@@ -319,6 +322,8 @@ public sealed class VoiceGenService(
         var running = new Running(job, cancel);
         lock (_gate) _running = running;
         var acquired = false;
+        var drop = false;
+        Reporter? progress = null;
         try
         {
             if (voices.Find(job.VoiceId) is not { } voice)
@@ -347,7 +352,7 @@ public sealed class VoiceGenService(
                 time,
                 logger,
                 [.. voice.CustomPhrases.Where(p => p.Language == job.Language)]);
-            var progress = new Reporter(this, job);
+            progress = new Reporter(this, job);
             await generation.RunAsync(c => WaitWhileInSessionAsync(job, c), progress, cancel.Token).ConfigureAwait(false);
             if (IsActive(job)) radio.NotifyPackChanged();
             Finish(job, new VoiceGenState("done", progress.Last, null));
@@ -360,12 +365,22 @@ public sealed class VoiceGenService(
                                       or IOException or UnauthorizedAccessException or Win32Exception or InvalidOperationException)
         {
             logger.LogWarning(e, "Voice {Voice} ({Language}) failed", job.VoiceId, job.Language);
-            Finish(job, new VoiceGenState("failed", StateOf(job.VoiceId, job.Language).Progress, e.Message));
-            if (e is VoiceEngineFailedException or Win32Exception) await DropEngineAsync().ConfigureAwait(false);
+            drop = e is VoiceEngineFailedException or Win32Exception;
+            if (progress?.Recorded == true) job.Restarts = 0;
+            if (e is VoiceEngineFailedException && job.Restarts < MaxEngineRestarts)
+            {
+                job.Restarts++;   // runs again on a new engine process; finished recordings are skipped
+                Set(job, new VoiceGenState("queued", StateOf(job.VoiceId, job.Language).Progress, null));
+            }
+            else
+            {
+                Finish(job, new VoiceGenState("failed", StateOf(job.VoiceId, job.Language).Progress, e.Message));
+            }
         }
         finally
         {
             if (acquired) ReleaseEngine();
+            if (drop) await DropEngineAsync().ConfigureAwait(false);   // after the release: a used engine is never dropped
             lock (_gate) _running = null;
             running.Done.TrySetResult();
         }
@@ -570,6 +585,9 @@ public sealed class VoiceGenService(
 
         public bool Paused { get; set; }
 
+        /// <summary>Engine restarts in a row without a new recording (not saved).</summary>
+        internal int Restarts { get; set; }
+
         internal (string, string) Key => (VoiceId, Language);
 
         internal bool Same(string voiceId, string language) => VoiceId == voiceId && Language == language;
@@ -589,10 +607,16 @@ public sealed class VoiceGenService(
     {
         private DateTimeOffset _told = service.Now;
 
+        private int _reports;
+
         public VoiceGenProgress? Last { get; private set; }
+
+        /// <summary>A recording was made (the first report only tells where the job starts).</summary>
+        public bool Recorded => _reports > 1;
 
         public void Report(VoiceGenProgress value)
         {
+            _reports++;
             Last = value;
             service.Set(job, new VoiceGenState("generating", value, null));
             var now = service.Now;
