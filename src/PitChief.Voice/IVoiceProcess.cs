@@ -14,6 +14,9 @@ public interface IVoiceProcess : IDisposable
 
     bool HasExited { get; }
 
+    /// <summary>The last lines the process wrote to stderr (why it died), joined; empty when none.</summary>
+    string Errors { get; }
+
     void Kill();
 }
 
@@ -45,21 +48,43 @@ public sealed class WindowsVoiceProcessFactory(ILogger<WindowsVoiceProcessFactor
         foreach (var (key, value) in environment) info.Environment[key] = value;
 
         var process = Process.Start(info) ?? throw new VoiceEngineFailedException("The voice engine did not start.");
+        var running = new Running(process);
         process.ErrorDataReceived += (_, e) =>
         {
             if (string.IsNullOrWhiteSpace(e.Data)) return;
+            running.Remember(e.Data);
             if (e.Data.Contains("Error", StringComparison.Ordinal) || e.Data.Contains("Traceback", StringComparison.Ordinal))
                 logger.LogWarning("voicegen: {Line}", e.Data);
             else
                 logger.LogDebug("voicegen: {Line}", e.Data);
         };
         process.BeginErrorReadLine();
-        return new Running(process);
+        return running;
     }
 
     private sealed class Running(Process process) : IVoiceProcess
     {
+        private const int ErrorLines = 6;
+        private readonly Queue<string> _errors = new();
+
         public bool HasExited => process.HasExited;
+
+        public string Errors
+        {
+            get
+            {
+                lock (_errors) return string.Join(" | ", _errors);
+            }
+        }
+
+        public void Remember(string line)
+        {
+            lock (_errors)
+            {
+                _errors.Enqueue(line.Trim());
+                if (_errors.Count > ErrorLines) _errors.Dequeue();
+            }
+        }
 
         public async Task WriteLineAsync(string line, CancellationToken ct)
         {
@@ -74,6 +99,8 @@ public sealed class WindowsVoiceProcessFactory(ILogger<WindowsVoiceProcessFactor
             try
             {
                 if (!process.HasExited) process.Kill(entireProcessTree: true);
+                // Only the wait without a time limit reads stderr to its end (the lines saying why it died).
+                Task.Run(process.WaitForExit).Wait(TimeSpan.FromSeconds(2));
             }
             catch (InvalidOperationException)
             {

@@ -20,6 +20,9 @@ public sealed class FakeVoiceProcessFactory : IVoiceProcessFactory
     /// <summary>A process receiving a matching command exits without replying (a crash).</summary>
     public Func<JsonObject, bool> DieOn { get; set; } = _ => false;
 
+    /// <summary>What the process wrote to stderr (its last lines).</summary>
+    public string Errors { get; set; } = "";
+
     /// <summary>Commands for which the process never answers.</summary>
     public Func<JsonObject, bool> SilentOn { get; set; } = _ => false;
 
@@ -46,6 +49,8 @@ public sealed class FakeVoiceProcessFactory : IVoiceProcessFactory
         private readonly SemaphoreSlim _ready = new(0);
 
         public bool HasExited { get; private set; }
+
+        public string Errors => owner.Errors;
 
         public Task WriteLineAsync(string line, CancellationToken ct)
         {

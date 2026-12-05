@@ -69,9 +69,9 @@ public sealed class ChatterboxEngine(IVoiceProcessFactory factory, string engine
     public async Task<EngineHello> StartAsync(CancellationToken ct)
     {
         Directory.CreateDirectory(Path.Combine(engineFolder, "home"));
-        _process = factory.Start(PythonPath, ScriptPath, Environment);
+        var process = _process = factory.Start(PythonPath, ScriptPath, Environment);
         var reply = await AskAsync(new JsonObject { ["cmd"] = "hello" }, ct).ConfigureAwait(false)
-            ?? throw new VoiceEngineFailedException("The voice engine did not answer.");
+            ?? throw new VoiceEngineFailedException(("The voice engine did not answer. " + process.Errors).TrimEnd());
         return new EngineHello((string?)reply["device"] ?? "?", (double?)reply["vram_total_gb"] ?? 0);
     }
 

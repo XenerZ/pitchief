@@ -20,6 +20,20 @@ public sealed class ChatterboxEngineTests
     };
 
     [Fact]
+    public async Task An_engine_that_dies_before_its_hello_says_why()
+    {
+        // VM: "The voice engine did not answer." and nothing else; the reason was only in the log.
+        _factory.DieOn = cmd => (string?)cmd["cmd"] == "hello";
+        _factory.Errors = "OSError: [WinError 126] The specified module could not be found. Error loading \"c10.dll\"";
+        await using var engine = Engine();
+
+        var error = await Assert.ThrowsAsync<VoiceEngineFailedException>(() => engine.StartAsync(CancellationToken.None));
+
+        Assert.StartsWith("The voice engine did not answer.", error.Message, StringComparison.Ordinal);
+        Assert.Contains("c10.dll", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Start_says_hello_and_reports_the_device()
     {
         await using var engine = Engine();
