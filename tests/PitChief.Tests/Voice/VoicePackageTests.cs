@@ -81,6 +81,27 @@ public sealed class VoicePackageTests : IDisposable
         }
     }
 
+    private sealed class Steps : IProgress<double>
+    {
+        public List<double> Seen { get; } = [];
+
+        public void Report(double value) => Seen.Add(value);
+    }
+
+    [Fact]
+    public void Export_reports_its_progress_up_to_the_end()
+    {
+        // VM: a 230 MB export showed one unchanging "writing" line for a long time; the user took it for a hang.
+        var steps = new Steps();
+
+        _voices.ExportPackage(Voice().Id, ["pl", "en"], _file, steps);
+
+        Assert.True(steps.Seen.Count >= 2);
+        Assert.Equal(steps.Seen.Order(), steps.Seen);
+        Assert.Equal(1.0, steps.Seen[^1]);
+        Assert.True(File.Exists(_file));
+    }
+
     [Fact]
     public void The_package_is_neither_a_zip_nor_readable_text()
     {

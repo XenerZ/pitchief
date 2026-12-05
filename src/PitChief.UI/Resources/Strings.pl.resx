@@ -1075,6 +1075,9 @@
   <data name="VoiceSharing" xml:space="preserve">
     <value>Zapisuję paczkę głosu…</value>
   </data>
+  <data name="VoiceSharingProgress" xml:space="preserve">
+    <value>Zapisuję paczkę głosu… {0}%</value>
+  </data>
   <data name="VoiceShared" xml:space="preserve">
     <value>Zapisano: {0}</value>
   </data>

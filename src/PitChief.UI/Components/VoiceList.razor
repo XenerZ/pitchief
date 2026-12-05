@@ -1,5 +1,6 @@
 @* Settings → Voice: the voices the radio can speak with — pick the active one, follow and steer generation, delete. *@
 @using PitChief.Voice
+@using System.Diagnostics
 @implements IDisposable
 @inject VoiceLibrary Voices
 @inject VoiceGenService Generation
@@ -251,9 +252,18 @@
         _packaging = true;
         _packageStatus = T["VoiceSharing"];
         StateHasChanged();
+        var progress = new Progress<double>(done =>
+        {
+            if (!_packaging) return;   // a late report must not cover the result
+            _packageStatus = T.Format("VoiceSharingProgress", (int)(done * 100));
+            StateHasChanged();
+        });
+        var started = Stopwatch.GetTimestamp();
+        Logger.LogInformation("Sharing the voice {Voice} ({Languages}) to {File}", voice.Id, string.Join(",", languages), file);
         try
         {
-            await Task.Run(() => Voices.ExportPackage(voice.Id, languages, file));
+            await Task.Run(() => Voices.ExportPackage(voice.Id, languages, file, progress));
+            Logger.LogInformation("Shared the voice {Voice} in {Seconds:0.0} s", voice.Id, Stopwatch.GetElapsedTime(started).TotalSeconds);
             _packageStatus = T.Format("VoiceShared", file);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)

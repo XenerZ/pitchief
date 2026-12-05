@@ -194,7 +194,7 @@ public sealed partial class VoiceLibrary(string voicesFolder, string builtInFold
     /// (<see cref="VoicePackageFile"/>). Never the sample.
     /// </summary>
     /// <exception cref="InvalidOperationException">The built-in voice, a voice that does not exist, or a language without a pack.</exception>
-    public void ExportPackage(string id, IReadOnlyList<string> languages, string file)
+    public void ExportPackage(string id, IReadOnlyList<string> languages, string file, IProgress<double>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(languages);
         if (id == VoiceInfo.BuiltInId) throw new InvalidOperationException("The built-in voice cannot be shared.");
@@ -202,18 +202,28 @@ public sealed partial class VoiceLibrary(string voicesFolder, string builtInFold
         if (languages.Count == 0 || languages.Any(l => !HasPack(id, l))) throw new InvalidOperationException("Only generated languages can be shared.");
 
         var shared = voice with { Id = "", SampleFile = "", CustomPhrases = [.. voice.CustomPhrases.Where(p => languages.Contains(p.Language))] };
+        var recordings = languages
+            .SelectMany(language => Directory.EnumerateFiles(PackFolder(id, language)).Order(StringComparer.Ordinal)
+                .Select(path => (Name: language + "/" + Path.GetFileName(path), Path: path)))
+            .Where(e => PackageEntry().IsMatch(e.Name))   // not .raw.wav or .tmp leftovers
+            .Select(e => (e.Name, e.Path, Length: new FileInfo(e.Path).Length))
+            .ToList();
+        var total = Math.Max(1, recordings.Sum(e => e.Length));
         VoicePackageFile.Write(file, Entries());
+        progress?.Report(1);
 
+        // An entry is asked for once the one before it is written: the bytes so far tell how far the package is.
         IEnumerable<(string, Stream)> Entries()
         {
             yield return (VoiceFile, new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(shared, Json)));
-            foreach (var language in languages)
+            long written = 0;
+            var told = -1;
+            foreach (var (name, path, length) in recordings)
             {
-                foreach (var path in Directory.EnumerateFiles(PackFolder(id, language)).Order(StringComparer.Ordinal))
-                {
-                    var name = language + "/" + Path.GetFileName(path);
-                    if (PackageEntry().IsMatch(name)) yield return (name, File.OpenRead(path));   // not .raw.wav or .tmp leftovers
-                }
+                var percent = (int)(written * 100 / total);
+                if (percent != told) progress?.Report((told = percent) / 100.0);
+                yield return (name, File.OpenRead(path));
+                written += length;
             }
         }
     }
