@@ -833,4 +833,5 @@ button.icon { width: 36px; padding: 0; display: grid; place-items: center; }
 .moment-check { flex: none; width: 16px; height: 16px; color: var(--accent); }
 .phrase-row .phrase-delivery { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .phrase-row .phrase-delivery-label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.phrase-row .phrase-delivery input[type="range"] { accent-color: var(--accent); }
 .phrase-row .phrase-state { margin-right: auto; }

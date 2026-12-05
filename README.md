@@ -22,6 +22,31 @@ voice sample. The UI is in Polish and English.
 - **Laps and telemetry:** lap recording, sector comparison, optimal lap, track map with a computed racing line, coach.
 - **Updates:** PitChief checks the GitHub releases of this repository and installs a newer version on request.
 
+## Screenshots
+
+Renders of the real pages with demo data (regenerate with `tools\screenshots\make.ps1`).
+
+**Start:** the spotter and engineer switch, the active voice.
+![Start](docs/screenshots/start.png)
+
+**Live:** delta to the reference lap, the whole field with gaps, fuel and pit window, last lap analysis, track map.
+![Live](docs/screenshots/live.png)
+
+**Standings:** positions, gaps, sector times shaded by best and slower, tyres, class filter.
+![Standings](docs/screenshots/standings.png)
+
+**Telemetry:** sessions and laps, comparison of two laps on the racing line with the loss shown in red.
+![Telemetry](docs/screenshots/telemetry.png)
+
+**Settings → Voice:** radio options, the voice engine, built-in and own voices, voice packages.
+![Settings, voice](docs/screenshots/settings-voice.png)
+
+**Own phrases:** a voice's own phrases with moment, speed, tone and chattiness.
+![Own phrases](docs/screenshots/voice-phrases.png)
+
+**Settings → PitChief:** language, game folders, SimHub address and updates.
+![Settings, PitChief](docs/screenshots/settings-pitchief.png)
+
 ## Install
 
 1. Install [SimHub](https://www.simhubdash.com/) and start it (PitChief reads its web server, port 8888 by default).
@@ -70,6 +95,7 @@ To publish a new version: raise it, commit, run `build.ps1 -Release`.
 | `src/PitChief.Host` | WPF host: window, tray, wiring (`CompositionRoot.cs`) |
 | `tests/` | xUnit and bUnit tests |
 | `tools/installer` | Inno Setup script and the release build |
+| `tools/screenshots` | Renders the README screenshots from the real pages |
 | `docs/` | `HANDOFF.md` (project state), specs and plans |
 
 ## Credits
