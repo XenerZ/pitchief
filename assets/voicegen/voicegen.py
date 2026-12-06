@@ -70,6 +70,34 @@ def keep_speech_tokens_only():
     mtl.drop_invalid_tokens = keep
 
 
+SHORT_PHRASE_FRAMES = 50  # 2 s at 25 speech tokens a second
+
+
+def keep_short_phrases():
+    """Chatterbox 0.1.7's alignment analyzer looks at A[:, :-5], which is empty when the text has 5 tokens or fewer
+    ("A", "i", "tak"), so every such phrase failed with "max(): Expected reduction dim 1 to have non-zero size".
+    For those texts the analyzer is skipped, as it is for the English model, and speech ends after 2 s."""
+    import torch
+    from chatterbox.models.t3.inference.alignment_stream_analyzer import AlignmentStreamAnalyzer as Analyzer
+
+    step = Analyzer.step
+    if getattr(step, "keeps_short_phrases", False):
+        return
+
+    def checked(self, logits, next_token=None):
+        first, last = self.text_tokens_slice
+        if last - first > 5:
+            return step(self, logits, next_token)
+        if self.curr_frame_pos >= SHORT_PHRASE_FRAMES:  # without the analyzer nothing else stops a babbling tail
+            logits = -(2**15) * torch.ones_like(logits)
+            logits[..., self.eos_idx] = 2**15
+        self.curr_frame_pos += 1
+        return logits
+
+    checked.keeps_short_phrases = True
+    Analyzer.step = checked
+
+
 class Engine:
     def __init__(self):
         self.model = None
@@ -83,6 +111,7 @@ class Engine:
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
         keep_speech_tokens_only()
+        keep_short_phrases()
         self.torch = torch
         device = "cuda" if torch.cuda.is_available() else "cpu"
         ckpt = snapshot_download(repo_id=MODEL_REPO, revision=MODEL_REVISION, allow_patterns=MODEL_FILES)
