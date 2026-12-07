@@ -83,10 +83,42 @@ public sealed class RadioService(
     public Task StartAsync(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        TurnSpotterOff();
         Reload();
         _subscription = stream.Subscribe(OnState, maxHz: 0);
         _loop = Task.Run(() => LoopAsync(_stop.Token), CancellationToken.None);
+        _ = Task.Run(() => SayHelloAsync(_stop.Token), CancellationToken.None);
         return Task.CompletedTask;
+    }
+
+    // PitChief always starts with its own spotter off: the user turns it on when they want it.
+    private void TurnSpotterOff()
+    {
+        try
+        {
+            var settings = settingsStore.Load();
+            if (settings.OwnSpotter) settingsStore.Save(settings with { OwnSpotter = false });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(e, "Could not turn the own spotter off at start");
+        }
+    }
+
+    // The voice test at launch: tells the user the voice and the output work.
+    private async Task SayHelloAsync(CancellationToken ct)
+    {
+        try
+        {
+            if (!await TestAsync(ct).ConfigureAwait(false)) logger.LogInformation("The voice test at start could not play");
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception e)
+        {
+            logger.LogWarning(e, "The voice test at start failed");
+        }
     }
 
     /// <summary>Reads the settings again (after the Voice section saved them) and the pack if its language changed.</summary>
