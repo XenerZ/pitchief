@@ -10,9 +10,10 @@
     <link rel="stylesheet" href="_content/PitChief.UI/app.css" />
     <style>
         html, body { background: #141415; }
-        .splash { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #ededed; font: 500 18px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; animation: splash-in 300ms ease-out both; }
+        .splash { position: fixed; inset: 0; z-index: 9999; background: #141415; transition: opacity 500ms ease-out; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #ededed; font: 500 18px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; animation: splash-in 300ms ease-out both; }
+        .splash.done { opacity: 0; pointer-events: none; }
         .splash-mark { width: 64px; height: 64px; border-radius: 16px; background: #FFB21E; display: flex; align-items: center; justify-content: center; gap: 5px; }
-        .splash-mark i { width: 5px; height: 34px; border-radius: 3px; background: #1B1405; transform: scaleY(0.3); animation: splash-bar 900ms ease-in-out infinite; }
+        .splash-mark i { width: 5px; height: 34px; border-radius: 3px; background: #1B1405; transform: scaleY(0.3); animation: splash-bar 1100ms ease-in-out infinite; }
         .splash-mark i:nth-child(2) { animation-delay: 100ms; }
         .splash-mark i:nth-child(3) { animation-delay: 200ms; }
         .splash-mark i:nth-child(4) { animation-delay: 300ms; }
@@ -23,12 +24,13 @@
     </style>
 </head>
 <body>
-    <!-- Start-up splash: shown inside #app until Blazor renders over it (inline, so it paints before any stylesheet loads). -->
-    <div id="app">
-        <div class="splash" role="status" aria-label="PitChief">
-            <div class="splash-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="splash-name">PitChief</div>
-        </div>
+    <div id="app"></div>
+
+    <!-- Start-up splash: an overlay above the app (inline, so it paints before any stylesheet loads). Blazor renders
+         behind it at once; the script below keeps it up for a minimum time, then fades it out. -->
+    <div id="splash" class="splash" role="status" aria-label="PitChief">
+        <div class="splash-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="splash-name">PitChief</div>
     </div>
 
     <div id="blazor-error-ui">
@@ -36,6 +38,14 @@
         <a href="" class="reload">Reload / Odśwież</a>
     </div>
 
+    <script>
+        // Minimum time on screen: the app itself is ready in a fraction of a second, too fast to see anything.
+        setTimeout(function () {
+            var splash = document.getElementById("splash");
+            splash.classList.add("done");
+            setTimeout(function () { splash.remove(); }, 600);
+        }, 2200);
+    </script>
     <script src="_framework/blazor.webview.js"></script>
     <script src="_content/PitChief.UI/lib/uplot/uPlot.iife.min.js"></script>
     <script src="_content/PitChief.UI/js/charts.js"></script>
