@@ -118,4 +118,17 @@ public sealed class StyleGuardTests
         Assert.Contains("flex-wrap: wrap", Rule(".lap-flags"));
         Assert.Contains("overflow-x: hidden", Rule(".session-list, .lap-list"));
     }
+
+    [Fact]
+    public void The_host_page_shows_a_splash_inside_the_app_root_and_the_window_fades_in()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PitChief.sln"))) dir = dir.Parent;
+        var html = File.ReadAllText(Path.Combine(dir!.FullName, "src", "PitChief.Host", "wwwroot", "index.html"));
+
+        Assert.Matches(@"<div id=""app"">\s*<div class=""splash""", html);
+        Assert.Contains("prefers-reduced-motion", html);
+        Assert.DoesNotContain("gradient", html.Split("<style>")[1].Split("</style>")[0]);
+        Assert.Contains("animation: window-in", Read("glass.css"));
+    }
 }
