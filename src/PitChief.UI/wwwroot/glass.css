@@ -98,6 +98,9 @@ html, body {
 
 .titlebar-title { font-size: 13px; color: var(--ink-2); }
 
+/* A test build (tools/dev/build-dev.ps1): clearly not the installed app. */
+.dev-badge { margin-left: 8px; padding: 1px 7px; border-radius: 6px; font: 700 11px var(--mono); letter-spacing: .06em; color: #1a1205; background: #f5a524; }
+
 .caption-buttons { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px; }
 
 button.caption {

@@ -114,18 +114,17 @@ public sealed class RadioServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Starting_turns_the_own_spotter_off_and_plays_the_voice_test()
+    public async Task Starting_turns_the_own_spotter_off_and_says_nothing()
     {
         _settings.Save(new AppSettings { OwnSpotter = true });
         var service = Service();
 
         await service.StartAsync(CancellationToken.None);
-        var until = DateTime.UtcNow.AddSeconds(5);
-        while (_audio.Played.Count < 2 && DateTime.UtcNow < until) await Task.Delay(10);
+        await Task.Delay(100);
         await service.DisposeAsync();
 
         Assert.False(_settings.Load().OwnSpotter);
-        Assert.Equal([PhraseIds.SpotLeft, PhraseIds.SpotClear], _audio.Played);
+        Assert.Empty(_audio.Played);
     }
 
     [Fact]

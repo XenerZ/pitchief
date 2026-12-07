@@ -19,7 +19,7 @@
                 <button id="lang-pl" class="lang @(IsLanguage("pl") ? "active" : null)" aria-pressed="@(IsLanguage("pl") ? "true" : "false")" @onclick='() => SetLanguage("pl")'>PL</button>
                 <button id="lang-en" class="lang @(IsLanguage("en") ? "active" : null)" aria-pressed="@(IsLanguage("en") ? "true" : "false")" @onclick='() => SetLanguage("en")'>EN</button>
             </div>
-            <span id="app-version" class="app-version">v@(Updates.Current.ToString(3))</span>
+            <span id="app-version" class="app-version">v@(Updates.Current.ToString(3))@(AppPaths.IsDev ? " DEV" : null)</span>
         </aside>
 
         <main class="main">

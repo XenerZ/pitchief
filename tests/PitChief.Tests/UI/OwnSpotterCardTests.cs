@@ -30,8 +30,11 @@ public sealed class OwnSpotterCardTests : IDisposable
         Assert.Equal("Wyłączony", cut.Find("#own-spotter-status .status-text").TextContent.Trim());
         Assert.Equal("Włącz", cut.Find("#own-spotter-toggle").TextContent.Trim());
 
+        Assert.Empty(_ctx.Audio.Played);
+
         cut.Find("#own-spotter-toggle").Click();
         Assert.True(_ctx.SettingsStore.Load().OwnSpotter);
+        cut.WaitForAssertion(() => Assert.Equal([PhraseIds.SpotLeft, PhraseIds.SpotClear], _ctx.Audio.Played));
     }
 
     [Fact]

@@ -2,8 +2,24 @@ namespace PitChief.Core;
 
 public static class AppPaths
 {
-    public static string DataFolder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PitChief");
+    /// <summary>
+    /// A test build next to the installed PitChief (tools/dev/build-dev.ps1 writes the marker file): it has its own
+    /// settings, sessions and logs, its own single-instance lock, and never updates itself. The voices and the voice
+    /// engine (<see cref="LocalFolder"/>) are shared, so it needs no second install of either.
+    /// </summary>
+    public static bool IsDev { get; } = File.Exists(Path.Combine(AppContext.BaseDirectory, "PitChief.dev"));
+
+    private static string Roaming { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PitChief");
+
+    public static string DataFolder { get; } = IsDev ? Roaming + "-Dev" : Roaming;
+
+    /// <summary>A dev build's first start: takes over the installed PitChief's settings (only them), so it starts as the user's app does.</summary>
+    public static void SeedDevSettings()
+    {
+        if (!IsDev || File.Exists(SettingsFile) || !File.Exists(Path.Combine(Roaming, "pitchief.json"))) return;
+        Directory.CreateDirectory(DataFolder);
+        File.Copy(Path.Combine(Roaming, "pitchief.json"), SettingsFile);
+    }
 
     public static string LogsFolder { get; } = Path.Combine(DataFolder, "logs");
 

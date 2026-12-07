@@ -87,7 +87,6 @@ public sealed class RadioService(
         Reload();
         _subscription = stream.Subscribe(OnState, maxHz: 0);
         _loop = Task.Run(() => LoopAsync(_stop.Token), CancellationToken.None);
-        _ = Task.Run(() => SayHelloAsync(_stop.Token), CancellationToken.None);
         return Task.CompletedTask;
     }
 
@@ -102,22 +101,6 @@ public sealed class RadioService(
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             logger.LogWarning(e, "Could not turn the own spotter off at start");
-        }
-    }
-
-    // The voice test at launch: tells the user the voice and the output work.
-    private async Task SayHelloAsync(CancellationToken ct)
-    {
-        try
-        {
-            if (!await TestAsync(ct).ConfigureAwait(false)) logger.LogInformation("The voice test at start could not play");
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception e)
-        {
-            logger.LogWarning(e, "The voice test at start failed");
         }
     }
 

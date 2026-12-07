@@ -64,6 +64,7 @@
         {
             Settings.Save(Settings.Load() with { OwnSpotter = on });
             Radio.Reload();
+            if (on && !_testing) _ = TestAsync();   // the voice says it is on
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

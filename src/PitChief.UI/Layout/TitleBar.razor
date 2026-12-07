@@ -10,6 +10,10 @@
     <div id="titlebar-drag" class="titlebar-drag" @onmousedown="OnDragAreaMouseDown"
          @oncontextmenu="Chrome.ShowSystemMenu" @oncontextmenu:preventDefault="true">
         <span class="titlebar-title">@T["AppTitle"]</span>
+        @if (AppPaths.IsDev)
+        {
+            <span id="dev-badge" class="dev-badge">DEV</span>
+        }
     </div>
     <div class="caption-buttons">
         <button id="win-minimize" class="caption" type="button" title="@T["WinMinimize"]" aria-label="@T["WinMinimize"]"

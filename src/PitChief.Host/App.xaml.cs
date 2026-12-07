@@ -18,6 +18,7 @@ namespace PitChief.Host;
 public partial class App : System.Windows.Application
 {
     private const string SingleInstanceMutexName = @"Local\PitChief.SingleInstance";
+    private static readonly string MutexName = AppPaths.IsDev ? @"Local\PitChief.Dev.SingleInstance" : SingleInstanceMutexName;
 
     private Mutex? _singleInstance;
     private IServiceProvider? _services;
@@ -32,7 +33,7 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out var createdNew);
+        _singleInstance = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
         if (!createdNew)
         {
             System.Windows.MessageBox.Show(
@@ -46,6 +47,7 @@ public partial class App : System.Windows.Application
 
         try
         {
+            AppPaths.SeedDevSettings();
             _services = CompositionRoot.Build();
             _logger = _services.GetRequiredService<ILogger<App>>();
             RegisterGlobalHandlers();
@@ -97,6 +99,7 @@ public partial class App : System.Windows.Application
             var startup = _controller.StartupAsync(CancellationToken.None);
 
             _window = new MainWindow(_services);
+            if (AppPaths.IsDev) _window.Title = "PitChief DEV";
             _window.ExitRequested += async (_, _) => await ExitAsync();
             MainWindow = _window;
 
@@ -108,7 +111,7 @@ public partial class App : System.Windows.Application
             await startup;
 
             // A quiet look for a newer PitChief; the result shows in the banner and in Settings.
-            if (_services.GetRequiredService<AppSettingsStore>().Load().CheckUpdates)
+            if (!AppPaths.IsDev && _services.GetRequiredService<AppSettingsStore>().Load().CheckUpdates)
                 _ = _services.GetRequiredService<UpdateService>().CheckAsync();
         }
         catch (Exception ex)
@@ -131,6 +134,7 @@ public partial class App : System.Windows.Application
     /// </summary>
     public static async Task RunInstallerAndExit(string setup)
     {
+        if (AppPaths.IsDev) return;   // a test build must never replace the installed PitChief
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(setup,
             "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS") { UseShellExecute = true })?.Dispose();
         if (Current is App app) await app.Dispatcher.InvokeAsync(app.ExitAsync).Task.Unwrap();

@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 using System.Windows.Threading;
+using PitChief.Core;
 using PitChief.UI;
 
 namespace PitChief.Host;
@@ -35,7 +36,7 @@ public sealed class TrayIcon : IDisposable
         _notifyIcon = new NotifyIcon
         {
             Icon = _icon,
-            Text = "PitChief",
+            Text = AppPaths.IsDev ? "PitChief DEV" : "PitChief",
             ContextMenuStrip = menu,
             Visible = true,
         };
